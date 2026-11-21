@@ -28,6 +28,12 @@ final class DemoData {
  ['nom'=>'Pompe d’irrigation','type'=>'Irrigation','etat'=>'Maintenance prévue','maintenance'=>'15/07/2024'],
  ['nom'=>'Motoculteur','type'=>'Outil','etat'=>'Opérationnel','maintenance'=>'18/05/2024'],
  ],
+ 'articles'=>[
+          ['Économie d’eau et goutte-à-goutte','Irrigation','Publié','03_eau.png'],
+          ['Compostage des résidus végétaux','Compostage','Brouillon','04_recyclage.png'],
+          ['Limiter l’érosion des sols','Sols','Publié','05_feuille.png']
+        ],
+ 'categories'=>[['Carburant','Dépenses liées au carburant pour engins et tracteurs'],['Eau','Eau de forage et redevances de syndicats d\'irrigation'],['Engrais','Fertilisants organiques, compost et amendements'],['Entretien','Maintenance préventive et curative du matériel']],
  'depenses'=>[
  ['date'=>'05/11/2024','categorie'=>'Carburant','description'=>'Gazole pour tracteur','montant'=>'180,00 DT'],
  ['date'=>'08/11/2024','categorie'=>'Engrais','description'=>'Fertilisant organique','montant'=>'230,00 DT'],

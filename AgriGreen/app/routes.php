@@ -1,6 +1,7 @@
 <?php
 $routes = [
- 'accueil'=>['front','accueil','Accueil','HomeController'],
+ 'accueil'=>['front','accueil','AgriGreen • Agriculture durable en Tunisie','HomeController'],
+ 'agriculteur'=>['front','agriculteur','Tableau de bord agriculteur','HomeController'],
  'parcelles'=>['front','parcelles','Mes parcelles','ParcelleController'],
  'ajouter-parcelle'=>['front','form-parcelle','Ajouter une parcelle','ParcelleController'],
  'cultures'=>['front','cultures','Mes cultures','ParcelleController'],

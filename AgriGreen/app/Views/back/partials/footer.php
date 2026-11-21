@@ -1,2 +1,1 @@
-<footer class="site-footer">AgriGreen Back Office — exemple d'interface. Prévoir authentification et contrôle des rôles avant toute mise en ligne.</footer><div class="toast" role="status" aria-live="polite"></div>
-<div class="modal-backdrop" role="dialog" aria-modal="true"><div class="modal"><h3>⚠ Confirmation</h3><p>Supprimer définitivement « <strong id="modal-target"></strong> » ?</p><div class="modal-actions"><button class="ghost-btn" data-modal-close>Annuler</button><button class="danger-btn" id="modal-confirm">Supprimer</button></div></div></div>
+<?php require __DIR__ . '/../../workspace/footer.php';

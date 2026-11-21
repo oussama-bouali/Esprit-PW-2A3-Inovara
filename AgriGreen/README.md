@@ -10,6 +10,8 @@
 
 Cette première livraison regroupe un **Front Office** et un **Back Office** cohérents visuellement pour permettre aux **six membres de l'équipe** de développer leurs modules dans un même dépôt GitHub. Le projet a été préparé en suivant les principes de l'atelier d'intégration de templates : éléments communs extraits dans des `includes`/`partials`, navigation active et séparation MVC.
 
+L’accueil public reprend le template approuvé `AgriGreen_Stitch_Enhanced.zip`. Sa vue se trouve dans `app/Views/front/pages/accueil.php`, ses composants dans `app/Views/front/includes/stitch/` et ses ressources dans `public/stitch/assets/`. Les annonces, les fiches et les formulaires d’accès de l’accueil utilisent encore le contenu de démonstration du template.
+
 ## Features
 
 | Module | Fonctionnalités / écrans prévus | Branche conseillée |
@@ -100,6 +102,7 @@ php -S localhost:8000
 Ouvrir ensuite :
 
 - **Front Office :** http://localhost:8000/index.php?page=accueil
+- **Tableau de bord agriculteur :** http://localhost:8000/index.php?page=agriculteur
 - **Module A :** http://localhost:8000/index.php?page=parcelles
 - **Module B :** http://localhost:8000/index.php?page=irrigation
 - **Module C :** http://localhost:8000/index.php?page=residus
