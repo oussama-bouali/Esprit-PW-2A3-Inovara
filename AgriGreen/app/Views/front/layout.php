@@ -1,10 +1,24 @@
-<?php $page=$context['page'];$title=$context['title'];$data=$context['data']; ?>
-<!doctype html><html lang="fr"><head><?php require_once __DIR__ . '/includes/head.php'; ?></head><body>
-<?php require_once __DIR__ . '/includes/spinner.php'; require_once __DIR__ . '/includes/navbar.php'; ?>
-<?php if($page==='accueil'): ?>
- <div class="public-home"><main><?php require_once __DIR__ . '/pages/'.$file.'.php'; ?></main></div>
-<?php else: ?>
- <div class="app-layout"><?php require_once __DIR__.'/includes/sidebar.php'; ?><main class="app-main" id="contenu"><?php require_once __DIR__.'/pages/'.$file.'.php'; ?></main></div>
-<?php endif; ?>
-<?php require_once __DIR__.'/includes/footer.php'; require_once __DIR__.'/includes/scripts.php'; ?>
-</body></html>
+<?php
+$page = $context['page'];
+$title = $context['title'];
+$view = __DIR__ . '/pages/' . $file . '.php';
+if ($page !== 'accueil') {
+    $admin = false;
+    require __DIR__ . '/../workspace/layout.php';
+    return;
+}
+$includes = __DIR__ . '/includes/stitch';
+?>
+<!doctype html>
+<html lang="fr" class="scroll-smooth">
+<head><?php require_once $includes . '/head.php'; ?></head>
+<body class="bg-surface font-body-md text-on-surface antialiased selection:bg-secondary-container selection:text-on-secondary-container">
+<?php
+require_once $includes . '/ambient.php';
+require_once $includes . '/navbar.php';
+require_once $view;
+require_once $includes . '/footer.php';
+require_once $includes . '/scripts.php';
+?>
+</body>
+</html>

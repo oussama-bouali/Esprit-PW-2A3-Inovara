@@ -26,12 +26,7 @@
       </thead>
       <tbody>
         <?php
-        $adminArticles = [
-          ['Économie d’eau et goutte-à-goutte','Irrigation','Publié','03_eau.png'],
-          ['Compostage des résidus végétaux','Compostage','Brouillon','04_recyclage.png'],
-          ['Limiter l’érosion des sols','Sols','Publié','05_feuille.png']
-        ];
-        foreach($adminArticles as $a): ?>
+        foreach($data['articles'] as $a): ?>
         <tr>
           <td style="width:65px">
             <img src="public/img/<?=$a[3]?>" alt="<?=e($a[0])?>" style="width:48px;height:38px;object-fit:cover;border-radius:8px">

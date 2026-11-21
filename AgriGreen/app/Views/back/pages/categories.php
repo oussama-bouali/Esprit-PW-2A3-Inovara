@@ -23,7 +23,7 @@
         </tr>
       </thead>
       <tbody>
-        <?php foreach([['Carburant','Dépenses liées au carburant pour engins et tracteurs'],['Eau','Eau de forage et redevances de syndicats d\'irrigation'],['Engrais','Fertilisants organiques, compost et amendements'],['Entretien','Maintenance préventive et curative du matériel']] as $a): ?>
+        <?php foreach($data['categories'] as $a): ?>
         <tr>
           <td><span class="tag" style="font-size:12px;padding:6px 12px"><?=e($a[0])?></span></td>
           <td><?=e($a[1])?></td>

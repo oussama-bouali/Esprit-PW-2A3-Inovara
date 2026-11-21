@@ -19,7 +19,9 @@ Pour le Front Office, les blocs du workshop se trouvent ici :
 
 Pour le Back Office : `app/Views/back/partials/*.php` avec notamment `sidebar.php` et `header.php`.
 
-Les composants sont inclus dans `layout.php` par `require`, équivalent au pattern `require_once` présenté dans le workshop. Les pages spécifiques ne contiennent que le contenu principal.
+Le layout Front Office assemble les composants avec `require_once`. La route `accueil` utilise les composants Stitch sous `app/Views/front/includes/stitch/` et la vue `app/Views/front/pages/accueil.php`. La version approuvée contient un décor animé au chargement, extrait dans `ambient.php`. Les espaces agriculteur et administrateur utilisent le layout partagé dans `app/Views/workspace/`, avec les menus propres à chaque rôle et la feuille `public/css/espace-stitch.css`.
+
+Les ressources nécessaires à Stitch sont regroupées sous `public/stitch/assets/`. Les sections d’annonces et de conseils sont accessibles depuis le menu de l’accueil. Le filtrage, les aperçus et les fenêtres de connexion utilisent le JavaScript du template. Les comptes et la persistance restent une étape de développement distincte.
 
 ## 3. Menu actif
 
@@ -54,6 +56,16 @@ php -S localhost:8000
 ```
 
 Tester `index.php?page=parcelles`, `?page=irrigation`, `?page=admin`, puis les vues de tous les modules. Vérifier que les liens actifs, fichiers CSS et scripts sont chargés.
+
+### Vérification de l’accueil Stitch
+
+Le serveur PHP peut être lancé à la racine de cette copie. L’accueil répond via `index.php` et `index.php?page=accueil`. Sous XAMPP, utiliser `http://localhost/AgriGreen_MVC/index.php` si le dossier extrait est placé directement sous `htdocs`.
+
+- **PHP CGI** — Rendu de l’accueil par défaut, par route explicite et depuis un sous-dossier. Vérification des six sections, des six cartes et des ancres. Comparaison des 14 autres routes existantes à la base PHP et vérification du statut 404 pour une route inconnue.
+- **Ressources** — Les 25 références HTML vers les ressources Stitch, les dépendances CSS et les trois images du carrousel se résolvent dans la copie. Les 25 fichiers visuels, CSS et SVG livrés correspondent aux fichiers de l’archive approuvée.
+- **JavaScript** — Vérifications automatisées des gestionnaires pour le menu mobile, le carrousel, la recherche d’annonces, les filtres, le retour en haut et la réduction des animations.
+- **Espaces de gestion** — Les 17 routes enregistrées rendent leur vue PHP. Les liens vers les deux tableaux de bord et les six modules agricoles, les trois outils d’administration et les ressources locales ont été contrôlés. Les 57 fichiers PHP ont passé la vérification de syntaxe.
+- **À vérifier** — Rendu visuel et interactions dans un navigateur sur mobile et ordinateur. Les contrôles CGI et JavaScript ont été exécutés séparément.
 
 ## Points d'attention
 
