@@ -4,11 +4,15 @@ declare(strict_types=1);
 function database(): PDO
 {
     static $db;
+    if ($db instanceof PDO) { return $db; }
     $dsn = getenv('AGRIGREEN_DSN');
     if (!$dsn) {
-        throw new RuntimeException('Connexion à la base non configurée.');
+        $localFile = dirname(__DIR__, 2) . '/.agrigreen-local/validation.sqlite';
+        if (!is_file($localFile)) {
+            throw new RuntimeException('Connexion à la base non configurée.');
+        }
+        $dsn = 'sqlite:' . $localFile;
     }
-    if ($db instanceof PDO) { return $db; }
     $db = new PDO($dsn, getenv('AGRIGREEN_DB_USER') ?: '', getenv('AGRIGREEN_DB_PASSWORD') ?: '', [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
