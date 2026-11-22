@@ -20,8 +20,7 @@ final class ParcelleModel
         $this->db->beginTransaction();
         try {
             // Serialise writes for the same farm, including changes to its cultures.
-            $sqlite = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
-            $this->query($sqlite ? 'UPDATE users SET id = id WHERE id = ?' : 'SELECT id FROM users WHERE id = ? FOR UPDATE', [$owner]);
+            $this->query('SELECT id FROM users WHERE id = ? FOR UPDATE', [$owner]);
             $parcels = array_column($this->list('parcelles', $owner, false), null, 'id');
             $active = array_column($this->list($table, $owner, false), null, 'id');
             $archived = array_column($this->list($table, $owner, true), null, 'id');

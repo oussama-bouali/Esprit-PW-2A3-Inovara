@@ -4,6 +4,20 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 try {
+    $install = ($argv[1] ?? '') === 'install';
+    $defaultDatabase = !getenv('AGRIGREEN_DSN') || str_starts_with(getenv('AGRIGREEN_DSN'), 'sqlite:');
+    if ($install && $defaultDatabase) {
+        try {
+            $db = database();
+        } catch (PDOException $error) {
+            if ((int) ($error->errorInfo[1] ?? 0) !== 1049) {
+                throw $error;
+            }
+            Database::connect('mysql:host=127.0.0.1;port=3306;charset=utf8mb4')->exec(
+                'CREATE DATABASE IF NOT EXISTS agrigreen CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+            );
+        }
+    }
     $db = database();
     if (($argv[1] ?? '') === 'admin') {
         if (!isset($argv[2])) {
@@ -17,11 +31,15 @@ try {
         }
         echo "Rôle administrateur activé. Reconnectez-vous.\n";
     } elseif (($argv[1] ?? '') === 'install') {
-        $files = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' ? ['local-sqlite.sql'] : ['users.sql', 'module-a.sql'];
-        foreach ($files as $file) {
+        foreach (['users.sql', 'module-a.sql'] as $file) {
             $db->exec(file_get_contents(dirname(__DIR__) . '/docs/' . $file));
         }
-        $db->query('SELECT id, name, email, password_hash, role, session_version FROM users LIMIT 0');
+        $db->query('SELECT id, username, email, password, role, session_version FROM users LIMIT 0');
+        $source = dirname(__DIR__, 2) . '/.agrigreen-local/validation.sqlite';
+        if ($defaultDatabase && is_file($source)) {
+            require_once __DIR__ . '/import-legacy.php';
+            importLegacy($db, $source);
+        }
         echo "Base AgriGreen prête.\n";
     } else {
         throw new RuntimeException('Utilisez install ou admin.');

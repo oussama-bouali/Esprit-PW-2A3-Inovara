@@ -1,29 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function database(): PDO
-{
-    static $db;
-    if ($db instanceof PDO) { return $db; }
-    $dsn = getenv('AGRIGREEN_DSN');
-    if (!$dsn) {
-        $localFile = dirname(__DIR__, 2) . '/.agrigreen-local/validation.sqlite';
-        if (!is_file($localFile)) {
-            throw new RuntimeException('Connexion à la base non configurée.');
-        }
-        $dsn = 'sqlite:' . $localFile;
-    }
-    $db = new PDO($dsn, getenv('AGRIGREEN_DB_USER') ?: '', getenv('AGRIGREEN_DB_PASSWORD') ?: '', [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
-    if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
-        $db->exec('PRAGMA foreign_keys = ON');
-        $db->exec('PRAGMA busy_timeout = 5000');
-    }
-    return $db;
-}
+require_once dirname(__DIR__) . '/config/database.php';
 
 function beginSession(): void
 {
@@ -31,7 +9,7 @@ function beginSession(): void
     ini_set('session.use_only_cookies', '1');
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax',
         'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'path' => '/']);
-    session_name('agrigreen_session');
+    session_name('agrigreen_mysql_session');
     session_start();
     if (isset($_SESSION['last_seen']) && time() - $_SESSION['last_seen'] >= 1800) {
         clearIdentity();

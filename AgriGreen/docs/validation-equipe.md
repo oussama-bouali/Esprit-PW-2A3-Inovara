@@ -25,10 +25,10 @@ Chaque membre crée sa branche depuis le dernier `main`, réalise ses propres ch
 
 ## Rejouer les vérifications
 
-Depuis le dossier `AgriGreen`, avec Python 3 et PHP CGI doté de PDO SQLite, exécute :
+Depuis le dossier `AgriGreen`, avec Python 3 et PHP CGI doté de PDO MySQL et XAMPP MySQL démarré, exécute :
 
 ```cmd
-python tests\validation.py D:\xammp\php\php-cgi.exe
+Demarrer-AgriGreen.cmd test
 ```
 
-Le test utilise une base éphémère, des sessions séparées et le véritable point d’entrée `index.php`. Le navigateur reste nécessaire pour valider le rendu et le parcours sur la machine de présentation. Ajoutez la date, le SHA de `git rev-parse --short HEAD`, les résultats et les liens vers les PR sur le tableau.
+Le test utilise une base MySQL de test éphémère, des sessions séparées et le véritable point d’entrée `index.php`. Le navigateur reste nécessaire pour valider le rendu et le parcours sur la machine de présentation. Ajoutez la date, le SHA de `git rev-parse --short HEAD`, les résultats et les liens vers les PR sur le tableau.

@@ -7,26 +7,26 @@ final class UserController
 
     public function byEmail(string $email): ?array
     {
-        $query = $this->db->prepare('SELECT * FROM users WHERE email = ?');
+        $query = $this->db->prepare('SELECT id, username AS name, email, password AS password_hash, role, session_version FROM users WHERE email = ?');
         $query->execute([$email]);
         return $query->fetch() ?: null;
     }
 
     public function byId(int $id): ?array
     {
-        $query = $this->db->prepare('SELECT id, name, email, role, session_version FROM users WHERE id = ?');
+        $query = $this->db->prepare('SELECT id, username AS name, email, role, session_version FROM users WHERE id = ?');
         $query->execute([$id]);
         return $query->fetch() ?: null;
     }
 
     public function all(): array
     {
-        return $this->db->query('SELECT id, name, email, role FROM users ORDER BY name, id')->fetchAll();
+        return $this->db->query('SELECT id, username AS name, email, role FROM users ORDER BY name, id')->fetchAll();
     }
 
     public function create(UserModel $user): void
     {
-        $query = $this->db->prepare('INSERT INTO users (name, email, role, password_hash) VALUES (?, ?, ?, ?)');
+        $query = $this->db->prepare('INSERT INTO users (username, email, role, password) VALUES (?, ?, ?, ?)');
         $query->execute([$user->name, $user->email, $user->role, password_hash($user->password, PASSWORD_DEFAULT)]);
     }
 
@@ -35,11 +35,7 @@ final class UserController
     {
         $this->db->beginTransaction();
         try {
-            $sqlite = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
-            if ($sqlite) {
-                $this->db->prepare('UPDATE users SET id = id WHERE id = ?')->execute([$actor]);
-            }
-            $query = $this->db->prepare('SELECT id, role, session_version FROM users WHERE id IN (?, ?) ORDER BY id' . ($sqlite ? '' : ' FOR UPDATE'));
+            $query = $this->db->prepare('SELECT id, role, session_version FROM users WHERE id IN (?, ?) ORDER BY id FOR UPDATE');
             $query->execute([$actor, $target]);
             $accounts = array_column($query->fetchAll(), null, 'id');
             if (($accounts[$actor]['role'] ?? '') !== 'admin' || (int) $accounts[$actor]['session_version'] !== $version) {
@@ -57,10 +53,10 @@ final class UserController
                 if ($action === 'delete') {
                     $this->db->prepare('DELETE FROM users WHERE id = ?')->execute([$target]);
                 } else {
-                    $sql = 'UPDATE users SET name = ?, email = ?, role = ?, session_version = session_version + 1';
+                    $sql = 'UPDATE users SET username = ?, email = ?, role = ?, session_version = session_version + 1';
                     $params = [$user->name, $user->email, $user->role];
                     if ($user->password !== '') {
-                        $sql .= ', password_hash = ?';
+                        $sql .= ', password = ?';
                         $params[] = password_hash($user->password, PASSWORD_DEFAULT);
                     }
                     $params[] = $target;

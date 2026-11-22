@@ -5,6 +5,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import uuid
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -31,7 +33,7 @@ class Browser:
         actual = int(match[1]) if match else 200
         assert actual == status, (page, actual, status, body[:350], result.stderr)
         assert not result.stderr, result.stderr
-        cookie = re.search(r"^Set-Cookie: (agrigreen_session=[^;\n]+)", head, re.M)
+        cookie = re.search(r"^Set-Cookie: (agrigreen_mysql_session=[^;\n]+)", head, re.M)
         if cookie:
             self.cookie = cookie[1]
         return body, head
@@ -48,8 +50,22 @@ def credentials(name):
     return dict(name=name, email=name + "@example.test", password="Oliviers23")
 
 
-with tempfile.TemporaryDirectory(dir=ROOT.parent) as temp:
-    ENV = dict(os.environ, AGRIGREEN_DSN="sqlite:" + str(Path(temp) / "validation.sqlite"))
+@contextmanager
+def test_database():
+    name = "agrigreen_test_" + uuid.uuid4().hex
+    server = os.environ.get("AGRIGREEN_TEST_SERVER", "mysql:host=127.0.0.1;port=3306;charset=utf8mb4")
+    env = dict(os.environ, AGRIGREEN_DSN=server + ";dbname=" + name)
+    def ddl(operation):
+        script = 'require "config/database.php"; Database::connect($argv[1])->exec($argv[2]);'
+        subprocess.run([PHP, "-r", script, server, operation + " DATABASE " + name], env=env, cwd=ROOT, check=True)
+    ddl("CREATE")
+    try:
+        yield env
+    finally:
+        ddl("DROP")
+
+
+with tempfile.TemporaryDirectory(dir=ROOT.parent) as temp, test_database() as ENV:
     def setup(*args):
         subprocess.run([PHP, ROOT / "tools/setup.php", *args], env=ENV, check=True, capture_output=True)
 
@@ -102,12 +118,15 @@ with tempfile.TemporaryDirectory(dir=ROOT.parent) as temp:
     assert "alice@example.test" in admin.request(users)[0]
     admin.post(users, status=409, action="delete", id="1")
     admin.post(users, status=422, action="delete", id="3")
-    admin.post(users, action="create", role="agriculteur", **credentials("temporaire"))
+    admin.post(users, action="create", role="user", **credentials("temporaire"))
     admin.post(users, action="update", id="2", role="admin", **dict(credentials("bobby"), password=""))
     bob.request("parcelles", status=303)
     bob.post("connexion", **credentials("bobby"))
     bob.request(users)
-    admin.post(users, action="delete", id="4")
+    page, _ = admin.request(users)
+    card = next(section for section in page.split("<article") if "temporaire@example.test" in section)
+    target = re.search(r'name="id" value="(\d+)"', card)[1]
+    admin.post(users, action="delete", id=target)
     assert "temporaire@example.test" not in admin.request(users)[0]
     module(alice, "cultures", action="archive", id="1")
     module(alice, "archives", action="delete", type="cultures", id="1")

@@ -34,11 +34,11 @@ $form = static function (array $row = []) use ($page, $error): void {
 <?php endif; ?>
 <div class="form-grid">
 <?php if (!$login): ?><label class="form-control">Identifiant (lettres, chiffres, tiret ou tiret bas)<input name="name" minlength="3" maxlength="50" pattern="[a-zA-Z0-9_\-]{3,50}" required value="<?= e($row['name'] ?? '') ?>"></label><?php endif; ?>
-<label class="form-control">Adresse e-mail<input type="email" autocomplete="username" name="email" required maxlength="254" value="<?= e($row['email'] ?? '') ?>"></label>
+<label class="form-control">Adresse e-mail<input type="email" autocomplete="username" name="email" required maxlength="150" value="<?= e($row['email'] ?? '') ?>"></label>
 <label class="form-control"><?= $edit ? 'Nouveau mot de passe (facultatif)' : 'Mot de passe' ?>
 <input type="password" name="password" autocomplete="<?= $login ? 'current-password' : 'new-password' ?>" <?= $login ? '' : 'minlength="8"' ?> <?= $edit ? '' : 'required' ?>></label>
 <?php if ($management): ?><label class="form-control">Rôle<select name="role" required>
-<option value="agriculteur">Agriculteur</option><option value="admin" <?= ($row['role'] ?? '') === 'admin' ? 'selected' : '' ?>>Administrateur</option>
+<option value="user">Agriculteur</option><option value="admin" <?= ($row['role'] ?? '') === 'admin' ? 'selected' : '' ?>>Administrateur</option>
 </select></label><?php endif; ?></div>
 <button class="primary-btn"><?= $login ? 'Se connecter' : ($edit ? 'Enregistrer' : 'Créer le compte') ?></button>
 </form>

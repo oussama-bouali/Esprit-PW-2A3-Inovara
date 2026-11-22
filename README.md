@@ -5,24 +5,15 @@ AgriGreen est un projet d’agriculture durable en Tunisie réalisé en PHP MVC.
 ## Ouvrir sur Windows
 
 1. Clonez le dépôt avec un compte GitHub autorisé et ouvrez le dossier `AgriGreen` du clone. Pendant la revue, sélectionnez la branche `feature/module-a-parcelles-cultures`. Après la fusion de la PR, utilisez `main`.
-2. Double-cliquez sur **Demarrer-AgriGreen.cmd**. Il faut PHP 8.1 ou supérieur avec PDO SQLite. Le lanceur cherche XAMPP puis PHP dans le PATH. Il crée la base locale au premier lancement et conserve les données lors des lancements suivants.
-3. Gardez la fenêtre ouverte. Dans votre navigateur, ouvrez **http://127.0.0.1:8012/**, cliquez sur **S’inscrire**, puis connectez-vous.
-4. Pour préparer un premier administrateur, inscrivez un deuxième compte. Ouvrez CMD dans le dossier `AgriGreen` et exécutez `Demarrer-AgriGreen.cmd admin`. Entrez l’e-mail de ce deuxième compte, puis reconnectez-le. Les créations, modifications de rôles et suppressions suivantes se font depuis **Utilisateurs**.
-5. Pour arrêter le serveur, appuyez sur **Ctrl+C** dans la fenêtre du lanceur. Les données SQLite sont dans `.agrigreen-local/validation.sqlite` à la racine du clone. Git ignore ce dossier.
+2. Dans XAMPP, démarrez **Apache** et **MySQL**. Ouvrez **http://localhost/phpmyadmin/**. Sur cette machine, le service MySQL de XAMPP utilise MariaDB sur le port 3306.
+3. Double-cliquez sur **Demarrer-AgriGreen.cmd** (PHP 8.1+ avec PDO MySQL). Le lanceur crée la base locale `agrigreen` et les tables du projet. L’ancien fichier local, s’il existe, est importé une seule fois dans les tables vides, avec ses identifiants et mots de passe hachés. Cette importation initiale nécessite aussi PDO SQLite.
+4. Gardez la fenêtre ouverte et accédez à **http://127.0.0.1:8012/**. Dans phpMyAdmin, choisissez **agrigreen**, puis **users**, **parcelles** ou **cultures** et cliquez sur **Parcourir**. Actualisez après une opération sur le site.
+5. Pour promouvoir un compte déjà inscrit, ouvrez CMD dans le dossier AgriGreen et lancez `Demarrer-AgriGreen.cmd admin`. Pour arrêter le site, utilisez Ctrl+C dans la fenêtre du serveur.
 
-## Installer avec MySQL ou MariaDB
+## Configuration MySQL
 
-Créez une base UTF-8 dédiée (par exemple `agrigreen`) et un compte SQL ayant les permissions de création de tables et d’écriture sur cette base. Avec PHP 8.1+ et PDO MySQL, ouvrez **CMD** dans le dossier `AgriGreen`. Remplacez le nom de compte et le mot de passe par les valeurs de votre machine. Voici le chemin PHP de la machine de développement.
-
-```cmd
-set "AGRIGREEN_DSN=mysql:host=127.0.0.1;port=3306;dbname=agrigreen;charset=utf8mb4"
-set "AGRIGREEN_DB_USER=agrigreen"
-set "AGRIGREEN_DB_PASSWORD=votre_mot_de_passe_local"
-D:\xammp\php\php.exe tools\setup.php install
-D:\xammp\php\php.exe -S 127.0.0.1:8012 router.php
-```
-
-L’installation crée les tables `users`, `parcelles` et `cultures`. Les scripts SQL se trouvent dans `AgriGreen/docs`. Pour accorder le rôle administrateur, exécutez `php tools/setup.php admin` avec le même PHP et les mêmes variables de connexion. Utilisez une base neuve pour la validation si votre ancien prototype emploie un autre schéma.
+La configuration PDO centralisée se trouve dans `AgriGreen/config/database.php`. Les valeurs par défaut correspondent à XAMPP local (127.0.0.1, port 3306, base agrigreen, utilisateur root). Pour une autre installation, créez la base dans phpMyAdmin et définissez `AGRIGREEN_DSN`, `AGRIGREEN_DB_USER` et `AGRIGREEN_DB_PASSWORD` dans le terminal qui lance le site. Exemple de DSN : `mysql:host=127.0.0.1;port=3306;dbname=agrigreen;charset=utf8mb4`. Le mode configuré installe le schéma dans la base choisie, sans import automatique de données locales.
+Pour une installation manuelle avec phpMyAdmin, sélectionnez la base puis importez `AgriGreen/docs/users.sql` et ensuite `AgriGreen/docs/module-a.sql`. Les rôles SQL `user` et `admin` correspondent à Agriculteur et Administrateur. Le champ `password` contient une empreinte. La colonne supplémentaire `session_version` permet de révoquer les sessions.
 
 ## Parcours et architecture
 

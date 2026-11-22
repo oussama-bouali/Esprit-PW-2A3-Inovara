@@ -14,17 +14,17 @@ final class AccountController extends BaseController
         $name = trim($this->field('name'));
         $email = strtolower(trim($this->field('email')));
         $password = $this->field('password');
-        $role = $admin ? $this->field('role') : 'agriculteur';
+        $role = $admin ? $this->field('role') : 'user';
         if (!preg_match('/\A[a-zA-Z0-9_-]{3,50}\z/', $name)) {
             throw new DomainException('Choisissez un identifiant de 3 à 50 caractères (lettres, chiffres, tiret ou tiret bas).');
         }
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
             throw new DomainException('Saisissez une adresse e-mail valide.');
         }
         if (($creating || $password !== '') && (!preg_match('/\A.{8,}\z/us', $password) || strlen($password) > 72)) {
             throw new DomainException('Utilisez au moins 8 caractères et au maximum 72 octets pour le mot de passe.');
         }
-        if (!in_array($role, ['agriculteur', 'admin'], true)) {
+        if (!in_array($role, ['user', 'admin'], true)) {
             throw new DomainException('Choisissez un rôle proposé.');
         }
         return new UserModel($name, $email, $role, $password);
