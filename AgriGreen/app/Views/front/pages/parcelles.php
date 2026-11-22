@@ -19,6 +19,7 @@
         <option value="">Tous les statuts</option>
         <option>En production</option>
         <option>En préparation</option>
+        <option>En jachère</option>
       </select>
       <a class="primary-btn" href="<?=route('ajouter-parcelle')?>">＋ Ajouter une parcelle</a>
     </div>
@@ -62,7 +63,7 @@
           <td>
             <div class="actions">
               <button class="outline-btn" data-demo>Détails</button>
-              <a class="ghost-btn" href="<?=route('ajouter-parcelle')?>">Modifier</a>
+              <button type="button" class="ghost-btn" data-demo>Modifier</button>
               <button class="danger-btn" data-demo>Archiver</button>
               <button class="danger-btn" data-delete="<?=e($p['nom'])?>">Supprimer</button>
             </div>
