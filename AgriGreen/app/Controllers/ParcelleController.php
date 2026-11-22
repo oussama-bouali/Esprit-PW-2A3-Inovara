@@ -6,46 +6,9 @@ class ParcelleController extends BaseController
 {
     public function render(string $zone, string $file, string $title, string $page): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-        $owner = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $context = ['page' => $page, 'title' => $title, 'data' => [], 'error' => '', 'form' => []];
         $file = 'module-a';
-        $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-        $validMethod = in_array($method, ['GET', 'POST'], true);
-        if (!$validMethod) {
-            header('Allow: GET, POST');
-            http_response_code(405);
-            $context['blocked'] = 'Méthode indisponible.';
-        } elseif (!$owner) {
-            http_response_code(401);
-            $context['blocked'] = 'Connectez-vous avec un compte agriculteur pour ouvrir cet espace.';
-        } else {
-            try {
-                $dsn = getenv('AGRIGREEN_DSN');
-                if (!$dsn) {
-                    throw new RuntimeException('Configuration manquante.');
-                }
-                $db = new PDO($dsn, getenv('AGRIGREEN_DB_USER') ?: '', getenv('AGRIGREEN_DB_PASSWORD') ?: '', [
-                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                    PDO::ATTR_EMULATE_PREPARES => false,
-                ]);
-                $account = $db->prepare('SELECT role FROM users WHERE id = ?');
-                $account->execute([$owner]);
-                if (!in_array($account->fetchColumn(), ['user', 'agriculteur'], true)) {
-                    http_response_code(403);
-                    $context['blocked'] = 'Cet espace est réservé aux agriculteurs.';
-                } else {
-                    $this->module($context, new ParcelleModel($db), $owner, $method);
-                }
-            } catch (RuntimeException $error) {
-                error_log('AgriGreen: échec du chargement du module A (' . get_class($error) . ').');
-                http_response_code(503);
-                $context['blocked'] = 'Le module est indisponible. Vérifiez la configuration MySQL et les migrations.';
-            }
-        }
+        $this->module($context, new ParcelleModel(database()), (int) $_SESSION['user_id'], $_SERVER['REQUEST_METHOD']);
         require __DIR__ . '/../Views/front/layout.php';
     }
 

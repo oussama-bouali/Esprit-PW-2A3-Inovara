@@ -1,9 +1,16 @@
-/* AgriGreen Stitch premium enhancements. Public prototype only — no authentication backend. */
+/* AgriGreen Stitch premium enhancements. Public homepage. */
 (() => {
  'use strict';
  const $ = (sel, root=document) => root.querySelector(sel);
  const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ $$('[data-reset-search]').forEach(button => button.addEventListener('click', () => {
+   const kind = button.dataset.resetSearch;
+   for (const [attribute, event] of [['search', 'input'], ['category', 'change']]) {
+     const field = $(`[data-${attribute}="${kind}"]`);
+     if (field) { field.value = ''; field.dispatchEvent(new Event(event)); }
+   }
+ }));
  const overlay = $('#overlay');
  const overlayBody = $('#modal');
  const menu = $('#menu');
@@ -45,21 +52,16 @@
  $$('a', menu).forEach(link => link.addEventListener('click', closeMenu));
  $('#toggle')?.addEventListener('click',()=>{menu.hidden=!menu.hidden;$('#toggle').setAttribute('aria-expanded',String(!menu.hidden))});
 
- function authPanel(mode){
-   const login=mode==='connexion';
-   openPanel(`<div class="flex items-center gap-3 mb-4"><img src="${photoRoot}Emblème circulaire éco-agricole tunisien.png" alt="Emblème officiel" class="w-10 h-10 object-contain drop-shadow-sm"/><div class="flex flex-col"><span class="font-headline-md text-[20px] text-primary font-bold leading-none">AgriGreen</span><span class="font-label-sm text-[10px] text-tertiary tracking-widest uppercase font-semibold">Agriculture durable en Tunisie</span></div></div><span class="overlay-eyebrow">AgriGreen • Espace agriculteur</span><h2 id="overlay-title">${login?'Se connecter':'Créer votre compte agriculteur'}</h2><p>Cette interface est une démonstration visuelle. L’authentification sera disponible lorsque la gestion des comptes sera activée.</p><form class="demo-form" id="authform">${login?'':'<label>Nom complet<input name="name" type="text" autocomplete="name" required placeholder="Votre nom"></label>'}<label>Adresse e-mail<input name="email" type="email" autocomplete="email" required placeholder="nom@exemple.tn"></label><label>Mot de passe<input name="password" type="password" ${login?'autocomplete="current-password"':'autocomplete="new-password"'} minlength="6" required placeholder="••••••••"></label><button type="submit">${login?'Continuer':'Créer mon compte'}</button></form><div class="overlay-actions"><button class="overlay-secondary" type="button" data-switch-auth="${login?'inscription':'connexion'}">${login?'Créer un compte':'J’ai déjà un compte'}</button></div>`);
-   $('#authform').addEventListener('submit',e=>{e.preventDefault();showToast('Formulaire de démonstration : aucune donnée transmise.');closePanel()});
-   $('[data-switch-auth]',overlay).addEventListener('click',e=>authPanel(e.currentTarget.dataset.switchAuth));
+ function authPanel(mode) {
+   window.location.assign('index.php?page=' + encodeURIComponent(mode));
  }
  document.addEventListener('click',e=>{
-  const a=e.target.closest('a[href="#connexion"],a[href="#inscription"]');
-  if(a){e.preventDefault();authPanel(a.getAttribute('href').slice(1))}
   const info=e.target.closest('a[data-info]');
   if(info){e.preventDefault();openPanel(`<span class="overlay-eyebrow">Informations</span><h2 id="overlay-title">AgriGreen</h2><p>${escapeHtml(info.dataset.info)}</p><div class="overlay-actions"><button class="overlay-secondary" data-close-overlay>Fermer</button></div>`);$('[data-close-overlay]',overlayBody)?.addEventListener('click',closePanel)}
  });
  // Module cards advertise the private workspace rather than pretending to have functional management screens.
  $$('.modcard').forEach(card=>{
-   const trigger=()=>openPanel(`<span class="overlay-eyebrow">Module privé • Accès agriculteur</span><h2 id="overlay-title">${escapeHtml(card.dataset.module)}</h2><p>Ce module fait partie de l’espace personnel des agriculteurs. Connectez-vous pour y accéder lorsque l’authentification sera intégrée.</p><div class="overlay-actions"><button class="overlay-primary" type="button" id="from-module-login">Se connecter</button><button class="overlay-secondary" type="button" id="from-module-signup">S'inscrire</button></div>`);
+   const trigger=()=>openPanel(`<span class="overlay-eyebrow">Module privé • Accès agriculteur</span><h2 id="overlay-title">${escapeHtml(card.dataset.module)}</h2><p>Ce module fait partie de l’espace personnel des agriculteurs. Connectez-vous pour y accéder.</p><div class="overlay-actions"><button class="overlay-primary" type="button" id="from-module-login">Se connecter</button><button class="overlay-secondary" type="button" id="from-module-signup">S'inscrire</button></div>`);
    card.addEventListener('click',trigger);
    card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trigger()}});
  });

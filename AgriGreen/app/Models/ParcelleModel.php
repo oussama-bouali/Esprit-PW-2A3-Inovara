@@ -20,7 +20,8 @@ final class ParcelleModel
         $this->db->beginTransaction();
         try {
             // Serialise writes for the same farm, including changes to its cultures.
-            $this->query('SELECT id FROM users WHERE id = ? FOR UPDATE', [$owner]);
+            $sqlite = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
+            $this->query($sqlite ? 'UPDATE users SET id = id WHERE id = ?' : 'SELECT id FROM users WHERE id = ? FOR UPDATE', [$owner]);
             $parcels = array_column($this->list('parcelles', $owner, false), null, 'id');
             $active = array_column($this->list($table, $owner, false), null, 'id');
             $archived = array_column($this->list($table, $owner, true), null, 'id');
@@ -63,17 +64,18 @@ final class ParcelleModel
     private function write(string $table, string $action, int $id, int $owner, array $data): void
     {
         if ($action === 'create' || $action === 'update') {
-            $assignments = $table === 'parcelles'
-                ? 'nom = ?, superficie = ?, localisation = ?'
-                : 'nom = ?, superficie = ?, parcelle_id = ?, plantation = ?';
-            $values = array_values($data);
+            $columns = $table === 'parcelles' ? ['nom', 'superficie', 'localisation'] : ['nom', 'superficie', 'parcelle_id', 'plantation'];
+            if ($action === 'create' && $table === 'parcelles') {
+                $columns[] = 'proprietaire_id';
+                $data['proprietaire_id'] = $owner;
+            }
+            $values = array_map(static fn(string $column) => $data[$column], $columns);
             if ($action === 'create') {
-                if ($table === 'parcelles') {
-                    $assignments .= ', proprietaire_id = ?';
-                    $values[] = $owner;
-                }
-                $this->query("INSERT INTO $table SET $assignments", $values);
+                $names = implode(', ', $columns);
+                $params = implode(', ', array_fill(0, count($columns), '?'));
+                $this->query("INSERT INTO $table ($names) VALUES ($params)", $values);
             } else {
+                $assignments = implode(' = ?, ', $columns) . ' = ?';
                 $this->query("UPDATE $table SET $assignments WHERE id = ?", [...$values, $id]);
             }
             return;

@@ -1,5 +1,9 @@
 <?php
 $routes = [
+ 'connexion'=>['front','account','Connexion','AccountController'],
+ 'inscription'=>['front','account','Créer un compte agriculteur','AccountController'],
+ 'deconnexion'=>['front','account','Déconnexion','AccountController'],
+ 'admin-utilisateurs'=>['back','account','Gestion des utilisateurs','AccountController'],
  'accueil'=>['front','accueil','AgriGreen • Agriculture durable en Tunisie','HomeController'],
  'agriculteur'=>['front','agriculteur','Tableau de bord agriculteur','HomeController'],
  'parcelles'=>['front','parcelles','Mes parcelles','ParcelleController'],
