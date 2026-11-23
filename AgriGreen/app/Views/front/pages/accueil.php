@@ -26,7 +26,7 @@
           <!-- CTA Action Group -->
           <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full max-w-md mb-10">
             <a class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-[0_8px_20px_rgba(19,51,32,0.16)] hover:bg-primary transition-all group font-semibold"
-              data-path="inscription" href="#inscription">
+              data-path="inscription" href="<?= route('inscription') ?>">
               <span>Commencer gratuitement</span>
               <span
                 class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
@@ -567,7 +567,7 @@
               ou réinitialisez le filtre.
             </p>
             <button type="button" class="resetbtn"
-              onclick="const s=document.querySelector('[data-search=\'annonces\']'), c=document.querySelector('[data-category=\'annonces\']'); if(s)s.value=''; if(c)c.value=''; s?.dispatchEvent(new Event('input')); c?.dispatchEvent(new Event('change'));">
+              data-reset-search="annonces">
               <span class="material-symbols-outlined text-[16px]">restart_alt</span>
               <span>Réinitialiser les filtres</span>
             </button>
@@ -779,7 +779,7 @@
               réinitialiser.
             </p>
             <button type="button" class="resetbtn"
-              onclick="const s=document.querySelector('[data-search=\'conseils\']'), c=document.querySelector('[data-category=\'conseils\']'); if(s)s.value=''; if(c)c.value=''; s?.dispatchEvent(new Event('input')); c?.dispatchEvent(new Event('change'));">
+              data-reset-search="conseils">
               <span class="material-symbols-outlined text-[16px]">restart_alt</span>
               <span>Réinitialiser les filtres</span>
             </button>
@@ -941,13 +941,13 @@
               </p>
               <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-lg">
                 <a class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-2.5 rounded-lg bg-secondary hover:bg-primary-container text-on-primary font-label-md text-label-md shadow-[0_3px_10px_rgba(0,108,73,0.18)] hover:shadow-[0_5px_16px_rgba(0,108,73,0.25)] transition-all font-semibold"
-                  data-path="inscription" href="#inscription">
+                  data-path="inscription" href="<?= route('inscription') ?>">
                   <span class="material-symbols-outlined text-[20px]">person_add</span>
                   <span>Créer un compte exploitant</span>
                   <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                 </a>
                 <a class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-3.5 py-2 rounded-lg text-on-primary hover:text-secondary-fixed hover:bg-surface/10 font-label-md text-label-md transition-colors"
-                  data-path="connexion" href="#connexion">
+                  data-path="connexion" href="<?= route('connexion') ?>">
                   <span class="material-symbols-outlined text-[20px]">login</span>
                   <span>Accéder à l’espace membre</span>
                 </a>

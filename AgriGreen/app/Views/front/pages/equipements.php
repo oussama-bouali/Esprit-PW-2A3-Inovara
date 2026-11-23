@@ -85,7 +85,7 @@
         </div>
         <div class="form-control">
           <label>Description des travaux</label>
-          <input required placeholder="Vidange, changement filtres...">
+          <input required maxlength="250" pattern=".*\S.*" placeholder="Vidange, changement filtres...">
         </div>
       </div>
       <div class="form-foot">

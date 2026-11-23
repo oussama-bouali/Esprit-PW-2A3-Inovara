@@ -10,7 +10,7 @@ $photoAlt = 'Vallée tunisienne bordée d’oliviers au soleil';
 $metrics = [
     'Parcelles enregistrées' => count($data['parcelles']),
     'Cultures suivies' => count($data['cultures']),
-    'Plans d’irrigation actifs' => count(array_keys(array_column($data['plans'], 'statut'), 'Actif')),
+    'Plans d’irrigation actifs (démo)' => count(array_keys(array_column($data['plans'], 'statut'), 'Actif')),
 ];
 $toolsTitle = 'Mes modules agricoles';
 $cards = [

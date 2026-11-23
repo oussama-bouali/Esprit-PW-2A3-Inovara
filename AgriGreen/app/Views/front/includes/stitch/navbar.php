@@ -33,11 +33,11 @@
       <!-- Navigation Actions (NO human/person icon) -->
       <div class="flex items-center gap-3">
         <a class="text-primary hover:text-secondary px-3.5 py-2 rounded-lg font-label-md text-label-md transition-colors"
-          data-path="connexion" href="#connexion">
+          data-path="connexion" href="<?= route('connexion') ?>">
           Se connecter
         </a>
         <a class="inline-flex items-center gap-2 font-label-md text-label-md text-on-primary bg-secondary hover:bg-primary-container px-5 py-2.5 rounded-lg shadow-[0_3px_10px_rgba(0,108,73,0.18)] hover:shadow-[0_5px_16px_rgba(0,108,73,0.25)] transition-all font-semibold"
-          data-path="inscription" href="#inscription">
+          data-path="inscription" href="<?= route('inscription') ?>">
           <span>S'inscrire</span>
           <span class="material-symbols-outlined text-[17px]">eco</span>
         </a>
@@ -50,6 +50,6 @@
     <nav aria-label="Navigation mobile" class="mobilenav" hidden="" id="menu">
       <a href="#accueil">Accueil</a><a href="#bourse">Annonces agricoles</a><a href="#guides">Conseils
         écologiques</a><a href="#apropos">À propos</a>
-      <a href="#connexion">Se connecter</a><a class="mobilesignup" href="#inscription">S'inscrire</a>
+      <a href="<?= route('connexion') ?>">Se connecter</a><a class="mobilesignup" href="<?= route('inscription') ?>">S'inscrire</a>
     </nav>
   </header>
