@@ -1,0 +1,1 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Accès refusé</title></head><body style="font-family:Arial;padding:50px"><h1>403 — Accès refusé</h1><p>Votre rôle ne vous permet pas d'accéder à cette fonctionnalité.</p><a href="index.php?page=accueil">Retour à l'accueil</a></body></html>
