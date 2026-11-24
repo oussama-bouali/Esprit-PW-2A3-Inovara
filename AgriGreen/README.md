@@ -71,7 +71,7 @@ Les six membres complètent ce tableau dans le dépôt GitHub ; ne pas inventer 
 | Membre | Nom complet | Module | GitHub |
 |---|---|---|---|
 | 1 | *Ilyesse BenAmmar* | A — Parcelles et cultures | *BEN AMMAR Ilyesse* |
-| 2 | *Oussama Bouali* | B — Irrigation | *sudo0L|oussama-bouali* |
+| 2 | *Oussama Bouali* | B — Irrigation | *sudo0L**oussama-bouali* |
 | 3 | *Rayen Rjeli* | C — Résidus agricoles | *rayen-ia* |
 | 4 | *Mohanned Bouazizi* | D — Conseils écologiques | *mouhaned bouazizi* |
 | 5 | *Adam jedidi* | E — Équipements agricoles | *Adam Jedidi* |
