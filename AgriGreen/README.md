@@ -70,20 +70,20 @@ Les six membres complètent ce tableau dans le dépôt GitHub ; ne pas inventer 
 
 | Membre | Nom complet | Module | GitHub |
 |---|---|---|---|
-| 1 | *À compléter* | A — Parcelles et cultures | *À compléter* |
-| 2 | *À compléter* | B — Irrigation | *À compléter* |
-| 3 | *À compléter* | C — Résidus agricoles | *À compléter* |
-| 4 | *À compléter* | D — Conseils écologiques | *À compléter* |
-| 5 | *À compléter* | E — Équipements agricoles | *À compléter* |
-| 6 | *À compléter* | F — Dépenses agricoles | *À compléter* |
+| 1 | *Ilyesse BenAmmar* | A — Parcelles et cultures | *BEN AMMAR Ilyesse* |
+| 2 | *Oussama Bouali* | B — Irrigation | *sudo0L|oussama-bouali* |
+| 3 | *Rayen Rjeli* | C — Résidus agricoles | *rayen-ia* |
+| 4 | *Mohanned Bouazizi* | D — Conseils écologiques | *mouhaned bouazizi* |
+| 5 | *Adam jedidi* | E — Équipements agricoles | *Adam Jedidi* |
+| 6 | *Mohamed Gozlani* | F — Dépenses agricoles | *mohamedghozlani96-design* |
 
 ## Academic Context
 
 - **Établissement :** Esprit School of Engineering — Tunisia.
 - **Projet :** Technologies Web 2A / projet intégré (préciser l'intitulé exact du PI avec le tuteur).
 - **Année universitaire :** 2026–2027.
-- **Classe :** *À compléter par l'équipe*.
-- **Encadrant(s) :** *À compléter par l'équipe*.
+- **Classe :** *2A3*.
+- **Encadrant(s) :** *Sarra ABIDI*.
 
 Le nom du dépôt, la description publique et les topics doivent également suivre la directive de standardisation fournie par les enseignants. Voir [`docs/GITHUB_SETUP.md`](docs/GITHUB_SETUP.md).
 
