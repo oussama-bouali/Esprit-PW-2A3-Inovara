@@ -63,7 +63,6 @@ final class ResiduRepository
 
     public function modifier(int $actor, int $id, array $fields): bool
     {
-        // The unit stays fixed so historical request quantities keep their meaning.
         $updated = $this->query("UPDATE annonces_residus SET titre = ?, typeResidu = ?, localisation = ?, quantite = ?
                             WHERE idAnnonce = ? AND idAgriculteur = ? AND statut = 'publiee' AND masquee = 0",
                             [...$fields, $id, $actor])->rowCount() === 1;

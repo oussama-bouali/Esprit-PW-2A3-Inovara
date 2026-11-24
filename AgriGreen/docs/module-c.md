@@ -1,41 +1,41 @@
-# Module C | إدارة المخلفات الزراعية
+# Module C | Gestion des résidus agricoles
 
-يتيح FrontOffice للمزارع نشر إعلان وعرض عروض المزارعين الآخرين وتقديم الطلبات ومتابعتها. يتيح BackOffice للإدارة إخفاء إعلان منشور أو إعادته للعرض. التقنيات المستخدمة هي PHP 8.1+ وPDO وMySQL/MariaDB وHTML وCSS وJavaScript.
+Le FrontOffice permet à l’agriculteur de publier une annonce, de consulter les offres des autres agriculteurs, de soumettre des demandes et de les suivre. Le BackOffice permet à l’administration de masquer une annonce publiée ou de rétablir sa visibilité. Le module utilise PHP 8.1+, PDO, MySQL/MariaDB, HTML, CSS et JavaScript.
 
-## البنية والكيانات
+## Architecture et entités
 
-- يوجّه `app/routes.php` المسارين `index.php?page=residus` و`index.php?page=admin-annonces` مباشرة إلى `ResiduController`. يقيّد `index.php` طرق HTTP والدور وفق واجهة كل مسار.
-- يقرأ `ResiduController` الحساب والجلسة وبيانات الطلب، ويفحص CSRF والحقول، ويستدعي `ResiduRepository` ثم يجهز بيانات العرض. بعد عملية كتابة، يستخدم إعادة توجيه 303 ورسالة مؤقتة تمنع إعادة إرسال POST عند تحديث الصفحة.
-- ينفذ `ResiduRepository` استعلامات PDO المحضّرة، ويحوّل النتائج إلى `AnnonceResidu` و`DemandeResidu`. شروط الملكية والحالة جزء من عمليات الكتابة في SQL.
-- تعرض `app/Views/front/pages/residus.php` الإعلانات المتاحة وإعلاناتي والطلبات الصادرة والواردة. تعرض `app/Views/back/pages/annonces.php` جدول الإدارة وفلاتر الحالة. كلاهما يستعمل قالب مساحة العمل.
-- لكل إعلان مالك واحد من `users` عبر `idAgriculteur`. يمكن للإعلان أن يستقبل عدة طلبات. يشير كل طلب إلى إعلان واحد عبر `idAnnonce` وإلى المزارع الطالب عبر `idAgriculteur`. تمنع المفاتيح الخارجية في المخطط حذف حساب أو إعلان تشير إليه سجلات مرتبطة.
-- يحتفظ `DemandeResidu` بالدالة `getAnnonceId()` من النموذج التاريخي ويتيح `getIdAnnonce()` كاسم متوافق للصفحات المحلية القديمة.
+- `app/routes.php` dirige les routes `index.php?page=residus` et `index.php?page=admin-annonces` directement vers `ResiduController`. `index.php` restreint les méthodes HTTP et le rôle selon l’interface de chaque route.
+- `ResiduController` lit le compte, la session et les données de la requête, vérifie le jeton CSRF et les champs, appelle `ResiduRepository`, puis prépare les données de la vue. Après une écriture, il utilise une redirection 303 et un message temporaire. La redirection empêche le renvoi du POST lors du rafraîchissement de la page.
+- `ResiduRepository` exécute les requêtes PDO préparées et convertit les résultats en objets `AnnonceResidu` et `DemandeResidu`. Les conditions de propriété et d’état font partie des opérations d’écriture SQL.
+- `app/Views/front/pages/residus.php` affiche les annonces disponibles, « Mes annonces », les demandes envoyées et les demandes reçues. `app/Views/back/pages/annonces.php` affiche le tableau d’administration et les filtres d’état. Les deux vues utilisent le gabarit de l’espace de travail.
+- Chaque annonce appartient à un seul compte de `users` via `idAgriculteur`. Une annonce peut recevoir plusieurs demandes. Chaque demande référence une seule annonce via `idAnnonce` ainsi que l’agriculteur demandeur via `idAgriculteur`. Les clés étrangères du schéma empêchent la suppression d’un compte ou d’une annonce référencés par des enregistrements liés.
+- `DemandeResidu` conserve la méthode `getAnnonceId()` du modèle historique et propose `getIdAnnonce()` pour la compatibilité avec les anciennes pages locales.
 
-## التثبيت والتشغيل
+## Installation et exécution
 
-1. جهّز PHP 8.1+ مع `pdo_mysql` وخادم MySQL/MariaDB. استخدم بيانات الاتصال الموجودة لديك. يقرأ المشروع `AGRIGREEN_DSN` و`AGRIGREEN_DB_USER` و`AGRIGREEN_DB_PASSWORD`. مثال DSN دون أسرار هو `mysql:host=127.0.0.1;port=3306;dbname=agrigreen;charset=utf8mb4`.
-2. افحص المخطط بالأمر `php tests/module-c.php --schema-read-only`. في قاعدة عرض جديدة وبعد الموافقة، يطبق مسؤول القاعدة `docs/users.sql` ثم `docs/module-c.sql` على القاعدة المقصودة. اتبع مخطط الفريق لبقية الصفحات. مشغّل `Demarrer-AgriGreen.cmd` ينفذ التثبيت المشترك عند التشغيل، ويطبق `users.sql` و`module-a.sql` تلقائياً. يتطلب مخطط Module C تطبيقاً منفصلاً.
-3. من مجلد AgriGreen شغّل `php -S 127.0.0.1:8012 router.php` بعد اختيار PHP المتوافق وضبط الاتصال وقابلية كتابة مجلد الجلسات. افتح `http://127.0.0.1:8012/index.php?page=connexion`. اختر «Résidus agricoles» من مساحة المزارع أو «Modération des annonces» من الإدارة.
-4. يحتاج العرض إلى حسابي مزارع منفصلين وحساب إداري. الحساب العادي يسجل بدور `user` والمسار يقبل أيضاً الدور القديم `agriculteur`. استعمل حسابات عرض مصرحاً بها. احفظ بيانات الدخول خارج المستودع.
+1. Préparez PHP 8.1+ avec `pdo_mysql` et un serveur MySQL/MariaDB. Utilisez vos paramètres de connexion existants. Le projet lit `AGRIGREEN_DSN`, `AGRIGREEN_DB_USER` et `AGRIGREEN_DB_PASSWORD`. Exemple de DSN sans secret : `mysql:host=127.0.0.1;port=3306;dbname=agrigreen;charset=utf8mb4`.
+2. Vérifiez le schéma avec `php tests/module-c.php --schema-read-only`. Pour une nouvelle base de démonstration, après autorisation, l’administrateur de la base applique `docs/users.sql`, puis `docs/module-c.sql` à la base prévue. Suivez le schéma de l’équipe pour les autres pages. Le lanceur `Demarrer-AgriGreen.cmd` exécute l’installation commune au démarrage et applique automatiquement `users.sql` et `module-a.sql`. Le schéma du Module C s’applique séparément.
+3. Depuis le dossier AgriGreen, lancez `php -S 127.0.0.1:8012 router.php` après avoir choisi une version compatible de PHP, configuré la connexion et vérifié que le dossier des sessions est accessible en écriture. Ouvrez `http://127.0.0.1:8012/index.php?page=connexion`. Sélectionnez « Résidus agricoles » dans l’espace agriculteur ou « Modération des annonces » dans l’administration.
+4. La démonstration nécessite deux comptes d’agriculteur distincts et un compte administrateur. Un compte standard est inscrit avec le rôle `user`. La route accepte aussi l’ancien rôle `agriculteur`. Utilisez des comptes de démonstration autorisés et conservez les identifiants de connexion hors du dépôt.
 
-## قواعد النماذج
+## Règles des formulaires
 
-| الإجراء | المدخلات | الشرط الذي يطبقه الخادم |
+| Action | Données saisies | Condition appliquée par le serveur |
 |---|---|---|
-| نشر | عنوان 150، نوع 100، موقع 150، كمية موجبة ووحدة 20. جميعها مطلوبة. | الإعلان ينسب إلى المزارع المتصل. |
-| تعديل | معرّف، عنوان، نوع، موقع، كمية. تبقى الوحدة ثابتة للطلبات السابقة. | المالك فقط عندما يكون الإعلان منشوراً وظاهراً. |
-| طلب | معرّف إعلان، كمية اختيارية ورسالة اختيارية حتى 2000 حرف. | إعلان ظاهر من حساب آخر. الكمية إن وجدت لا تتجاوز المتاح. |
-| قبول | معرّف طلب. | مالك الإعلان، طلب قيد الانتظار، إعلان ظاهر ومنشور، وكمية لا تتجاوز المتاح الحالي. |
-| رفض | معرّف طلب. | مالك الإعلان وطلب قيد الانتظار. |
-| إلغاء | معرّف طلب. | مرسل الطلب عندما يكون قيد الانتظار. |
-| إغلاق | معرّف إعلان. | المالك وإعلان منشور وظاهر. |
-| إخفاء أو إعادة | معرّف إعلان. | دور `admin` وإعلان منشور في حالة الظهور المناسبة للعملية. |
+| Publier | Titre (150 caractères), type (100), localisation (150), quantité positive et unité (20). Tous les champs sont obligatoires. | L’annonce est attribuée à l’agriculteur connecté. |
+| Modifier | Identifiant, titre, type, localisation, quantité. L’unité reste fixe pour les demandes antérieures. | Seul le propriétaire peut modifier une annonce publiée et visible. |
+| Envoyer une demande | Identifiant de l’annonce, quantité facultative et message facultatif de 2 000 caractères au maximum. | L’annonce est visible et appartient à un autre compte. La quantité, si elle est renseignée, ne dépasse pas la quantité disponible. |
+| Accepter | Identifiant de la demande. | Propriétaire de l’annonce, demande en attente, annonce visible et publiée, et quantité inférieure ou égale à la quantité disponible au moment de l’acceptation. |
+| Refuser | Identifiant de la demande. | Propriétaire de l’annonce et demande en attente. |
+| Annuler | Identifiant de la demande. | Auteur de la demande, si elle est en attente. |
+| Fermer | Identifiant de l’annonce. | Propriétaire de l’annonce et annonce publiée et visible. |
+| Masquer ou rétablir | Identifiant de l’annonce. | Rôle `admin` et annonce publiée dans l’état de visibilité correspondant à l’action. |
 
-كل عملية تستخدم POST ورمز CSRF. المعرّف عدد صحيح عشري من 1 إلى 2147483647. صيغة الكمية تسمح حتى 9 أرقام قبل الفاصل و3 بعده، وتقبل النقطة أو الفاصلة. تتحقق JavaScript من الحقول وشكل المعرّف والرمز، وتعرض رسالة مبكرة للكمية التي تتجاوز المعروض. يتحقق PHP من المدخلات ويقارن رمز CSRF بالجلسة، وتنفذ شروط قاعدة البيانات الصلاحيات والتحولات. يمر النص المعروض عبر `e()`.
+Chaque opération utilise POST et un jeton CSRF. L’identifiant est un entier décimal de 1 à 2147483647. La quantité accepte jusqu’à 9 chiffres avant le séparateur et 3 après, avec un point ou une virgule. JavaScript vérifie les champs, le format de l’identifiant et le jeton, puis signale immédiatement une quantité supérieure à celle affichée. PHP valide les données saisies et compare le jeton CSRF à celui de la session. Les conditions en base de données appliquent les droits et les transitions d’état. Les textes affichés passent par `e()`.
 
-الجلسة تستخدم وضع PHP الصارم وملف تعريف ارتباط `HttpOnly` و`SameSite=Lax` و`Secure` عند HTTPS. يتجدد معرّف الجلسة عند تغيير الهوية وتنتهي بعد 30 دقيقة من الخمول. تُقرأ صلاحية الحساب من قاعدة البيانات ويراجع النظام `session_version`. تستخدم المصادقة المشتركة `password_hash(PASSWORD_DEFAULT)` و`password_verify()`.
+La session utilise le mode strict de PHP et un cookie avec les attributs `HttpOnly`, `SameSite=Lax` et `Secure` sous HTTPS. L’identifiant de session est renouvelé lors d’un changement d’identité et la session expire après 30 minutes d’inactivité. Les droits du compte sont lus en base de données et le système vérifie `session_version`. L’authentification commune utilise `password_hash(PASSWORD_DEFAULT)` et `password_verify()`.
 
-## الاختبارات
+## Tests
 
 ```powershell
 php tests/module-c.php
@@ -44,27 +44,27 @@ node --check public/js/module-c-validation.js
 node tests/module-c-validation.cjs
 ```
 
-الخيار الثاني ينفذ `SELECT ... LIMIT 0` على الجداول الثلاثة ويؤكد توفر الأعمدة. اختبارات JavaScript تشغّل الملف الفعلي بواجهة DOM مصغرة. نتائج اختبار المتصفح وMySQL الوظيفي موضحة في تقرير المهمة.
+La deuxième commande exécute `SELECT ... LIMIT 0` sur les trois tables pour vérifier la présence des colonnes. Les tests JavaScript exécutent le fichier utilisé par les vues avec un DOM minimal. Le rapport de la tâche détaille les résultats des essais dans le navigateur et des tests fonctionnels MySQL.
 
-### سيناريوهات العرض بعد الإذن باستخدام قاعدة وحسابات العرض
+### Scénarios de démonstration après autorisation d’utiliser la base et les comptes de démonstration
 
-| الحالة | الإجراء والنتيجة المتوقعة |
+| Cas | Action et résultat attendu |
 |---|---|
-| نشر وقراءة وحفظ | ينشر A إعلاناً صالحاً بكمية 15 كغ. يظهر ضمن «Mes annonces» بعد تحديث الصفحة. يراه B في القائمة العامة. |
-| تعديل | يغير A العنوان والكمية ويتحقق من ظهور القيم بعد تحديث حسابَي A وB. يحفظ A القيم نفسها مجدداً للتأكد من قبول الحفظ دون تغيير. |
-| طلب وقبول | يرسل B طلباً صالحاً ويظهر في «Demandes envoyées» وعند A في «Demandes reçues». يقبله A ويظهر التاريخ والحالة بعد التحديث. |
-| رفض وإلغاء | يرسل B طلبين مستقلين لعينات العرض، يرفض A أحدهما ويلغي B الآخر. يتأكد الحسابان من الحالتين بعد التحديث. |
-| إخفاء وإعادة | يخفي Admin إعلان العرض المنشور. يظل مرئياً لمالكه بحالة «Masquée» ويختفي من القائمة العامة لدى B. يعيده Admin ويعيد B تحميل قائمته. |
-| إغلاق | يغلق A الإعلان، ويبقى لديه بحالة «Fermée». يختفي من قائمة B وتبقى الطلبات السابقة في السجل. |
-| الحدود والصلاحيات | تحقق من الحقول الفارغة والأطوال والكمية وتجاوز المعروض. راجع الفصل بين مساري الإدارة والمزارع والملكية باستخدام حسابات العرض المعتمدة. تحقق من ظهور رسالة الخادم على نموذج غير صالح عند تعطيل JavaScript. |
-| العرض | افتح القائمتين على 1280 و390 بكسل. تحقق من الحقول والأزرار ورسائل الحالة والحالات الفارغة وتمرير جدول الإدارة أفقيّاً. |
+| Publier, consulter et enregistrer | A publie une annonce valide d’une quantité de 15 kg. Elle apparaît dans « Mes annonces » après le rafraîchissement de la page. B la voit dans la liste publique. |
+| Modifier | A change le titre et la quantité et vérifie les valeurs après rafraîchissement avec les comptes A et B. A enregistre de nouveau les mêmes valeurs pour vérifier que l’enregistrement sans modification est accepté. |
+| Envoyer et accepter une demande | B envoie une demande valide. Elle apparaît dans « Demandes envoyées » pour B et dans « Demandes reçues » pour A. A l’accepte. La date et l’état apparaissent après rafraîchissement. |
+| Refuser et annuler | B envoie deux demandes distinctes sur les données de démonstration. A refuse l’une et B annule l’autre. Les deux comptes vérifient les états après rafraîchissement. |
+| Masquer et rétablir | Admin masque une annonce de démonstration publiée. Elle reste visible pour son propriétaire avec l’état « Masquée » et disparaît de la liste publique de B. Admin la rétablit et B recharge sa liste. |
+| Fermer | A ferme l’annonce. Elle reste visible pour A avec l’état « Fermée ». Elle disparaît de la liste de B et les demandes antérieures restent dans l’historique. |
+| Limites et droits | Vérifiez les champs vides, les longueurs, la quantité et le dépassement de la quantité disponible. Vérifiez la séparation des routes d’administration et d’agriculteur ainsi que les droits liés à la propriété avec les comptes de démonstration autorisés. Vérifiez qu’un formulaire invalide déclenche un message du serveur lorsque JavaScript est désactivé. |
+| Affichage | Ouvrez les deux listes à 1 280 et 390 pixels. Vérifiez les champs, les boutons, les messages d’état, les états vides et le défilement horizontal du tableau d’administration. |
 
-### سيناريوهات CRUD المشترك بعد الإذن
+### Scénarios CRUD communs après autorisation
 
-من `?page=admin-utilisateurs` ينشئ Admin مستخدم عرض، ويتحقق من ظهوره في القائمة، ويحدّث اسمه ودوره ثم يعيد تحميل القائمة. يسجل المستخدم الدخول مجدداً للتحقق من الصلاحية الجديدة. يختبر Admin حذف الحساب المعزول الذي أُنشئ لهذا الاختبار فقط، بعد إذن صريح بالحذف. يمكن أيضاً فحص التسجيل العام والدور `user`، ورفض البريد المكرر، ومنع Admin من حذف حسابه أو سحب دوره، ومنع حذف حساب العرض المرتبط بإعلان. لم يتطلب التدقيق تعديلاً في CRUD.
+Depuis `?page=admin-utilisateurs`, Admin crée un compte de démonstration, vérifie sa présence dans la liste, met à jour son nom et son rôle, puis recharge la liste. L’utilisateur se reconnecte pour vérifier ses nouveaux droits. Après autorisation explicite de supprimer le compte, Admin teste la suppression du seul compte isolé créé pour cet essai. On peut également vérifier l’inscription publique et le rôle `user`, le rejet des adresses de courriel en double, l’impossibilité pour Admin de supprimer son propre compte ou de retirer son propre rôle et l’impossibilité de supprimer un compte de démonstration lié à une annonce. L’audit n’a nécessité aucune modification du CRUD.
 
-## الحدود
+## Limites
 
-- قبول الطلب يسجل حالته وتاريخه، وتبقى كمية الإعلان كما هي. قد تتجاوز مجموعة من الطلبات المقبولة الكمية المعروضة. حجز المخزون أو خصمه يحتاج قاعدة أعمال متفقاً عليها.
-- يمكن أن تبقى طلبات معلقة بعد الإخفاء أو الإغلاق. الرفض والإلغاء متاحان ضمن الصلاحيات، والقبول يتطلب إعلاناً منشوراً وظاهراً.
-- ترفض الواجهة كمية أكبر من الكمية المعروضة. يتحقق الخادم من القيمة الفعلية إذا تغير الإعلان منذ فتح الصفحة.
+- L’acceptation d’une demande enregistre son état et sa date. La quantité de l’annonce reste identique. Le total des demandes acceptées peut dépasser la quantité affichée. La réservation ou la déduction du stock nécessite une règle métier convenue.
+- Des demandes peuvent rester en attente après le masquage ou la fermeture d’une annonce. Le refus et l’annulation restent possibles selon les droits. L’acceptation exige une annonce publiée et visible.
+- L’interface rejette les quantités supérieures à la quantité affichée. Le serveur vérifie la quantité réelle si l’annonce a changé depuis l’ouverture de la page.

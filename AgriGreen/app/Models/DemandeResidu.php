@@ -1,17 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Entite du Module C, sans persistance ni traitement metier.
- * Association AnnonceResidu representee par annonceId.
- * Association Agriculteur representee par demandeurId.
- * UML decimal? : ?string decimale pour eviter les approximations de float.
- * UML datetime : DateTimeImmutable ; datetime? : ?DateTimeImmutable.
- * UML StatutDemande : string (PHP 8.0 sans enum native).
- * Les valeurs du statut ne sont pas definies dans le diagramme de classes fourni.
- * Operations UML prevues, non implementees :
- * envoyer(), accepter(), refuser(), annuler().
- */
 final class DemandeResidu
 {
     public function __construct(
