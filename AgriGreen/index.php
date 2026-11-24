@@ -15,6 +15,7 @@ try {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $allowed = match (true) {
         $page === 'deconnexion' => ['POST'],
+        in_array($page, ['residus', 'admin-annonces'], true) => ['GET', 'POST'],
         $controllerClass === 'AccountController' || ($controllerClass === 'ParcelleController' && $page !== 'statistiques') => ['GET', 'POST'],
         default => ['GET'],
     };
