@@ -14,9 +14,9 @@ try {
     $public = in_array($page, ['accueil', '404', 'connexion', 'inscription'], true);
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $allowed = match (true) {
-        $page === 'deconnexion' => ['POST'],
+        $page === 'deconnexion' || $page === 'depense-delete' => ['POST'],
         in_array($page, ['residus', 'admin-annonces'], true) => ['GET', 'POST'],
-        $controllerClass === 'AccountController' || ($controllerClass === 'ParcelleController' && $page !== 'statistiques') => ['GET', 'POST'],
+        $controllerClass === 'AccountController' || $controllerClass === 'DepenseController' || ($controllerClass === 'ParcelleController' && $page !== 'statistiques') => ['GET', 'POST'],
         default => ['GET'],
     };
     if (!in_array($method, $allowed, true)) {
@@ -29,7 +29,11 @@ try {
             redirectPage('connexion');
         }
         if ($page !== 'deconnexion') {
-            $roles = $zone === 'back' ? ['admin'] : ['agriculteur', 'user'];
+            $roles = match (true) {
+                $zone === 'back' => ['admin'],
+                $page === 'depenses' || str_starts_with($page, 'depense-') => ['agriculteur', 'user', 'admin'],
+                default => ['agriculteur', 'user'],
+            };
             if (!in_array($account['role'], $roles, true)) {
                 stopPage(403, 'Votre rôle ne permet pas d’ouvrir cette page.');
             }
