@@ -32,7 +32,7 @@ class DepenseController extends BaseController
             if ($method === 'POST') {
                 $this->update($id ?: 0);
             } else {
-                $this->edit($id ?: 0, $zone, 'Modifier une dépense');
+                $this->edit($id ?: 0, $zone, 'depense-form', 'Modifier une dépense');
             }
             return;
         }
@@ -101,7 +101,7 @@ class DepenseController extends BaseController
     /**
      * Affichage du formulaire de modification pré-rempli.
      */
-    public function edit(int $id, string $zone = 'front', string $title = 'Modifier une dépense'): void
+    public function edit(int $id, string $zone = 'front', string $file = 'depense-form', string $title = 'Modifier une dépense'): void
     {
         if ($id <= 0) {
             $_SESSION['depense_error'] = 'Identifiant de dépense invalide.';
@@ -307,7 +307,7 @@ class DepenseController extends BaseController
         // 2. Validation de la description
         if ($description === '') {
             $errors['description'] = 'La description est obligatoire.';
-        } elseif (mb_strlen($description) > 255) {
+        } elseif (strlen($description) > 255) {
             $errors['description'] = 'La description ne doit pas dépasser 255 caractères.';
         }
 
