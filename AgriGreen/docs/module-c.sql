@@ -1,5 +1,3 @@
--- Module C uniquement. A importer apres users.sql. Aucun effacement de donnees.
--- Une annonce publiee et non masquee est publique. Fermeture et moderation sont independantes.
 CREATE TABLE IF NOT EXISTS annonces_residus (
     idAnnonce INT AUTO_INCREMENT PRIMARY KEY,
     idAgriculteur INT NOT NULL,
@@ -16,8 +14,6 @@ CREATE TABLE IF NOT EXISTS annonces_residus (
     FOREIGN KEY (idAgriculteur) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Pas de UNIQUE sur idAnnonce : une annonce peut recevoir plusieurs demandes.
--- Aucun paiement, reservation, decrement de stock ou acceptation exclusive.
 CREATE TABLE IF NOT EXISTS demandes_residus (
     idDemande INT AUTO_INCREMENT PRIMARY KEY,
     idAnnonce INT NOT NULL,

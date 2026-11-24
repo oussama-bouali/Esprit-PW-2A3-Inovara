@@ -1,16 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Entite du Module C, sans persistance ni traitement metier.
- * Association Agriculteur representee par proprietaireId.
- * UML decimal : string decimale pour eviter les approximations de float.
- * UML datetime : DateTimeImmutable.
- * UML StatutAnnonce : string (PHP 8.0 sans enum native).
- * Les valeurs du statut ne sont pas definies dans le diagramme fourni.
- * Operations UML prevues, non implementees :
- * publier(), modifier(), fermer(), masquer(), retablir().
- */
 final class AnnonceResidu
 {
     public function __construct(

@@ -1,17 +1,17 @@
-# Module C | بطاقات GitHub Project
+# Module C | Cartes GitHub Project
 
-البطاقات جاهزة للنسخ إلى لوحة الفريق. الحالة تتعلق بالعمل المحلي المثبت. اضبط حقل `Status` وأضف رابط الدليل عند توفره. لم تتوفر جلسة GitHub تُظهر اللوحة.
+Les cartes sont prêtes à être copiées dans le tableau de l’équipe. Le statut reflète le travail vérifié localement. Renseignez le champ `Status` et ajoutez un lien vers le justificatif lorsqu’il est disponible. Aucune session GitHub donnant accès au tableau n’était disponible.
 
-| العنوان | الوصف | Status | معيار الإغلاق والدليل الحالي |
+| Titre | Description | Status | Critère de clôture et justificatif actuel |
 |---|---|---|---|
-| Module C · Analyse UML | مراجعة كيانَي الإعلان والطلب وروابط المستخدمين. | Done | توثيق علاقات 1 إلى متعدد وتطابق المفاتيح مع `module-c.sql` وكيانات commit `78759b4`. |
-| Module C · Modèles AnnonceResidu et DemandeResidu | تمثيل كيانات UML في PHP. | Done | الكيانان موجودان في `78759b4` واجتاز كلاهما فحص صياغة PHP. |
-| Module C · Controller | وصل المسارات بعمليات الوحدة وتجهيز بيانات العرض. | In Progress | تم التحقق من المسارين عبر HTTP للزائر. إغلاق البطاقة بعد التحقق بحسابات العرض. |
-| Module C · Repository PDO | تنفيذ الاستعلامات المحضرة وتحولات الحالة حسب الصلاحيات. | In Progress | نجح فحص المخطط وأربع قراءات. إغلاق البطاقة بعد التحقق من عمليات الكتابة مع حسابات العرض. |
-| Module C · FrontOffice | عرض الإعلانات وإدارتها ومتابعة الطلبات. | In Progress | الواجهة مرتبطة بالقالب. إثبات سجل الإعلان والطلبات والتحديث على سطح المكتب والهاتف. |
-| Module C · BackOffice | عرض الإعلانات وتصفيتها وإخفاؤها وإعادتها. | In Progress | مسار الإدارة والفلتر موجودان. تأكيد دورة الإخفاء والإعادة في النسخة الحالية. |
-| Module C · Validation PHP/JS | استكمال تحقق الكمية والمعرّف والنصوص ورسائل النماذج. | Done | اختبارات الحدود PHP واختبار أحداث JavaScript ناجحة محلياً. اختبار المتصفح ضمن بطاقة FrontOffice وBackOffice. |
-| Module C · Sécurité | مراجعة الأدوار والملكية والجلسة وCSRF. | In Progress | القيود موثقة في الكود. تستكمل بمصفوفة صلاحيات الحسابات ورمز الجلسة على بيئة العرض. |
-| Module C · Tests | تحضير الاختبارات المعزولة والسيناريوهات الوظيفية. | In Progress | نتائج الاختبارات المحلية متوفرة. تشغيل سيناريوهات العرض بعد الإذن. |
-| Module C · Documentation | توثيق التشغيل وMVC وUML والحدود والتحضير الشفوي. | Done | الوثائق المحلية `module-c.md` و`module-c-oral.md` والتقرير موجودة. |
-| Module C · Intégration GitHub | نقل الفروق المعتمدة وفتح Pull Request إلى `main`. | Todo | مراجعة فرق الملفات والتهيئة، نشر الفرع بإذن، ثم ربط PR بالبطاقات. |
+| Module C · Analyse UML | Examiner les entités d’annonce et de demande et leurs liens avec les utilisateurs. | Done | Documenter les relations de type un-à-plusieurs et la correspondance des clés avec `module-c.sql` et les entités du commit `78759b4`. |
+| Module C · Modèles AnnonceResidu et DemandeResidu | Représenter les entités UML en PHP. | Done | Les deux entités figurent dans `78759b4` et ont passé le contrôle de syntaxe PHP. |
+| Module C · Contrôleur | Relier les routes aux opérations du module et préparer les données des vues. | In Progress | Les deux routes ont été vérifiées par HTTP avec un visiteur anonyme. Clôturer la carte après vérification avec les comptes de démonstration. |
+| Module C · Dépôt PDO | Exécuter les requêtes préparées et appliquer les transitions d’état selon les droits. | In Progress | Le contrôle du schéma et quatre lectures ont réussi. Clôturer la carte après vérification des écritures avec les comptes de démonstration. |
+| Module C · FrontOffice | Afficher et gérer les annonces et suivre les demandes. | In Progress | L’interface est reliée au gabarit. Vérifier l’historique de l’annonce et des demandes ainsi que l’actualisation sur ordinateur et sur mobile. |
+| Module C · BackOffice | Afficher, filtrer, masquer et rétablir les annonces. | In Progress | La route d’administration et le filtre sont en place. Confirmer le cycle de masquage et de rétablissement dans la version actuelle. |
+| Module C · Validation PHP/JS | Compléter la validation de la quantité, de l’identifiant et des textes, ainsi que les messages des formulaires. | Done | Les tests PHP des valeurs limites et les tests d’événements JavaScript ont réussi localement. Les essais dans le navigateur relèvent des cartes FrontOffice et BackOffice. |
+| Module C · Sécurité | Examiner les rôles, la propriété, la session et le jeton CSRF. | In Progress | Les restrictions sont documentées dans le code. Compléter la vérification avec la matrice des droits des comptes et le jeton de session dans l’environnement de démonstration. |
+| Module C · Tests | Préparer les tests isolés et les scénarios fonctionnels. | In Progress | Les résultats des tests locaux sont disponibles. Exécuter les scénarios de démonstration après autorisation. |
+| Module C · Documentation | Documenter le démarrage, MVC, UML, les limites et la préparation orale. | Done | La documentation locale `module-c.md`, `module-c-oral.md` et le rapport sont disponibles. |
+| Module C · Intégration GitHub | Transférer les changements approuvés et ouvrir une Pull Request vers `main`. | Todo | Examiner le diff des fichiers et la configuration, publier la branche avec autorisation, puis lier la PR aux cartes. |

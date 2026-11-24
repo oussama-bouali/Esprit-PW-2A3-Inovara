@@ -1,50 +1,50 @@
 # Validation 10 | Module C
 
-## المعايير والأدلة
+## Critères et justificatifs
 
-| المعيار | الوزن | الحالة |
+| Critère | Poids | État |
 |---|---:|---|
-| CRUD المستخدمين | 10 | الوظائف ضمن كود الفريق. تحققنا من أعمدة المستخدمين بالقراءة فقط. إنشاء الحسابات وتحديثها وحذفها وتغيير أدوارها غير مختبرة وظيفياً. |
-| وظائف الوحدة والأدوار | 10 | دُمجت مسارات الإعلان والطلب والإشراف. نجحت اختبارات المسارات للزائر وقراءة المستودع. يلزم عرض العمليات بحسابات فعلية. |
-| الأمان والجلسات | 12 | روجعت شروط الدور والملكية والجلسة وCSRF وPDO. نجح اختبار إعادة توجيه الزائر ورفض PUT واختبار إخراج HTML. اختبارات الحسابات الفعلية وتغير الحالة غير منفذة. |
-| فهم البنية | 8 | MVC وعلاقات UML وملكية البيانات موثقة. |
-| تحقق PHP وJavaScript | 15 | نجح 38 فحص PHP واختبار JavaScript المعزول للإجراءات التسعة. |
-| تكامل UX/UI | 15 | نجح عرض القالبين باستخدام بيانات اختبار. العرض المرئي في Chrome وتجاوب الصفحات بحسابات فعلية غير مختبرين. |
-| Git/GitHub والمساهمة | 10 | حُفظت مساهمة `78759b4` وأضيفت التزامات في فرع معزول. فشل تحديث المراجع البعيدة. |
-| GitHub Project Board | 5 | بطاقات محلية جاهزة. حالة اللوحة ومعرفات Issues غير متحققة. |
-| README والتسمية | 5 | توثيق مستقل مرتبط بالملفات الحالية. README الفريق محفوظ. |
-| استخدام Codex | 10 | استخدم للمقارنة والدمج المعزول ودعم التحقق والاختبارات والتوثيق. تظل المساهمة التاريخية المثبتة موثقة في `78759b4`. |
+| CRUD des utilisateurs | 10 | Les fonctions figurent dans le code de l’équipe. Les colonnes de la table des utilisateurs ont été vérifiées en lecture seule. La création, la mise à jour et la suppression de comptes ainsi que le changement de rôle restent à tester fonctionnellement. |
+| Fonctions et rôles du module | 10 | Les parcours d’annonce, de demande et de modération ont été intégrés. Les tests des routes pour les visiteurs anonymes et les lectures du dépôt PDO ont réussi. Les opérations restent à démontrer avec des comptes réels. |
+| Sécurité et sessions | 12 | Les contrôles de rôle, de propriété, de session et de CSRF ainsi que l’utilisation de PDO ont été examinés. Les tests de redirection du visiteur anonyme, de rejet de PUT et de sortie HTML ont réussi. Les essais avec des comptes réels et des changements d’état restent à exécuter. |
+| Compréhension de l’architecture | 8 | L’architecture MVC, les relations UML et la propriété des données sont documentées. |
+| Validation PHP et JavaScript | 15 | Les 38 contrôles PHP et le test JavaScript isolé des neuf actions ont réussi. |
+| Intégration UX/UI | 15 | Le rendu des deux gabarits a réussi avec des données de test. L’affichage dans Chrome et l’adaptation des pages à la taille de l’écran avec des comptes réels restent à vérifier. |
+| Git, GitHub et contribution | 10 | La contribution `78759b4` a été conservée et des commits ont été ajoutés dans une branche isolée. L’actualisation des références distantes a échoué. |
+| Tableau GitHub Project | 5 | Les cartes locales sont prêtes. L’état du tableau et les identifiants des tickets restent à vérifier. |
+| README et nommage | 5 | La documentation dédiée renvoie aux fichiers actuels. Le README de l’équipe a été conservé. |
+| Utilisation de Codex | 10 | Codex a servi à comparer les versions, à intégrer les changements dans un espace isolé et à appuyer la validation, les tests et la documentation. La contribution historique vérifiée reste documentée dans `78759b4`. |
 
-الأوزان من شبكة العمل المتاحة. لا تُحتسب درجة نهائية قبل مراجعة التقييم وإتمام العرض.
+Les poids proviennent de la grille de travail disponible. Le calcul de la note finale attend la révision de l’évaluation et la réalisation de la démonstration.
 
-## الاختبارات المنفذة
+## Tests exécutés
 
-- PHP 8.4.28 مع `pdo_mysql`. نجح lint على ثمانية ملفات PHP مضافة أو معدلة وعلى نموذج الإعلان التاريخي، ونجح `php tests/module-c.php`.
-- Node.js 22.23.1. نجح `node --check public/js/module-c-validation.js` و`node tests/module-c-validation.cjs`.
-- HTTP محلي. أعاد GET وPOST دون جلسة مصادق عليها `303` إلى تسجيل الدخول للمسارين. أعاد PUT الرمز `405` وأعيد ملف JavaScript بالرمز `200`.
-- MySQL للقراءة فقط. نجح فحص أعمدة `users` و`annonces_residus` و`demandes_residus` باستخدام `SELECT ... LIMIT 0`. نجحت أربع قراءات عبر مستودع الوحدة. لم تنفذ أي كتابة أو ترحيل.
-- عرض القالبين ببيانات اصطناعية. تحققنا من ظهور حقل CSRF وإخراج عنوان يتضمن علامات HTML بصيغة مهربة.
-- أبلغ صاحب المشروع عن نجاح ست عمليات يدوية في نسخة سابقة. يوضح [دليل العرض](module-c.md) خطوات إعادة تنفيذها واختبار التعديل والإغلاق والرفض والإلغاء واختبار الأدوار والملكية بحسابات عرض معتمدة.
+- PHP 8.4.28 avec `pdo_mysql`. Le contrôle de syntaxe a réussi sur huit fichiers PHP ajoutés ou modifiés et sur le modèle historique d’annonce. La commande `php tests/module-c.php` a réussi.
+- Node.js 22.23.1. Les commandes `node --check public/js/module-c-validation.js` et `node tests/module-c-validation.cjs` ont réussi.
+- HTTP local. Sur les deux routes, GET et POST sans session authentifiée ont renvoyé une redirection `303` vers la page de connexion. PUT a renvoyé le code `405` et le fichier JavaScript a été servi avec le code `200`.
+- MySQL en lecture seule. La vérification des colonnes de `users`, `annonces_residus` et `demandes_residus` avec `SELECT ... LIMIT 0` a réussi. Quatre lectures via le dépôt du module ont réussi. Aucune écriture ni migration n’a été exécutée.
+- Rendu des deux gabarits avec des données fictives. La présence du champ CSRF et l’échappement des balises HTML dans un titre affiché ont été vérifiés.
+- Le porteur du projet a signalé la réussite de six opérations manuelles sur une version antérieure. Le [guide de démonstration](module-c.md) explique comment les reproduire et tester la modification, la fermeture, le refus, l’annulation, les rôles et les droits liés à la propriété avec des comptes de démonstration autorisés.
 
 
-## التاريخ والتكامل
+## Historique et intégration
 
-- الفرع `review/module-c-validation-10` مبني على `4286d3b` من `feature/Résidus`، مع بقاء `78759b4` في تاريخه. أُنشئت مساحة العمل باستخدام `git worktree` داخل نسخة من المستودع التاريخي.
-- حين تعذّر الاتصال بـ GitHub على المنفذ 443، بقيت مراجع المقارنة عند `origin/main = 902d9da` و`origin/feature/Résidus = 78759b4`. كان الفرع الشخصي متقدماً بعشرة التزامات على المرجع البعيد المحفوظ. يشمل ذلك تسعة التزامات موجودة في main ودمجها في الفرع الشخصي.
-- حُفظت شجرة العمل التاريخية بتعديلاتها وصفحاتها المتخصصة. النسخة الملتزم بها كانت تستخدم بيانات تجريبية. تستخدم نسخة المراجعة صفحتي FrontOffice وBackOffice مع المستودع الفعلي. يدعم نموذج الطلب الاسمين `getAnnonceId()` و`getIdAnnonce()`.
-- التغييران المشتركان محصوران في السماح بـ GET وPOST لمساري الوحدة في `index.php` وإسناد مسار الإدارة مباشرة إلى متحكم الوحدة في `app/routes.php`. بقيت المصادقة والقوالب المشتركة و`AdminController` ضمن النسخة الأساسية.
-- الالتزام `23490ed` يدمج الوظائف والتحقق على الجانبين. الالتزام `f1cbdbe` يضيف الاختبارات. تجمع وثائق الوحدة تقرير الاختبار ودليل العرض والتحضير الشفوي ومخطط SQL وبطاقات اللوحة.
+- La branche `review/module-c-validation-10` repose sur le commit `4286d3b` de `feature/Résidus`, avec `78759b4` conservé dans son historique. L’espace de travail a été créé avec `git worktree` dans une copie du dépôt historique.
+- Lorsque la connexion à GitHub sur le port 443 était indisponible, les références de comparaison sont restées à `origin/main = 902d9da` et `origin/feature/Résidus = 78759b4`. La branche personnelle avait dix commits d’avance sur la référence distante conservée. Cela comprend neuf commits présents dans `main` et leur fusion dans la branche personnelle.
+- L’arbre de travail historique a été conservé avec ses modifications et ses pages dédiées. La version enregistrée dans Git utilisait des données de démonstration. La version de revue utilise les pages FrontOffice et BackOffice avec le dépôt PDO réel. Le modèle de demande prend en charge `getAnnonceId()` et `getIdAnnonce()`.
+- Les deux changements apportés aux fichiers partagés se limitent à l’autorisation de GET et POST pour les deux routes du module dans `index.php` et à l’affectation directe de la route d’administration au contrôleur du module dans `app/routes.php`. L’authentification, les gabarits partagés et `AdminController` ont été conservés tels qu’ils figuraient dans la version de base.
+- Le commit `23490ed` intègre les fonctionnalités et la validation côté serveur et côté navigateur. Le commit `f1cbdbe` ajoute les tests. La documentation du module regroupe le rapport de test, le guide de démonstration, la préparation orale, le schéma SQL et les cartes du tableau.
 
-## قبل النشر
+## Avant la publication de la version de revue
 
-1. حدّث مراجع GitHub عندما يتوفر الاتصال، وقارن الفرع مع `origin/main` و`origin/feature/Résidus` مجدداً.
-2. افحص إمكانية التقديم المباشر إلى `feature/Résidus` بحساب الفريق. اعرض الاختلافات للمراجعة إذا تغير أي مرجع بعيد. تبقى شجرة العمل التاريخية مصدر التعديلات المحلية المحفوظة.
-3. نفّذ العرض على حسابين للمزارعين وحساب إداري. تتطلب عمليات الكتابة إذناً منفصلاً وبيئة عرض معتمدة.
-4. بعد الإذن بالنشر وتأكيد أن التحديث تقديم مباشر، ادفع فرع المراجعة إلى فرع الفريق الشخصي بالطريقة المعتادة. افتح PR بعد الإذن، واجعل `feature/Résidus` فرع المقارنة و`main` الفرع الأساسي. اربط البطاقات بمعرّفات Issues بعد التحقق منها.
+1. Actualiser les références GitHub lorsque la connexion est disponible et comparer de nouveau la branche avec `origin/main` et `origin/feature/Résidus`.
+2. Vérifier si le compte de l’équipe permet une mise à jour en avance rapide de `feature/Résidus`. Si une référence distante a changé, soumettre les différences à la revue. L’arbre de travail historique reste la source des modifications locales conservées.
+3. Effectuer la démonstration avec deux comptes d’agriculteur et un compte administrateur. Les opérations d’écriture nécessitent une autorisation distincte et un environnement de démonstration approuvé.
+4. Après autorisation de publier et confirmation que la mise à jour peut se faire en avance rapide, pousser la branche de revue vers la branche personnelle dans le dépôt de l’équipe selon la procédure habituelle. Ouvrir la PR après autorisation, avec `feature/Résidus` comme branche de comparaison et `main` comme branche de base. Relier les cartes aux identifiants des tickets après les avoir vérifiés.
 
-[Issues المستودع](https://github.com/oussama-bouali/Inovara-Projet-web/issues) · [Project Board](https://github.com/oussama-bouali/Inovara-Projet-web/projects) · [بطاقات الوحدة](module-c-project-board.md)
+[Tickets du dépôt](https://github.com/oussama-bouali/Inovara-Projet-web/issues) · [Tableau GitHub Project](https://github.com/oussama-bouali/Inovara-Projet-web/projects) · [Cartes du module](module-c-project-board.md)
 
-## مسودة Pull Request
+## Brouillon de Pull Request
 
 **Titre** — Module C · Gestion des résidus agricoles et Validation 10
 
