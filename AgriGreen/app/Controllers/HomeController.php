@@ -11,6 +11,10 @@ class HomeController extends BaseController
             foreach (['parcelles', 'cultures'] as $table) {
                 $data[$table] = $farm->list($table, (int) $_SESSION['user_id'], false);
             }
+            $team = new TeamModuleModel(database());
+            $data['plans'] = $team->rows('irrigation',(int)$_SESSION['user_id']);
+            $data['depenses'] = $team->rows('depenses',(int)$_SESSION['user_id']);
+            $data['equipements'] = $team->rows('equipements',(int)$_SESSION['user_id']);
         }
         return $data;
     }

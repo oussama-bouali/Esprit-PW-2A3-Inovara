@@ -6,12 +6,6 @@ if ($path === '/' || $path === '/index.php') {
     require __DIR__ . '/index.php';
     return true;
 }
-$trimmed = ltrim($path, '/');
-if (in_array($trimmed, ['depenses', 'depense-edit', 'depense-delete', 'accueil', 'connexion', 'inscription', 'deconnexion', 'parcelles', 'cultures'], true)) {
-    $_GET['page'] = $trimmed;
-    require __DIR__ . '/index.php';
-    return true;
-}
 $asset = str_contains($path, chr(0)) ? false : realpath(__DIR__ . $path);
 if ($asset && str_starts_with($asset, realpath(__DIR__ . '/public') . DIRECTORY_SEPARATOR)
     && is_file($asset) && in_array(strtolower(pathinfo($asset, PATHINFO_EXTENSION)), ['css','js','png','svg','webp','jpg','jpeg','woff','woff2','ico'], true)) {
