@@ -11,22 +11,11 @@ final class AccountController extends BaseController
 
     private function details(bool $admin, bool $creating): UserModel
     {
-        $name = trim($this->field('name'));
-        $email = strtolower(trim($this->field('email')));
-        $password = $this->field('password');
+        $name = InputValidator::username($this->field('name'));
+        $email = InputValidator::email($this->field('email'));
+        $password = InputValidator::password($this->field('password'), $creating);
         $role = $admin ? $this->field('role') : 'user';
-        if (!preg_match('/\A[a-zA-Z0-9_-]{3,50}\z/', $name)) {
-            throw new DomainException('Choisissez un identifiant de 3 à 50 caractères (lettres, chiffres, tiret ou tiret bas).');
-        }
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
-            throw new DomainException('Saisissez une adresse e-mail valide.');
-        }
-        if (($creating || $password !== '') && (!preg_match('/\A.{8,}\z/us', $password) || strlen($password) > 72)) {
-            throw new DomainException('Utilisez au moins 8 caractères et au maximum 72 octets pour le mot de passe.');
-        }
-        if (!in_array($role, ['user', 'admin'], true)) {
-            throw new DomainException('Choisissez un rôle proposé.');
-        }
+        InputValidator::choice($role, ['user', 'admin'], 'Rôle');
         return new UserModel($name, $email, $role, $password);
     }
 
@@ -49,8 +38,13 @@ final class AccountController extends BaseController
                 }
                 $users = new UserController(database());
                 if ($page === 'connexion') {
-                    $user = $users->byEmail(strtolower(trim($this->field('email'))));
+                    $email = strtolower(trim($this->field('email')));
                     $password = $this->field('password');
+                    // Validation PHP indépendante de type=email du navigateur.
+                    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
+                        throw new DomainException('Adresse e-mail ou mot de passe incorrect.');
+                    }
+                    $user = $users->byEmail($email);
                     if (!$user || $password === '' || strlen($password) > 72 || !password_verify($password, $user['password_hash'])) {
                         throw new DomainException('Adresse e-mail ou mot de passe incorrect.');
                     }

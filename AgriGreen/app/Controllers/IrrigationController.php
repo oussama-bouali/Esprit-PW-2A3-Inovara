@@ -1,2 +1,3 @@
 <?php
-class IrrigationController extends BaseController {}
+declare(strict_types=1);
+final class IrrigationController extends TeamModuleController { protected string $module='irrigation'; }
