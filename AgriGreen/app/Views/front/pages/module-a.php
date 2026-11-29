@@ -20,7 +20,7 @@ $area = static fn(array $row): string => number_format((float) $row['superficie'
         <?php
         $form = static function (string $table, array $row, bool $editing) use ($parcels, $token): void {
             ?>
-            <form method="post" data-validation-kind="<?= $table === 'cultures' ? 'culture' : 'parcelle' ?>">
+            <form method="post">
                 <input type="hidden" name="csrf" value="<?= e($token) ?>">
                 <input type="hidden" name="action" value="<?= $editing ? 'update' : 'create' ?>">
                 <?php if ($editing): ?><input type="hidden" name="id" value="<?= (int) $row['id'] ?>"><?php endif; ?>
@@ -33,7 +33,7 @@ $area = static fn(array $row): string => number_format((float) $row['superficie'
                         <label class="form-control">Parcelle <select name="parcelle_id" required>
                             <option value="">Choisir une parcelle</option>
                             <?php foreach ($parcels as $parcel): ?>
-                                <option data-area="<?= e((string) $parcel['superficie']) ?>" value="<?= (int) $parcel['id'] ?>" <?= (string) $parcel['id'] === (string) ($row['parcelle_id'] ?? '') ? 'selected' : '' ?>><?= e($parcel['nom']) ?></option>
+                                <option value="<?= (int) $parcel['id'] ?>" <?= (string) $parcel['id'] === (string) ($row['parcelle_id'] ?? '') ? 'selected' : '' ?>><?= e($parcel['nom']) ?></option>
                             <?php endforeach; ?>
                         </select></label>
                         <label class="form-control">Plantation <input name="plantation" type="date" required value="<?= e($row['plantation'] ?? '') ?>"></label>

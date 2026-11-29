@@ -1,0 +1,34 @@
+{
+  "package": "05-Equipements-Dashboard",
+  "member_number": 5,
+  "branch": "feature/05-equipements-dashboard",
+  "baseline_archive": "AgriGreen-GitHub(2).zip",
+  "final_archive": "AgriGreen-Suivi2-MVC-CRUD-FO-BO.zip",
+  "module": "Équipements et tableau de bord agriculteur",
+  "files": [
+    {
+      "path": "AgriGreen/app/Controllers/EquipementController.php",
+      "action": "modify",
+      "baseline_sha256": "fab86f4aec8fbdf562a7d30ede8650cab0ce49c8398d1252819a24c21b7b60df",
+      "target_sha256": "39a656e4493a94fecef6055ac8e3e0208e314ef0f86d7e91d45ee50bc604a2fa"
+    },
+    {
+      "path": "AgriGreen/app/Controllers/HomeController.php",
+      "action": "modify",
+      "baseline_sha256": "2c078e3d74f9146e20cc85df4f62bd2ecfbec172d9e23c230dce10fb79647247",
+      "target_sha256": "616a599946b1c22df923a5d2caa42253de51dd7abb33e8d01c358e5cee6ca321"
+    },
+    {
+      "path": "AgriGreen/app/Views/front/pages/agriculteur.php",
+      "action": "modify",
+      "baseline_sha256": "f2e6bc96c7781060ff1ab0b40e1e3c77fe1802190d84ea256b74a3009ab2a02c",
+      "target_sha256": "e771a481e6ebed78a1aafa6a8075daff724ddcdf167a681b595e9fe943b9b2e7"
+    },
+    {
+      "path": "AgriGreen/tests/smoke-rendu.php",
+      "action": "add",
+      "baseline_sha256": null,
+      "target_sha256": "a5623b0cd83afc82512605dc8f5da47c28a12723c639c086e3587583481c3553"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+AGRI_GREEN — LOT 5/6 — ÉQUIPEMENTS ET TABLEAU DE BORD AGRICULTEUR
+==================================================
+
+OBJECTIF
+CRUD Équipements, statistiques du dashboard et tests de rendu.
+
+ATTENTION : Ce ZIP contient UNIQUEMENT le travail de ce membre
+(delta + patch). Ce n'est PAS une application complète autonome.
+Le code commun doit venir de la MEME version de base pour chaque membre :
+  AgriGreen-GitHub(2).zip (version source de départ)
+L'objectif est de reconstruire exactement le projet AgriGreen Suivi 2.
+
+PROCEDURE POUR LE MEMBRE — WINDOWS CMD
+---------------------------------------
+1) Clonez le dépôt GitHub COMMUN (une seule fois) :
+   git clone https://github.com/oussama-bouali/Esprit-PW-2A3-Inovara.git
+   cd Esprit-PW-2A3-Inovara
+
+2) Assurez-vous que la branche « dev » contient la VERSION DE BASE
+   compatible. Vérifiez `git status` et sauvegardez votre travail.
+   git fetch origin
+   git switch -c feature/05-equipements-dashboard origin/dev
+   (si la branche existe déjà, utilisez « git switch feature/05-equipements-dashboard »)
+
+3) Décompressez ce ZIP dans un dossier séparé. Depuis la RACINE du
+   dépôt Git cloné, exécutez les commandes suivantes en remplaçant
+   LE_CHEMIN par le chemin réel du dossier extrait :
+
+   git apply --check "LE_CHEMIN\CHANGEMENTS.patch"
+   git apply "LE_CHEMIN\CHANGEMENTS.patch"
+
+   IMPORTANT : « git apply --check » doit réussir. S'il échoue,
+   ARRÊTEZ : votre version de dev est différente de la base.
+   Ne forcez pas et ne copiez pas les fichiers au hasard.
+
+4) Vérifiez les modifications :
+   git status
+   git diff --stat
+
+5) Enregistrez et poussez VOTRE BRANCHE, pas main :
+   git add -A
+   git commit -m "Équipements et tableau de bord agriculteur: ajout du lot Suivi 2"
+   git push -u origin feature/05-equipements-dashboard
+
+6) Sur GitHub, créez une Pull Request :
+   base=dev  compare=feature/05-equipements-dashboard
+   N'appuyez PAS sur Merge sans revue et tests.
+
+FICHIERS FOURNIS
+----------------
+- CHANGEMENTS.patch : modification Git propre et fusionnable.
+- FICHIERS/ : copie des fichiers finaux de ce lot pour étudier
+  le code dans VS Code. NE copiez PAS FICHIERS/ par-dessus le repo
+  si vous avez déjà appliqué le patch !
+- MANIFEST.json : chemins et empreintes SHA256, contrôle de contenu.
+
+TESTS À REALISER
+----------------
+php AgriGreen/tests/smoke-rendu.php
+Certains tests nécessitent que les autres lots soient fusionnés.
+L'application entière n'est exécutable qu'après l'intégration finale.
+Le serveur MySQL local doit être opérationnel avec AGRIGREEN_DB_PASSWORD.
+
+ORDRE DE FUSION CONSEILLÉ
+-------------------------
+01 Utilisateurs -> 02 Parcelles -> 03 Irrigation/Socle ->
+04 Dépenses -> 05 Équipements -> 06 Résidus/Conseils/Intégration.
+ATTENTION : Le lot 06 relie les fichiers communs (routing et bootstrap).
+Il faut le fusionner en dernier. Tous les patchs peuvent néanmoins
+être préparés individuellement à partir du même état de départ.
+
+Si la branche dev de votre équipe a évolué depuis la version de base,
+une fusion manuelle contrôlée est nécessaire. Aucune des six archives
+ne contient le répertoire .git ni de sessions ou mots de passe.

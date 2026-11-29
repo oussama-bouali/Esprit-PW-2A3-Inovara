@@ -26,7 +26,7 @@ $form = static function (array $row = []) use ($page, $error): void {
         }
     }
 ?>
-<form method="post" class="sheet" data-validation-kind="<?= $login ? 'login' : 'account' ?>">
+<form method="post" class="sheet">
 <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
 <?php if ($management): ?>
 <input type="hidden" name="action" value="<?= $action ?>">
@@ -55,5 +55,4 @@ $form = static function (array $row = []) use ($page, $error): void {
 </article><?php endforeach; ?></section>
 <?php else: $form(); ?>
 <p><a class="outline-btn" href="<?= route($page === 'connexion' ? 'inscription' : 'connexion') ?>"><?= $page === 'connexion' ? 'Créer un compte agriculteur' : 'J’ai déjà un compte' ?></a></p>
-<?php endif; ?></main><script src="public/js/validation-rules.js" defer></script><script src="public/js/form-validation.js" defer></script>
-</body></html>
+<?php endif; ?></main></body></html>
