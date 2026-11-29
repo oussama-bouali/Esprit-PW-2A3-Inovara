@@ -14,7 +14,15 @@ final class TeamModuleModel {
     }
     public function rows(string $module,int $user): array {
         $table=$this->config($module)['table'];
-        $stmt=$this->db->prepare("SELECT * FROM `$table` WHERE user_id=? ORDER BY id DESC");
+        if ($module === 'depenses') {
+            // Relation des entités Dépenses/Catégories par LEFT JOIN ; anciens noms conservés.
+            $stmt=$this->db->prepare('SELECT d.id,d.user_id,d.description,d.montant,d.date_depense,d.categorie_id,
+              COALESCE(c.nom,d.categorie) AS categorie, c.description AS categorie_description
+              FROM depenses d LEFT JOIN depense_categories c ON c.id=d.categorie_id
+              WHERE d.user_id=? ORDER BY d.id DESC');
+        } else {
+            $stmt=$this->db->prepare("SELECT * FROM `$table` WHERE user_id=? ORDER BY id DESC");
+        }
         $stmt->execute([$user]); return $stmt->fetchAll();
     }
     public function parcels(int $user): array {
@@ -38,6 +46,14 @@ final class TeamModuleModel {
             $parcels=array_column($this->parcels($user),'id');
             if(!in_array((int)($values['parcelle_id']??0),array_map('intval',$parcels),true))
                 throw new DomainException('Choisissez une parcelle active qui vous appartient.');
+        }
+        if ($module==='depenses') {
+            $category=$this->db->prepare('SELECT id FROM depense_categories WHERE nom=?');
+            $category->execute([$values['categorie']??'']);
+            $catId=(int)$category->fetchColumn();
+            if (!$catId) throw new DomainException('Choisissez une catégorie de dépenses définie dans le Back Office.');
+            $fields[]='categorie_id';
+            $values['categorie_id']=$catId;
         }
         $data=[];
         foreach($fields as $field){if(!array_key_exists($field,$values))throw new DomainException('Champ manquant.');$data[$field]=$values[$field];}
