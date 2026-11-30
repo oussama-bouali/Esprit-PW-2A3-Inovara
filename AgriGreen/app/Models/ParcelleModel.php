@@ -17,6 +17,9 @@ final class ParcelleModel
 
     public function change(string $table, string $action, int $id, int $owner, array $data): void
     {
+        if (!in_array($table, ['parcelles', 'cultures'], true)) {
+            throw new DomainException('Entité non autorisée.');
+        }
         $this->db->beginTransaction();
         try {
             // Serialise writes for the same farm, including changes to its cultures.
@@ -41,15 +44,24 @@ final class ParcelleModel
                 if ($action === 'delete' && $this->query('SELECT id FROM cultures WHERE parcelle_id = ?', [$id])->fetch()) {
                     throw new DomainException('Supprimez ou déplacez les cultures associées avant de supprimer cette parcelle.');
                 }
-                if ($action === 'update' && array_filter($cultures,
-                    static fn(array $culture): bool => (float) $culture['superficie'] > (float) $data['superficie'])) {
-                    throw new DomainException('La superficie doit couvrir chacune des cultures actives.');
+                if ($action === 'update') {
+                    $occupied = array_sum(array_map(static fn(array $crop): float => (float)$crop['superficie'], $cultures));
+                    if ($occupied > (float)$data['superficie'] + 0.00001) {
+                        throw new DomainException('La superficie de la parcelle doit couvrir la somme des cultures actives.');
+                    }
                 }
             } elseif (in_array($action, ['create', 'update', 'restore'], true)) {
                 $values = $action === 'restore' ? $record : $data;
                 $parcel = $parcels[$values['parcelle_id']] ?? null;
-                if (!$parcel || (float) $values['superficie'] > (float) $parcel['superficie']) {
-                    throw new DomainException('Choisissez une parcelle active de votre exploitation avec une superficie suffisante.');
+                if (!$parcel) {
+                    throw new DomainException('Choisissez une parcelle active de votre exploitation.');
+                }
+                $otherCrops = array_filter($this->list('cultures', $owner, false),
+                    static fn(array $crop): bool => (int)$crop['parcelle_id'] === (int)$values['parcelle_id']
+                        && ($action !== 'update' || (int)$crop['id'] !== $id));
+                $occupied = array_sum(array_map(static fn(array $crop): float => (float)$crop['superficie'], $otherCrops));
+                if (!AreaRules::fits($parcel['superficie'], $occupied, $values['superficie'])) {
+                    throw new DomainException('La superficie cumulée des cultures actives dépasse celle de la parcelle.');
                 }
             }
             $this->write($table, $action, $id, $owner, $data);

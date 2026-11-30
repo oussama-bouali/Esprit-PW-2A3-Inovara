@@ -68,23 +68,6 @@ class ParcelleController extends BaseController
 
     private function validate(string $table, array $input): array
     {
-        $name = $input['nom'];
-        $area = str_replace(',', '.', $input['superficie']);
-        if ($name === '' || strlen($name) > 100 || !preg_match('/\A\d{1,6}(\.\d{1,2})?\z/', $area) || (float) $area < 0.01) {
-            throw new DomainException('Indiquez un nom de 100 octets maximum et une superficie positive avec deux décimales au maximum.');
-        }
-        if ($table === 'parcelles') {
-            $location = $input['localisation'];
-            if ($location === '' || strlen($location) > 150) {
-                throw new DomainException('Indiquez une localisation de 150 octets maximum.');
-            }
-            return ['nom' => $name, 'superficie' => $area, 'localisation' => $location];
-        }
-        $parcel = filter_var($input['parcelle_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $input['plantation']);
-        if (!$parcel || !$date || $date->format('Y-m-d') !== $input['plantation'] || (int) $date->format('Y') < 1000) {
-            throw new DomainException('Choisissez une parcelle et une date de plantation valide.');
-        }
-        return ['nom' => $name, 'superficie' => $area, 'parcelle_id' => $parcel, 'plantation' => $input['plantation']];
+        return ParcelleInput::validate($table, $input);
     }
 }
