@@ -1,50 +1,13 @@
-<section class="hero" data-hero="residus">
-  <div class="eyebrow">Administration › Résidus</div>
-  <h1>Modération des annonces</h1>
-  <p>Contrôlez et modérez les publications de résidus agricoles des exploitants.</p>
-</section>
-
-<section class="sheet">
-  <div class="section-heading">
-    <div>
-      <h2 class="section-title">Annonces à modérer</h2>
-      <p class="subtitle">Validation de la conformité des offres de sous-produits organiques</p>
-    </div>
-    <input class="field-search" data-target="#admin-annonces-table" placeholder="Rechercher une annonce…">
-  </div>
-
-  <div class="table-scroll">
-    <table class="data-table" id="admin-annonces-table">
-      <thead>
-        <tr>
-          <th>Annonce</th>
-          <th>Origine</th>
-          <th>Quantité</th>
-          <th>Statut</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <?php foreach($data['annonces'] as $a): ?>
-        <tr>
-          <td>
-            <strong><?=e($a['titre'])?></strong>
-            <div class="fine">Type : <?=e($a['type'])?></div>
-          </td>
-          <td>📍 <?=e($a['origine'])?></td>
-          <td><strong><?=e($a['qte'])?></strong></td>
-          <td>
-            <span class="status <?=($a['etat']==='Publiée'?'':'warning')?>"><?=e($a['etat'])?></span>
-          </td>
-          <td>
-            <div class="actions">
-              <button class="danger-btn" data-demo>Masquer</button>
-              <button class="outline-btn" data-demo>Rétablir</button>
-            </div>
-          </td>
-        </tr>
-        <?php endforeach; ?>
-      </tbody>
-    </table>
-  </div>
-</section>
+<section class="hero" data-hero="residus"><div class="eyebrow">Administration › Résidus</div><h1>Modération des annonces</h1><p>Masquez ou rétablissez les annonces publiées par les agriculteurs.</p></section>
+<?php if($context['error']): ?><section class="sheet" role="alert"><?=e($context['error'])?></section><?php endif; ?>
+<?php if($context['notice']): ?><section class="sheet" role="status"><?=e($context['notice'])?></section><?php endif; ?>
+<section class="sheet"><h2 class="section-title">Toutes les annonces (<?=count($data['annonce_records'])?>)</h2>
+<div class="table-scroll"><table class="data-table"><thead><tr><th>Annonce</th><th>Agriculteur</th><th>Quantité</th><th>État</th><th>Modération</th></tr></thead><tbody>
+<?php foreach($data['annonce_records'] as $r): ?><tr>
+<td><strong><?=e($r['titre'])?></strong><div class="fine"><?=e($r['type'])?> · <?=e($r['localisation'])?></div></td>
+<td><?=e($r['auteur'])?></td><td><?=e($r['quantite'])?> kg</td><td><?=e($r['statut'])?></td>
+<td><form method="post" action="<?=e(route('admin-annonces'))?>"><input type="hidden" name="csrf" value="<?=e($context['csrf'])?>"><input type="hidden" name="id" value="<?=(int)$r['id']?>">
+<?php if($r['statut']==='Publiée'): ?><input type="hidden" name="action" value="hide"><button class="danger-btn">Masquer</button>
+<?php else: ?><input type="hidden" name="action" value="show"><button class="outline-btn">Rétablir</button><?php endif; ?>
+</form></td></tr><?php endforeach; ?>
+</tbody></table></div><?php if(!$data['annonce_records']):?><p>Aucune annonce.</p><?php endif;?></section>

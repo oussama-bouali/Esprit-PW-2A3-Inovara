@@ -68,6 +68,20 @@ class ParcelleController extends BaseController
 
     private function validate(string $table, array $input): array
     {
-        return ParcelleInput::validate($table, $input);
+        $name = InputValidator::text($input['nom'], 'Nom', 100);
+        $area = InputValidator::decimal($input['superficie'], 'Superficie', false, 6, 999999.99);
+        if ($table === 'parcelles') {
+            return [
+                'nom' => $name, 'superficie' => $area,
+                'localisation' => InputValidator::text($input['localisation'], 'Localisation', 150),
+            ];
+        }
+        if ($table !== 'cultures') throw new DomainException('Type inconnu.');
+        return [
+            'nom' => $name, 'superficie' => $area,
+            'parcelle_id' => InputValidator::integer($input['parcelle_id'], 'Parcelle'),
+            'plantation' => InputValidator::date($input['plantation'], 'Date de plantation'),
+        ];
     }
+
 }

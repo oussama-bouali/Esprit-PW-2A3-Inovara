@@ -15,7 +15,7 @@ try {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $allowed = match (true) {
         $page === 'deconnexion' => ['POST'],
-        $controllerClass === 'AccountController' || ($controllerClass === 'ParcelleController' && $page !== 'statistiques') => ['GET', 'POST'],
+        ($controllerClass === 'AdminController' && in_array($page, ['admin-articles','admin-annonces','admin-categories'], true)) || $controllerClass === 'AccountController' || $controllerClass === 'TeamModuleController' || is_subclass_of($controllerClass, 'TeamModuleController') || ($controllerClass === 'ParcelleController' && $page !== 'statistiques') => ['GET', 'POST'],
         default => ['GET'],
     };
     if (!in_array($method, $allowed, true)) {

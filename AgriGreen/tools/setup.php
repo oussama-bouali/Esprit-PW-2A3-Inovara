@@ -31,7 +31,7 @@ try {
         }
         echo "Rôle administrateur activé. Reconnectez-vous.\n";
     } elseif (($argv[1] ?? '') === 'install') {
-        foreach (['users.sql', 'module-a.sql'] as $file) {
+        foreach (['users.sql', 'module-a.sql', 'modules-equipe.sql'] as $file) {
             $db->exec(file_get_contents(dirname(__DIR__) . '/docs/' . $file));
         }
         $db->query('SELECT id, username, email, password, role, session_version FROM users LIMIT 0');

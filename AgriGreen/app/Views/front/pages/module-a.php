@@ -2,12 +2,6 @@
 $parcels = $context['parcelles'] ?? [];
 $cultures = $context['cultures'] ?? [];
 $token = $context['token'] ?? '';
-$occupiedByParcel = [];
-foreach ($cultures as $culture) {
-    $parcelId = (int)$culture['parcelle_id'];
-    $occupiedByParcel[$parcelId] = ($occupiedByParcel[$parcelId] ?? 0) + (float)$culture['superficie'];
-}
-
 $area = static fn(array $row): string => number_format((float) $row['superficie'], 2, ',', ' ');
 ?>
 <section class="hero"><h1><?= e($title) ?></h1></section>
@@ -24,9 +18,9 @@ $area = static fn(array $row): string => number_format((float) $row['superficie'
         <?php if ($context['error']): ?><p role="alert"><?= e($context['error']) ?></p><?php endif; ?>
         <?php if ($context['flash']): ?><p role="status"><?= e($context['flash']) ?></p><?php endif; ?>
         <?php
-        $form = static function (string $table, array $row, bool $editing) use ($parcels, $token, $occupiedByParcel): void {
+        $form = static function (string $table, array $row, bool $editing) use ($parcels, $token): void {
             ?>
-            <form method="post" data-validation-kind="<?= $table === 'cultures' ? 'culture' : 'parcelle' ?>" data-original-parcel-id="<?= $editing && $table === 'cultures' ? (int)($row['parcelle_id'] ?? 0) : 0 ?>" data-original-area="<?= $editing && $table === 'cultures' ? e((string)($row['superficie'] ?? '0')) : '0' ?>" data-occupied="<?= $editing && $table === 'parcelles' ? e((string)($occupiedByParcel[(int)($row['id'] ?? 0)] ?? 0)) : '0' ?>">
+            <form method="post" data-validation-kind="<?= $table === 'cultures' ? 'culture' : 'parcelle' ?>">
                 <input type="hidden" name="csrf" value="<?= e($token) ?>">
                 <input type="hidden" name="action" value="<?= $editing ? 'update' : 'create' ?>">
                 <?php if ($editing): ?><input type="hidden" name="id" value="<?= (int) $row['id'] ?>"><?php endif; ?>
@@ -39,7 +33,7 @@ $area = static fn(array $row): string => number_format((float) $row['superficie'
                         <label class="form-control">Parcelle <select name="parcelle_id" required>
                             <option value="">Choisir une parcelle</option>
                             <?php foreach ($parcels as $parcel): ?>
-                                <option data-area="<?= e((string) $parcel['superficie']) ?>" data-used="<?= e((string)($occupiedByParcel[(int)$parcel['id']] ?? 0)) ?>" value="<?= (int) $parcel['id'] ?>" <?= (string) $parcel['id'] === (string) ($row['parcelle_id'] ?? '') ? 'selected' : '' ?>><?= e($parcel['nom']) ?></option>
+                                <option data-area="<?= e((string) $parcel['superficie']) ?>" value="<?= (int) $parcel['id'] ?>" <?= (string) $parcel['id'] === (string) ($row['parcelle_id'] ?? '') ? 'selected' : '' ?>><?= e($parcel['nom']) ?></option>
                             <?php endforeach; ?>
                         </select></label>
                         <label class="form-control">Plantation <input name="plantation" type="date" required value="<?= e($row['plantation'] ?? '') ?>"></label>
