@@ -1,0 +1,13 @@
+﻿Module,Tâche,Statut,Responsable,Critère de validation
+Parcelles / Cultures,CRUD Parcelles et Cultures FO + BO + JOIN,À faire,À attribuer,"Code MVC+PDO, capture JOIN, vidéo CRUD, PR vers dev"
+Parcelles / Cultures,Validation PHP + JS des formulaires de Parcelles/Cultures,À faire,À attribuer,"Messages erreur JS, refus POST direct côté PHP"
+Parcelles / Cultures,Règle avancée surface cumulée des cultures actives,À faire,À attribuer,"5ha puis 3ha+4ha refusée, 3ha+2ha acceptée"
+Dépenses,CRUD Dépenses + FK catégorie + requête JOIN,À faire,À attribuer,"Facture, filtre, SQL JOIN et migration catégories"
+Irrigation,CRUD plans + arrosages reliés,À faire,À attribuer,Capture de plans et historique + vérification ownership
+Équipements,CRUD équipements + maintenances reliées,À faire,À attribuer,Capture des deux entités liées et jointure
+Résidus,CRUD annonces + demandes et règle de stock,À faire,À attribuer,"Refus demande invalide, modération dans BO"
+Conseils,CRUD articles dans BO + lecture FO,À faire,À attribuer,"Article publié visible, brouillon masqué en FO"
+Intégration,Tests globaux sur une machine et une base MySQL,À faire,À attribuer,Rapports tests et capture dashboard
+Organisation Git,"Branches, commits, PR vers dev et revues",À faire,À attribuer,Liens véritables vers commits et PR
+Project Board,Créer les tickets et attribuer chaque tâche,À faire,À attribuer,Capture du Project Board à jour
+Documentation,README installation et guide coaching,À faire,À attribuer,README et instructions reproductibles

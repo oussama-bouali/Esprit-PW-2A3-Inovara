@@ -1,3 +1,5 @@
+> **Nouveau Suivi 2 :** consulter [README-SUIVI2.md](README-SUIVI2.md) pour CRUD FO/BO, jointures, règles métiers, tests et organisation GitHub.
+
 # AgriGreen · application PHP MVC
 
 Ouvrez **Demarrer-AgriGreen.cmd** sous Windows, puis accédez à <http://127.0.0.1:8012/>. Le [README du dépôt](../README.md) détaille les prérequis, l’installation MySQL et la création du premier administrateur.
