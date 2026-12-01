@@ -1,9 +1,16 @@
 -- Modules complémentaires AgriGreen. Installer après users.sql et module-a.sql.
+-- Nomenclature partagée : entité parent de Dépenses.
+CREATE TABLE IF NOT EXISTS depense_categories (
+ id INT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(80) NOT NULL UNIQUE,
+ description VARCHAR(250) NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS depenses (
  id INT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,categorie VARCHAR(80) NOT NULL,
+ categorie_id INT NULL,
  description VARCHAR(250) NOT NULL,montant DECIMAL(12,2) NOT NULL CHECK(montant>=0),
  date_depense DATE NOT NULL,INDEX(user_id,date_depense),
- FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE RESTRICT
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE RESTRICT,
+ FOREIGN KEY(categorie_id) REFERENCES depense_categories(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS equipements (
  id INT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,nom VARCHAR(100) NOT NULL,
@@ -46,10 +53,4 @@ CREATE TABLE IF NOT EXISTS articles (
  contenu TEXT NOT NULL,auteur_id INT NOT NULL,statut VARCHAR(20) NOT NULL DEFAULT 'Brouillon',
  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(auteur_id) REFERENCES users(id) ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Nomenclature administrative facultative des catégories de dépenses.
-CREATE TABLE IF NOT EXISTS depense_categories (
- id INT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(80) NOT NULL UNIQUE,
- description VARCHAR(250) NOT NULL DEFAULT ''
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

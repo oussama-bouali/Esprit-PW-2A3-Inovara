@@ -49,6 +49,8 @@ final class AdminController extends BaseController
         } elseif ($page === 'admin-categories') {
             $context['data']['category_records'] = (new AdminModuleModel(database()))->categories();
         } elseif ($page === 'admin') {
+            $context['data']['parcelle_records'] = (new AdminParcelleModel(database()))->parcelles();
+            $context['data']['culture_records'] = (new AdminParcelleModel(database()))->cultures();
             $context['data']['article_records'] = (new ArticleModel(database()))->all(false);
             $context['data']['annonce_records'] = (new AdminModuleModel(database()))->annonces();
             $context['data']['category_records'] = (new AdminModuleModel(database()))->categories();

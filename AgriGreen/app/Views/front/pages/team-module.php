@@ -1,10 +1,15 @@
 <?php
 $module=$context['module'];$cfg=TeamModuleView::config($module);$records=$context['data']['records'];$csrf=$context['csrf'];
 $parcels=$context['data']['parcels'];
-$renderField=function(string $name,array $def,$value='') use($parcels) {
+$categories=$context['data']['categories'];
+$renderField=function(string $name,array $def,$value='') use($parcels,$categories) {
   [$label,$type,$max]=$def;
   echo '<label class="form-control"><span>'.e($label).'</span>';
-  if($type==='parcel') {
+  if($name==='categorie') {
+    echo '<select name="categorie" required><option value="">Choisir une catégorie</option>';
+    foreach($categories as $c)echo '<option value="'.e($c['nom']).'" '.($value===$c['nom']?'selected':'').'>'.e($c['nom']).'</option>';
+    echo '</select>';
+  }elseif($type==='parcel') {
     echo '<select name="'.e($name).'" required><option value="">Choisir une parcelle</option>';
     foreach($parcels as $p)echo '<option value="'.(int)$p['id'].'" '.((string)$value===(string)$p['id']?'selected':'').'>'.e($p['nom']).'</option>';
     echo '</select>';

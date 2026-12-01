@@ -4,23 +4,37 @@ AgriGreen est un projet d’agriculture durable en Tunisie réalisé en PHP MVC.
 
 ## Ouvrir sur Windows
 
-1. Clonez le dépôt avec un compte GitHub autorisé et ouvrez le dossier `AgriGreen` du clone. Pendant la revue, sélectionnez la branche `feature/module-a-parcelles-cultures`. Après la fusion de la PR, utilisez `main`.
-2. Dans XAMPP, démarrez **Apache** et **MySQL**. Ouvrez **http://localhost/phpmyadmin/**. Sur cette machine, le service MySQL de XAMPP utilise MariaDB sur le port 3306.
-3. Double-cliquez sur **Demarrer-AgriGreen.cmd** (PHP 8.1+ avec PDO MySQL). Le lanceur crée la base locale `agrigreen` et les tables du projet. L’ancien fichier local, s’il existe, est importé une seule fois dans les tables vides, avec ses identifiants et mots de passe hachés. Cette importation initiale nécessite aussi PDO SQLite.
-4. Gardez la fenêtre ouverte et accédez à **http://127.0.0.1:8012/**. Dans phpMyAdmin, choisissez **agrigreen**, puis **users**, **parcelles** ou **cultures** et cliquez sur **Parcourir**. Actualisez après une opération sur le site.
-5. Pour promouvoir un compte déjà inscrit, ouvrez CMD dans le dossier AgriGreen et lancez `Demarrer-AgriGreen.cmd admin`. Pour arrêter le site, utilisez Ctrl+C dans la fenêtre du serveur.
+1. Clonez la branche `main` et ouvrez CMD dans le dossier `AgriGreen` du clone. Installez PHP 8.1 ou une version ultérieure avec l’extension PDO MySQL. Démarrez votre serveur MySQL local sur le port 3306.
+2. À la première installation, exécutez les commandes ci-dessous, une par une. À l’invite, saisissez le mot de passe MySQL de votre machine. CMD affiche les caractères saisis.
+
+   ```cmd
+   set "AGRIGREEN_DB_PASSWORD="
+   set /p "AGRIGREEN_DB_PASSWORD=Mot de passe MySQL root : "
+   php tools\setup.php install
+   set "AGRIGREEN_DB_PASSWORD="
+   ```
+
+3. Depuis ce même dossier, démarrez le site.
+
+   ```cmd
+   php -S 127.0.0.1:8013 router.php
+   ```
+
+   Au premier démarrage dans CMD, AgriGreen vous demande le mot de passe MySQL et enregistre la connexion sous forme chiffrée pour votre compte Windows. Ouvrez [AgriGreen](http://127.0.0.1:8013/) et gardez CMD ouvert. Arrêtez le serveur avec **Ctrl+C**.
+4. Inscrivez un compte agriculteur pour accéder à **Mes parcelles** et **Mes cultures**. Pour promouvoir un compte déjà inscrit, renseignez à nouveau `AGRIGREEN_DB_PASSWORD` dans CMD et exécutez `php tools\setup.php admin adresse@example.test`.
 
 ## Configuration MySQL
 
-La configuration PDO centralisée se trouve dans `AgriGreen/config/database.php`. Les valeurs par défaut correspondent à XAMPP local (127.0.0.1, port 3306, base agrigreen, utilisateur root). Pour une autre installation, créez la base dans phpMyAdmin et définissez `AGRIGREEN_DSN`, `AGRIGREEN_DB_USER` et `AGRIGREEN_DB_PASSWORD` dans le terminal qui lance le site. Exemple de DSN : `mysql:host=127.0.0.1;port=3306;dbname=agrigreen;charset=utf8mb4`. Le mode configuré installe le schéma dans la base choisie, sans import automatique de données locales.
-Pour une installation manuelle avec phpMyAdmin, sélectionnez la base puis importez `AgriGreen/docs/users.sql` et ensuite `AgriGreen/docs/module-a.sql`. Les rôles SQL `user` et `admin` correspondent à Agriculteur et Administrateur. Le champ `password` contient une empreinte. La colonne supplémentaire `session_version` permet de révoquer les sessions.
+La configuration PDO se trouve dans `AgriGreen/config/database.php`. Par défaut, elle utilise la base `agrigreen` sur `127.0.0.1:3306` avec l’utilisateur `root`. Pour une autre configuration, créez votre base puis définissez `AGRIGREEN_DSN`, `AGRIGREEN_DB_USER` et `AGRIGREEN_DB_PASSWORD` dans le terminal. Utilisez ensuite `php.exe tools\setup.php install` et `php.exe -d upload_max_filesize=5M -d post_max_size=16M -S 127.0.0.1:8013 router.php`.
+
+Pour mettre à jour une base existante, exécutez `php tools\setup.php install` avec son mot de passe MySQL. Pour appliquer uniquement l’ajout des tables des photos, cartes et fiches de cultures, exécutez `php tools\setup.php parcelles`.
 
 ## Parcours et architecture
 
 | Espace | Fonctions intégrées |
 | --- | --- |
 | Visiteur | Accueil, inscription d’un agriculteur et connexion par e-mail |
-| Agriculteur | Ajout et modification de ses parcelles et cultures, archivage, restauration, suppression depuis les archives, statistiques |
+| Agriculteur | Parcelles et cultures, photos et cartes, dates de plantation et de récolte, archivage, restauration et statistiques |
 | Administrateur | Créer, consulter, modifier et supprimer les comptes, attribuer les rôles, réinitialiser un mot de passe et invalider les anciennes sessions |
 
 `AgriGreen/index.php` reçoit la requête et applique les droits d’accès de la route. Les contrôleurs traitent les formulaires, le modèle utilisateur représente le compte et les vues génèrent le HTML. Les sessions expirent après 30 minutes d’inactivité. Chaque écriture de formulaire vérifie son jeton CSRF. Les liens entre cultures, parcelles et propriétaires sont conservés en base.

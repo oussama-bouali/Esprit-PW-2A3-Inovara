@@ -7,7 +7,7 @@
   const rules = window.AgriGreenValidation;
   const formSelector = 'form[method="post"], form[method="POST"]';
   const decimalFields = new Set(['superficie', 'montant', 'quantite', 'quantite_eau', 'cout']);
-  const integerFields = new Set(['frequence', 'duree_minutes', 'parcelle_id', 'plan_id', 'equipement_id']);
+  const integerFields = new Set(['frequence', 'duree_minutes', 'parcelle_id', 'plan_id', 'equipement_id', 'proprietaire_id']);
 
   const formKind = form => form.dataset.validationKind || '';
   const fieldLabel = field => field.closest('label')?.querySelector('span')?.textContent?.trim()
@@ -51,13 +51,23 @@
     if (!error && decimalFields.has(name) && field.hasAttribute('min') && Number(field.value.replace(',', '.')) < Number(field.min)) {
       error = fieldLabel(field) + ' : valeur trop petite.';
     }
+    if (!error && name === 'superficie' && kind === 'parcelle') {
+      const occupied = Number(form.dataset.occupied || 0);
+      if (occupied > Number(field.value.replace(',', '.')) + 0.00001) {
+        error = 'La superficie doit couvrir la somme des cultures actives.';
+      }
+    }
     // La parcelle choisie doit pouvoir contenir la culture (vérification reprise en PHP).
     if (!error && name === 'superficie' && kind === 'culture') {
       const parcel = form.elements.namedItem('parcelle_id');
       const opt = parcel?.selectedOptions?.[0];
       const parcelArea = Number(opt?.dataset.area);
-      if (opt?.dataset.area && Number(field.value.replace(',', '.')) > parcelArea) {
-        error = 'La culture dépasse la superficie de la parcelle choisie.';
+      const occupied = Number(opt?.dataset.used || 0);
+      const oldArea = form.dataset.originalParcelId === opt?.value
+        ? Number(form.dataset.originalArea || 0) : 0;
+      const requested = Number(field.value.replace(',', '.'));
+      if (opt?.dataset.area && !rules.fitsArea(parcelArea, occupied, requested, oldArea)) {
+        error = 'La superficie cumulée des cultures actives dépasserait celle de la parcelle.';
       }
     }
     return display(field, error);

@@ -20,6 +20,13 @@
     if (!Number.isFinite(parsed) || (options.allowZero ? parsed < 0 : parsed <= 0)) return false;
     return options.max == null || parsed <= options.max;
   };
+  // Même hypothèse métier que AreaRules.php : les cultures actives occupent leur surface.
+  const fitsArea = (parcelArea, occupied, requested, currentArea = 0) => {
+    const nums = [parcelArea, occupied, requested, currentArea].map(Number);
+    if (!nums.every(Number.isFinite) || nums.some(n => n < 0) || nums[2] <= 0) return false;
+    const [p, o, r, old] = nums.map(n => Math.round(n * 100));
+    return o - old >= 0 && o - old + r <= p;
+  };
   const check = (name, value, options = {}) => {
     const raw = String(value == null ? '' : value);
     const text = name === 'password' ? raw : raw.trim();
@@ -56,7 +63,7 @@
     if (options.choices && !options.choices.includes(raw)) return label + ' : sélection invalide.';
     return '';
   };
-  const rules = { check, decimal, realDate, isPositiveId, byteLength };
+  const rules = { check, decimal, realDate, isPositiveId, byteLength, fitsArea };
   root.AgriGreenValidation = rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = rules;
 })(typeof window !== 'undefined' ? window : globalThis);
