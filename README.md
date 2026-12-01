@@ -27,7 +27,7 @@ AgriGreen est un projet d’agriculture durable en Tunisie réalisé en PHP MVC.
 
 La configuration PDO se trouve dans `AgriGreen/config/database.php`. Par défaut, elle utilise la base `agrigreen` sur `127.0.0.1:3306` avec l’utilisateur `root`. Pour une autre configuration, créez votre base puis définissez `AGRIGREEN_DSN`, `AGRIGREEN_DB_USER` et `AGRIGREEN_DB_PASSWORD` dans le terminal. Utilisez ensuite `php.exe tools\setup.php install` et `php.exe -d upload_max_filesize=5M -d post_max_size=16M -S 127.0.0.1:8013 router.php`.
 
-Pour mettre à jour une base existante, exécutez `php tools\setup.php install` avec son mot de passe MySQL. Pour appliquer uniquement l’ajout des tables des photos, cartes et fiches de cultures, exécutez `php tools\setup.php parcelles`.
+Pour mettre à jour une base existante, exécutez `php tools\setup.php install` avec son mot de passe MySQL. Pour appliquer uniquement les mises à jour des fiches, photos, cartes et de la galerie de cultures, exécutez `php tools\setup.php parcelles`.
 
 ## Parcours et architecture
 

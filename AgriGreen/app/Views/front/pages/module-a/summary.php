@@ -30,7 +30,7 @@
             <?php foreach ($rows as $row): ?>
                 <div class="ma-archive-row"><div><strong><?= e($row['nom']) ?></strong>
                     <small><?= e($row['localisation'] ?? $row['parcelle']) ?> · <?= $area($row['superficie']) ?> ha</small></div>
-                    <?php $archiveButton($row, $entity, true); ?>
+                    <?php $recordActions($row, $entity, true); ?>
                 </div>
             <?php endforeach; ?>
         </section>

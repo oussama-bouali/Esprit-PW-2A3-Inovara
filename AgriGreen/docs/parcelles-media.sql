@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS culture_presentation (
     statut ENUM('production','preparation','recoltee') NOT NULL DEFAULT 'production',
     variete VARCHAR(100) NULL,
     notes VARCHAR(500) NULL,
-    illustration ENUM('olivier','ble') NULL,
+    illustration ENUM('olivier','ble','tomate','piment','laitue') NULL,
     photo_type VARCHAR(16) NULL,
     photo MEDIUMBLOB NULL,
     FOREIGN KEY (culture_id) REFERENCES cultures(id) ON DELETE CASCADE

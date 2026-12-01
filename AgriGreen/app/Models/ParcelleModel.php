@@ -56,7 +56,7 @@ final class ParcelleModel
             if ($action !== 'create' && !$record) {
                 throw new DomainException('Cet élément est indisponible.');
             }
-            if (in_array($action, ['update', 'archive'], true) && !isset($active[$id])
+            if (in_array($action, ['update', 'archive', 'delete-active'], true) && !isset($active[$id])
                 || in_array($action, ['restore', 'delete'], true) && !isset($archived[$id])) {
                 throw new DomainException('Cette action ne correspond pas à l’état de cet élément.');
             }
@@ -66,7 +66,8 @@ final class ParcelleModel
                 if ($action === 'archive' && $cultures) {
                     throw new DomainException('Archivez les cultures actives de cette parcelle avant de continuer.');
                 }
-                if ($action === 'delete' && $this->query('SELECT id FROM cultures WHERE parcelle_id = ?', [$id])->fetch()) {
+                if (in_array($action, ['delete', 'delete-active'], true)
+                    && $this->query('SELECT 1 FROM cultures WHERE parcelle_id = ? LIMIT 1', [$id])->fetchColumn()) {
                     throw new DomainException('Supprimez ou déplacez les cultures associées avant de supprimer cette parcelle.');
                 }
                 if ($action === 'update') {
@@ -121,7 +122,7 @@ final class ParcelleModel
             }
             return $id;
         }
-        if ($action === 'delete') {
+        if (in_array($action, ['delete', 'delete-active'], true)) {
             $this->query("DELETE FROM $table WHERE id = ?", [$id]);
             return $id;
         }

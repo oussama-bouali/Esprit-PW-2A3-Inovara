@@ -3,7 +3,7 @@ $page = $context['page'];
 $parcels = $context['parcelles'];
 $crops = $context['cultures'];
 $token = $context['token'];
-$isCrop = $page === 'cultures';
+$isCrop = in_array($page, ['cultures', 'ajouter-culture'], true);
 $table = $isCrop ? 'cultures' : 'parcelles';
 $listPage = $isCrop ? 'cultures' : 'parcelles';
 $records = array_column($isCrop ? $crops : $parcels, null, 'id');
@@ -17,7 +17,8 @@ if (in_array($page, ['parcelles', 'cultures'], true) && $requested !== null) {
     }
 }
 $editing = $record !== null && isset($_GET['modifier']);
-$creating = $page === 'ajouter-parcelle' || ($isCrop && !$record && (isset($_GET['ajouter']) || ($context['action'] ?? '') === 'create'));
+$creating = in_array($page, ['ajouter-parcelle', 'ajouter-culture'], true)
+    || ($isCrop && !$record && ($context['action'] ?? '') === 'create');
 $urls = static fn(string $key, array $query = []): string => route($key) . ($query ? '&' . http_build_query($query) : '');
 $icon = static fn(string $name): string => '<span class="material-symbols-outlined ma-icon" aria-hidden="true">' . e($name) . '</span>';
 $area = static fn(mixed $number): string => number_format((float) $number, 2, ',', ' ');
@@ -31,13 +32,14 @@ foreach ($crops as $crop) {
     $cropsByParcel[$parcelId][] = $crop;
 }
 $parcelPlaceholder = 'public/stitch/assets/images/' . rawurlencode('Vallée agricole et oliveraie ensoleillée.png');
-$cropPlaceholder = 'public/stitch/assets/images/paille-ble.webp';
+$cropPlaceholder = 'public/img/cultures/generique.webp';
 $image = static function (array $row, string $type) use ($urls, $parcelPlaceholder, $cropPlaceholder): string {
     if (!empty($row[$type === 'carte' ? 'carte' : 'photo'])) {
         return $urls('fiche-media', ['type' => $type, 'id' => $row['id']]);
     }
     if ($type === 'culture') {
-        $illustration = ParcellePresentation::ILLUSTRATIONS[$row['illustration'] ?? ''] ?? null;
+        $key = $row['illustration'] ?? ParcellePresentation::cropKey($row['nom'] ?? '');
+        $illustration = ParcellePresentation::ILLUSTRATIONS[$key ?? ''] ?? null;
         return $illustration[1] ?? $cropPlaceholder;
     }
     return $parcelPlaceholder;
@@ -48,21 +50,26 @@ $status = static function (?string $value, string $entity) use ($icon): string {
     $symbol = match ($value) { 'preparation' => 'schedule', 'jachere' => 'landscape', 'recoltee' => 'inventory_2', default => 'check_circle' };
     return '<span class="ma-status ma-status--' . e($value) . '">' . $icon($symbol) . e($label) . '</span>';
 };
-$archiveButton = static function (array $row, string $entity, bool $archived = false) use ($token, $icon, $urls): void {
+$recordActions = static function (array $row, string $entity, bool $archived = false) use ($token, $icon, $urls, $record): void {
     $target = $archived ? 'archives' : $entity;
+    $detailLink = !$archived && $record !== null ? ['id' => $row['id']] : [];
     ?>
-    <form class="ma-inline-form" method="post" action="<?= e($urls($target)) ?>">
+    <form class="ma-inline-form ma-record-actions" method="post" action="<?= e($urls($target, $detailLink)) ?>">
         <input type="hidden" name="csrf" value="<?= e($token) ?>">
         <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
         <input type="hidden" name="type" value="<?= e($entity) ?>">
         <?php if ($archived): ?>
             <button class="ma-btn ma-btn--light" name="action" value="restore"><?= $icon('restore') ?> Restaurer</button>
-            <details class="ma-delete"><summary>Supprimer</summary>
-                <button class="ma-btn ma-btn--danger" name="action" value="delete"><?= $icon('delete') ?> Confirmer la suppression</button>
-            </details>
         <?php else: ?>
             <button class="ma-btn ma-btn--danger" name="action" value="archive"><?= $icon('archive') ?> Archiver</button>
         <?php endif; ?>
+        <details class="ma-delete">
+            <summary class="ma-btn ma-btn--danger"><?= $icon('delete') ?> Supprimer</summary>
+            <div class="ma-delete-confirm">
+                <p>Supprimer définitivement « <?= e($row['nom']) ?> » ?</p>
+                <button class="ma-btn ma-btn--danger" name="action" value="<?= $archived ? 'delete' : 'delete-active' ?>">Confirmer la suppression</button>
+            </div>
+        </details>
     </form>
     <?php
 };
@@ -72,11 +79,12 @@ $title = match (true) {
     $record !== null => $record['nom'],
     default => $context['title'],
 };
-$active = $page === 'ajouter-parcelle' ? 'ajouter-parcelle' : $page;
+$active = $isCrop && $creating ? 'ajouter-culture' : $page;
 $nav = [
     'parcelles' => ['grid_view', 'Mes parcelles'],
     'ajouter-parcelle' => ['add_circle', 'Ajouter une parcelle'],
     'cultures' => ['potted_plant', 'Mes cultures'],
+    'ajouter-culture' => ['add_circle', 'Ajouter une culture'],
     'statistiques' => ['bar_chart', 'Statistiques'],
     'archives' => ['inventory_2', 'Archives'],
 ];
@@ -93,8 +101,35 @@ $nav = [
     <link rel="stylesheet" href="public/css/parcelles.css">
     <script src="public/js/parcelles.js" defer></script>
 </head>
-<body class="ma">
+<body class="ma<?= $isCrop ? ' ma-crop-page' : '' ?>">
 <a class="ma-skip" href="#contenu">Aller au contenu</a>
+<?php if ($isCrop): ?>
+    <header class="ma-crop-hero">
+        <div class="ma-topbar">
+            <a class="ma-top-brand" href="<?= $urls('accueil') ?>">
+                <img src="<?= e('public/stitch/assets/images/' . rawurlencode('Emblème circulaire éco-agricole tunisien.png')) ?>" alt="" width="48" height="48">
+                <span><strong>Agri<span>Green</span></strong><small>Agriculture durable en Tunisie</small></span>
+            </a>
+            <nav aria-label="Navigation principale">
+                <a href="<?= $urls('accueil') ?>"><?= $icon('home') ?> Accueil</a>
+                <a href="<?= $urls('parcelles') ?>" class="ma-current-module"><?= $icon('grid_view') ?> Parcelles</a>
+                <a href="<?= $urls('irrigation') ?>"><?= $icon('water_drop') ?> Irrigation</a>
+                <a href="<?= $urls('residus') ?>"><?= $icon('recycling') ?> Résidus</a>
+                <a href="<?= $urls('conseils') ?>"><?= $icon('eco') ?> Conseils</a>
+            </nav>
+            <a class="ma-btn ma-btn--primary ma-farm-link" href="<?= $urls('agriculteur') ?>"><?= $icon('person') ?> Mon exploitation</a>
+        </div>
+        <div class="ma-hero-copy">
+            <nav class="ma-crumbs" aria-label="Fil d’Ariane">
+                <a href="<?= $urls('accueil') ?>">Accueil</a><?= $icon('chevron_right') ?>
+                <a href="<?= $urls('parcelles') ?>">Parcelles et cultures</a><?= $icon('chevron_right') ?>
+                <span aria-current="page"><?= $creating ? 'Ajouter une culture' : 'Mes cultures' ?></span>
+            </nav>
+            <p class="ma-hero-title"><?= $icon('grid_view') ?> Parcelles et cultures</p>
+            <p class="ma-hero-description">Suivez vos parcelles, vos plantations et vos récoltes.</p>
+        </div>
+    </header>
+<?php endif; ?>
 <div class="ma-shell">
     <aside class="ma-rail">
         <a class="ma-brand" href="<?= $urls('agriculteur') ?>">

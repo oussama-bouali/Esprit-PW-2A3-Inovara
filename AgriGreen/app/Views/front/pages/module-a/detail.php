@@ -18,7 +18,7 @@ $description = $isCrop ? ($record['notes'] ?? '') : ($record['description'] ?? '
     </div>
     <div class="ma-actions">
         <a class="ma-btn ma-btn--outline" href="<?= e($editUrl) ?>"><?= $icon('edit') ?><?= $isCrop ? 'Modifier la culture' : 'Modifier la parcelle' ?></a>
-        <?php $archiveButton($record, $table); ?>
+        <?php $recordActions($record, $table); ?>
     </div>
 </header>
 <div class="ma-detail-top">
@@ -59,7 +59,7 @@ $description = $isCrop ? ($record['notes'] ?? '') : ($record['description'] ?? '
         </section>
         <section class="ma-panel ma-associated">
             <header><h2><?= $icon('potted_plant') ?> Cultures associées <span>(<?= count($linked) ?>)</span></h2>
-                <a class="ma-btn ma-btn--primary" href="<?= e($urls('cultures', ['ajouter' => 1, 'parcelle_id' => $id])) ?>"><?= $icon('add') ?> Ajouter une culture</a></header>
+                <a class="ma-btn ma-btn--primary" href="<?= e($urls('ajouter-culture', ['parcelle_id' => $id])) ?>"><?= $icon('add') ?> Ajouter une culture</a></header>
             <?php if ($linked): ?>
                 <div class="ma-table-wrap"><table>
                     <thead><tr><th>Culture</th><th>Surface</th><th>Plantation</th><th>Récolte prévue</th><th>Statut</th></tr></thead>

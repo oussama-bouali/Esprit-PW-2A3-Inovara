@@ -9,6 +9,7 @@ $routes = [
  'parcelles'=>['front','parcelles','Mes parcelles','ParcelleController'],
  'ajouter-parcelle'=>['front','form-parcelle','Ajouter une parcelle','ParcelleController'],
  'cultures'=>['front','cultures','Mes cultures','ParcelleController'],
+ 'ajouter-culture'=>['front','form-culture','Ajouter une culture','ParcelleController'],
  'fiche-media'=>['front','module-a','Image','ParcelleController'],
  'irrigation'=>['front','irrigation',"Plans d'irrigation",'IrrigationController'],
  'residus'=>['front','residus','Valorisation des résidus','ResiduController'],

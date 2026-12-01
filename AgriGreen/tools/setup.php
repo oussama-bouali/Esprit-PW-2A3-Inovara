@@ -32,6 +32,8 @@ try {
         echo "Rôle administrateur activé. Reconnectez-vous.\n";
     } elseif (($argv[1] ?? '') === 'parcelles') {
         $db->exec(file_get_contents(dirname(__DIR__) . '/docs/parcelles-media.sql'));
+        require_once __DIR__ . '/migrate-crop-library.php';
+        migrateCropLibrary($db);
         echo "Fiches de parcelles et cultures prêtes.\n";
     } elseif (($argv[1] ?? '') === 'install') {
         foreach (['users.sql', 'module-a.sql', 'modules-equipe.sql'] as $file) {
@@ -40,6 +42,8 @@ try {
         require_once __DIR__ . '/migrate-suivi2.php';
         migrateSuivi2($db);
         $db->exec(file_get_contents(dirname(__DIR__) . '/docs/parcelles-media.sql'));
+        require_once __DIR__ . '/migrate-crop-library.php';
+        migrateCropLibrary($db);
         $db->query('SELECT id, username, email, password, role, session_version FROM users LIMIT 0');
         $source = dirname(__DIR__, 2) . '/.agrigreen-local/validation.sqlite';
         if ($defaultDatabase && is_file($source)) {

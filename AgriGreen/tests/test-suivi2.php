@@ -16,6 +16,11 @@ $p = ParcelleInput::validate('parcelles', ['nom'=>'Verger', 'superficie'=>'5,25'
 insist($p['superficie']==='5.25', 'surface parcelle normalisée');
 $c = ParcelleInput::validate('cultures', ['nom'=>'Blé', 'superficie'=>'2.25','parcelle_id'=>'9','plantation'=>'2026-10-20']);
 insist($c['parcelle_id']===9, 'clé étrangère culture');
+insist(ParcellePresentation::cropName('tomate', '') === 'Tomate', 'choix de culture du catalogue');
+insist(ParcellePresentation::cropName('autre', '  Courgette  ') === 'Courgette', 'nom de culture personnalisé');
+insist(ParcellePresentation::cropKey('Blé dur') === 'ble' && ParcellePresentation::cropKey('Blé dur', true) === null, 'illustration proposée sans modifier le nom existant');
+mustReject(fn()=>ParcellePresentation::cropName('invalide', 'Tomate'), 'choix de culture hors catalogue');
+mustReject(fn()=>ParcellePresentation::cropName('autre', ''), 'nom personnalisé obligatoire');
 mustReject(fn()=>ParcelleInput::validate('parcelles',['nom'=>'', 'superficie'=>'2','localisation'=>'Sfax']), 'nom vide');
 mustReject(fn()=>ParcelleInput::validate('cultures',['nom'=>'Blé','superficie'=>'-3','parcelle_id'=>'9','plantation'=>'2026-10-20']), 'surface négative');
 mustReject(fn()=>ParcelleInput::validate('cultures',['nom'=>'Blé','superficie'=>'3','parcelle_id'=>'0','plantation'=>'2026-10-20']), 'clé étrangère 0');

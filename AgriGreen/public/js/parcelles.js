@@ -22,6 +22,33 @@
 
   const form = document.querySelector('[data-fiche-form]');
   if (form) {
+    const cropChoice = form.querySelector('[data-crop-choice]');
+    if (cropChoice) {
+      const custom = form.querySelector('[data-crop-custom]');
+      const customName = custom.querySelector('input');
+      const parcel = form.querySelector('[data-crop-parcel]');
+      const available = form.querySelector('[data-crop-available]');
+      const planting = form.querySelector('[data-crop-start]');
+      const harvest = form.querySelector('[data-crop-harvest]');
+      const updateChoice = () => {
+        const showCustom = cropChoice.value === 'autre';
+        custom.hidden = !showCustom;
+        customName.disabled = !showCustom;
+        customName.required = showCustom;
+      };
+      const updateParcel = () => {
+        const area = parcel.selectedOptions[0]?.dataset.available;
+        available.textContent = area ? 'Surface disponible : ' + area + ' ha' : '';
+      };
+      const updateHarvest = () => { harvest.min = planting.value; };
+      cropChoice.addEventListener('change', updateChoice);
+      parcel.addEventListener('change', updateParcel);
+      planting.addEventListener('change', updateHarvest);
+      form.querySelector('[data-pick-photo]').addEventListener('click', () => form.elements.namedItem('photo').click());
+      updateChoice();
+      updateParcel();
+      updateHarvest();
+    }
     const fields = [...form.querySelectorAll('[data-preview-field]')];
     const update = () => fields.forEach(target => {
       const name = target.dataset.previewField;

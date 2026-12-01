@@ -9,10 +9,16 @@ class ParcelleController extends BaseController
 {
     public function render(string $zone, string $file, string $title, string $page): void
     {
+        $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
         $model = new ParcelleModel(database());
         $owner = (int) $_SESSION['user_id'];
         if ($page === 'fiche-media') {
             $this->sendImage($model, $owner);
+        }
+        if ($method === 'GET' && $page === 'cultures' && isset($_GET['ajouter'])) {
+            $parcel = filter_input(INPUT_GET, 'parcelle_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            header('Location: ' . route('ajouter-culture') . ($parcel ? '&parcelle_id=' . $parcel : ''), true, 302);
+            exit;
         }
 
         $_SESSION['module_a_csrf'] ??= bin2hex(random_bytes(32));
@@ -22,7 +28,7 @@ class ParcelleController extends BaseController
         ];
         unset($_SESSION['module_a_flash']);
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if ($method === 'POST') {
             $this->process($context, $model, $owner);
         }
 
@@ -36,10 +42,10 @@ class ParcelleController extends BaseController
     {
         $page = $context['page'];
         $action = $this->field('action');
-        $table = $page === 'cultures' || ($page === 'archives' && $this->field('type') === 'cultures')
+        $table = in_array($page, ['cultures', 'ajouter-culture'], true) || ($page === 'archives' && $this->field('type') === 'cultures')
             ? 'cultures' : 'parcelles';
         $fields = ['nom','superficie','localisation','parcelle_id','plantation','sol','statut','description',
-            'recolte','variete','notes','illustration'];
+            'recolte','variete','notes','illustration','culture_choix'];
         $context['form'] = array_map(fn(string $field): string => $this->field($field), array_combine($fields, $fields));
         $context['action'] = $action;
         if (!$_POST && !$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0
@@ -57,20 +63,25 @@ class ParcelleController extends BaseController
         try {
             $actions = match ($page) {
                 'archives' => ['restore', 'delete'],
-                'ajouter-parcelle' => ['create'],
-                'parcelles' => ['update', 'archive'],
-                'cultures' => ['create', 'update', 'archive'],
+                'ajouter-parcelle', 'ajouter-culture' => ['create'],
+                'parcelles' => ['update', 'archive', 'delete-active'],
+                'cultures' => ['create', 'update', 'archive', 'delete-active'],
                 default => [],
             };
             if (!in_array($action, $actions, true)) {
                 throw new DomainException('Action inconnue.');
             }
             $editing = in_array($action, ['create', 'update'], true);
-            $data = $editing ? ParcelleInput::validate($table, $context['form']) : [];
+            $input = $context['form'];
+            $cropPicker = $table === 'cultures' && ($page === 'ajouter-culture' || array_key_exists('culture_choix', $_POST));
+            if ($editing && $cropPicker) {
+                $input['nom'] = ParcellePresentation::cropName($input['culture_choix'], $input['nom']);
+            }
+            $data = $editing ? ParcelleInput::validate($table, $input) : [];
             $presentation = null;
             $images = [];
-            if ($editing && $this->field('presentation') === '1') {
-                $presentation = ParcellePresentation::input($table, $context['form']);
+            if ($editing && ($this->field('presentation') === '1' || $cropPicker)) {
+                $presentation = ParcellePresentation::input($table, $input, $cropPicker && $action === 'create');
                 $slots = $table === 'parcelles'
                     ? ['photo' => 'Photo de la parcelle', 'carte' => 'Carte de la parcelle']
                     : ['photo' => 'Photo de la culture'];
@@ -87,10 +98,18 @@ class ParcelleController extends BaseController
             $_SESSION['module_a_flash'] = match ($action) {
                 'archive' => 'Élément archivé.',
                 'restore' => 'Élément restauré.',
-                'delete' => 'Élément supprimé.',
+                'delete', 'delete-active' => $table === 'cultures' ? 'Culture supprimée.' : 'Parcelle supprimée.',
                 default => 'Modification enregistrée.',
             };
-            $destination = route($page === 'ajouter-parcelle' ? 'parcelles' : $page);
+            if ($page === 'ajouter-parcelle' && ($_GET['retour'] ?? '') === 'culture') {
+                header('Location: ' . route('ajouter-culture') . '&parcelle_id=' . $id, true, 303);
+                exit;
+            }
+            $destination = route(match ($page) {
+                'ajouter-parcelle' => 'parcelles',
+                'ajouter-culture' => 'cultures',
+                default => $page,
+            });
             if ($editing && $presentation !== null) {
                 $destination .= '&id=' . $id;
             }
@@ -99,6 +118,14 @@ class ParcelleController extends BaseController
         } catch (DomainException $error) {
             http_response_code(422);
             $context['error'] = $error->getMessage();
+        } catch (PDOException $error) {
+            if (!in_array($action, ['delete', 'delete-active'], true) || (int) ($error->errorInfo[1] ?? 0) !== 1451) {
+                throw $error;
+            }
+            http_response_code(409);
+            $context['error'] = str_contains((string) ($error->errorInfo[2] ?? ''), 'irrigation_plans')
+                ? 'Supprimez ou déplacez les plans d’irrigation associés avant de supprimer cette parcelle.'
+                : 'Supprimez ou déplacez les éléments liés avant de continuer.';
         }
     }
 
