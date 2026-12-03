@@ -97,7 +97,12 @@ final class ParcelleModel
             $this->db->commit();
             return $id;
         } catch (Throwable $error) {
-            $this->db->rollBack();
+            if ($this->db->inTransaction()) {
+                try {
+                    $this->db->rollBack();
+                } catch (Throwable) {
+                }
+            }
             throw $error;
         }
     }
@@ -148,12 +153,32 @@ final class ParcelleModel
         foreach ($slots as $slot) {
             if (array_key_exists($slot, $images)) {
                 $image = $images[$slot];
+                if ($image !== null) {
+                    $maxPacket = $this->maxPacketBytes();
+                    $safeLimit = $maxPacket > 131072 ? ($maxPacket - 65536) : $maxPacket;
+                    if ($safeLimit > 0 && strlen($image['bytes']) > $safeLimit) {
+                        $kb = (int) floor($safeLimit / 1024);
+                        throw new DomainException(
+                            'L’image est trop volumineuse pour la limite du serveur MySQL (' . $kb . ' Ko max). Choisissez une image plus légère.'
+                        );
+                    }
+                }
                 $statement = $this->db->prepare("UPDATE $store SET {$slot}_type = ?, $slot = ? WHERE $key = ?");
                 $statement->bindValue(1, $image['mime'] ?? null, $image === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
                 $statement->bindValue(2, $image['bytes'] ?? null, $image === null ? PDO::PARAM_NULL : PDO::PARAM_LOB);
                 $statement->bindValue(3, $id, PDO::PARAM_INT);
                 $statement->execute();
             }
+        }
+    }
+
+    private function maxPacketBytes(): int
+    {
+        try {
+            $row = $this->db->query("SHOW VARIABLES LIKE 'max_allowed_packet'")->fetch();
+            return isset($row['Value']) ? (int) $row['Value'] : 0;
+        } catch (Throwable) {
+            return 0;
         }
     }
 

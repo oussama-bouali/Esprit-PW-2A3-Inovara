@@ -119,7 +119,13 @@ class ParcelleController extends BaseController
             http_response_code(422);
             $context['error'] = $error->getMessage();
         } catch (PDOException $error) {
-            if (!in_array($action, ['delete', 'delete-active'], true) || (int) ($error->errorInfo[1] ?? 0) !== 1451) {
+            $driverCode = (int) ($error->errorInfo[1] ?? 0);
+            if (in_array($driverCode, [1153, 2006], true)) {
+                http_response_code(422);
+                $context['error'] = 'L’image dépasse la taille maximale acceptée par MySQL. Choisissez une image plus légère.';
+                return;
+            }
+            if (!in_array($action, ['delete', 'delete-active'], true) || $driverCode !== 1451) {
                 throw $error;
             }
             http_response_code(409);

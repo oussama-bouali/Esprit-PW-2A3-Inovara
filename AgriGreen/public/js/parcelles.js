@@ -64,15 +64,76 @@
     form.addEventListener('input', update);
     update();
 
+    const MAX_MYSQL_SAFE_BYTES = 750 * 1024;
+    const compressImageIfNeeded = file => new Promise(resolve => {
+      if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size <= MAX_MYSQL_SAFE_BYTES) {
+        resolve(file);
+        return;
+      }
+      const img = new Image();
+      const srcUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(srcUrl);
+        const maxSide = 1400;
+        let { width, height } = img;
+        if (width > maxSide || height > maxSide) {
+          const ratio = Math.min(maxSide / width, maxSide / height);
+          width = Math.max(1, Math.round(width * ratio));
+          height = Math.max(1, Math.round(height * ratio));
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) { resolve(file); return; }
+        ctx.drawImage(img, 0, 0, width, height);
+        const tryExport = (quality, scale) => {
+          if (scale < 1) {
+            canvas.width = Math.max(1, Math.round(width * scale));
+            canvas.height = Math.max(1, Math.round(height * scale));
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          }
+          canvas.toBlob(blob => {
+            if (!blob) { resolve(file); return; }
+            if (blob.size > MAX_MYSQL_SAFE_BYTES && quality > 0.45) {
+              tryExport(quality - 0.12, scale);
+              return;
+            }
+            if (blob.size > MAX_MYSQL_SAFE_BYTES && scale > 0.5) {
+              tryExport(0.75, scale * 0.75);
+              return;
+            }
+            const baseName = file.name.replace(/\.[^.]+$/, '') || 'image';
+            resolve(new File([blob], baseName + '.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
+          }, 'image/jpeg', quality);
+        };
+        tryExport(0.84, 1);
+      };
+      img.onerror = () => { URL.revokeObjectURL(srcUrl); resolve(file); };
+      img.src = srcUrl;
+    });
+
+    let pendingCompression = Promise.resolve();
+    form.addEventListener('submit', event => {
+      if (form.dataset.compressReady === '1') return;
+      const inputs = [...form.querySelectorAll('[data-image-input]')];
+      const hasLarge = inputs.some(i => i.files[0] && i.files[0].size > MAX_MYSQL_SAFE_BYTES);
+      if (!hasLarge) return;
+      event.preventDefault();
+      pendingCompression.then(() => {
+        form.dataset.compressReady = '1';
+        form.requestSubmit ? form.requestSubmit() : form.submit();
+      });
+    });
+
     form.querySelectorAll('[data-image-input]').forEach(input => {
       const zone = input.closest('[data-upload]');
       const fileName = zone.querySelector('[data-file-name]');
       const previews = [...form.querySelectorAll('[data-image-preview="' + input.dataset.imageInput + '"]')];
       const originals = previews.map(image => image.getAttribute('src'));
       let previewUrl;
-      const refresh = () => {
+      const showPreview = file => {
         if (previewUrl) URL.revokeObjectURL(previewUrl);
-        const file = input.files[0];
         previewUrl = file && ['image/jpeg','image/png','image/webp'].includes(file.type) ? URL.createObjectURL(file) : null;
         fileName.textContent = file?.name || '';
         previews.forEach((image, index) => {
@@ -80,6 +141,19 @@
           image.hidden = !src;
           if (src) image.src = src;
         });
+      };
+      const refresh = () => {
+        const file = input.files[0];
+        showPreview(file);
+        if (file && file.size > MAX_MYSQL_SAFE_BYTES && typeof DataTransfer !== 'undefined') {
+          pendingCompression = pendingCompression.then(() => compressImageIfNeeded(file).then(optimized => {
+            if (!optimized || optimized === file) return;
+            const dt = new DataTransfer();
+            dt.items.add(optimized);
+            input.files = dt.files;
+            showPreview(optimized);
+          }));
+        }
       };
       input.addEventListener('change', refresh);
       zone.addEventListener('dragover', event => {
