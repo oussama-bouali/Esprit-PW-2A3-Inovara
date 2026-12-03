@@ -99,7 +99,9 @@ $nav = [
     <link rel="icon" href="public/img/01_logo_agrigreen.png">
     <?php require __DIR__ . '/../includes/stitch/fonts.php'; ?>
     <link rel="stylesheet" href="public/css/parcelles.css">
+    <link rel="stylesheet" href="public/css/custom-select.css">
     <script src="public/js/parcelles.js" defer></script>
+    <script src="public/js/custom-select.js" defer></script>
 </head>
 <body class="ma<?= $isCrop ? ' ma-crop-page' : '' ?>">
 <a class="ma-skip" href="#contenu">Aller au contenu</a>

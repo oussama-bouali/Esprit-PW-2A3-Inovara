@@ -55,5 +55,5 @@ $form = static function (array $row = []) use ($page, $error): void {
 </article><?php endforeach; ?></section>
 <?php else: $form(); ?>
 <p><a class="outline-btn" href="<?= route($page === 'connexion' ? 'inscription' : 'connexion') ?>"><?= $page === 'connexion' ? 'Créer un compte agriculteur' : 'J’ai déjà un compte' ?></a></p>
-<?php endif; ?></main><script src="public/js/validation-rules.js" defer></script><script src="public/js/form-validation.js" defer></script>
+<?php endif; ?></main><script src="public/js/validation-rules.js" defer></script><script src="public/js/form-validation.js" defer></script><script src="public/js/custom-select.js" defer></script>
 </body></html>

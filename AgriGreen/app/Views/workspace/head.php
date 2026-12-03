@@ -6,5 +6,8 @@
 <?php require __DIR__ . '/../front/includes/stitch/fonts.php'; ?>
 <link rel="stylesheet" href="public/css/agrigreen.css">
 <link rel="stylesheet" href="public/css/espace-stitch.css">
-
+<link rel="stylesheet" href="public/css/custom-select.css">
+<?php if (in_array($page ?? '', ['irrigation', 'admin-irrigation'], true)): ?>
+<link rel="stylesheet" href="public/css/irrigation.css">
+<?php endif; ?>
 <link rel="stylesheet" href="public/css/form-validation.css">
