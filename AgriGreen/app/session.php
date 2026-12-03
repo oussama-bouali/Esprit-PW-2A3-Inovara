@@ -9,8 +9,23 @@ function beginSession(): void
     ini_set('session.use_only_cookies', '1');
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax',
         'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'path' => '/']);
-    session_name('agrigreen_mysql_session');
-    session_start();
+    if (PHP_SAPI === 'cli-server') {
+        $project = dirname(__DIR__);
+        // Browser cookies are shared across ports on the same host.
+        $instance = substr(hash('sha256', $project . '|' . ($_SERVER['SERVER_PORT'] ?? '')), 0, 16);
+        $directory = $project . '/.agrigreen-local/sessions/' . $instance;
+        if ((!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory))
+            || !is_writable($directory)) {
+            throw new RuntimeException('AgriGreen session directory is not writable.');
+        }
+        session_save_path($directory);
+        session_name('agrigreen_session_' . $instance);
+    } else {
+        session_name('agrigreen_mysql_session');
+    }
+    if (!session_start()) {
+        throw new RuntimeException('AgriGreen could not start the PHP session.');
+    }
     if (isset($_SESSION['last_seen']) && time() - $_SESSION['last_seen'] >= 1800) {
         clearIdentity();
     }
@@ -21,7 +36,9 @@ function beginSession(): void
 function clearIdentity(): void
 {
     $_SESSION = [];
-    session_regenerate_id(true);
+    if (!session_regenerate_id(true)) {
+        throw new RuntimeException('AgriGreen could not regenerate the PHP session ID.');
+    }
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
 }
 
