@@ -43,7 +43,8 @@
     const max = field.hasAttribute('max') && Number.isFinite(Number(field.max)) ? Number(field.max) : undefined;
     let error = rules.check(name, field.value, {
       required: field.required, maxBytes, max, choices,
-      label: fieldLabel(field), type: field.type, kind
+      label: fieldLabel(field), type: field.type, kind,
+      today: form.dataset.today || undefined
     });
     if (!error && integerFields.has(name) && !rules.isPositiveId(field.value.trim())) {
       error = fieldLabel(field) + ' : entier positif requis.';
@@ -68,6 +69,15 @@
       const requested = Number(field.value.replace(',', '.'));
       if (opt?.dataset.area && !rules.fitsArea(parcelArea, occupied, requested, oldArea)) {
         error = 'La superficie cumulée des cultures actives dépasserait celle de la parcelle.';
+      }
+    }
+    // Règle métier Irrigation : un arrosage ne peut être enregistré que sur un plan actif.
+    if (!error && kind === 'arrosage' && name === 'plan_id') {
+      const opt = field.selectedOptions?.[0];
+      const action = form.querySelector('input[name="action"]')?.value || '';
+      const isChangingPlan = action === 'child_create' || (form.dataset.originalPlanId && form.dataset.originalPlanId !== opt?.value);
+      if (isChangingPlan && opt?.dataset.statut === 'Inactif') {
+        error = 'Règle métier : choisissez un plan d’irrigation actif.';
       }
     }
     return display(field, error);

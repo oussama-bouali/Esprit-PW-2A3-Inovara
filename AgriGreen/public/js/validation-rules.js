@@ -27,6 +27,18 @@
     const [p, o, r, old] = nums.map(n => Math.round(n * 100));
     return o - old >= 0 && o - old + r <= p;
   };
+  // Mêmes règles métiers que IrrigationRules.php : date non future et débit moyen cohérent (<= 50 m³/min).
+  const isDateNotFuture = (value, today) => {
+    if (!realDate(value)) return false;
+    const ref = today || new Date().toISOString().slice(0, 10);
+    return value <= ref;
+  };
+  const isCoherentIrrigationFlow = (quantiteEau, dureeMinutes) => {
+    const qty = Number(String(quantiteEau).replace(',', '.'));
+    const dur = Number(dureeMinutes);
+    if (!Number.isFinite(qty) || !Number.isFinite(dur) || qty <= 0 || dur < 1) return false;
+    return (qty / dur) <= 50.000001;
+  };
   const check = (name, value, options = {}) => {
     const raw = String(value == null ? '' : value);
     const text = name === 'password' ? raw : raw.trim();
@@ -59,11 +71,14 @@
       return label + ' : identifiant invalide.';
     if (options.type === 'date' || ['plantation', 'date_depense', 'date_acquisition', 'date_arrosage', 'date_maintenance'].includes(name)) {
       if (!realDate(text)) return label + ' : date invalide.';
+      if (name === 'date_arrosage' && options.today && !isDateNotFuture(text, options.today)) {
+        return 'Règle métier : la date d’arrosage ne peut pas être dans le futur.';
+      }
     }
     if (options.choices && !options.choices.includes(raw)) return label + ' : sélection invalide.';
     return '';
   };
-  const rules = { check, decimal, realDate, isPositiveId, byteLength, fitsArea };
+  const rules = { check, decimal, realDate, isPositiveId, byteLength, fitsArea, isDateNotFuture, isCoherentIrrigationFlow };
   root.AgriGreenValidation = rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = rules;
 })(typeof window !== 'undefined' ? window : globalThis);
