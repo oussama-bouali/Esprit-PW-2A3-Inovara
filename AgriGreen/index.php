@@ -7,15 +7,17 @@ if (!isset($routes[$page])) { http_response_code(404); $page = '404'; }
 [$zone, $file, $title, $controllerClass] = $routes[$page];
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
-header("Content-Security-Policy: script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+$chartSource = $page === 'admin-residus-statistiques' ? ' https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js' : '';
+header("Content-Security-Policy: script-src 'self'$chartSource; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
 header('Referrer-Policy: strict-origin-when-cross-origin');
-beginSession();
 try {
+    beginSession();
     $public = in_array($page, ['accueil', '404', 'connexion', 'inscription'], true);
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $allowed = match (true) {
         $page === 'deconnexion' => ['POST'],
-        ($controllerClass === 'AdminController' && in_array($page, ['admin-articles','admin-annonces','admin-categories'], true)) || $controllerClass === 'AccountController' || $controllerClass === 'TeamModuleController' || is_subclass_of($controllerClass, 'TeamModuleController') || ($controllerClass === 'ParcelleController' && $page !== 'statistiques') => ['GET', 'POST'],
+        in_array($page, ['residus', 'admin-annonces'], true) => ['GET', 'POST'],
+        ($controllerClass === 'AdminController' && in_array($page, ['admin-articles','admin-categories'], true)) || $controllerClass === 'AccountController' || $controllerClass === 'TeamModuleController' || is_subclass_of($controllerClass, 'TeamModuleController') || ($controllerClass === 'ParcelleController' && $page !== 'statistiques') => ['GET', 'POST'],
         default => ['GET'],
     };
     if (!in_array($method, $allowed, true)) {

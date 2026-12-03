@@ -8,7 +8,7 @@ $actionLabel = 'Gérer les utilisateurs';
 $photo = 'Marché agricole méditerranéen ensoleillé.png';
 $photoAlt = 'Marché agricole méditerranéen en plein air';
 $metrics = [
-    'Annonces publiées' => count(array_filter($data['annonce_records'], static fn($row) => $row['statut'] === 'Publiée')),
+    'Annonces publiées' => count(array_filter($data['annonce_records'], static fn($row) => AnnonceResidu::isPublic($row + ['masquee' => 0]))),
     'Articles publiés' => count(array_filter($data['article_records'], static fn($row) => $row['statut'] === 'Publié')),
     'Catégories de dépenses' => count($data['category_records']),
 ];
