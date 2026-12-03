@@ -22,6 +22,7 @@ $routes = [
  'admin-annonces'=>['back','annonces','Modération des annonces','AdminController'],
  'admin-suivi-modules'=>['back','suivi-modules','Suivi des modules','AdminSuiviController'],
  'admin-exploitations'=>['back','exploitations','Parcelles & cultures | Administration','AdminParcelleController'],
+ 'admin-irrigation'=>['back','irrigation','Irrigation & arrosages | Administration','AdminIrrigationController'],
  'admin-articles'=>['back','articles','Articles écologiques','AdminController'],
  'admin-categories'=>['back','categories','Catégories de dépenses','AdminController'],
  '404'=>['front','erreur','Page introuvable','HomeController'],

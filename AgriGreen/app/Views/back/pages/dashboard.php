@@ -18,6 +18,7 @@ $toolsTitle = 'Outils de gestion';
 $cards = [
     ['admin-suivi-modules', 'Suivi des modules', 'Tableau de lecture des opérations agricoles.', 'Gestion des dépenses agricoles au champ.png'],
     ['admin-exploitations', 'Parcelles et cultures', 'Gérer les deux entités liées par jointure.', 'Panorama agricole sous les oliviers.png'],
+    ['admin-irrigation', 'Irrigation et arrosages', 'Plans d’irrigation, statistiques d’eau et export Excel.', 'Irrigation goutte-à-goutte dans un verger tunisien.png'],
     ['admin-utilisateurs', 'Utilisateurs', 'Créer les comptes et gérer les rôles.', 'Atelier agricole sous l’olivier.png'],
     ['admin-annonces', 'Modération des annonces', 'Examiner les publications de résidus des agriculteurs.', 'Gestion des résidus agricoles à l’oliveraie.png'],
     ['admin-articles', 'Articles écologiques', 'Rédiger, publier et mettre à jour les conseils.', 'Conseils agricoles au cœur de l’oliveraie.png'],
