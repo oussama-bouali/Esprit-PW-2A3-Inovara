@@ -44,6 +44,10 @@ try {
         $db->exec(file_get_contents(dirname(__DIR__) . '/docs/parcelles-media.sql'));
         require_once __DIR__ . '/migrate-crop-library.php';
         migrateCropLibrary($db);
+        require_once __DIR__ . '/migrate-module-c.php';
+        migrateModuleC($db);
+        require_once __DIR__ . '/migrate-residus-qr.php';
+        migrateResidusQr($db);
         $db->query('SELECT id, username, email, password, role, session_version FROM users LIMIT 0');
         $source = dirname(__DIR__, 2) . '/.agrigreen-local/validation.sqlite';
         if ($defaultDatabase && is_file($source)) {

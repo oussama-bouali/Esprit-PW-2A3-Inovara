@@ -31,7 +31,10 @@ $data=['articles'=>[['titre'=>'Conseil','categorie'=>'Sol','contenu'=>'Prendre s
 ob_start();require dirname(__DIR__).'/app/Views/front/pages/conseils.php';ob_end_clean();
 $context=['csrf'=>'token','error'=>'','notice'=>'','data'=>['article_records'=>[['id'=>1,'titre'=>'Conseil','categorie'=>'Sol','contenu'=>'Texte','statut'=>'Publié']]]];
 ob_start();require dirname(__DIR__).'/app/Views/back/pages/articles.php';ob_end_clean();
-$data=['annonce_records'=>[['id'=>1,'titre'=>'Paille','type'=>'Paille','localisation'=>'Sfax','auteur'=>'Alice','quantite'=>'1.00','statut'=>'Publiée']]];
+$page='admin-annonces'; $title='Modération'; $admin=true; $csrf='token'; $details=null; $filters=[];
+$catalogue=['rows'=>[['id'=>1,'titre'=>'Paille','type'=>'Paille','localisation'=>'Sfax','auteur'=>'Alice',
+    'quantite'=>'1.00','unite'=>'kg','statut'=>'Publiée','masquee'=>0,'publie_le'=>null,'demandes'=>0]],
+    'count'=>1,'page'=>1,'pages'=>1];
 ob_start();require dirname(__DIR__).'/app/Views/back/pages/annonces.php';ob_end_clean();
 $data=['category_records'=>[['id'=>1,'nom'=>'Carburant','description'=>'Gazole']]];
 ob_start();require dirname(__DIR__).'/app/Views/back/pages/categories.php';ob_end_clean();
