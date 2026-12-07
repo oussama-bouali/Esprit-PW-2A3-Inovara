@@ -90,7 +90,8 @@
       alert('Identifiant d’enregistrement invalide. Actualisez la page.');
       return false;
     }
-    if (action === 'request' && !rules.isPositiveId(form.querySelector('input[name="annonce_id"]')?.value || '')) {
+    const listingIdField = form.hasAttribute('data-residus-write') ? 'id' : 'annonce_id';
+    if (action === 'request' && !rules.isPositiveId(form.querySelector(`input[name="${listingIdField}"]`)?.value || '')) {
       alert('Annonce invalide. Actualisez la page.');
       return false;
     }
