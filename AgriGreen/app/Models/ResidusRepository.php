@@ -146,9 +146,9 @@ final class ResidusRepository
         });
     }
 
-    public function changeDemand(int $actor, int $id, string $action, ?DemandeResidu $demand, ?string $visitor = null): void
+    public function changeDemand(int $actor, int $id, string $action, ?DemandeResidu $demand): void
     {
-        $this->transaction(function () use ($actor, $id, $action, $demand, $visitor): void {
+        $this->transaction(function () use ($actor, $id, $action, $demand): void {
             $listingId = $action === 'request' ? $id : (int) $this->query(
                 'SELECT annonce_id FROM residu_demandes WHERE id=?', [$id])->fetchColumn();
             if (!$listingId) {
@@ -160,11 +160,8 @@ final class ResidusRepository
                     throw new DomainException('Vous ne pouvez pas demander votre propre annonce.');
                 }
                 $this->checkAvailability($listing, $demand->quantite);
-                $visit = $visitor === null ? null : $this->query('SELECT id FROM residu_qr_visites
-                    WHERE annonce_id=? AND visiteur=? AND cree_le >= CURRENT_TIMESTAMP - INTERVAL 1 DAY
-                    ORDER BY jour DESC LIMIT 1', [$listingId, $visitor])->fetchColumn();
-                $this->query('INSERT INTO residu_demandes (annonce_id,demandeur_id,quantite,message,envoyee_le,qr_visite_id)
-                    VALUES (?,?,?,?,CURRENT_TIMESTAMP,?)', [$listingId, $actor, $demand->quantite, $demand->message, $visit ?: null]);
+                $this->query('INSERT INTO residu_demandes (annonce_id,demandeur_id,quantite,message,envoyee_le)
+                    VALUES (?,?,?,?,CURRENT_TIMESTAMP)', [$listingId, $actor, $demand->quantite, $demand->message]);
                 return;
             }
             $row = $this->query('SELECT * FROM residu_demandes WHERE id=? FOR UPDATE', [$id])->fetch();

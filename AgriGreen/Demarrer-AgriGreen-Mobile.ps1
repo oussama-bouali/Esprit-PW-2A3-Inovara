@@ -36,9 +36,8 @@ if ($listeners | Where-Object { ($_ -split '\s+' | Where-Object {$_})[1] -match 
     throw "Port $Port occupé. Choisissez un autre port avec -Port."
 }
 $env:AGRIGREEN_DSN = "mysql:host=127.0.0.1;port=3306;dbname=$Database;charset=utf8mb4"
-& $Php -r 'require ''config/database.php''; database()->query(''SELECT id FROM residu_qr_visites LIMIT 0'');'
-if ($LASTEXITCODE -ne 0) { throw 'Base de démonstration inaccessible ou migration QR non exécutée.' }
-$env:APP_BASE_URL = $url
+& $Php -r 'require ''config/database.php''; database()->query(''SELECT a.id, a.quantite_initiale, d.id FROM residu_annonces a LEFT JOIN residu_demandes d ON d.annonce_id = a.id LIMIT 0'');'
+if ($LASTEXITCODE -ne 0) { throw 'Base de démonstration inaccessible ou migration Module C manquante' }
 Write-Host "PC et téléphone : $url"
 Write-Host 'Connectez les deux appareils au même Wi-Fi privé. Gardez le pare-feu activé et utilisez des comptes de démonstration.'
 Write-Host 'Si Windows bloque la connexion, autorisez uniquement le port du serveur PHP pour le profil Privé et le sous-réseau local.'

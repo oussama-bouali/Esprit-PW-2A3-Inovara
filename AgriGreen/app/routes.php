@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/Controllers/ResidusAdvancedController.php';
-require_once __DIR__ . '/Controllers/ResiduShareController.php';
 $routes = [
  'connexion'=>['front','account','Connexion','AccountController'],
  'inscription'=>['front','account','Créer un compte agriculteur','AccountController'],
@@ -25,9 +24,6 @@ $routes = [
  'admin-residus-statistiques'=>['back','residus-statistiques','Statistiques des résidus','ResiduController'],
  'admin-residus-impact'=>['back','residus-impact','Impact environnemental des résidus','ResidusAdvancedController'],
  'residus-recommandations'=>['front','residus-recommandations','Recommandations de résidus','ResidusAdvancedController'],
- 'residu-public'=>['front','residu-public','Annonce de résidus','ResiduShareController'],
- 'residu-affiche'=>['front','residu-affiche','QR et affiche','ResiduShareController'],
- 'admin-residus-qr'=>['back','residus-qr','Statistiques QR','ResiduShareController'],
  'admin-suivi-modules'=>['back','suivi-modules','Suivi des modules','AdminSuiviController'],
  'admin-exploitations'=>['back','exploitations','Parcelles & cultures | Administration','AdminParcelleController'],
  'admin-irrigation'=>['back','irrigation','Irrigation & arrosages | Administration','AdminIrrigationController'],

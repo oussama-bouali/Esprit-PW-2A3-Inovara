@@ -102,7 +102,7 @@ final class ResiduController extends BaseController
         }
         $action = InputValidator::choice($action, ['request', 'edit-request', 'cancel', 'accept', 'reject'], 'Action');
         $demand = in_array($action, ['request', 'edit-request'], true) ? ResidusInput::demand() : null;
-        $repository->changeDemand($actor, $id, $action, $demand, $_SESSION['residu_qr_visitor'] ?? null);
+        $repository->changeDemand($actor, $id, $action, $demand);
     }
 
     private function json(array $data): never

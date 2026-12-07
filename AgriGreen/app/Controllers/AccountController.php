@@ -48,17 +48,10 @@ final class AccountController extends BaseController
                     if (!$user || $password === '' || strlen($password) > 72 || !password_verify($password, $user['password_hash'])) {
                         throw new DomainException('Adresse e-mail ou mot de passe incorrect.');
                     }
-                    $returnListing = $_SESSION['residu_return'] ?? null;
-                    $qrVisitor = $_SESSION['residu_qr_visitor'] ?? null;
                     clearIdentity();
-                    if (is_string($qrVisitor)) $_SESSION['residu_qr_visitor'] = $qrVisitor;
                     $_SESSION['user_id'] = (int) $user['id'];
                     $_SESSION['session_version'] = (int) $user['session_version'];
                     $_SESSION['last_seen'] = time();
-                    if (is_int($returnListing) && $returnListing > 0 && $user['role'] !== 'admin') {
-                        header('Location: ' . route('residu-public') . '&id=' . $returnListing, true, 303);
-                        exit;
-                    }
                     redirectPage($user['role'] === 'admin' ? 'admin-utilisateurs' : 'parcelles');
                 }
                 if ($page === 'inscription') {

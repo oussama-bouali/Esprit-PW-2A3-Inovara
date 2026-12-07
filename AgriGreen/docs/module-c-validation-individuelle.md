@@ -101,19 +101,15 @@ Fetch charge un fragment HTML échappé pour les recommandations et du JSON pour
 4. **2:45–3:45** Revenir au propriétaire, consulter le demandeur, accepter et expliquer comment une seconde acceptation concurrente est refusée si le stock manque.
 5. **3:45–4:45** Montrer les recommandations, par exemple 100 % si les trois critères passent et 70 % si la quantité manque. Montrer dans le BO les demandes associées et la modération.
 6. **4:45–6:00** Filtrer l’impact par type puis par période vide. Expliquer les unités, la distinction attribution/valorisation et présenter les tests et la déclaration IA.
-7. **6:00–7:00** Depuis le détail propriétaire, générer une affiche et scanner son QR. Montrer la consultation sans compte, l’accès authentifié pour demander, la fermeture à stock zéro et la conversion QR dans le back-office.
+7. **6:00-7:00** Montrer la fermeture automatique et le stock dans le catalogue.
 
-## Stock automatique, QR et affiches
+## Stock automatique
 
 - `publish` conserve la quantité et l’unité initiales. Le stock restant est la quantité déclarée révisable moins les demandes acceptées, borné à zéro pour les lectures. Sans historique initial en base, l’interface affiche la valeur disponible comme référence et la conserve lors du premier changement. Après réception d’une demande, l’unité reste fixe. Les conversions masse/volume demeurent séparées dans les filtres, les recommandations et l’impact.
 - Dans `changeDemand`, le verrou de l’annonce précède la vérification de la demande. `closeIfExhausted` s’exécute dans la même transaction que l’acceptation ou la baisse de quantité. Une demande encore en attente peut être refusée ou annulée après fermeture, et ne réserve aucun stock. Les anciennes annonces déjà épuisées avant la migration gardent leur statut historique, mais leur stock empêche toute nouvelle demande. Aucune annonce n’est rouverte automatiquement. Seuil de stock faible : 20 % de la quantité déclarée.
-- `ResiduPoster::url` forme l’URL publique à partir de `APP_BASE_URL` et de l’identifiant. Le contenu du QR et son rendu ne dépendent ni du titre, ni du statut, ni du stock. La correction d’erreur est de niveau M. Le PNG contient quatre modules de marge. Le téléphone consulte le stock réel, rafraîchi toutes les douze secondes. Les annonces masquées ne sont pas consultables publiquement. La connexion reprend la route interne après régénération de la session.
-- Le propriétaire et l’administrateur accèdent au générateur. Le PDF vectoriel utilise un MediaBox calculé en points (`mm × 72 / 25,4`). A4 = 210 × 297 mm, A3 = 297 × 420 mm, A2 = 420 × 594 mm. Le paysage inverse largeur et hauteur. Les modèles Nature, Professionnel et Publicitaire proposent une composition et une hiérarchie typographique réglables, avec illustration stylisée, palette autorisée et QR entre 38 et 75 mm. L’aperçu utilise des règles d’impression nommées et le PDF ouvre le dialogue d’impression de votre lecteur. Les affiches utilisent une marque typographique AgriGreen et des formes originales.
-- `ResiduQrMetrics::summary` compte une visite par identifiant pseudonyme de session, annonce et jour. Les actualisations JSON ne comptent pas. Une demande peut être rattachée à la dernière visite du même navigateur et de la même annonce dans les 24 h. Le taux divise le nombre de visites ayant produit au moins une demande par les visites de la période. Les PDF effectivement générés sont comptés par format, y compris ceux ouverts pour imprimer. Une visite de lien partagé compte aussi, et ne prouve pas un scan physique. Aucune IP ou donnée d’identification du navigateur n’est enregistrée dans ce suivi.
 
-La migration additive `tools/migrate-residus-qr.php` ajoute la description, les valeurs initiales et la référence de visite sur les demandes, ainsi que les tables `residu_qr_visites` et `residu_qr_affiches`. TCPDF QR provient de TCPDF 6.6.2 (LGPL-3.0-or-later), avec une modification signalée pour retirer le choix aléatoire du masque. [Source TCPDF](https://github.com/tecnickcom/TCPDF) · [jsQR, Apache-2.0](https://github.com/cozmo/jsQR)
 
-**Questions supplémentaires.** Pourquoi verrouiller l’annonce avant de décider ? Pour sérialiser le calcul de stock de toutes les demandes de ce lot. Pourquoi un QR reste-t-il valable après fermeture ? Il porte l’identifiant, et la page publique lit le statut actuel. À quoi sert la zone blanche ? À séparer le symbole de son environnement visuel. Pourquoi compter les visites converties et non les demandes au numérateur ? Une visite peut entraîner plusieurs demandes.
+**Questions supplémentaires.** Pourquoi verrouiller l’annonce avant de décider ? Pour sérialiser le calcul de stock de toutes les demandes de ce lot.
 
 ## Accès sur iPhone ou Android
 
@@ -122,15 +118,12 @@ La migration additive `tools/migrate-residus-qr.php` ajoute la description, les 
 
 ```powershell
 $env:AGRIGREEN_DSN = 'mysql:host=127.0.0.1;port=3306;dbname=agrigreen_module_c_s12_test_qr;charset=utf8mb4'
-& 'D:\php-8.4.28-nts-Win32-vs17-x64\php.exe' tools/migrate-residus-qr.php
+& 'D:\php-8.4.28-nts-Win32-vs17-x64\php.exe' tools/migrate-module-c.php
 .\Demarrer-AgriGreen-Mobile.ps1 -Port 8081
 ```
 
 3. Ouvrir l’adresse affichée depuis Safari ou Chrome mobile. Vérifier accueil, inscription, connexion, catalogue, recherche et recommandations. Avec deux comptes, publier puis demander, accepter et vérifier l’actualisation du stock. Tester aussi déconnexion et permissions administrateur avec le compte de démonstration prévu.
-4. Depuis le détail propriétaire, ouvrir « Afficher mon QR et générer une affiche ». Choisir papier, orientation et modèle, puis télécharger le PDF. Imprimer à taille réelle. Tester avec la caméra native, notamment sur un QR d’une annonce épuisée. Le scanner intégré accepte un lien local ou une image traitée dans le navigateur. L’accès à la caméra web nécessite un contexte sûr, généralement HTTPS. Sur le Wi-Fi HTTP, préférer la caméra native.
-5. Quand l’adresse IP, le port ou le domaine change, régénérer les affiches. Le port 8080 était occupé lors du contrôle. L’adresse Wi-Fi détectée était `192.168.1.6`, et le démarrage LAN reste conditionné à la configuration locale de MySQL et aux autorisations réseau Windows.
 
-**Accès distant facultatif.** Après autorisation explicite, un tunnel Cloudflare de démonstration peut servir uniquement le port HTTP de l’instance dédiée. Configurer son URL HTTPS dans `APP_BASE_URL` avant la génération des affiches. Le routeur refuse l’accès direct aux configurations, outils, journaux et sessions. Les pages administratives restent protégées par les comptes et rôles. Préférer un accès contrôlé et des comptes de test. Un Quick Tunnel temporaire change de domaine au redémarrage. Aucun tunnel n’a été activé. [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
 
 ## Tests et limites
 
@@ -138,7 +131,6 @@ Depuis AgriGreen, démarrer une instance sur 8018 avec un DSN pointant uniquemen
 
 Suivi 2 comporte deux échecs déjà reproduits sur 5091902 via sa base 163898f, `ParcelleInput` et `fitsArea` absents. La disponibilité de Chart.js CDN dépend du réseau pour la page statistique existante. La page d’impact utilise Canvas local.
 
-La recette `node tests/test-residus-qr.cjs CHEMIN_PHP` cible le serveur de test local sur 8019. Elle a confirmé le stock 1000 → 300 → 0, le QR PNG décodé par jsQR et identique après épuisement, les permissions et les six dimensions PDF. Chrome a vérifié le chargement du PNG via le scanner du site, l’aperçu et le rendu d’impression d’une page dans les six formats/orientations. Le Wi-Fi, l’impression papier et la caméra native sur appareil physique restent à vérifier.
 
 ## Déclaration honnête de l’IA
 

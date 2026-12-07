@@ -12,11 +12,11 @@ header("Content-Security-Policy: script-src 'self'$chartSource; object-src 'none
 header('Referrer-Policy: strict-origin-when-cross-origin');
 try {
     beginSession();
-    $public = in_array($page, ['accueil', '404', 'connexion', 'inscription', 'residu-public', 'residu-affiche'], true);
+    $public = in_array($page, ['accueil', '404', 'connexion', 'inscription'], true);
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $allowed = match (true) {
         $page === 'deconnexion' => ['POST'],
-        in_array($page, ['residus', 'admin-annonces', 'residu-affiche'], true) => ['GET', 'POST'],
+        in_array($page, ['residus', 'admin-annonces'], true) => ['GET', 'POST'],
         $controllerClass === 'AdminParcelleController' || $controllerClass === 'AdminIrrigationController' || $controllerClass === 'IrrigationController' => ['GET', 'POST'],
         ($controllerClass === 'AdminController' && in_array($page, ['admin-articles','admin-categories'], true)) || $controllerClass === 'AccountController' || $controllerClass === 'TeamModuleController' || is_subclass_of($controllerClass, 'TeamModuleController') || ($controllerClass === 'ParcelleController' && !in_array($page, ['statistiques', 'fiche-media'], true)) => ['GET', 'POST'],
         default => ['GET'],
@@ -35,7 +35,7 @@ try {
             if (!in_array($account['role'], $roles, true)) {
                 if ($method === 'GET' && !isset($_GET['format'])
                     && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'text/html')
-                    && in_array($page, ['residus','residus-recommandations','admin-annonces','admin-residus-statistiques','admin-residus-impact','admin-residus-qr'], true)) {
+                    && in_array($page, ['residus','residus-recommandations','admin-annonces','admin-residus-statistiques','admin-residus-impact'], true)) {
                     redirectPage($account['role'] === 'admin' ? 'admin-annonces' : 'residus');
                 }
                 stopPage(403, 'Votre rôle ne permet pas d’ouvrir cette page.');

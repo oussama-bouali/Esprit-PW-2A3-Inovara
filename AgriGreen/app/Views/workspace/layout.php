@@ -2,9 +2,6 @@
 $page = $context['page'];
 $title = $context['title'];
 $data = $context['data'];
-if (in_array($page, ['residu-public', 'residu-affiche'], true) && ($isAdmin ?? false)) {
-    $admin = true;
-}
 $dashboard = $admin ? 'admin' : 'agriculteur';
 $partials = $admin ? __DIR__ . '/../back/partials' : __DIR__ . '/../front/includes';
 ?>

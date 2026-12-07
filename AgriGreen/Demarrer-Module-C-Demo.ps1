@@ -37,13 +37,11 @@ if ($listeners | Where-Object { ($_ -split '\s+' | Where-Object {$_})[1] -in $bl
     throw "Adresse ${ip}:$Port occupée. Arrêtez seulement l’ancienne instance de démonstration ou choisissez un autre port."
 }
 $env:AGRIGREEN_DSN = 'mysql:host=127.0.0.1;port=3306;dbname=agrigreen_module_c_s12_test_qr;charset=utf8mb4'
-& $Php -r 'require ''config/database.php''; database()->query(''SELECT id FROM residu_qr_visites LIMIT 0'');'
+& $Php -r 'require ''config/database.php''; database()->query(''SELECT a.id, a.quantite_initiale, d.id FROM residu_annonces a LEFT JOIN residu_demandes d ON d.annonce_id = a.id LIMIT 0'');'
 if ($LASTEXITCODE -ne 0) { throw 'Base de démonstration inaccessible ou migration Module C manquante.' }
-$env:APP_BASE_URL = if ($Mode -eq 'Localhost') { '' } else { "http://${ip}:$Port" }
 $env:AGRIGREEN_DEMO_BIND = $ip
 $env:AGRIGREEN_DEMO_PREFIX = $prefix
 Write-Host "PC : http://${ip}:$Port/"
-if ($Mode -ne 'Localhost') { Write-Host "iPhone sur le même réseau privé : $env:APP_BASE_URL/" }
-else { Write-Host 'En mode Localhost, les QR mobiles nécessitent un redémarrage en mode WiFi ou Hotspot.' }
+if ($Mode -ne 'Localhost') { Write-Host "iPhone sur le même réseau privé : http://${ip}:$Port/" }
 Write-Host 'Ctrl+C : arrêt. Gardez le pare-feu Windows actif.'
 & $Php -d display_errors=0 -S "${ip}:$Port" router-module-c-demo.php

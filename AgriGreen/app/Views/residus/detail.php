@@ -14,9 +14,6 @@
             <div><dt>Quantité déclarée</dt><dd><?= e($details['quantite']) ?> <?= e($details['unite']) ?></dd></div>
         </dl>
         <?php $row = $details; require __DIR__ . '/stock.php'; ?>
-        <?php if ($admin || (int) $details['user_id'] === $actor): ?>
-            <a class="outline-btn" href="<?= e(route('residu-affiche') . '&id=' . (int) $details['id']) ?>">Afficher mon QR et générer une affiche</a>
-        <?php endif; ?>
         <?php if ($admin && $details['statut'] !== AnnonceResidu::CLOSED): ?>
             <?php $visible = AnnonceResidu::isPublic($details); $formStart($visible ? 'hide' : 'show', (int) $details['id']); ?>
             <button class="<?= $visible ? 'danger-btn' : 'primary-btn' ?>"><?= $visible ? 'Masquer l’annonce' : 'Rétablir l’annonce' ?></button></form>

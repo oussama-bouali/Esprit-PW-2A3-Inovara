@@ -11,7 +11,8 @@ function migrateModuleC(PDO $db): void
     $tables = [
         'residu_annonces' => [
             ['unite' => "VARCHAR(8) NOT NULL DEFAULT 'kg'", 'publie_le' => 'DATETIME NULL',
-                'masquee' => 'TINYINT(1) NOT NULL DEFAULT 0'],
+                'masquee' => 'TINYINT(1) NOT NULL DEFAULT 0', 'description' => 'VARCHAR(280) NULL',
+                'quantite_initiale' => 'DECIMAL(12,2) NULL', 'unite_initiale' => 'VARCHAR(8) NULL'],
             'idx_residu_catalogue', 'masquee, statut, publie_le, id',
         ],
         'residu_demandes' => [
