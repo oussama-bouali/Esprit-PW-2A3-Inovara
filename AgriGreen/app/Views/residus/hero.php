@@ -11,9 +11,11 @@
             <?php if ($admin): ?>
                 <a class="<?= $isStats ? '' : 'residu-hero__primary' ?>" href="<?= e(route('admin-annonces')) ?>"<?= $isStats ? '' : ' aria-current="page"' ?>>Modération</a>
                 <a class="<?= $isStats ? 'residu-hero__primary' : '' ?>" href="<?= e(route('admin-residus-statistiques')) ?>"<?= $isStats ? ' aria-current="page"' : '' ?>>Statistiques</a>
+                <a href="<?= e(route('admin-residus-impact')) ?>">Impact environnemental</a>
             <?php else: ?>
                 <a class="residu-hero__primary" href="<?= e(route($page)) ?>#catalogue-residus">Explorer le catalogue</a>
                 <a href="<?= e(route($page)) ?>#publier-residu">Publier une annonce</a>
+                <a href="<?= e(route('residus-recommandations')) ?>">Recommandations</a>
             <?php endif; ?>
         </nav>
     </div>

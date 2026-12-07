@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/Controllers/ResidusAdvancedController.php';
 $routes = [
  'connexion'=>['front','account','Connexion','AccountController'],
  'inscription'=>['front','account','Créer un compte agriculteur','AccountController'],
@@ -19,6 +20,8 @@ $routes = [
  'admin'=>['back','dashboard','Tableau de bord administrateur','AdminController'],
  'admin-annonces'=>['back','annonces','Modération des annonces','ResiduController'],
  'admin-residus-statistiques'=>['back','residus-statistiques','Statistiques des résidus','ResiduController'],
+ 'admin-residus-impact'=>['back','residus-impact','Impact environnemental des résidus','ResidusAdvancedController'],
+ 'residus-recommandations'=>['front','residus-recommandations','Recommandations de résidus','ResidusAdvancedController'],
  'admin-articles'=>['back','articles','Articles écologiques','AdminController'],
  'admin-categories'=>['back','categories','Catégories de dépenses','AdminController'],
  '404'=>['front','erreur','Page introuvable','HomeController'],

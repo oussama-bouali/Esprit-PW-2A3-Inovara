@@ -55,6 +55,7 @@ if (catalogue) {
         const controller = new AbortController();
         current = controller;
         const params = new URLSearchParams(new FormData(form));
+        if (form.elements.namedItem('quantite') && !form.checkValidity()) params.delete('quantite');
         params.set('p', page);
         params.set('format', 'fragment');
         status.textContent = 'Chargement…';
@@ -94,7 +95,7 @@ if (catalogue) {
         else {
             results.removeAttribute('aria-busy');
             skeleton.hidden = true;
-            status.textContent = 'Vérifiez les filtres de quantité.';
+            status.textContent = 'Vérifiez les critères et les quantités.';
         }
     });
     catalogue.querySelector('[data-residus-reset]').addEventListener('click', event => {
@@ -276,6 +277,32 @@ if (stats) {
     }
 
     function render(data, first = false) {
+        if (stats.hasAttribute('data-impact')) {
+            for (const [key, value] of Object.entries(data.totals)) {
+                const unit = key === 'taux' ? ' %' : ' kg';
+                stats.querySelector('[data-metric="' + key + '"]').textContent =
+                    value === null ? '—' : Number(value).toLocaleString('fr-FR') + unit;
+            }
+            for (const key of ['types', 'months']) {
+                updateSeries(key, data[key].map(row => ({ label: row.label, total: Number(row.publie) })), 'bar');
+                const table = document.querySelector('[data-impact-table="' + key + '"]');
+                table.replaceChildren();
+                for (const row of data[key]) {
+                    const line = table.insertRow();
+                    const heading = document.createElement('th');
+                    heading.scope = 'row';
+                    heading.textContent = row.label;
+                    line.append(heading);
+                    for (const [field, label] of [['publie','Publiée (kg)'], ['attribue','Attribuée (kg)'], ['disponible','Disponible (kg)']]) {
+                        const cell = line.insertCell();
+                        cell.dataset.label = label;
+                        cell.textContent = Number(row[field]).toLocaleString('fr-FR');
+                    }
+                }
+            }
+            status.textContent = 'Graphiques des masses publiées en kg.';
+            return;
+        }
         const metrics = {
             annonces: data.ann.total, publiees: data.ann.publiees, fermees: data.ann.fermees,
             masquees: data.ann.masquees, demandes: Object.values(data.dem).reduce((sum, value) => sum + value, 0),
@@ -292,7 +319,7 @@ if (stats) {
     }
 
     const initial = JSON.parse(stats.dataset.initial);
-    if (initial.ann) render(initial, true);
+    if (initial?.ann || initial?.totals) render(initial, true);
     let current;
     form.addEventListener('submit', async event => {
         event.preventDefault();
