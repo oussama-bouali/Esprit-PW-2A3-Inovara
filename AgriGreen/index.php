@@ -12,11 +12,11 @@ header("Content-Security-Policy: script-src 'self'$chartSource; object-src 'none
 header('Referrer-Policy: strict-origin-when-cross-origin');
 try {
     beginSession();
-    $public = in_array($page, ['accueil', '404', 'connexion', 'inscription'], true);
+    $public = in_array($page, ['accueil', '404', 'connexion', 'inscription', 'residu-public', 'residu-affiche'], true);
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $allowed = match (true) {
         $page === 'deconnexion' => ['POST'],
-        in_array($page, ['residus', 'admin-annonces'], true) => ['GET', 'POST'],
+        in_array($page, ['residus', 'admin-annonces', 'residu-affiche'], true) => ['GET', 'POST'],
         ($controllerClass === 'AdminController' && in_array($page, ['admin-articles','admin-categories'], true)) || $controllerClass === 'AccountController' || $controllerClass === 'TeamModuleController' || is_subclass_of($controllerClass, 'TeamModuleController') || ($controllerClass === 'ParcelleController' && $page !== 'statistiques') => ['GET', 'POST'],
         default => ['GET'],
     };

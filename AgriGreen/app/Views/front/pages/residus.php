@@ -9,6 +9,7 @@ require __DIR__ . '/../../residus/forms.php';
     <?php require __DIR__ . '/../../residus/detail.php'; ?>
 <?php else: ?>
 <?php require __DIR__ . '/../../residus/filters.php'; ?>
+<?php require __DIR__ . '/../../residus/scanner.php'; ?>
 <section class="residu-panel residu-publish" id="publier-residu" data-residu-reveal>
 <header class="residu-heading"><div><h2>Publier une annonce</h2><p>Indiquez le résidu, sa quantité et le lieu où il est disponible.</p></div></header>
 <?php $formStart('create'); $listingFields(); ?>
