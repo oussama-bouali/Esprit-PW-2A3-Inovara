@@ -1,0 +1,115 @@
+# Module C · Validation individuelle CRUD
+
+## Présentation et audit de la grille
+
+Le module valorise les résidus agricoles en mettant en relation l’agriculteur qui publie un lot et celui qui souhaite en demander une quantité. L’administration modère la visibilité et consulte les échanges. Les fonctionnalités avancées sont l’impact de l’attribution et le classement par critères. Les pondérations suivantes sont celles communiquées pour la validation. Aucune note n’est attribuée ici.
+
+| Critère | Preuves et vérifications | Point à signaler |
+|---|---|---|
+| CRUD des deux entités et jointures FO/BO (15) | `ResidusRepository::publish/detail/changeListing/changeDemand/demands/mine/moderate`, vues FO et BO, test Node du module. | Le BO consulte et modère. Les écritures restent chez les acteurs métier. Delete de la demande est une annulation logique. Faire confirmer l’interprétation de la grille. |
+| Fonctionnalités et règles métiers (15) | `lockListing`, `checkAvailability`, `accepted`, états et contrôle des propriétaires. Test PHP de deux acceptations simultanées. `ResidusAdvanced` fournit impact et recommandations. | Attribution estimée, aucune mesure de collecte réelle. |
+| Compréhension et architecture (15) | Diagramme, séparation contrôleur, validation, modèles SQL et vues, questions ci-dessous. | Savoir expliquer le verrou et le dénominateur sans lire le code. |
+| Validation PHP et JavaScript (10) | `ResidusInput.php`, `InputValidator`, contraintes HTML, `residus.js`, HTTP 422 sur les entrées invalides. | La validation JS ne remplace jamais le serveur. |
+| Template et ergonomie (10) | Layout partagé, CSS Module C, tableaux adaptatifs, rendu Canvas et états vides. | Illustrations CSS, bibliothèque Chart.js locale absente. |
+| Démonstration (10) | Déroulé de six minutes ci-dessous sur deux comptes de test et un administrateur. | Répéter et préparer les comptes avant la séance. |
+| Git/GitHub et branches (10) | Historique `feature/06-residus`, sauvegarde Git vérifiée, commits séparés et comparaison avec le remote. | La vérification de publication dépend de la connexion. |
+| GitHub Project Board (5) | Présenter les cartes effectives avec liens vers commits ou preuves. | Tableau officiel distant non vérifié si GitHub reste inaccessible. |
+| Transparence IA (10) | Déclaration factuelle à compléter, limites et tests reproductibles décrits ci-dessous. | Aucun niveau N1–N5 attribué sans barème officiel. |
+
+## Entités et accès
+
+```mermaid
+erDiagram
+    ANNONCE_RESIDU ||--o{ DEMANDE_RESIDU : "annonce_id"
+    ANNONCE_RESIDU {
+        int id PK
+        int user_id FK
+        decimal quantite
+        string unite
+        string statut
+        boolean masquee
+    }
+    DEMANDE_RESIDU {
+        int id PK
+        int annonce_id FK
+        int demandeur_id FK
+        decimal quantite
+        string statut
+    }
+```
+
+| Opération | Annonce | Demande |
+|---|---|---|
+| Create | Le propriétaire publie en FO. | Un autre agriculteur crée une demande en FO. |
+| Read | Catalogue public aux comptes autorisés, détail protégé et liste du propriétaire. Le BO lit toutes les annonces. | Le FO sépare demandes envoyées et reçues. Le BO lit les demandes associées à une annonce. |
+| Update | Le propriétaire édite. Le BO masque ou rétablit selon les règles. | L’expéditeur édite en attente. Le propriétaire accepte ou refuse. |
+| Delete | Le propriétaire supprime physiquement seulement sans demande. La fermeture conserve l’historique. | L’expéditeur annule une demande en attente. L’état Annulée reste auditable. Aucun effacement physique ajouté. |
+
+Une demande valide a déjà été envoyée à un tiers. Même en attente elle fait partie de son historique. Il n’existe pas de brouillon privé dont la suppression aurait un effet purement local. L’annulation logique retire la demande du circuit de décision sans effacer son existence. Les demandes acceptées sont protégées et leur quantité reste comptée.
+
+## Architecture, méthodes et données
+
+- `index.php` applique zone, rôles et méthodes HTTP. `ResiduController::render` sélectionne les vues, traite les fragments HTML et JSON, puis vérifie CSRF avant `write` sur POST. `ResidusAdvancedController::render` sert les deux nouvelles pages en lecture et leurs réponses partielles.
+- `publish` insère une annonce. `changeListing` verrouille puis vérifie le propriétaire, le statut, l’unité et les demandes liées. `changeDemand` contrôle les droits et l’état, puis crée, modifie, annule ou décide. `moderate` ne rouvre pas une annonce fermée.
+- `catalogue` joint les utilisateurs, trie et pagine. `detail` applique la visibilité et calcule le stock effectif. `demands` joint l’annonce et les identités. `mine` utilise un LEFT JOIN sur les demandes préagrégées pour afficher aussi zéro demande. Les exemples exécutables sont dans [module-c-s12.sql](module-c-s12.sql).
+- `lockListing` prend un verrou InnoDB avant la décision. `accepted` lit les attributions dans la transaction. `checkAvailability` compare des centièmes entiers. Une seconde transaction relit donc le stock après libération du verrou.
+- `ResidusInput` et `InputValidator` vérifient unités, longueurs, quantités positives, dates et identifiants. HTML limite les champs. Le JavaScript contrôle notamment les formulaires et rafraîchit les données. PDO sépare les valeurs des instructions. Les choix de tri et d’unités SQL viennent de constantes. Les vues échappent le texte et JavaScript utilise `textContent` pour les valeurs JSON.
+
+## Impact et recommandations
+
+`ResidusAdvanced::impact` préagrège les demandes acceptées par annonce, joint cette agrégation une seule fois et filtre les annonces actuellement publiées et visibles selon leur date de publication et leur type. Une tonne vaut 1 000 kg. Les litres et mètres cubes sont exclus de cette analyse de masse. Les lignes sans date figurent dans les totaux sans filtre et restent hors de l’évolution mensuelle. Les attributions sont celles des annonces retenues, quelle que soit la date de demande.
+
+Masse disponible = somme de max(quantité annoncée − quantité attribuée, 0), en kg. Taux estimé = 100 × masse attribuée ÷ masse publiée. Sans masse publiée, le taux est indisponible. Il s’agit d’un indicateur de mise à disposition, sans facteur CO₂ ni preuve de traitement réel. Exemple à expliquer : 20 kg publiés, 6 kg attribués, 14 kg disponibles, 30 % estimés.
+
+`recommendations` exclut les annonces propres, fermées, masquées et épuisées. Elle compare le type et la localisation par égalité SQL après retrait des espaces de bord, selon la collation de la base. Elle normalise kg/t en kg et L/m³ en L pour la comparaison de quantité. Une dimension incompatible reçoit zéro point de quantité. Le score est 40 × type + 30 × lieu + 30 × quantité, chaque critère valant 0 ou 1. Le tri départage les scores égaux par identifiant décroissant. Les 24 premiers résultats sont affichés avec leurs raisons. Cet algorithme déterministe ne fait appel à aucun service d’IA.
+
+Fetch charge un fragment HTML échappé pour les recommandations et du JSON pour l’impact. Les requêtes de saisie précédentes sont annulées. Les formulaires GET restent utilisables sans JavaScript. Les graphiques Canvas utilisent les agrégats MySQL et les tableaux présentent aussi les quantités attribuées et disponibles.
+
+## 25 questions possibles
+
+1. **Relation entre les entités ?** Une annonce peut avoir zéro à N demandes et chaque demande référence une annonce par FK.
+2. **Pourquoi un LEFT JOIN ?** Pour conserver aussi les annonces sans demande.
+3. **Pourquoi un INNER JOIN ?** Pour lire des demandes avec leur annonce et leurs identités liées.
+4. **Pourquoi préagréger ?** Pour compter chaque annonce une seule fois même avec plusieurs demandes.
+5. **Qui crée une annonce ?** Un agriculteur authentifié associé par la session.
+6. **Qui modifie une annonce ?** Le propriétaire. Le back-office modère la visibilité.
+7. **Peut-on supprimer une annonce liée ?** Non, les règles et la FK préservent les demandes.
+8. **Que signifie annuler une demande ?** Conserver la ligne avec son état Annulée.
+9. **Pourquoi protéger une demande acceptée ?** Elle représente une attribution et sert au calcul du stock.
+10. **Qui accepte ?** Seulement le propriétaire de l’annonce.
+11. **Peut-on demander sa propre annonce ?** Non, le serveur compare l’acteur au propriétaire.
+12. **Comment éviter une sur-attribution ?** Transaction et verrou sur l’annonce, puis vérification du disponible.
+13. **Pourquoi un POST pour écrire ?** La consultation GET reste en lecture et chaque écriture vérifie CSRF.
+14. **Quel problème CSRF traite-t-il ?** Une requête déclenchée depuis un autre site avec le cookie de la victime.
+15. **Comment limiter XSS ?** Échapper les valeurs lors du rendu ou écrire du texte via le DOM.
+16. **Comment limiter les injections SQL ?** Lier les paramètres PDO et choisir les fragments structurels dans des listes internes.
+17. **Pourquoi vérifier côté PHP ?** Une requête directe peut ignorer les contraintes du navigateur.
+18. **Quelles unités le dashboard additionne-t-il ?** Les masses kg et t seulement.
+19. **Quel est le dénominateur du taux d’impact ?** La masse publiée de la population filtrée.
+20. **Pourquoi un taux estimé ?** Une acceptation n’atteste pas la collecte ou la valorisation réelle.
+21. **Que faire si la masse publiée vaut zéro ?** Renvoyer null et afficher un tiret.
+22. **Comment classer une annonce au stock insuffisant ?** Sans les 30 points de quantité, même avec type et lieu correspondants.
+23. **Comment gérer les annonces épuisées ?** Les exclure avant le tri.
+24. **Que gagne-t-on avec AJAX ?** On met à jour les résultats ou graphiques sans recharger toute la page.
+25. **L’algorithme de recommandation utilise-t-il de l’IA générative ?** Non. Le score est déterministe. L’aide générative au développement est une déclaration distincte.
+
+## Démonstration de six minutes
+
+1. **0:00–0:45** Montrer le diagramme, les rôles et le nom du module.
+2. **0:45–1:45** Publier puis modifier une annonce de paille à Sfax. Montrer un refus de quantité invalide.
+3. **1:45–2:45** Avec un second compte, demander une quantité en kg ou selon l’unité de l’annonce, modifier le message et montrer une demande annulée.
+4. **2:45–3:45** Revenir au propriétaire, consulter le demandeur, accepter et expliquer comment une seconde acceptation concurrente est refusée si le stock manque.
+5. **3:45–4:45** Montrer les recommandations, par exemple 100 % si les trois critères passent et 70 % si la quantité manque. Montrer dans le BO les demandes associées et la modération.
+6. **4:45–6:00** Filtrer l’impact par type puis par période vide. Expliquer les unités, la distinction attribution/valorisation et présenter les tests et la déclaration IA.
+
+## Tests et limites
+
+Depuis AgriGreen, démarrer une instance sur 8018 avec un DSN pointant uniquement vers une base dédiée dont le nom commence par `agrigreen_module_c_s12_test`. Initialiser cette base avec `tools/setup.php install`. Exécuter `node tests/test-module-c.cjs CHEMIN_PHP` avec `AGRIGREEN_TEST_DB` égal au nom de cette base, et `php tests/test-module-c-advanced.php` avec son DSN. Le second lance deux processus PHP reliés à des connexions PDO distinctes. Les tests créent des fixtures sur la base dédiée. Ils ne sont pas des commandes de nettoyage.
+
+Suivi 2 comporte deux échecs déjà reproduits sur 5091902 via sa base 163898f, `ParcelleInput` et `fitsArea` absents. La disponibilité de Chart.js CDN dépend du réseau pour la page statistique existante. La page d’impact utilise Canvas local.
+
+## Déclaration honnête de l’IA
+
+Les définitions officielles N1–N5 n’ont pas été fournies et n’ont pas été retrouvées dans une source officielle identifiée. Utiliser la fiche de l’enseignante pour reporter ses libellés exacts, puis choisir le niveau correspondant aux faits. Ne pas extrapoler à partir d’une grille externe.
+
+Proposition à personnaliser oralement selon ce que vous avez réellement fait : « J’ai utilisé Codex pour l’audit, l’implémentation de fonctionnalités, la préparation de tests et du dossier de soutenance. Les règles viennent de la consigne. Je peux expliquer les choix, reproduire les tests et distinguer l’annulation d’une suppression et le taux d’attribution d’un impact observé. » Préciser quelles parties vous avez personnellement relues, corrigées ou testées. Conserver un exemple de suggestion rejetée ou corrigée, comme l’effacement physique d’une demande envoyée ou le mélange des masses et volumes.
