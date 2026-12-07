@@ -76,7 +76,7 @@ async function run(){
     assert.equal(decodeGeneratedPng(png.bytes),expectedOrigin+'/index.php?page=residu-public&id='+id);
     const csrf=page.text.match(/data-poster-options>\s*<input type="hidden" name="csrf" value="([a-f0-9]{64})"/)[1];
     const formats={A4:[210,297],A3:[297,420],A2:[420,594]};
-    const options={csrf,papier:'A4',orientation:'portrait',modele:'nature',couleur:'foret',illustration:'type',taille:'75',quantite:'1',description:'1'};
+    const options={csrf,papier:'A4',orientation:'portrait',modele:'nature',couleur:'foret',illustration:'type',taille:'75',quantite:'1',description:'1',titre:'Campagne de validation',disposition:'gauche'};
     await owner.browser.request(qr,403,{...options,csrf:'invalid'});
     await owner.browser.request(qr,422,{...options,taille:'76'});
     if(out){fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'qr-residu.png'),png.bytes);}
@@ -90,6 +90,9 @@ async function run(){
             assert.ok(Math.abs(dimensions[0]-w*72/25.4)<0.00001 && Math.abs(dimensions[1]-h*72/25.4)<0.00001);
             assert.match(res.text,/\/Count 1/);
             assert.match(res.text,/Paille propre/);
+            const printedText = [...res.text.matchAll(/Td \(([^)]*)\) Tj/g)].map(match => match[1]).join(' ');
+            assert.ok(printedText.includes('Campagne de validation'));
+            assert.match(res.text,/1000\.00 kg/);
             if(out) fs.writeFileSync(path.join(out,papier+'-'+orientation+'.pdf'),res.bytes);
         }
     }
