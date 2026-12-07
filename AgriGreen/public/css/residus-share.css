@@ -21,7 +21,10 @@
 .residu-scan-drop { margin-top:1rem; border:2px dashed #85aa91; border-radius:16px; padding:1rem; background:#f5f1e8; }
 .residu-scan-drop.is-over, [data-residu-scanner][aria-busy="true"] .residu-scan-drop { background:#dcfce7; }
 [data-scan-preview] { display:block; max-width:min(100%, 420px); max-height:260px; object-fit:contain; margin:.8rem 0; }
-.residu-ui { --c-ink:#172b20; --c-mist:#f5f1e8; }
+.residu-ui { --c-ink:#172b20; --c-mist:#f5f1e8; --c-highlight:#dcfce7; }
+.residu-ui .residu-card__type { color:var(--c-forest); }
+.residu-ui .residu-stock-panel { background:linear-gradient(120deg,var(--c-highlight),var(--c-mist)); }
+.residu-ui .residu-card:focus-within { box-shadow:0 12px 28px #14532d21; }
 .residu-card { transition:transform .2s ease, box-shadow .2s ease; }
 .residu-card:hover { transform:translateY(-3px); box-shadow:0 12px 28px #14532d21; }
 .residu-pagination [aria-current] { background:#14532d; color:white; }
