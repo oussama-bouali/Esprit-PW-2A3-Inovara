@@ -13,12 +13,13 @@ final class AnnonceResidu
         public readonly string $type,
         public readonly string $quantite,
         public readonly string $unite,
-        public readonly string $localisation
+        public readonly string $localisation,
+        public readonly string $description = ''
     ) {}
 
     public function fields(): array
     {
-        return [$this->titre, $this->type, $this->quantite, $this->unite, $this->localisation];
+        return [$this->titre, $this->type, $this->quantite, $this->unite, $this->localisation, $this->description];
     }
 
     public static function isPublic(array $row): bool

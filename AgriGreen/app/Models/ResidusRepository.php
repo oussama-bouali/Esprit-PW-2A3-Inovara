@@ -76,10 +76,17 @@ final class ResidusRepository
         if (!$row || (!$admin && (int) $row['user_id'] !== $actor && !AnnonceResidu::isPublic($row))) {
             return null;
         }
-        $row['disponible'] = $this->query("SELECT GREATEST(0, a.quantite - COALESCE(
-            (SELECT SUM(d.quantite) FROM residu_demandes d WHERE d.annonce_id=a.id AND d.statut='Acceptée'),0))
-            FROM residu_annonces a WHERE a.id=?", [$id])->fetchColumn() ?: '0.00';
+        $row['attribue'] = $this->query("SELECT COALESCE(SUM(quantite),0) FROM residu_demandes
+            WHERE annonce_id=? AND statut='Acceptée'", [$id])->fetchColumn();
+        $row['disponible'] = number_format(max(0, $this->cents($row['quantite']) - $this->cents((string) $row['attribue'])) / 100, 2, '.', '');
         return $row;
+    }
+
+    public function publicListing(int $id): ?array
+    {
+        $row = $this->detail($id, 0, true);
+        return $row && !(int) $row['masquee']
+            && in_array($row['statut'], [AnnonceResidu::PUBLISHED, AnnonceResidu::CLOSED], true) ? $row : null;
     }
 
     public function demands(int $actor, ?int $listing = null): array
@@ -99,8 +106,9 @@ final class ResidusRepository
     public function publish(int $actor, AnnonceResidu $listing): void
     {
         $this->query("INSERT INTO residu_annonces
-            (user_id,titre,type,quantite,unite,localisation,statut,publie_le)
-            VALUES (?,?,?,?,?,?,'Publiée',CURRENT_TIMESTAMP)", [$actor, ...$listing->fields()]);
+            (user_id,titre,type,quantite,unite,localisation,description,quantite_initiale,unite_initiale,statut,publie_le)
+            VALUES (?,?,?,?,?,?,?,?,?,'Publiée',CURRENT_TIMESTAMP)",
+            [$actor, ...$listing->fields(), $listing->quantite, $listing->unite]);
     }
 
     public function changeListing(int $actor, int $id, string $action, ?AnnonceResidu $listing): void
@@ -131,14 +139,16 @@ final class ResidusRepository
             if ($this->cents($listing->quantite) < $this->cents($this->accepted($id))) {
                 throw new DomainException('La quantité ne peut pas être inférieure au total déjà accepté.');
             }
-            $this->query('UPDATE residu_annonces SET titre=?,type=?,quantite=?,unite=?,localisation=? WHERE id=?',
+            $this->query('UPDATE residu_annonces SET quantite_initiale=COALESCE(quantite_initiale,quantite),
+                unite_initiale=COALESCE(unite_initiale,unite),titre=?,type=?,quantite=?,unite=?,localisation=?,description=? WHERE id=?',
                 [...$listing->fields(), $id]);
+            $this->closeIfExhausted($id, $listing->quantite);
         });
     }
 
-    public function changeDemand(int $actor, int $id, string $action, ?DemandeResidu $demand): void
+    public function changeDemand(int $actor, int $id, string $action, ?DemandeResidu $demand, ?string $visitor = null): void
     {
-        $this->transaction(function () use ($actor, $id, $action, $demand): void {
+        $this->transaction(function () use ($actor, $id, $action, $demand, $visitor): void {
             $listingId = $action === 'request' ? $id : (int) $this->query(
                 'SELECT annonce_id FROM residu_demandes WHERE id=?', [$id])->fetchColumn();
             if (!$listingId) {
@@ -150,8 +160,11 @@ final class ResidusRepository
                     throw new DomainException('Vous ne pouvez pas demander votre propre annonce.');
                 }
                 $this->checkAvailability($listing, $demand->quantite);
-                $this->query('INSERT INTO residu_demandes (annonce_id,demandeur_id,quantite,message,envoyee_le)
-                    VALUES (?,?,?,?,CURRENT_TIMESTAMP)', [$listingId, $actor, $demand->quantite, $demand->message]);
+                $visit = $visitor === null ? null : $this->query('SELECT id FROM residu_qr_visites
+                    WHERE annonce_id=? AND visiteur=? AND cree_le >= CURRENT_TIMESTAMP - INTERVAL 1 DAY
+                    ORDER BY jour DESC LIMIT 1', [$listingId, $visitor])->fetchColumn();
+                $this->query('INSERT INTO residu_demandes (annonce_id,demandeur_id,quantite,message,envoyee_le,qr_visite_id)
+                    VALUES (?,?,?,?,CURRENT_TIMESTAMP,?)', [$listingId, $actor, $demand->quantite, $demand->message, $visit ?: null]);
                 return;
             }
             $row = $this->query('SELECT * FROM residu_demandes WHERE id=? FOR UPDATE', [$id])->fetch();
@@ -172,7 +185,16 @@ final class ResidusRepository
                 $this->checkAvailability($listing, $row['quantite']);
             }
             $this->query('UPDATE residu_demandes SET statut=? WHERE id=?', [DemandeResidu::nextStatus($action), $id]);
+            if ($action === 'accept') $this->closeIfExhausted($listingId, $listing['quantite']);
         });
+    }
+
+    /** Caller holds the listing lock. Pending requests retain their history and can be refused or cancelled. */
+    private function closeIfExhausted(int $id, string $quantity): void
+    {
+        if ($this->cents($quantity) === $this->cents($this->accepted($id))) {
+            $this->query("UPDATE residu_annonces SET statut='Fermée' WHERE id=? AND statut='Publiée'", [$id]);
+        }
     }
 
     public function moderate(int $id, bool $hide): void

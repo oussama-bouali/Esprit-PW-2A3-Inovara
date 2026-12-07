@@ -15,6 +15,9 @@ $listingFields = static function (array $row = []): void { ?>
         <?php foreach (AnnonceResidu::UNITS as $unit): ?><option<?= ($row['unite'] ?? 'kg') === $unit ? ' selected' : '' ?>><?= e($unit) ?></option><?php endforeach; ?>
         </select></label>
     </div>
+    <label class="form-control">Description publique (facultative)
+        <textarea name="description" maxlength="280"><?= e($row['description'] ?? '') ?></textarea>
+    </label>
 <?php };
 $demandFields = static function (string $unit, string $stock, array $row = []): void { ?>
     <div class="form-grid">

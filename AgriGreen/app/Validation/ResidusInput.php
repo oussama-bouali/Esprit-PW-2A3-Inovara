@@ -14,7 +14,8 @@ final class ResidusInput
             InputValidator::text(InputValidator::post('type'), 'Type de résidu', 80),
             self::quantity(InputValidator::post('quantite')),
             InputValidator::choice(InputValidator::post('unite'), AnnonceResidu::UNITS, 'Unité'),
-            $location
+            $location,
+            InputValidator::text(InputValidator::post('description'), 'Description', 280, false)
         );
     }
 
