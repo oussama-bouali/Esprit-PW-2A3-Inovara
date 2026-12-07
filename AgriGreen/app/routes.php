@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/Controllers/ResidusAdvancedController.php';
 $routes = [
  'connexion'=>['front','account','Connexion','AccountController'],
  'inscription'=>['front','account','Créer un compte agriculteur','AccountController'],
@@ -9,6 +10,8 @@ $routes = [
  'parcelles'=>['front','parcelles','Mes parcelles','ParcelleController'],
  'ajouter-parcelle'=>['front','form-parcelle','Ajouter une parcelle','ParcelleController'],
  'cultures'=>['front','cultures','Mes cultures','ParcelleController'],
+ 'ajouter-culture'=>['front','form-culture','Ajouter une culture','ParcelleController'],
+ 'fiche-media'=>['front','module-a','Image','ParcelleController'],
  'irrigation'=>['front','irrigation',"Plans d'irrigation",'IrrigationController'],
  'residus'=>['front','residus','Valorisation des résidus','ResiduController'],
  'conseils'=>['front','conseils','Conseils écologiques','ConseilController'],
@@ -17,7 +20,13 @@ $routes = [
  'archives'=>['front','archives','Archives','ParcelleController'],
  'statistiques'=>['front','statistiques','Statistiques','ParcelleController'],
  'admin'=>['back','dashboard','Tableau de bord administrateur','AdminController'],
- 'admin-annonces'=>['back','annonces','Modération des annonces','AdminController'],
+ 'admin-annonces'=>['back','annonces','Modération des annonces','ResiduController'],
+ 'admin-residus-statistiques'=>['back','residus-statistiques','Statistiques des résidus','ResiduController'],
+ 'admin-residus-impact'=>['back','residus-impact','Impact environnemental des résidus','ResidusAdvancedController'],
+ 'residus-recommandations'=>['front','residus-recommandations','Recommandations de résidus','ResidusAdvancedController'],
+ 'admin-suivi-modules'=>['back','suivi-modules','Suivi des modules','AdminSuiviController'],
+ 'admin-exploitations'=>['back','exploitations','Parcelles & cultures | Administration','AdminParcelleController'],
+ 'admin-irrigation'=>['back','irrigation','Irrigation & arrosages | Administration','AdminIrrigationController'],
  'admin-articles'=>['back','articles','Articles écologiques','AdminController'],
  'admin-categories'=>['back','categories','Catégories de dépenses','AdminController'],
  '404'=>['front','erreur','Page introuvable','HomeController'],

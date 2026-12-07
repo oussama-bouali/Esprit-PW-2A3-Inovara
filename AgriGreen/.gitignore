@@ -20,3 +20,5 @@ Thumbs.db
 *.cache
 /coverage/
 /.phpunit.cache/
+*.tmp.cjs
+/.agrigreen-local/

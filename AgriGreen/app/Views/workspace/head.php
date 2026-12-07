@@ -6,5 +6,12 @@
 <?php require __DIR__ . '/../front/includes/stitch/fonts.php'; ?>
 <link rel="stylesheet" href="public/css/agrigreen.css">
 <link rel="stylesheet" href="public/css/espace-stitch.css">
-
+<link rel="stylesheet" href="public/css/custom-select.css">
+<?php if (in_array($page ?? '', ['irrigation', 'admin-irrigation'], true)): ?>
+<link rel="stylesheet" href="public/css/irrigation.css">
+<?php endif; ?>
 <link rel="stylesheet" href="public/css/form-validation.css">
+<?php if (in_array($page ?? '', ['residus', 'admin-annonces', 'admin-residus-statistiques', 'admin-residus-impact', 'residus-recommandations'], true)): ?>
+<link rel="stylesheet" href="public/css/module-c.css">
+<link rel="stylesheet" href="public/css/residus-stock.css">
+<?php endif; ?>
