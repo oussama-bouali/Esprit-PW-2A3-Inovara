@@ -98,5 +98,5 @@ verify((int) $ranked[0]['id'] === $source && (int) $byId[$source]['score'] === 1
 verify((int) $byId[$race]['score'] === 70 && (int) $byId[$volume]['score'] === 70 && !$byId[$volume]['unite_ok'], 'Insufficient or incompatible');
 foreach ([$own,$hidden,$closed,$used] as $excluded) verify(!isset($byId[$excluded]), 'Ineligible listing returned');
 verify((int) $advanced->recommendations($ids['first'], $type, 'Sfax', '0.25', 'm³')[0]['id'] === $volume, 'Volume conversion');
-verify((float) $advanced->impact('2026-11-01', '2026-11-30', $type)['totals']['publie'] === 40.0, 'Volume or hidden publication counted');
+verify((float) $advanced->impact('2026-11-01', '2026-11-30', $type)['totals']['publie'] === 30.0, 'Volume or hidden/exhausted publication counted');
 echo "Advanced impact, conversions, exclusions, and simultaneous acceptance OK.\n";

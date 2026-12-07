@@ -2,7 +2,9 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { randomBytes } = require('node:crypto');
 
-const base = 'http://127.0.0.1:8018/index.php?';
+const port = process.env.AGRIGREEN_TEST_PORT || '8018';
+assert.match(port, /^\d{4,5}$/);
+const base = 'http://127.0.0.1:' + port + '/index.php?';
 const php = process.argv[2] || 'php';
 const databaseName = process.env.AGRIGREEN_TEST_DB || 'agrigreen_module_c_s12_test';
 assert.match(databaseName, /^agrigreen_module_c_s12_test(?:_[a-z0-9_]+)?$/);
@@ -53,7 +55,7 @@ function database(...args) {
 }
 
 async function run() {
-    const guard = await fetch('http://127.0.0.1:8018/index.php?page=connexion', { signal: AbortSignal.timeout(4000) });
+    const guard = await fetch(base + 'page=connexion', { signal: AbortSignal.timeout(4000) });
     assert.equal(guard.status, 200, 'Start the isolated 8018 server as documented');
     // Provision directly in the verified test schema. HTTP login verifies the server uses that schema.
     for (const [label, role] of [['owner','user'], ['buyer','user'], ['stranger','user'], ['admin','admin']]) {
