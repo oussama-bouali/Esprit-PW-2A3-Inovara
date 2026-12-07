@@ -21,7 +21,7 @@ final class AdminParcelleController extends BaseController
             try {
                 $table = InputValidator::choice(InputValidator::post('table'), ['parcelles','cultures'], 'Entité');
                 $action = InputValidator::choice(InputValidator::post('action'),
-                    ['create','update','archive','restore','delete'], 'Action');
+                    ['create','update','archive','restore','delete','delete-active'], 'Action');
                 $id = $action === 'create' ? 0 : InputValidator::integer(InputValidator::post('id'), 'Identifiant');
                 $data = in_array($action, ['create','update'], true)
                     ? ParcelleInput::validate($table, [

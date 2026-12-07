@@ -30,7 +30,7 @@ final class AdminParcelleModel
     public function change(string $table, string $action, int $id, array $data, int $requestedOwner = 0): void
     {
         if (!in_array($table, ['parcelles','cultures'], true) ||
-            !in_array($action, ['create','update','archive','restore','delete'], true)) {
+            !in_array($action, ['create','update','archive','restore','delete','delete-active'], true)) {
             throw new DomainException('Action ou entité inconnue.');
         }
         if ($action === 'create') {
