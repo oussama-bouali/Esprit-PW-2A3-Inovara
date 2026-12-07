@@ -147,7 +147,15 @@ async function run() {
     assert.equal((secondPage.match(/<article/g) || []).length, 1);
     const stats = JSON.parse(await admin.request('admin-residus-statistiques&format=json'));
     assert.ok(Number(stats.ann.fermees) > 0 && stats.dem['Acceptée'] > 0 && stats.dem['Refusée'] > 0);
-    assert.equal(stats.rate, 50);
+    assert.equal(stats.rate, Math.round(1000 * stats.dem['Acceptée'] / (stats.dem['Acceptée'] + stats.dem['Refusée'])) / 10);
+    await buyer.request('admin-residus-impact&format=json', 403);
+    const impact = JSON.parse(await admin.request('admin-residus-impact&format=json&du=2000-01-01&au=2000-01-02'));
+    assert.equal(Number(impact.totals.publie), 0);
+    assert.equal(impact.totals.taux, null);
+    await admin.request('admin-residus-impact');
+    await buyer.request('residus-recommandations');
+    await buyer.request('residus-recommandations&format=fragment&type=Paille&localisation=Sfax&quantite=0&unite=kg', 422);
+    assert.match(await buyer.request('residus-recommandations&format=fragment&type=Paille&localisation=Sfax&quantite=1000&unite=kg'), /100 %/);
     const empty = JSON.parse(await admin.request('admin-residus-statistiques&format=json&du=2000-01-01&au=2000-01-02'));
     assert.equal(Number(empty.ann.total),0);
     assert.equal(empty.rate,null);
