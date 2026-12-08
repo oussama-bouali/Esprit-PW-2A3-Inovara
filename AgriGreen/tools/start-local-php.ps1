@@ -93,6 +93,9 @@ try {
         } catch {
             Write-Host 'The saved setting could not be unlocked. Enter your MySQL root password to replace it.'
         }
+    } else {
+        $env:AGRIGREEN_DB_PASSWORD = ''
+        $code = Test-LocalDatabase
     }
     while ($code -eq 1045) {
         Write-SetupStatus 'waiting_for_password'

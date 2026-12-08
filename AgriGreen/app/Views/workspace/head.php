@@ -16,5 +16,6 @@
 <?php if (($page ?? '') === 'admin-categories'): ?>
 <link rel="stylesheet" href="public/css/category-dashboard.css">
 <?php endif; ?>
+<link rel="stylesheet" href="public/css/conseils.css">
 <link rel="stylesheet" href="public/css/form-validation.css">
 <link rel="stylesheet" href="public/css/notifications.css">

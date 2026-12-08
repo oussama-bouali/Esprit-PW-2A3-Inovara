@@ -11,7 +11,7 @@ header("Content-Security-Policy: script-src 'self'; object-src 'none'; frame-anc
 header('Referrer-Policy: strict-origin-when-cross-origin');
 beginSession();
 try {
-    $public = in_array($page, ['accueil', '404', 'connexion', 'inscription'], true);
+    $public = in_array($page, ['accueil', '404', 'connexion', 'inscription', 'conseils', 'conseil'], true);
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $allowed = match (true) {
         $page === 'deconnexion' => ['POST'],

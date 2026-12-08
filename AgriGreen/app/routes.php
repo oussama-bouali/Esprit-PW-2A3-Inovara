@@ -14,6 +14,7 @@ $routes = [
  'irrigation'=>['front','irrigation',"Plans d'irrigation",'IrrigationController'],
  'residus'=>['front','residus','Valorisation des résidus','ResiduController'],
  'conseils'=>['front','conseils','Conseils écologiques','ConseilController'],
+ 'conseil'=>['front','conseil-detail','Détail du conseil écologique','ConseilController'],
  'equipements'=>['front','equipements','Équipements agricoles','EquipementController'],
  'depenses'=>['front','depenses','Dépenses agricoles','DepenseController'],
  'budget-depenses'=>['front','budget-depenses','Mon budget & mes dépenses','UserBudgetController'],

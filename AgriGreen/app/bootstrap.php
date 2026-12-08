@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/Validation/InputValidator.php';
+require_once __DIR__ . '/Validation/ArticleImage.php';
 require_once __DIR__ . '/Validation/ParcelleInput.php';
 require_once __DIR__ . '/Validation/AreaRules.php';
 require_once __DIR__ . '/Validation/IrrigationRules.php';
