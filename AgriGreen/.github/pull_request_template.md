@@ -25,3 +25,16 @@ Décrire les pages ou fonctionnalités ajoutées et les fichiers modifiés.
 ## Captures d'écran / remarques
 
 Ajouter des captures si un écran a changé. Indiquer ce qui reste volontairement en démonstration.
+
+
+## Suivi 2 — Coaching CRUD/JOIN/FO/BO
+
+- [ ] Mes deux entités sont reliées par une clé étrangère, avec une requête JOIN démontrable
+- [ ] Mes CRUD sont réellement opérationnels (pas de données de démonstration)
+- [ ] Intégration en Front Office et Back Office (fonctionnalités décrites)
+- [ ] Règles métiers simples + proposition avancée expliquées
+- [ ] Contrôles PHP et JS testés (valeurs invalides et valides)
+- [ ] Architecture MVC/POO/PDO respectée
+- [ ] Tests locaux et régression des autres modules effectués
+- [ ] Tâche GitHub Project liée / statut mis à jour
+- [ ] La PR vise `dev`, pas `main`

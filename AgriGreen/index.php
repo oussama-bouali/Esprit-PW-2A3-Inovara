@@ -15,7 +15,8 @@ try {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $allowed = match (true) {
         $page === 'deconnexion' => ['POST'],
-        ($controllerClass === 'AdminController' && in_array($page, ['admin-articles','admin-annonces','admin-categories'], true)) || $controllerClass === 'AccountController' || $controllerClass === 'TeamModuleController' || is_subclass_of($controllerClass, 'TeamModuleController') || ($controllerClass === 'ParcelleController' && $page !== 'statistiques') => ['GET', 'POST'],
+        $controllerClass === 'AdminParcelleController' || $controllerClass === 'AdminIrrigationController' || $controllerClass === 'AdminBudgetController' || $controllerClass === 'UserBudgetController' || $controllerClass === 'NotificationController' || $controllerClass === 'IrrigationController' => ['GET', 'POST'],
+        ($controllerClass === 'AdminController' && in_array($page, ['admin-articles','admin-annonces','admin-categories'], true)) || $controllerClass === 'AccountController' || $controllerClass === 'TeamModuleController' || is_subclass_of($controllerClass, 'TeamModuleController') || ($controllerClass === 'ParcelleController' && !in_array($page, ['statistiques', 'fiche-media'], true)) => ['GET', 'POST'],
         default => ['GET'],
     };
     if (!in_array($method, $allowed, true)) {
@@ -36,6 +37,6 @@ try {
     }
     (new $controllerClass())->render($zone, $file, $title, $page);
 } catch (RuntimeException $error) {
-    error_log('AgriGreen: ' . get_class($error) . ' [' . $error->getCode() . ']');
+    error_log('AgriGreen: ' . get_class($error) . ' [' . $error->getCode() . '] ' . $error->getMessage());
     stopPage(503, 'Service indisponible. Vérifiez la connexion à la base et les migrations.');
 }

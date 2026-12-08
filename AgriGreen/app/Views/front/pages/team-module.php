@@ -37,6 +37,7 @@ $renderField=function(string $name,array $def,$value='') use($parcels,$categorie
 <?php $sum=array_sum(array_map(static fn($row)=>(float)$row['montant'],$records));
 $monthly=array_sum(array_map(static fn($row)=>substr($row['date_depense'],0,7)===date('Y-m')?(float)$row['montant']:0.0,$records)); ?>
 <div class="kpi-grid"><div class="kpi"><div><strong><?=number_format($sum,2,',',' ')?> DT</strong><span>Total des dépenses</span></div></div><div class="kpi"><div><strong><?=number_format($monthly,2,',',' ')?> DT</strong><span>Dépenses de ce mois</span></div></div><div class="kpi"><div><strong><?=count($records)?></strong><span>Enregistrements</span></div></div></div>
+<section class="sheet"><h2 class="section-title">Analyse intelligente de mes dépenses</h2><p>Consultez vos statistiques personnelles, comparez vos mois et définissez un budget mensuel avec alertes automatiques.</p><a class="primary-btn" href="<?=e(route('budget-depenses'))?>">Ouvrir mon tableau de bord dépenses</a></section>
 <datalist id="expense-category-options"><?php foreach($context['data']['categories'] as $category): ?><option value="<?=e($category['nom'])?>"></option><?php endforeach; ?></datalist>
 <?php elseif($module==='irrigation'): ?>
 <div class="kpi-grid"><div class="kpi"><div><strong><?=count($records)?></strong><span>Plans</span></div></div><div class="kpi"><div><strong><?=count(array_filter($records,static fn($r)=>$r['statut']==='Actif'))?></strong><span>Plans actifs</span></div></div></div>

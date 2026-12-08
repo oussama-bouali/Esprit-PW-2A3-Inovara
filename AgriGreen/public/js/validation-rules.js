@@ -20,6 +20,25 @@
     if (!Number.isFinite(parsed) || (options.allowZero ? parsed < 0 : parsed <= 0)) return false;
     return options.max == null || parsed <= options.max;
   };
+  // Même hypothèse métier que AreaRules.php : les cultures actives occupent leur surface.
+  const fitsArea = (parcelArea, occupied, requested, currentArea = 0) => {
+    const nums = [parcelArea, occupied, requested, currentArea].map(Number);
+    if (!nums.every(Number.isFinite) || nums.some(n => n < 0) || nums[2] <= 0) return false;
+    const [p, o, r, old] = nums.map(n => Math.round(n * 100));
+    return o - old >= 0 && o - old + r <= p;
+  };
+  // Mêmes règles métiers que IrrigationRules.php : date non future et débit moyen cohérent (<= 50 m³/min).
+  const isDateNotFuture = (value, today) => {
+    if (!realDate(value)) return false;
+    const ref = today || new Date().toISOString().slice(0, 10);
+    return value <= ref;
+  };
+  const isCoherentIrrigationFlow = (quantiteEau, dureeMinutes) => {
+    const qty = Number(String(quantiteEau).replace(',', '.'));
+    const dur = Number(dureeMinutes);
+    if (!Number.isFinite(qty) || !Number.isFinite(dur) || qty <= 0 || dur < 1) return false;
+    return (qty / dur) <= 50.000001;
+  };
   const check = (name, value, options = {}) => {
     const raw = String(value == null ? '' : value);
     const text = name === 'password' ? raw : raw.trim();
@@ -52,11 +71,14 @@
       return label + ' : identifiant invalide.';
     if (options.type === 'date' || ['plantation', 'date_depense', 'date_acquisition', 'date_arrosage', 'date_maintenance'].includes(name)) {
       if (!realDate(text)) return label + ' : date invalide.';
+      if (name === 'date_arrosage' && options.today && !isDateNotFuture(text, options.today)) {
+        return 'Règle métier : la date d’arrosage ne peut pas être dans le futur.';
+      }
     }
     if (options.choices && !options.choices.includes(raw)) return label + ' : sélection invalide.';
     return '';
   };
-  const rules = { check, decimal, realDate, isPositiveId, byteLength };
+  const rules = { check, decimal, realDate, isPositiveId, byteLength, fitsArea, isDateNotFuture, isCoherentIrrigationFlow };
   root.AgriGreenValidation = rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = rules;
 })(typeof window !== 'undefined' ? window : globalThis);

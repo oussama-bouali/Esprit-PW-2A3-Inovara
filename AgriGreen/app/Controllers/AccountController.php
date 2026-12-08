@@ -52,6 +52,7 @@ final class AccountController extends BaseController
                     $_SESSION['user_id'] = (int) $user['id'];
                     $_SESSION['session_version'] = (int) $user['session_version'];
                     $_SESSION['last_seen'] = time();
+                    if ($user['role'] !== 'admin') (new NotificationModel(database()))->syncBudgetStatus((int)$user['id']);
                     redirectPage($user['role'] === 'admin' ? 'admin-utilisateurs' : 'parcelles');
                 }
                 if ($page === 'inscription') {

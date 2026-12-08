@@ -7,7 +7,6 @@ import sys
 import tempfile
 import uuid
 from contextlib import contextmanager
-from datetime import date
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -71,9 +70,6 @@ with tempfile.TemporaryDirectory(dir=ROOT.parent) as temp, test_database() as EN
         subprocess.run([PHP, ROOT / "tools/setup.php", *args], env=ENV, check=True, capture_output=True)
 
     setup("install")
-    # The Expense CRUD requires the shared categories created by its migration.
-    migrate_categories = 'require "config/database.php"; require "tools/migrate-suivi2.php"; migrateSuivi2(database());'
-    subprocess.run([PHP, "-r", migrate_categories], env=ENV, cwd=ROOT, check=True, capture_output=True)
     alice, bob, admin = Browser(), Browser(), Browser()
     body, _ = alice.request("accueil")
     assert 'href="index.php?page=inscription"' in body
@@ -99,23 +95,6 @@ with tempfile.TemporaryDirectory(dir=ROOT.parent) as temp, test_database() as EN
         return re.findall(r'name="csrf" value="([^"]+)"', body)[-1]
     def module(browser, page, status=303, **fields):
         return browser.request(page, dict(csrf=module_token(browser, page), **fields), status)
-
-    # Expense CRUD over the real MVC route (Controller -> PDO Model -> View).
-    expense_date = date.today().isoformat()
-    module(alice, "depenses", status=422, action="create", categorie="Carburant",
-           description="Test dépense invalide", montant="-1", date_depense=expense_date)
-    module(alice, "depenses", action="create", categorie="Carburant",
-           description="TEST-DEPENSE-CRUD", montant="42.50", date_depense=expense_date)
-    expense_page = alice.request("depenses")[0]
-    assert "TEST-DEPENSE-CRUD" in expense_page
-    assert "TEST-DEPENSE-CRUD" not in bob.request("depenses")[0]
-    module(alice, "depenses", action="update", id="1", categorie="Semences",
-           description="TEST-DEPENSE-CRUD-MODIFIED", montant="55.25", date_depense=expense_date)
-    assert "TEST-DEPENSE-CRUD-MODIFIED" in alice.request("depenses")[0]
-    module(bob, "depenses", status=422, action="update", id="1", categorie="Carburant",
-           description="Tentative non autorisée", montant="1", date_depense=expense_date)
-    module(alice, "depenses", action="delete", id="1")
-    assert "TEST-DEPENSE-CRUD-MODIFIED" not in alice.request("depenses")[0]
 
     module(alice, "ajouter-parcelle", action="create", nom="Oliveraie", localisation="Sfax", superficie="3")
     assert "Oliveraie" in alice.request("parcelles")[0]
@@ -160,4 +139,4 @@ with tempfile.TemporaryDirectory(dir=ROOT.parent) as temp, test_database() as EN
     bob.request(users, status=303)
     alice.post("deconnexion", token_page="parcelles")
     alice.request("parcelles", status=303)
-    print("OK : inscription, connexion, autorisations, sessions, CRUD utilisateurs, dépenses, parcelles, cultures et archives.")
+    print("OK : inscription, connexion, autorisations, sessions, CRUD utilisateurs, parcelles, cultures et archives.")

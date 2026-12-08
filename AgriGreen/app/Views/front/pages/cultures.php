@@ -15,7 +15,7 @@
     </div>
     <div class="action-bar">
       <input class="field-search" placeholder="Rechercher une culture..." data-target="#table-cultures">
-      <button class="primary-btn" data-demo>＋ Ajouter une culture</button>
+      <a class="primary-btn" href="<?= e(route('ajouter-culture')) ?>">＋ Ajouter une culture</a>
     </div>
   </div>
 

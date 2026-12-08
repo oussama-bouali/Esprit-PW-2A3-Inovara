@@ -71,15 +71,7 @@ abstract class TeamModuleController extends BaseController {
             $_SESSION['team_notice']='Modification enregistrée.';
             header('Location: '.route($page),true,303);exit;
           }catch(DomainException $ex){http_response_code(422);$context['error']=$ex->getMessage();}
-            catch(PDOException $ex){
-                error_log('Module '.$this->module.': PDOException ['.$ex->getCode().']');
-                http_response_code(422);
-                $context['error'] = $this->module === 'depenses'
-                    ? ($action === 'delete'
-                        ? 'Suppression impossible. Actualisez la page et réessayez.'
-                        : 'Enregistrement impossible. Vérifiez la catégorie, le montant et la date, puis réessayez.')
-                    : 'Suppression impossible: éléments liés ou base non prête.';
-            }
+            catch(PDOException $ex){error_log('Module '.$this->module.': PDOException ['.$ex->getCode().']');http_response_code(422);$context['error']='Suppression impossible: éléments liés ou base non prête.';}
         }
         $context['data']['records']=$m->rows($this->module,$owner);
         $context['data']['parcels']=$this->module==='irrigation'?$m->parcels($owner):[];
