@@ -19,9 +19,11 @@ $cards = [
     ['admin-suivi-modules', 'Suivi des modules', 'Tableau de lecture des opérations agricoles.', 'Gestion des dépenses agricoles au champ.png'],
     ['admin-exploitations', 'Parcelles et cultures', 'Gérer les deux entités liées par jointure.', 'Panorama agricole sous les oliviers.png'],
     ['admin-irrigation', 'Irrigation et arrosages', 'Plans d’irrigation, statistiques d’eau et export Excel.', 'Irrigation goutte-à-goutte dans un verger tunisien.png'],
+    ['admin-equipements', 'Équipements et maintenances', 'Gérer les équipements agricoles et leurs opérations de maintenance.', 'Atelier agricole sous l’olivier.png'],
     ['admin-utilisateurs', 'Utilisateurs', 'Créer les comptes et gérer les rôles.', 'Atelier agricole sous l’olivier.png'],
-    ['admin-annonces', 'Modération des annonces', 'Examiner les publications de résidus des agriculteurs.', 'Gestion des résidus agricoles à l’oliveraie.png'],
+    ['admin-annonces', 'Modération des annonces', 'Examiner les publications de résidus et suivre les statistiques.', 'Gestion des résidus agricoles à l’oliveraie.png'],
     ['admin-articles', 'Articles écologiques', 'Rédiger, publier et mettre à jour les conseils.', 'Conseils agricoles au cœur de l’oliveraie.png'],
+    ['admin-budget', 'Budget et dépenses', 'Définir les plafonds budgétaires et suivre les dépenses.', 'Gestion financière agricole en 3D.png'],
     ['admin-categories', 'Catégories de dépenses', 'Organiser les rubriques utilisées par les exploitants.', 'Gestion financière agricole en 3D.png'],
 ];
 require __DIR__ . '/../../workspace/overview.php';
