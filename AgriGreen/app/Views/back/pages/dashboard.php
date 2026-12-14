@@ -33,14 +33,14 @@ foreach ($expensesMonthly as $em) {
     $maxExpMonth = max($maxExpMonth, (float) ($em['total'] ?? 0));
 }
 
-// Données du Donut de répartition des entités de la plateforme
+// Données du Donut de répartition des entités de la plateforme (palette AgriGreen)
 $distribution = [
-    ['Parcelles actives', $activeParcels, '#6c63ff'],
-    ['Cultures actives', $activeCrops, '#00875a'],
-    ['Plans irrigation', $totalPlans, '#0ea5e9'],
-    ['Équipements', $equipementsCount, '#f59e0b'],
-    ['Annonces résidus', $totalListings, '#ec4899'],
-    ['Articles publiés', $publishedArticles, '#14b8a6'],
+    ['Parcelles actives', $activeParcels, '#006c49'],
+    ['Cultures actives', $activeCrops, '#133320'],
+    ['Plans irrigation', $totalPlans, '#2b8a9e'],
+    ['Équipements', $equipementsCount, '#735c00'],
+    ['Annonces résidus', $totalListings, '#3da370'],
+    ['Articles publiés', $publishedArticles, '#b5892a'],
 ];
 $distTotal = array_sum(array_column($distribution, 1));
 ?>
@@ -125,12 +125,12 @@ $distTotal = array_sum(array_column($distribution, 1));
           <svg class="dk-mini-wave" viewBox="0 0 260 54" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id="dkWaveGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#6c63ff" stop-opacity="0.32"/>
-                <stop offset="100%" stop-color="#6c63ff" stop-opacity="0.04"/>
+                <stop offset="0%" stop-color="#006c49" stop-opacity="0.30"/>
+                <stop offset="100%" stop-color="#006c49" stop-opacity="0.04"/>
               </linearGradient>
             </defs>
             <path d="M0,42 Q35,16 70,32 T140,22 T210,30 T260,14 L260,54 L0,54 Z" fill="url(#dkWaveGrad)"/>
-            <path d="M0,42 Q35,16 70,32 T140,22 T210,30 T260,14" fill="none" stroke="#6c63ff" stroke-width="2.2"/>
+            <path d="M0,42 Q35,16 70,32 T140,22 T210,30 T260,14" fill="none" stroke="#006c49" stroke-width="2.2"/>
           </svg>
           <div class="dk-mini-band">
             <div><strong><?= $totalArrosages ?></strong><span>Arrosages</span></div>
@@ -222,7 +222,7 @@ $distTotal = array_sum(array_column($distribution, 1));
         $offset = 0.0;
         ?>
         <svg width="164" height="164" viewBox="0 0 164 164" role="img" aria-label="Répartition des activités AgriGreen">
-          <circle cx="82" cy="82" r="<?= $radius ?>" fill="none" stroke="#e5eaf1" stroke-width="22"></circle>
+          <circle cx="82" cy="82" r="<?= $radius ?>" fill="none" stroke="#e4ebe6" stroke-width="22"></circle>
           <?php if ($distTotal > 0): foreach ($distribution as [$lbl, $cnt, $col]):
             if ($cnt <= 0) continue;
             $seg = ($cnt / $distTotal) * $circ;
@@ -233,8 +233,8 @@ $distTotal = array_sum(array_column($distribution, 1));
                   stroke-dashoffset="<?= number_format(-$offset, 2, '.', '') ?>"
                   transform="rotate(-90 82 82)"></circle>
           <?php $offset += $seg; endforeach; endif; ?>
-          <text x="82" y="79" text-anchor="middle" font-size="20" font-weight="800" fill="#1e293b"><?= $distTotal ?></text>
-          <text x="82" y="97" text-anchor="middle" font-size="11" fill="#64748b">enregistrements</text>
+          <text x="82" y="79" text-anchor="middle" font-size="20" font-weight="800" fill="#133320"><?= $distTotal ?></text>
+          <text x="82" y="97" text-anchor="middle" font-size="11" fill="#55675d">enregistrements</text>
         </svg>
 
         <div class="dk-donut-legend">
