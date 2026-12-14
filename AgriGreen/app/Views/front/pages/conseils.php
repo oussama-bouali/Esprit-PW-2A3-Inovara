@@ -34,6 +34,23 @@ $hasActiveFilters = ($filters['q'] ?? '') !== '' || (int) ($filters['categorie_i
   <div class="eyebrow">AgriGreen › Conseils écologiques</div>
   <h1>Conseils écologiques</h1>
   <p>Découvrez des guides pratiques et des techniques agroécologiques adaptées à l’agriculture durable en Tunisie.</p>
+  <div class="ag-export-bar">
+    <span></span>
+    <?php
+      $exportXlsxUrl = route('conseils') . '&export=xlsx';
+      $exportCsvUrl = route('conseils') . '&export=csv';
+      require __DIR__ . '/../../partials/export-buttons.php';
+    ?>
+  </div>
+</section>
+
+<?php
+$ceViewsSum = array_sum(array_map(static fn(array $a): int => (int) ($a['views'] ?? 0), $articles));
+?>
+<section class="ag-kpi-strip" aria-label="Statistiques des conseils écologiques">
+  <article class="ag-kpi-card"><span class="ag-kpi-label">Articles publiés</span><strong class="ag-kpi-val"><?= (int) $pagination['total'] ?></strong><span class="ag-kpi-sub">Guides agroécologiques disponibles</span></article>
+  <article class="ag-kpi-card ag-kpi-card--forest"><span class="ag-kpi-label">Thématiques</span><strong class="ag-kpi-val"><?= count($categories) ?></strong><span class="ag-kpi-sub">Catégories agronomiques</span></article>
+  <article class="ag-kpi-card ag-kpi-card--gold"><span class="ag-kpi-label">Lectures sur cette page</span><strong class="ag-kpi-val"><?= $ceViewsSum ?></strong><span class="ag-kpi-sub">Consultations cumulées</span></article>
 </section>
 
 <section class="sheet">

@@ -191,3 +191,7 @@
   <link href="public/stitch/assets/css/stitch-utilities.css" rel="stylesheet" />
 
   <link href="public/stitch/assets/css/agrigreen-premium.css" rel="stylesheet" />
+
+  <link href="public/css/module-analytics.css" rel="stylesheet" />
+
+  <link href="public/stitch/assets/css/home-morph-nav.css" rel="stylesheet" />

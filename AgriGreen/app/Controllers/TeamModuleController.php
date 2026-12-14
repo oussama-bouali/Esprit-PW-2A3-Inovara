@@ -34,6 +34,9 @@ abstract class TeamModuleController extends BaseController {
 
     public function render(string $zone,string $file,string $title,string $page): void {
         $owner=(int)$_SESSION['user_id'];$m=new TeamModuleModel(database());
+        if(($_SERVER['REQUEST_METHOD']??'GET')==='GET'){
+            ModuleExportService::handleExportIfRequested(database(),$this->module,$owner,false);
+        }
         $_SESSION['team_csrf']??=bin2hex(random_bytes(32));
         $context=['page'=>$page,'title'=>$title,'data'=>[],'error'=>'','notice'=>$_SESSION['team_notice']??'','csrf'=>$_SESSION['team_csrf']];
         unset($_SESSION['team_notice']);

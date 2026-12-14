@@ -6,6 +6,9 @@ final class AdminParcelleController extends BaseController
     public function render(string $zone, string $file, string $title, string $page): void
     {
         $model = new AdminParcelleModel(database());
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+            ModuleExportService::handleExportIfRequested(database(), 'parcelles', null, true);
+        }
         $_SESSION['admin_parcelle_csrf'] ??= bin2hex(random_bytes(32));
         $context = [
             'page' => $page, 'title' => $title, 'error' => '',

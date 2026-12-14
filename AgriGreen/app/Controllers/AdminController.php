@@ -10,6 +10,18 @@ final class AdminController extends BaseController
             stopPage(403, 'Accès réservé aux administrateurs.');
         }
 
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !empty($_GET['export'])) {
+            $expMod = match ($page) {
+                'admin' => 'admin-global',
+                'admin-articles' => 'conseils',
+                'admin-categories' => 'depenses',
+                default => '',
+            };
+            if ($expMod !== '') {
+                ModuleExportService::handleExportIfRequested(database(), $expMod, null, true);
+            }
+        }
+
         $context = [
             'page' => $page,
             'title' => $title,

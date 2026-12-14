@@ -22,6 +22,8 @@ require_once __DIR__ . '/Models/IrrigationModel.php';
 require_once __DIR__ . '/Models/BudgetModel.php';
 require_once __DIR__ . '/Models/NotificationModel.php';
 require_once __DIR__ . '/Models/IrrigationExcelExporter.php';
+require_once __DIR__ . '/Models/AgriExcelExporter.php';
+require_once __DIR__ . '/Models/ModuleExportService.php';
 require_once __DIR__ . '/Models/EquipementModel.php';
 require_once __DIR__ . '/Controllers/TeamModuleController.php';
 foreach (['User','Account','Settings','Home','Parcelle','Irrigation','Residu','ResidusAdvanced','Conseil','Equipement','Depense','Admin','AdminParcelle','AdminIrrigation','AdminEquipement','AdminSuivi','AdminBudget','UserBudget','Notification'] as $name) {

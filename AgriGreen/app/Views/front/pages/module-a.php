@@ -101,6 +101,7 @@ $nav = [
     <?php require __DIR__ . '/../includes/stitch/fonts.php'; ?>
     <link rel="stylesheet" href="public/css/parcelles.css">
     <link rel="stylesheet" href="public/css/custom-select.css">
+    <link rel="stylesheet" href="public/css/module-analytics.css">
     <link rel="stylesheet" href="public/css/site-animations.css">
     <script src="public/js/parcelles.js" defer></script>
     <script src="public/js/custom-select.js" defer></script>

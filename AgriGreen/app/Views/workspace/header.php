@@ -13,6 +13,7 @@ $effectivePartials = $isLoggedAdmin ? __DIR__ . '/../back/partials' : __DIR__ . 
     </a>
     <nav class="space-links" aria-label="Navigation principale">
       <a class="home-link" href="<?= route('accueil') ?>">Accueil public</a>
+      <?= renderLangPill() ?>
       <?php if ($loggedIn && $loggedAccount): ?>
         <a href="<?= route($effectiveDashboard) ?>" <?= $page === $effectiveDashboard ? 'aria-current="page"' : '' ?>>Tableau de bord</a>
         <?php if ($isLoggedAdmin): ?><a href="<?= route('admin-utilisateurs') ?>">Utilisateurs</a><?php endif; ?>

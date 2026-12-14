@@ -6,6 +6,9 @@ final class AdminEquipementController extends BaseController
     public function render(string $zone, string $file, string $title, string $page): void
     {
         $model = new EquipementModel(database());
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+            ModuleExportService::handleExportIfRequested(database(), 'equipements', null, true);
+        }
         $_SESSION['admin_equipement_csrf'] ??= bin2hex(random_bytes(32));
         $context = [
             'page' => $page,

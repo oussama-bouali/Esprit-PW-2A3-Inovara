@@ -20,7 +20,11 @@ $icons = ['annonces'=>'▤','publiees'=>'↗','fermees'=>'◼','masquees'=>'◐'
 <div class="residu-ui" data-c-module>
 <?php require __DIR__ . '/../../residus/hero.php'; ?>
 <section class="residu-panel residu-dashboard" data-residus-stats data-initial="<?= e(json_encode($stats, JSON_INVALID_UTF8_SUBSTITUTE)) ?>">
-<header class="residu-heading"><div><h2>Indicateurs d’activité</h2><p>Publications, demandes et décisions selon la période.</p></div></header>
+<header class="residu-heading"><div><h2>Indicateurs d’activité</h2><p>Publications, demandes et décisions selon la période.</p></div><?php
+  $exportXlsxUrl = route('admin-residus-statistiques') . '&export=xlsx';
+  $exportCsvUrl = route('admin-residus-statistiques') . '&export=csv';
+  require __DIR__ . '/../../partials/export-buttons.php';
+?></header>
 <form method="get" action="index.php" class="residu-period" data-residus-period>
     <input type="hidden" name="page" value="<?= e($page) ?>">
     <div class="form-grid">

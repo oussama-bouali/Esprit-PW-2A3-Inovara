@@ -14,6 +14,26 @@ final class SettingsController extends BaseController
 {
     public function render(string $zone, string $file, string $title, string $page): void
     {
+        if ($page === 'langue') {
+            $rawLang = $_POST['lang'] ?? $_GET['lang'] ?? 'fr';
+            $lang = is_string($rawLang) && $rawLang === 'en' ? 'en' : 'fr';
+            setAppLanguage($lang);
+            $logged = currentAccount();
+            if ($logged) {
+                try {
+                    (new UserController(database()))->updateLanguage((int) $logged['id'], $lang);
+                } catch (Throwable) {
+                    // Fallback silencieux sur session/cookie
+                }
+            }
+            $back = $_POST['back'] ?? $_GET['back'] ?? 'index.php?page=accueil';
+            if (!is_string($back) || !preg_match('/^index\.php(\?[A-Za-z0-9_=&%\-\.+]+)?$/', $back)) {
+                $back = 'index.php?page=accueil';
+            }
+            header('Location: ' . $back, true, 303);
+            exit;
+        }
+
         $account = currentAccount();
         if (!$account) {
             redirectPage('connexion');

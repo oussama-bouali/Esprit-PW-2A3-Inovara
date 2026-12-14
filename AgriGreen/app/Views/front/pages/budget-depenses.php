@@ -8,7 +8,8 @@ $trend=match($cmp['trend']){'up'=>'▲ En hausse','down'=>'▼ En baisse',defaul
 ?>
 <div class="bd-page">
   <section class="hero"><div class="eyebrow">Mon espace › Dépenses</div><h1>Mon budget &amp; mes dépenses</h1>
-    <p>Un suivi privé de vos dépenses, de votre budget mensuel et de leur évolution.</p></section>
+    <p>Un suivi privé de vos dépenses, de votre budget mensuel et de leur évolution.</p>
+    <div class="ag-export-bar"><span></span><?php $exportXlsxUrl=route('budget-depenses').'&export=xlsx'; $exportCsvUrl=route('budget-depenses').'&export=csv'; require __DIR__.'/../../partials/export-buttons.php'; ?></div></section>
   <?php if($context['error']): ?><section class="bd-alert bd-alert--error" role="alert"><?=e($context['error'])?></section><?php endif; ?>
   <?php if($context['notice']): ?><section class="bd-alert bd-alert--ok" role="status"><?=e($context['notice'])?></section><?php endif; ?>
   <section class="sheet bd-period" aria-label="Choix du mois">

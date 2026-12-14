@@ -4,6 +4,7 @@
 <header class="space-bar"><div class="space-bar-inner">
 <a class="space-brand" href="<?= route('accueil') ?>"><strong>AgriGreen</strong></a>
 <nav class="space-links" aria-label="Navigation du compte">
+<?= renderLangPill() ?>
 <?php if ($account): ?>
 <a href="<?= route($account['role'] === 'admin' ? 'admin' : 'agriculteur') ?>">Tableau de bord</a>
 <form method="post" action="<?= route('deconnexion') ?>"><input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>"><button class="outline-btn">Déconnexion</button></form>

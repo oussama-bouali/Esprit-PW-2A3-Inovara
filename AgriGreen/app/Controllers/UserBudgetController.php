@@ -7,6 +7,9 @@ final class UserBudgetController extends BaseController
     public function render(string $zone, string $file, string $title, string $page): void
     {
         $userId = (int)$_SESSION['user_id'];
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+            ModuleExportService::handleExportIfRequested(database(), 'depenses', $userId, false);
+        }
         $model = new BudgetModel(database());
         $_SESSION['user_budget_csrf'] ??= bin2hex(random_bytes(32));
         $context = ['page'=>$page,'title'=>$title,'csrf'=>$_SESSION['user_budget_csrf'],

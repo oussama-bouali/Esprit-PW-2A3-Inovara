@@ -33,6 +33,11 @@ $filters = static function () use ($icon, $searchLabel, $table): void {
     </div>
     <div class="ma-heading-actions">
         <?php if ($isCrop && $rows) { $filters(); } ?>
+        <?php
+          $exportXlsxUrl = route($page) . '&export=xlsx';
+          $exportCsvUrl = route($page) . '&export=csv';
+          require __DIR__ . '/../../../partials/export-buttons.php';
+        ?>
         <a class="ma-btn ma-btn--primary" href="<?= e($addRoute) ?>"><?= $icon('add') ?><?= e($addLabel) ?></a>
     </div>
 </header>

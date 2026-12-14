@@ -15,6 +15,9 @@ final class ResiduController extends BaseController
         $_SESSION['residus_csrf'] ??= bin2hex(random_bytes(32));
         $csrf = $_SESSION['residus_csrf'];
         $repository = new ResidusRepository(database());
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+            ModuleExportService::handleExportIfRequested(database(), 'residus', $admin ? null : $actor, $admin);
+        }
         $context = ['page' => $page, 'title' => $title, 'data' => [], 'error' => '',
             'notice' => $_SESSION['residus_notice'] ?? ''];
         unset($_SESSION['residus_notice']);

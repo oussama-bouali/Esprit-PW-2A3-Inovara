@@ -59,6 +59,14 @@ $fallbackImg = 'public/img/10_conseils_ecologiques.png';
   <div class="eyebrow">Administration › Conseils écologiques</div>
   <h1>Conseils écologiques</h1>
   <p>Pilotez les statistiques éditoriales, rédigez vos guides agroécologiques et publiez des recommandations vérifiées pour les agriculteurs tunisiens.</p>
+  <div class="ag-export-bar">
+    <span></span>
+    <?php
+      $exportXlsxUrl = route('admin-articles') . '&export=xlsx';
+      $exportCsvUrl = route('admin-articles') . '&export=csv';
+      require __DIR__ . '/../../partials/export-buttons.php';
+    ?>
+  </div>
 </section>
 
 <?php if (!empty($context['error'])): ?>

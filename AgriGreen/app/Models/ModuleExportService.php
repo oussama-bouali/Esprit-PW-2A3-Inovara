@@ -1,0 +1,660 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Service unifié d'exports Excel (.xlsx stylisés multi-onglets) et CSV pour les 6 modules AgriGreen + Synthèse Admin.
+ */
+final class ModuleExportService
+{
+    public static function handleExportIfRequested(PDO $db, string $module, ?int $ownerId, bool $isAdmin = false): void
+    {
+        $fmt = $_GET['export'] ?? '';
+        if (!is_string($fmt) || !in_array($fmt, ['xlsx', 'csv'], true)) {
+            return;
+        }
+        $date = date('Y-m-d');
+        $prefix = $isAdmin ? 'agrigreen_admin_' : 'agrigreen_';
+        match ($module) {
+            'parcelles' => self::exportParcelles($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'parcelles_cultures_' . $date),
+            'residus' => self::exportResidus($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'residus_' . $date),
+            'conseils' => self::exportConseils($db, $isAdmin, $fmt, $prefix . 'conseils_' . $date),
+            'equipements' => self::exportEquipements($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'equipements_maintenances_' . $date),
+            'depenses' => self::exportDepenses($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'depenses_budget_' . $date),
+            'admin-global' => self::exportAdminGlobal($db, $fmt, 'agrigreen_rapport_global_' . $date),
+            default => null,
+        };
+    }
+
+    /** Module A — Parcelles & Cultures */
+    public static function exportParcelles(PDO $db, ?int $ownerId, string $format, string $baseName): never
+    {
+        $isAdmin = $ownerId === null;
+        $whereP = $isAdmin ? '' : ' WHERE p.proprietaire_id = ?';
+        $paramsP = $isAdmin ? [] : [$ownerId];
+
+        $stmtP = $db->prepare(
+            "SELECT p.id, p.nom, p.localisation, p.superficie, p.archived_at, u.username AS proprietaire,
+                    COALESCE((SELECT SUM(c.superficie) FROM cultures c WHERE c.parcelle_id = p.id AND c.archived_at IS NULL), 0) AS occupee,
+                    COALESCE((SELECT COUNT(*) FROM cultures c WHERE c.parcelle_id = p.id AND c.archived_at IS NULL), 0) AS nb_cultures
+             FROM parcelles p
+             INNER JOIN users u ON u.id = p.proprietaire_id
+             $whereP
+             ORDER BY p.archived_at IS NOT NULL, p.id DESC"
+        );
+        $stmtP->execute($paramsP);
+        $parcelles = $stmtP->fetchAll();
+
+        $stmtC = $db->prepare(
+            "SELECT c.id, c.nom, p.nom AS parcelle, u.username AS proprietaire, c.superficie, c.plantation, c.archived_at
+             FROM cultures c
+             INNER JOIN parcelles p ON p.id = c.parcelle_id
+             INNER JOIN users u ON u.id = p.proprietaire_id
+             $whereP
+             ORDER BY c.archived_at IS NOT NULL, c.plantation DESC, c.id DESC"
+        );
+        $stmtC->execute($paramsP);
+        $cultures = $stmtC->fetchAll();
+
+        $activeP = array_filter($parcelles, static fn(array $r): bool => $r['archived_at'] === null);
+        $activeC = array_filter($cultures, static fn(array $r): bool => $r['archived_at'] === null);
+        $totalHa = array_sum(array_map(static fn(array $r): float => (float) $r['superficie'], $activeP));
+        $usedHa = array_sum(array_map(static fn(array $r): float => (float) $r['superficie'], $activeC));
+        $occPct = $totalHa > 0 ? round(($usedHa / $totalHa) * 100, 1) : 0.0;
+
+        $pHeaders = $isAdmin
+            ? ['ID', 'Agriculteur', 'Parcelle', 'Localisation', 'Superficie (ha)', 'Occupée (ha)', 'Occupation (%)', 'Cultures actives', 'Statut']
+            : ['ID', 'Parcelle', 'Localisation', 'Superficie (ha)', 'Occupée (ha)', 'Occupation (%)', 'Cultures actives', 'Statut'];
+        $pTypes = $isAdmin
+            ? ['int', 'text', 'text', 'text', 'dec', 'dec', 'dec', 'int', 'text']
+            : ['int', 'text', 'text', 'dec', 'dec', 'dec', 'int', 'text'];
+
+        $pRows = [];
+        foreach ($parcelles as $p) {
+            $sup = (float) $p['superficie'];
+            $occ = (float) $p['occupee'];
+            $pct = $sup > 0 ? round(($occ / $sup) * 100, 1) : 0.0;
+            $stat = $p['archived_at'] === null ? 'Active' : 'Archivée';
+            $row = [(int) $p['id']];
+            if ($isAdmin) {
+                $row[] = (string) $p['proprietaire'];
+            }
+            array_push($row, (string) $p['nom'], (string) $p['localisation'], $sup, $occ, $pct, (int) $p['nb_cultures'], $stat);
+            $pRows[] = $row;
+        }
+
+        if ($format === 'csv') {
+            AgriExcelExporter::sendCsv($pHeaders, $pRows, $baseName . '.csv');
+        }
+
+        $cHeaders = $isAdmin
+            ? ['ID', 'Agriculteur', 'Culture', 'Parcelle', 'Superficie (ha)', 'Date plantation', 'Statut']
+            : ['ID', 'Culture', 'Parcelle', 'Superficie (ha)', 'Date plantation', 'Statut'];
+        $cTypes = $isAdmin
+            ? ['int', 'text', 'text', 'text', 'dec', 'text', 'text']
+            : ['int', 'text', 'text', 'dec', 'text', 'text'];
+        $cRows = [];
+        foreach ($cultures as $c) {
+            $row = [(int) $c['id']];
+            if ($isAdmin) {
+                $row[] = (string) $c['proprietaire'];
+            }
+            array_push($row, (string) $c['nom'], (string) $c['parcelle'], (float) $c['superficie'], (string) $c['plantation'], $c['archived_at'] === null ? 'Active' : 'Archivée');
+            $cRows[] = $row;
+        }
+
+        $pTotals = $isAdmin
+            ? ['', 'TOTAL ACTIF', count($activeP) . ' parcelle(s)', '', $totalHa, $usedHa, $occPct, count($activeC), '']
+            : ['', 'TOTAL ACTIF', count($activeP) . ' parcelle(s)', $totalHa, $usedHa, $occPct, count($activeC), ''];
+        $cTotals = $isAdmin
+            ? ['', 'TOTAL ACTIF', count($activeC) . ' culture(s)', '', $usedHa, '', '']
+            : ['', 'TOTAL ACTIF', count($activeC) . ' culture(s)', $usedHa, '', ''];
+
+        AgriExcelExporter::sendXlsx([
+            [
+                'name' => 'Parcelles',
+                'title' => 'AgriGreen — Rapport Parcelles & Surfaces',
+                'subtitle' => ($isAdmin ? 'Administration Globale' : 'Espace Agriculteur') . ' | Généré le ' . date('d/m/Y à H:i'),
+                'kpis' => [
+                    ['Parcelles actives', count($activeP)],
+                    ['Cultures actives', count($activeC)],
+                    ['Surface totale (ha)', $totalHa],
+                    ['Surface cultivée (ha)', $usedHa],
+                    ['Taux d’occupation', $occPct . ' %'],
+                    ['Total parcelles (incl. archives)', count($parcelles)],
+                ],
+                'headers' => $pHeaders,
+                'types' => $pTypes,
+                'rows' => $pRows,
+                'totals' => $pTotals,
+            ],
+            [
+                'name' => 'Cultures',
+                'title' => 'AgriGreen — Détail des Cultures',
+                'subtitle' => ($isAdmin ? 'Toutes les exploitations' : 'Mes cultures') . ' | ' . count($cultures) . ' culture(s)',
+                'headers' => $cHeaders,
+                'types' => $cTypes,
+                'rows' => $cRows,
+                'totals' => $cTotals,
+            ],
+        ], $baseName . '.xlsx');
+    }
+
+    /** Module C — Résidus Agricoles & Demandes */
+    public static function exportResidus(PDO $db, ?int $ownerId, string $format, string $baseName): never
+    {
+        $isAdmin = $ownerId === null;
+        $whereA = $isAdmin ? '' : ' WHERE a.user_id = ?';
+        $paramsA = $isAdmin ? [] : [$ownerId];
+
+        $stmtA = $db->prepare(
+            "SELECT a.id, a.titre, a.type, a.quantite, a.unite, a.localisation, a.statut, a.masquee, a.publie_le,
+                    u.username AS auteur,
+                    COALESCE((SELECT COUNT(*) FROM residu_demandes d WHERE d.annonce_id = a.id), 0) AS nb_demandes
+             FROM residu_annonces a
+             INNER JOIN users u ON u.id = a.user_id
+             $whereA
+             ORDER BY a.id DESC"
+        );
+        $stmtA->execute($paramsA);
+        $annonces = $stmtA->fetchAll();
+
+        $whereD = $isAdmin ? '' : ' WHERE d.demandeur_id = ? OR a.user_id = ?';
+        $paramsD = $isAdmin ? [] : [$ownerId, $ownerId];
+        $stmtD = $db->prepare(
+            "SELECT d.id, a.titre AS annonce, u.username AS demandeur, d.quantite, a.unite, d.statut, d.envoyee_le, d.message
+             FROM residu_demandes d
+             INNER JOIN residu_annonces a ON a.id = d.annonce_id
+             INNER JOIN users u ON u.id = d.demandeur_id
+             $whereD
+             ORDER BY d.id DESC"
+        );
+        $stmtD->execute($paramsD);
+        $demandes = $stmtD->fetchAll();
+
+        $publishedCnt = count(array_filter($annonces, static fn(array $r): bool => ($r['statut'] ?? '') === 'Publiée' && empty($r['masquee'])));
+        $totalQty = array_sum(array_map(static fn(array $r): float => (float) $r['quantite'], $annonces));
+        $acceptedQty = array_sum(array_map(static fn(array $r): float => ($r['statut'] ?? '') === 'Acceptée' ? (float) $r['quantite'] : 0.0, $demandes));
+        $acceptedCnt = count(array_filter($demandes, static fn(array $r): bool => ($r['statut'] ?? '') === 'Acceptée'));
+
+        $aHeaders = ['ID', 'Titre', 'Type résidu', 'Quantité', 'Unité', 'Localisation', 'Propriétaire', 'Statut', 'Demandes', 'Publié le'];
+        $aTypes = ['int', 'text', 'text', 'dec', 'text', 'text', 'text', 'text', 'int', 'text'];
+        $aRows = [];
+        foreach ($annonces as $a) {
+            $st = !empty($a['masquee']) ? 'Masquée' : (string) $a['statut'];
+            $aRows[] = [
+                (int) $a['id'], (string) $a['titre'], (string) $a['type'], (float) $a['quantite'],
+                (string) ($a['unite'] ?: 'kg'), (string) $a['localisation'], (string) $a['auteur'],
+                $st, (int) $a['nb_demandes'], (string) ($a['publie_le'] ?? ''),
+            ];
+        }
+
+        if ($format === 'csv') {
+            AgriExcelExporter::sendCsv($aHeaders, $aRows, $baseName . '.csv');
+        }
+
+        $dHeaders = ['ID', 'Annonce', 'Demandeur', 'Quantité', 'Unité', 'Statut', 'Envoyée le', 'Message'];
+        $dTypes = ['int', 'text', 'text', 'dec', 'text', 'text', 'text', 'text'];
+        $dRows = [];
+        foreach ($demandes as $d) {
+            $dRows[] = [
+                (int) $d['id'], (string) $d['annonce'], (string) $d['demandeur'], (float) $d['quantite'],
+                (string) ($d['unite'] ?: 'kg'), (string) $d['statut'], (string) ($d['envoyee_le'] ?? ''),
+                mb_substr((string) ($d['message'] ?? ''), 0, 120, 'UTF-8'),
+            ];
+        }
+
+        AgriExcelExporter::sendXlsx([
+            [
+                'name' => 'Annonces Résidus',
+                'title' => 'AgriGreen — Valorisation des Résidus Agricoles',
+                'subtitle' => ($isAdmin ? 'Modération & Bourse Globale' : 'Mes annonces résidus') . ' | Généré le ' . date('d/m/Y à H:i'),
+                'kpis' => [
+                    ['Annonces totales', count($annonces)],
+                    ['Annonces publiées', $publishedCnt],
+                    ['Stock disponible cumulé', round($totalQty, 2)],
+                    ['Demandes totales', count($demandes)],
+                    ['Demandes acceptées', $acceptedCnt],
+                    ['Quantité attribuée', round($acceptedQty, 2)],
+                ],
+                'headers' => $aHeaders,
+                'types' => $aTypes,
+                'rows' => $aRows,
+                'totals' => ['', 'TOTAL', '', $totalQty, '', '', '', '', count($demandes), ''],
+            ],
+            [
+                'name' => 'Demandes',
+                'title' => 'AgriGreen — Suivi des Demandes de Résidus',
+                'headers' => $dHeaders,
+                'types' => $dTypes,
+                'rows' => $dRows,
+                'totals' => ['', 'TOTAL ACCEPTÉ', '', $acceptedQty, '', $acceptedCnt . ' acceptée(s)', '', ''],
+            ],
+        ], $baseName . '.xlsx');
+    }
+
+    /** Module D — Conseils Écologiques */
+    public static function exportConseils(PDO $db, bool $isAdmin, string $format, string $baseName): never
+    {
+        $where = $isAdmin ? '' : " WHERE a.statut = 'Publié'";
+        $articles = $db->query(
+            "SELECT a.id, a.titre, a.categorie, a.statut, COALESCE(a.views, 0) AS views, a.created_at,
+                    COALESCE(u.username, 'Équipe AgriGreen') AS auteur
+             FROM articles a
+             LEFT JOIN users u ON u.id = a.auteur_id
+             $where
+             ORDER BY a.id DESC"
+        )->fetchAll();
+
+        $totalViews = array_sum(array_map(static fn(array $r): int => (int) $r['views'], $articles));
+        $publishedCnt = count(array_filter($articles, static fn(array $r): bool => ($r['statut'] ?? '') === 'Publié'));
+        $draftCnt = count($articles) - $publishedCnt;
+
+        $byCat = [];
+        foreach ($articles as $a) {
+            $cat = (string) ($a['categorie'] ?: 'Général');
+            $byCat[$cat] ??= ['count' => 0, 'views' => 0];
+            $byCat[$cat]['count']++;
+            $byCat[$cat]['views'] += (int) $a['views'];
+        }
+        arsort($byCat);
+
+        $headers = ['ID', 'Titre', 'Catégorie', 'Auteur', 'Statut', 'Vues', 'Date de création'];
+        $types = ['int', 'text', 'text', 'text', 'text', 'int', 'text'];
+        $rows = [];
+        foreach ($articles as $a) {
+            $rows[] = [
+                (int) $a['id'], (string) $a['titre'], (string) ($a['categorie'] ?: 'Général'),
+                (string) $a['auteur'], (string) $a['statut'], (int) $a['views'],
+                substr((string) ($a['created_at'] ?? ''), 0, 10),
+            ];
+        }
+
+        if ($format === 'csv') {
+            AgriExcelExporter::sendCsv($headers, $rows, $baseName . '.csv');
+        }
+
+        $catRows = [];
+        foreach ($byCat as $cat => $info) {
+            $share = count($articles) > 0 ? round(($info['count'] / count($articles)) * 100, 1) : 0.0;
+            $catRows[] = [$cat, $info['count'], $info['views'], $share];
+        }
+
+        AgriExcelExporter::sendXlsx([
+            [
+                'name' => 'Articles Écologiques',
+                'title' => 'AgriGreen — Catalogue des Conseils Écologiques',
+                'subtitle' => ($isAdmin ? 'Gestion Éditoriale Admin' : 'Bibliothèque Publique') . ' | Généré le ' . date('d/m/Y à H:i'),
+                'kpis' => [
+                    ['Articles totaux', count($articles)],
+                    ['Articles publiés', $publishedCnt],
+                    ['Brouillons', $draftCnt],
+                    ['Vues cumulées', $totalViews],
+                    ['Catégories actives', count($byCat)],
+                    ['Moyenne vues / article', count($articles) > 0 ? round($totalViews / count($articles), 1) : 0.0],
+                ],
+                'headers' => $headers,
+                'types' => $types,
+                'rows' => $rows,
+                'totals' => ['', 'TOTAL', count($byCat) . ' catégorie(s)', '', $publishedCnt . ' publié(s)', $totalViews, ''],
+            ],
+            [
+                'name' => 'Par Catégorie',
+                'title' => 'AgriGreen — Statistiques par Thématique',
+                'headers' => ['Catégorie', 'Articles', 'Vues totales', 'Part (%)'],
+                'types' => ['text', 'int', 'int', 'dec'],
+                'rows' => $catRows,
+                'totals' => ['TOTAL', count($articles), $totalViews, 100.0],
+            ],
+        ], $baseName . '.xlsx');
+    }
+
+    /** Module E — Équipements & Maintenances */
+    public static function exportEquipements(PDO $db, ?int $ownerId, string $format, string $baseName): never
+    {
+        $isAdmin = $ownerId === null;
+        $whereE = $isAdmin ? '' : ' WHERE e.user_id = ?';
+        $paramsE = $isAdmin ? [] : [$ownerId];
+
+        $stmtE = $db->prepare(
+            "SELECT e.id, e.nom, e.type, e.etat, e.date_acquisition, u.username AS proprietaire,
+                    COALESCE((SELECT COUNT(*) FROM maintenances m WHERE m.equipement_id = e.id), 0) AS nb_maint,
+                    COALESCE((SELECT SUM(m.cout) FROM maintenances m WHERE m.equipement_id = e.id), 0) AS cout_total
+             FROM equipements e
+             INNER JOIN users u ON u.id = e.user_id
+             $whereE
+             ORDER BY e.id DESC"
+        );
+        $stmtE->execute($paramsE);
+        $equipements = $stmtE->fetchAll();
+
+        $stmtM = $db->prepare(
+            "SELECT m.id, e.nom AS equipement, u.username AS proprietaire, m.date_maintenance, m.description, m.cout
+             FROM maintenances m
+             INNER JOIN equipements e ON e.id = m.equipement_id
+             INNER JOIN users u ON u.id = e.user_id
+             $whereE
+             ORDER BY m.date_maintenance DESC, m.id DESC"
+        );
+        $stmtM->execute($paramsE);
+        $maintenances = $stmtM->fetchAll();
+
+        $opCnt = count(array_filter($equipements, static fn(array $r): bool => ($r['etat'] ?? '') === 'Opérationnel'));
+        $totalCost = array_sum(array_map(static fn(array $r): float => (float) $r['cout'], $maintenances));
+        $opRate = count($equipements) > 0 ? round(($opCnt / count($equipements)) * 100, 1) : 0.0;
+
+        $eHeaders = $isAdmin
+            ? ['ID', 'Propriétaire', 'Équipement', 'Type', 'État', 'Acquisition', 'Maintenances', 'Coût entretien (DT)']
+            : ['ID', 'Équipement', 'Type', 'État', 'Acquisition', 'Maintenances', 'Coût entretien (DT)'];
+        $eTypes = $isAdmin
+            ? ['int', 'text', 'text', 'text', 'text', 'text', 'int', 'dec']
+            : ['int', 'text', 'text', 'text', 'text', 'int', 'dec'];
+
+        $eRows = [];
+        foreach ($equipements as $e) {
+            $row = [(int) $e['id']];
+            if ($isAdmin) {
+                $row[] = (string) $e['proprietaire'];
+            }
+            array_push($row, (string) $e['nom'], (string) $e['type'], (string) $e['etat'], (string) $e['date_acquisition'], (int) $e['nb_maint'], (float) $e['cout_total']);
+            $eRows[] = $row;
+        }
+
+        if ($format === 'csv') {
+            AgriExcelExporter::sendCsv($eHeaders, $eRows, $baseName . '.csv');
+        }
+
+        $mHeaders = $isAdmin
+            ? ['ID', 'Propriétaire', 'Équipement', 'Date', 'Description', 'Coût (DT)']
+            : ['ID', 'Équipement', 'Date', 'Description', 'Coût (DT)'];
+        $mTypes = $isAdmin
+            ? ['int', 'text', 'text', 'text', 'text', 'dec']
+            : ['int', 'text', 'text', 'text', 'dec'];
+        $mRows = [];
+        foreach ($maintenances as $m) {
+            $row = [(int) $m['id']];
+            if ($isAdmin) {
+                $row[] = (string) $m['proprietaire'];
+            }
+            array_push($row, (string) $m['equipement'], (string) $m['date_maintenance'], (string) $m['description'], (float) $m['cout']);
+            $mRows[] = $row;
+        }
+
+        $eTotals = $isAdmin
+            ? ['', 'TOTAL', count($equipements) . ' machine(s)', '', $opCnt . ' opérationnel(s)', '', count($maintenances), $totalCost]
+            : ['', 'TOTAL', count($equipements) . ' machine(s)', $opCnt . ' opérationnel(s)', '', count($maintenances), $totalCost];
+        $mTotals = $isAdmin
+            ? ['', 'TOTAL', count($maintenances) . ' intervention(s)', '', '', $totalCost]
+            : ['', 'TOTAL', count($maintenances) . ' intervention(s)', '', $totalCost];
+
+        AgriExcelExporter::sendXlsx([
+            [
+                'name' => 'Équipements',
+                'title' => 'AgriGreen — Inventaire du Parc Équipements',
+                'subtitle' => ($isAdmin ? 'Supervision Globale du Parc' : 'Mon parc matériel') . ' | Généré le ' . date('d/m/Y à H:i'),
+                'kpis' => [
+                    ['Équipements totaux', count($equipements)],
+                    ['Opérationnels', $opCnt],
+                    ['Taux opérationnel', $opRate . ' %'],
+                    ['Maintenances effectuées', count($maintenances)],
+                    ['Coût total entretien (DT)', $totalCost],
+                    ['Coût moyen / intervention (DT)', count($maintenances) > 0 ? round($totalCost / count($maintenances), 2) : 0.0],
+                ],
+                'headers' => $eHeaders,
+                'types' => $eTypes,
+                'rows' => $eRows,
+                'totals' => $eTotals,
+            ],
+            [
+                'name' => 'Maintenances',
+                'title' => 'AgriGreen — Historique des Maintenances',
+                'headers' => $mHeaders,
+                'types' => $mTypes,
+                'rows' => $mRows,
+                'totals' => $mTotals,
+            ],
+        ], $baseName . '.xlsx');
+    }
+
+    /** Module F — Dépenses & Budget */
+    public static function exportDepenses(PDO $db, ?int $ownerId, string $format, string $baseName): never
+    {
+        $isAdmin = $ownerId === null;
+        $where = $isAdmin ? '' : ' WHERE d.user_id = ?';
+        $params = $isAdmin ? [] : [$ownerId];
+
+        $stmt = $db->prepare(
+            "SELECT d.id, d.date_depense, COALESCE(c.nom, d.categorie, 'Autre') AS categorie, d.description, d.montant, u.username AS agriculteur
+             FROM depenses d
+             INNER JOIN users u ON u.id = d.user_id
+             LEFT JOIN depense_categories c ON c.id = d.categorie_id
+             $where
+             ORDER BY d.date_depense DESC, d.id DESC"
+        );
+        $stmt->execute($params);
+        $depenses = $stmt->fetchAll();
+
+        $total = array_sum(array_map(static fn(array $r): float => (float) $r['montant'], $depenses));
+        $avg = count($depenses) > 0 ? round($total / count($depenses), 2) : 0.0;
+        $thisMonth = array_sum(array_map(static fn(array $r): float => str_starts_with((string) $r['date_depense'], date('Y-m')) ? (float) $r['montant'] : 0.0, $depenses));
+
+        $byCat = [];
+        $byMonth = [];
+        foreach ($depenses as $d) {
+            $cat = (string) $d['categorie'];
+            $byCat[$cat] ??= ['cnt' => 0, 'total' => 0.0];
+            $byCat[$cat]['cnt']++;
+            $byCat[$cat]['total'] += (float) $d['montant'];
+
+            $ym = substr((string) $d['date_depense'], 0, 7);
+            $byMonth[$ym] ??= ['cnt' => 0, 'total' => 0.0];
+            $byMonth[$ym]['cnt']++;
+            $byMonth[$ym]['total'] += (float) $d['montant'];
+        }
+        uasort($byCat, static fn(array $a, array $b): int => $b['total'] <=> $a['total']);
+        krsort($byMonth);
+        $topCat = $byCat ? (string) array_key_first($byCat) : '—';
+
+        $headers = $isAdmin
+            ? ['ID', 'Agriculteur', 'Date', 'Catégorie', 'Description', 'Montant (DT)']
+            : ['ID', 'Date', 'Catégorie', 'Description', 'Montant (DT)'];
+        $types = $isAdmin
+            ? ['int', 'text', 'text', 'text', 'text', 'dec']
+            : ['int', 'text', 'text', 'text', 'dec'];
+
+        $rows = [];
+        foreach ($depenses as $d) {
+            $row = [(int) $d['id']];
+            if ($isAdmin) {
+                $row[] = (string) $d['agriculteur'];
+            }
+            array_push($row, (string) $d['date_depense'], (string) $d['categorie'], (string) $d['description'], (float) $d['montant']);
+            $rows[] = $row;
+        }
+
+        if ($format === 'csv') {
+            AgriExcelExporter::sendCsv($headers, $rows, $baseName . '.csv');
+        }
+
+        $catRows = [];
+        foreach ($byCat as $cat => $info) {
+            $pct = $total > 0 ? round(($info['total'] / $total) * 100, 1) : 0.0;
+            $catRows[] = [$cat, $info['cnt'], round($info['total'], 2), $pct];
+        }
+        $monthRows = [];
+        foreach ($byMonth as $ym => $info) {
+            $monthRows[] = [$ym, $info['cnt'], round($info['total'], 2)];
+        }
+
+        $totals = $isAdmin
+            ? ['', 'TOTAL', count($depenses) . ' dépense(s)', '', '', $total]
+            : ['', 'TOTAL', count($depenses) . ' dépense(s)', '', $total];
+
+        AgriExcelExporter::sendXlsx([
+            [
+                'name' => 'Dépenses',
+                'title' => 'AgriGreen — Rapport des Dépenses Agricoles',
+                'subtitle' => ($isAdmin ? 'Finances Globales Plateforme' : 'Mes dépenses personnelles') . ' | Généré le ' . date('d/m/Y à H:i'),
+                'kpis' => [
+                    ['Total dépenses (DT)', $total],
+                    ['Dépenses ce mois (DT)', $thisMonth],
+                    ['Nombre de dépenses', count($depenses)],
+                    ['Moyenne / dépense (DT)', $avg],
+                    ['Catégorie principale', $topCat],
+                    ['Mois actifs', count($byMonth)],
+                ],
+                'headers' => $headers,
+                'types' => $types,
+                'rows' => $rows,
+                'totals' => $totals,
+            ],
+            [
+                'name' => 'Par Catégorie',
+                'title' => 'AgriGreen — Répartition par Catégorie',
+                'headers' => ['Catégorie', 'Nb dépenses', 'Total (DT)', 'Part (%)'],
+                'types' => ['text', 'int', 'dec', 'dec'],
+                'rows' => $catRows,
+                'totals' => ['TOTAL', count($depenses), $total, 100.0],
+            ],
+            [
+                'name' => 'Évolution Mensuelle',
+                'title' => 'AgriGreen — Évolution Mensuelle des Dépenses',
+                'headers' => ['Mois (AAAA-MM)', 'Nb dépenses', 'Total (DT)'],
+                'types' => ['text', 'int', 'dec'],
+                'rows' => $monthRows,
+                'totals' => ['TOTAL', count($depenses), $total],
+            ],
+        ], $baseName . '.xlsx');
+    }
+
+    /** Synthèse Globale Back Office (Tableau de bord Admin — 7 onglets consolidés) */
+    public static function exportAdminGlobal(PDO $db, string $format, string $baseName): never
+    {
+        $usersCnt = (int) $db->query('SELECT COUNT(*) FROM users')->fetchColumn();
+        $farmersCnt = (int) $db->query("SELECT COUNT(*) FROM users WHERE role <> 'admin'")->fetchColumn();
+        $pActive = (int) $db->query('SELECT COUNT(*) FROM parcelles WHERE archived_at IS NULL')->fetchColumn();
+        $pArea = (float) $db->query('SELECT COALESCE(SUM(superficie),0) FROM parcelles WHERE archived_at IS NULL')->fetchColumn();
+        $cActive = (int) $db->query('SELECT COUNT(*) FROM cultures WHERE archived_at IS NULL')->fetchColumn();
+        $cArea = (float) $db->query('SELECT COALESCE(SUM(superficie),0) FROM cultures WHERE archived_at IS NULL')->fetchColumn();
+        $irrPlans = (int) $db->query('SELECT COUNT(*) FROM irrigation_plans')->fetchColumn();
+        $irrWater = (float) $db->query('SELECT COALESCE(SUM(quantite_eau),0) FROM arrosages')->fetchColumn();
+        $irrCount = (int) $db->query('SELECT COUNT(*) FROM arrosages')->fetchColumn();
+        $resTotal = (int) $db->query('SELECT COUNT(*) FROM residu_annonces')->fetchColumn();
+        $resQty = (float) $db->query('SELECT COALESCE(SUM(quantite),0) FROM residu_annonces')->fetchColumn();
+        $resDem = (int) $db->query('SELECT COUNT(*) FROM residu_demandes')->fetchColumn();
+        $artTotal = (int) $db->query('SELECT COUNT(*) FROM articles')->fetchColumn();
+        $artPub = (int) $db->query("SELECT COUNT(*) FROM articles WHERE statut = 'Publié'")->fetchColumn();
+        $artViews = (int) $db->query('SELECT COALESCE(SUM(views),0) FROM articles')->fetchColumn();
+        $eqTotal = (int) $db->query('SELECT COUNT(*) FROM equipements')->fetchColumn();
+        $eqOp = (int) $db->query("SELECT COUNT(*) FROM equipements WHERE etat = 'Opérationnel'")->fetchColumn();
+        $mTotal = (int) $db->query('SELECT COUNT(*) FROM maintenances')->fetchColumn();
+        $mCost = (float) $db->query('SELECT COALESCE(SUM(cout),0) FROM maintenances')->fetchColumn();
+        $expTotal = (int) $db->query('SELECT COUNT(*) FROM depenses')->fetchColumn();
+        $expSum = (float) $db->query('SELECT COALESCE(SUM(montant),0) FROM depenses')->fetchColumn();
+
+        $summaryHeaders = ['Module', 'Enregistrements', 'Indicateur principal', 'Indicateur secondaire'];
+        $summaryRows = [
+            ['Utilisateurs & Comptes', $usersCnt, $farmersCnt . ' agriculteur(s)', ($usersCnt - $farmersCnt) . ' administrateur(s)'],
+            ['Parcelles & Cultures', $pActive + $cActive, number_format($pArea, 2, ',', ' ') . ' ha total', number_format($cArea, 2, ',', ' ') . ' ha cultivés (' . $cActive . ' cultures)'],
+            ['Irrigation & Arrosages', $irrPlans + $irrCount, number_format($irrWater, 2, ',', ' ') . ' m³ eau', $irrPlans . ' plan(s) · ' . $irrCount . ' arrosage(s)'],
+            ['Résidus Agricoles', $resTotal + $resDem, number_format($resQty, 2, ',', ' ') . ' kg stock', $resTotal . ' annonce(s) · ' . $resDem . ' demande(s)'],
+            ['Conseils Écologiques', $artTotal, $artPub . ' publié(s)', $artViews . ' vue(s) cumulée(s)'],
+            ['Équipements & Maintenances', $eqTotal + $mTotal, $eqOp . ' / ' . $eqTotal . ' opérationnel(s)', number_format($mCost, 2, ',', ' ') . ' DT entretien'],
+            ['Dépenses & Finances', $expTotal, number_format($expSum, 2, ',', ' ') . ' DT total', $expTotal . ' dépense(s) enregistrée(s)'],
+        ];
+
+        if ($format === 'csv') {
+            AgriExcelExporter::sendCsv($summaryHeaders, $summaryRows, $baseName . '.csv');
+        }
+
+        // Onglets détaillés consolidés
+        $pRows = $db->query(
+            'SELECT p.id, u.username, p.nom, p.localisation, p.superficie, IF(p.archived_at IS NULL,"Active","Archivée")
+             FROM parcelles p INNER JOIN users u ON u.id=p.proprietaire_id ORDER BY p.id DESC'
+        )->fetchAll(PDO::FETCH_NUM);
+        $iRows = $db->query(
+            'SELECT a.id, u.username, p.nom, ip.nom, ip.methode, a.date_arrosage, a.quantite_eau, a.duree_minutes
+             FROM arrosages a INNER JOIN irrigation_plans ip ON ip.id=a.plan_id
+             INNER JOIN parcelles p ON p.id=ip.parcelle_id INNER JOIN users u ON u.id=ip.user_id
+             ORDER BY a.date_arrosage DESC, a.id DESC'
+        )->fetchAll(PDO::FETCH_NUM);
+        $rRows = $db->query(
+            'SELECT a.id, u.username, a.titre, a.type, a.quantite, a.unite, a.localisation, a.statut
+             FROM residu_annonces a INNER JOIN users u ON u.id=a.user_id ORDER BY a.id DESC'
+        )->fetchAll(PDO::FETCH_NUM);
+        $cRows = $db->query(
+            'SELECT id, titre, categorie, statut, COALESCE(views,0), SUBSTR(COALESCE(created_at,""),1,10)
+             FROM articles ORDER BY id DESC'
+        )->fetchAll(PDO::FETCH_NUM);
+        $eRows = $db->query(
+            'SELECT e.id, u.username, e.nom, e.type, e.etat, e.date_acquisition,
+                    COALESCE((SELECT SUM(m.cout) FROM maintenances m WHERE m.equipement_id=e.id),0)
+             FROM equipements e INNER JOIN users u ON u.id=e.user_id ORDER BY e.id DESC'
+        )->fetchAll(PDO::FETCH_NUM);
+        $dRows = $db->query(
+            'SELECT d.id, u.username, d.date_depense, COALESCE(c.nom,d.categorie,"Autre"), d.description, d.montant
+             FROM depenses d INNER JOIN users u ON u.id=d.user_id LEFT JOIN depense_categories c ON c.id=d.categorie_id
+             ORDER BY d.date_depense DESC, d.id DESC'
+        )->fetchAll(PDO::FETCH_NUM);
+
+        AgriExcelExporter::sendXlsx([
+            [
+                'name' => 'Synthèse Globale',
+                'title' => 'AgriGreen — Rapport Exécutif Consolidé (6 Modules)',
+                'subtitle' => 'Console Administration · Généré le ' . date('d/m/Y à H:i'),
+                'kpis' => [
+                    ['Utilisateurs', $usersCnt],
+                    ['Parcelles actives', $pActive],
+                    ['Volume eau total (m³)', round($irrWater, 2)],
+                    ['Dépenses cumulées (DT)', round($expSum, 2)],
+                    ['Équipements', $eqTotal],
+                    ['Articles publiés', $artPub],
+                ],
+                'headers' => $summaryHeaders,
+                'types' => ['text', 'int', 'text', 'text'],
+                'rows' => $summaryRows,
+            ],
+            [
+                'name' => 'Parcelles',
+                'title' => 'Module A — Parcelles',
+                'headers' => ['ID', 'Agriculteur', 'Parcelle', 'Localisation', 'Superficie (ha)', 'Statut'],
+                'types' => ['int', 'text', 'text', 'text', 'dec', 'text'],
+                'rows' => $pRows,
+            ],
+            [
+                'name' => 'Irrigation',
+                'title' => 'Module B — Historique Arrosages',
+                'headers' => ['ID', 'Agriculteur', 'Parcelle', 'Plan', 'Méthode', 'Date', 'Eau (m³)', 'Durée (min)'],
+                'types' => ['int', 'text', 'text', 'text', 'text', 'text', 'dec', 'int'],
+                'rows' => $iRows,
+            ],
+            [
+                'name' => 'Résidus',
+                'title' => 'Module C — Annonces Résidus',
+                'headers' => ['ID', 'Propriétaire', 'Titre', 'Type', 'Quantité', 'Unité', 'Localisation', 'Statut'],
+                'types' => ['int', 'text', 'text', 'text', 'dec', 'text', 'text', 'text'],
+                'rows' => $rRows,
+            ],
+            [
+                'name' => 'Conseils',
+                'title' => 'Module D — Articles Écologiques',
+                'headers' => ['ID', 'Titre', 'Catégorie', 'Statut', 'Vues', 'Date'],
+                'types' => ['int', 'text', 'text', 'text', 'int', 'text'],
+                'rows' => $cRows,
+            ],
+            [
+                'name' => 'Équipements',
+                'title' => 'Module E — Parc Équipements',
+                'headers' => ['ID', 'Propriétaire', 'Équipement', 'Type', 'État', 'Acquisition', 'Coût maint. (DT)'],
+                'types' => ['int', 'text', 'text', 'text', 'text', 'text', 'dec'],
+                'rows' => $eRows,
+            ],
+            [
+                'name' => 'Dépenses',
+                'title' => 'Module F — Dépenses Agricoles',
+                'headers' => ['ID', 'Agriculteur', 'Date', 'Catégorie', 'Description', 'Montant (DT)'],
+                'types' => ['int', 'text', 'text', 'text', 'text', 'dec'],
+                'rows' => $dRows,
+            ],
+        ], $baseName . '.xlsx');
+    }
+}

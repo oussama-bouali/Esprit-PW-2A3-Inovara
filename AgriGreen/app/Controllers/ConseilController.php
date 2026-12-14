@@ -6,6 +6,9 @@ final class ConseilController extends BaseController
     public function render(string $zone, string $file, string $title, string $page): void
     {
         $model = new ArticleModel(database());
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && $page === 'conseils') {
+            ModuleExportService::handleExportIfRequested(database(), 'conseils', null, false);
+        }
         $account = currentAccount();
         $isAdmin = $account !== null && $account['role'] === 'admin';
 

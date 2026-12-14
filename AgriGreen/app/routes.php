@@ -6,6 +6,7 @@ $routes = [
  'parametres'=>['front','parametres','Paramètres du compte','SettingsController'],
  'admin-parametres'=>['back','parametres','Paramètres du compte','SettingsController'],
  'avatar'=>['front','avatar','Photo de profil','SettingsController'],
+ 'langue'=>['front','langue','Langue','SettingsController'],
  'admin-utilisateurs'=>['back','account','Gestion des utilisateurs','AccountController'],
  'accueil'=>['front','accueil','AgriGreen • Agriculture durable en Tunisie','HomeController'],
  'agriculteur'=>['front','agriculteur','Tableau de bord agriculteur','HomeController'],

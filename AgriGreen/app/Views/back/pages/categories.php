@@ -6,7 +6,8 @@ $detail=$data['category_detail']??null;
 $statusLabels=['frequent'=>'Fréquente','rare'=>'Peu utilisée','unused'=>'Inutilisée'];
 ?>
 <div class="cat-page">
-<section class="hero" data-hero="depenses"><div class="eyebrow">Administration › Dépenses</div><h1>Gestion intelligente des catégories</h1><p>Suivez l’utilisation des catégories et leurs dépenses à partir des données enregistrées.</p></section>
+<section class="hero" data-hero="depenses"><div class="eyebrow">Administration › Dépenses</div><h1>Gestion intelligente des catégories</h1><p>Suivez l’utilisation des catégories et leurs dépenses à partir des données enregistrées.</p>
+<div class="ag-export-bar"><span></span><?php $exportXlsxUrl=route('admin-categories').'&export=xlsx'; $exportCsvUrl=route('admin-categories').'&export=csv'; require __DIR__.'/../../partials/export-buttons.php'; ?></div></section>
 <?php if($context['error']): ?><section class="cat-alert" role="alert"><?=e($context['error'])?></section><?php endif; ?>
 <?php if($context['notice']): ?><section class="cat-alert cat-alert--ok" role="status"><?=e($context['notice'])?></section><?php endif; ?>
 

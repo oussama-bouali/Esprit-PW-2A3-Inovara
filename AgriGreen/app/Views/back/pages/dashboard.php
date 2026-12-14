@@ -8,6 +8,11 @@ $publishedArticles = count(array_filter($data['article_records'] ?? [], static f
 $categoriesCount = count($data['category_records'] ?? []);
 $equipementsCount = count($data['equipement_records'] ?? []);
 $maintenancesCount = count($data['maintenance_records'] ?? []);
+$totalParcelsHa = array_sum(array_map(static fn(array $r): float => ($r['archived_at'] ?? null) === null ? (float) ($r['superficie'] ?? 0) : 0.0, $data['parcelle_records'] ?? []));
+$totalResiduesKg = array_sum(array_map(static fn(array $r): float => (float) ($r['quantite'] ?? 0), $data['annonce_records'] ?? []));
+$totalArticleViews = array_sum(array_map(static fn(array $r): int => (int) ($r['views'] ?? 0), $data['article_records'] ?? []));
+$totalMaintCost = array_sum(array_map(static fn(array $r): float => (float) ($r['cout'] ?? 0), $data['maintenance_records'] ?? []));
+$opEquipCount = count(array_filter($data['equipement_records'] ?? [], static fn(array $r): bool => ($r['etat'] ?? '') === 'Opérationnel'));
 $usersCount = (int) ($data['users_count'] ?? 0);
 $farmersCount = (int) ($data['farmers_count'] ?? 0);
 $expensesCount = (int) ($data['expenses_count'] ?? 0);
@@ -53,8 +58,15 @@ $distTotal = array_sum(array_column($distribution, 1));
       <p>Supervision unifiée des exploitations, irrigation, équipements, résidus agricoles, conseils et finances.</p>
     </div>
     <div class="dk-hero-actions">
+      <a class="ag-btn-excel" href="<?= e(route('admin') . '&export=xlsx') ?>">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13l4 5m0-5-4 5m8-5v5"/></svg>
+        <span>Rapport global Excel (.xlsx)</span>
+      </a>
+      <a class="ag-btn-csv" href="<?= e(route('admin') . '&export=csv') ?>">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        <span>CSV global</span>
+      </a>
       <a class="outline-btn" href="<?= route('admin-suivi-modules') ?>">Suivi des modules</a>
-      <a class="primary-btn" href="<?= route('admin-irrigation') ?>">Rapport irrigation</a>
     </div>
   </section>
 
@@ -319,35 +331,43 @@ $distTotal = array_sum(array_column($distribution, 1));
     </div>
   </div>
 
-  <!-- Accès rapides aux modules d'administration -->
+  <!-- Accès rapides & Exports Excel harmonisés pour les 6 modules -->
   <section class="dk-card">
-    <h2 class="dk-card-title">Accès rapide aux modules</h2>
-    <p class="dk-card-sub">Ouvrez directement l'interface de gestion de chaque module AgriGreen</p>
+    <h2 class="dk-card-title">Accès rapide &amp; exports Excel des 6 modules</h2>
+    <p class="dk-card-sub">Indicateurs consolidés et exportation directe en classeur Excel (.xlsx) pour chaque module AgriGreen</p>
     <div class="dk-quick-grid">
       <a class="dk-quick-link" href="<?= route('admin-exploitations') ?>">
-        <div><strong>Parcelles &amp; Cultures</strong><small>Gestion des exploitations et surfaces</small></div>
+        <div><strong>Parcelles &amp; Cultures</strong><small><?= $activeParcels ?> parcelles · <?= number_format($totalParcelsHa, 1, ',', ' ') ?> ha · <?= $activeCrops ?> cultures</small></div>
         <span class="dk-quick-arrow">→</span>
       </a>
       <a class="dk-quick-link" href="<?= route('admin-irrigation') ?>">
-        <div><strong>Irrigation &amp; Arrosages</strong><small>Plans, statistiques eau et rapport Excel</small></div>
+        <div><strong>Irrigation &amp; Arrosages</strong><small><?= number_format($totalWater, 1, ',', ' ') ?> m³ · <?= $totalArrosages ?> arrosages · <?= $activePlans ?> actifs</small></div>
         <span class="dk-quick-arrow">→</span>
       </a>
       <a class="dk-quick-link" href="<?= route('admin-residus-statistiques') ?>">
-        <div><strong>Résidus &amp; Impact</strong><small>Modération, statistiques et impact CO₂</small></div>
+        <div><strong>Résidus &amp; Impact</strong><small><?= $publishedListings ?> / <?= $totalListings ?> publiées · <?= number_format($totalResiduesKg, 0, ',', ' ') ?> kg</small></div>
         <span class="dk-quick-arrow">→</span>
       </a>
       <a class="dk-quick-link" href="<?= route('admin-articles') ?>">
-        <div><strong>Articles écologiques</strong><small>Publication des conseils agronomiques</small></div>
+        <div><strong>Articles écologiques</strong><small><?= $publishedArticles ?> publiés · <?= $totalArticleViews ?> vues cumulées</small></div>
         <span class="dk-quick-arrow">→</span>
       </a>
       <a class="dk-quick-link" href="<?= route('admin-equipements') ?>">
-        <div><strong>Équipements &amp; Maintenances</strong><small>Suivi du matériel et coûts d'entretien</small></div>
+        <div><strong>Équipements &amp; Maintenances</strong><small><?= $opEquipCount ?> / <?= $equipementsCount ?> opérationnels · <?= number_format($totalMaintCost, 0, ',', ' ') ?> DT</small></div>
         <span class="dk-quick-arrow">→</span>
       </a>
-      <a class="dk-quick-link" href="<?= route('admin-categories') ?>">
-        <div><strong>Catégories &amp; Budgets</strong><small>Rubriques de dépenses et analytique</small></div>
+      <a class="dk-quick-link" href="<?= route('admin-budget') ?>">
+        <div><strong>Budget &amp; Dépenses</strong><small><?= number_format($expensesTotal, 2, ',', ' ') ?> DT · <?= $expensesCount ?> dépenses · <?= $categoriesCount ?> catégories</small></div>
         <span class="dk-quick-arrow">→</span>
       </a>
+    </div>
+    <div class="dk-export-strip" aria-label="Exports Excel rapides par module">
+      <a class="dk-export-chip" href="<?= e(route('admin-exploitations') . '&export=xlsx') ?>">Excel Parcelles</a>
+      <a class="dk-export-chip" href="<?= e(route('admin-irrigation') . '&export=xlsx') ?>">Excel Irrigation</a>
+      <a class="dk-export-chip" href="<?= e(route('admin-annonces') . '&export=xlsx') ?>">Excel Résidus</a>
+      <a class="dk-export-chip" href="<?= e(route('admin-articles') . '&export=xlsx') ?>">Excel Conseils</a>
+      <a class="dk-export-chip" href="<?= e(route('admin-equipements') . '&export=xlsx') ?>">Excel Équipements</a>
+      <a class="dk-export-chip" href="<?= e(route('admin-budget') . '&export=xlsx') ?>">Excel Dépenses</a>
     </div>
   </section>
 </div>

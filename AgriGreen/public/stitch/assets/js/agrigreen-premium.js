@@ -222,8 +222,50 @@
  const revealElements=$$('.reveal');
  if('IntersectionObserver' in window&&!reducedMotion){const io=new IntersectionObserver((entries)=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');io.unobserve(entry.target)}})},{threshold:.08,rootMargin:'0px 0px -22px 0px'});revealElements.forEach((el,i)=>{el.style.transitionDelay=((i%3)*65)+'ms';io.observe(el)})}else revealElements.forEach(el=>el.classList.add('is-visible'));
  const topButton=$('#totop'),header=$('#header');
- const onScroll=()=>{header.classList.toggle('scrolled',window.scrollY>40);topButton.classList.toggle('visible',window.scrollY>650)};
- window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ let sidebarActive = false;
+ const onScroll=()=>{
+   const y = window.scrollY;
+   header?.classList.toggle('scrolled', y > 40);
+   topButton?.classList.toggle('visible', y > 650);
+   // Morph smoothly between topbar and floating left sidebar on desktop with hysteresis
+   if (header && window.innerWidth >= 1024) {
+     if (!sidebarActive && y > 160) {
+       sidebarActive = true;
+       header.classList.add('is-sidebar');
+     } else if (sidebarActive && y < 100) {
+       sidebarActive = false;
+       header.classList.remove('is-sidebar');
+     }
+   } else if (header && sidebarActive) {
+     sidebarActive = false;
+     header.classList.remove('is-sidebar');
+   }
+ };
+ window.addEventListener('scroll',onScroll,{passive:true});
+ window.addEventListener('resize',onScroll,{passive:true});
+ onScroll();
+
+ // Sync active section highlight in the morphing sidebar/topbar
+ const navLinks = $$('.hm-link[data-section]');
+ const sectionMap = new Map();
+ navLinks.forEach(link => {
+   const sec = document.getElementById(link.dataset.section);
+   if (sec) sectionMap.set(sec, link);
+ });
+ if ('IntersectionObserver' in window && sectionMap.size > 0) {
+   const secObserver = new IntersectionObserver((entries) => {
+     entries.forEach(entry => {
+       if (entry.isIntersecting) {
+         const activeLink = sectionMap.get(entry.target);
+         if (activeLink) {
+           navLinks.forEach(l => l.classList.remove('is-current'));
+           activeLink.classList.add('is-current');
+         }
+       }
+     });
+   }, { rootMargin: '-30% 0px -55% 0px', threshold: 0.05 });
+   sectionMap.forEach((_, sec) => secObserver.observe(sec));
+ }
  topButton?.addEventListener('click',()=>window.scrollTo({top:0,behavior:reducedMotion?'auto':'smooth'}));
  // View-only public prototype. No network requests, no storing user credentials.
 })();

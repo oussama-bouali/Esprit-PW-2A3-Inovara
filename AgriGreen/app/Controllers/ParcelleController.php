@@ -15,6 +15,9 @@ class ParcelleController extends BaseController
         if ($page === 'fiche-media') {
             $this->sendImage($model, $owner);
         }
+        if ($method === 'GET') {
+            ModuleExportService::handleExportIfRequested(database(), 'parcelles', $owner, false);
+        }
         if ($method === 'GET' && $page === 'cultures' && isset($_GET['ajouter'])) {
             $parcel = filter_input(INPUT_GET, 'parcelle_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             header('Location: ' . route('ajouter-culture') . ($parcel ? '&parcelle_id=' . $parcel : ''), true, 302);

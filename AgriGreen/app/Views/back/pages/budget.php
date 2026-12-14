@@ -24,6 +24,7 @@ $trendText = match ($cmp['trend']) { 'up' => '▲ En hausse', 'down' => '▼ En 
     <div class="eyebrow">Administration › Dépenses</div>
     <h1>Budget &amp; statistiques des dépenses</h1>
     <p>Suivez en temps réel les dépenses de l'ensemble des agriculteurs, définissez le budget mensuel et soyez alerté avant de le dépasser.</p>
+    <div class="ag-export-bar"><span></span><?php $exportXlsxUrl = route('admin-budget') . '&export=xlsx'; $exportCsvUrl = route('admin-budget') . '&export=csv'; require __DIR__ . '/../../partials/export-buttons.php'; ?></div>
   </section>
 
   <?php if ($context['error']): ?><section class="bd-alert bd-alert--error" role="alert"><?= e($context['error']) ?></section><?php endif; ?>

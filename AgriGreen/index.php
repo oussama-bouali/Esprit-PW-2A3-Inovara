@@ -12,7 +12,7 @@ header("Content-Security-Policy: script-src 'self'$chartSource; object-src 'none
 header('Referrer-Policy: strict-origin-when-cross-origin');
 try {
     beginSession();
-    $public = in_array($page, ['accueil', '404', 'connexion', 'inscription', 'conseils', 'conseil'], true);
+    $public = in_array($page, ['accueil', '404', 'connexion', 'inscription', 'conseils', 'conseil', 'langue'], true);
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $allowed = match (true) {
         $page === 'deconnexion' => ['POST'],
@@ -46,7 +46,7 @@ try {
             }
         }
     }
-    $isBinaryOrData = in_array($page, ['avatar', 'fiche-media', 'notifications'], true)
+    $isBinaryOrData = in_array($page, ['avatar', 'fiche-media', 'notifications', 'langue'], true)
         || !empty($_GET['export'])
         || (($_GET['format'] ?? '') === 'json');
     if (currentLang() === 'en' && !$isBinaryOrData) {

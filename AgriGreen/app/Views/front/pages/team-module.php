@@ -30,19 +30,62 @@ $renderField=function(string $name,array $def,$value='') use($parcels,$categorie
   echo '</label>';
 };
 ?>
-<section class="hero" data-hero="<?=e($module)?>"><div class="eyebrow">AgriGreen › <?=e($cfg['title'])?></div><h1><?=e($cfg['title'])?></h1><p>Gérez et suivez en temps réel les enregistrements de votre exploitation.</p></section>
+<?php
+$exportXlsxUrl = route($context['page']) . '&export=xlsx';
+$exportCsvUrl = route($context['page']) . '&export=csv';
+?>
+<section class="hero" data-hero="<?=e($module)?>"><div class="eyebrow">AgriGreen › <?=e($cfg['title'])?></div><h1><?=e($cfg['title'])?></h1><p>Gérez et suivez en temps réel les enregistrements de votre exploitation.</p>
+<div class="ag-export-bar"><span></span><?php require __DIR__.'/../../partials/export-buttons.php'; ?></div></section>
 <?php if($context['error']): ?><section class="sheet" role="alert" style="color:#a91b1b"><?=e($context['error'])?></section><?php endif; ?>
 <?php if($context['notice']): ?><section class="sheet" role="status"><?=e($context['notice'])?></section><?php endif; ?>
 <?php if($module==='depenses'): ?>
-<?php $sum=array_sum(array_map(static fn($row)=>(float)$row['montant'],$records));
-$monthly=array_sum(array_map(static fn($row)=>substr($row['date_depense'],0,7)===date('Y-m')?(float)$row['montant']:0.0,$records)); ?>
-<div class="kpi-grid"><div class="kpi"><div><strong><?=number_format($sum,2,',',' ')?> DT</strong><span>Total des dépenses</span></div></div><div class="kpi"><div><strong><?=number_format($monthly,2,',',' ')?> DT</strong><span>Dépenses de ce mois</span></div></div><div class="kpi"><div><strong><?=count($records)?></strong><span>Enregistrements</span></div></div></div>
+<?php
+$sum=array_sum(array_map(static fn($row)=>(float)$row['montant'],$records));
+$monthly=array_sum(array_map(static fn($row)=>substr($row['date_depense'],0,7)===date('Y-m')?(float)$row['montant']:0.0,$records));
+$avgExp=count($records)>0?$sum/count($records):0.0;
+$byCat=[];
+foreach($records as $rec){$c=(string)($rec['categorie']?:'Autre');$byCat[$c]=($byCat[$c]??0.0)+(float)$rec['montant'];}
+arsort($byCat);
+$topCat=$byCat?array_key_first($byCat):'—';
+?>
+<section class="ag-kpi-strip" aria-label="Indicateurs dépenses agricoles">
+  <article class="ag-kpi-card"><span class="ag-kpi-label">Total des dépenses</span><strong class="ag-kpi-val"><?=number_format($sum,2,',',' ')?> DT</strong><span class="ag-kpi-sub"><?=count($records)?> dépense(s) enregistrée(s)</span></article>
+  <article class="ag-kpi-card ag-kpi-card--forest"><span class="ag-kpi-label">Dépenses de ce mois</span><strong class="ag-kpi-val"><?=number_format($monthly,2,',',' ')?> DT</strong><span class="ag-kpi-sub">Période en cours</span></article>
+  <article class="ag-kpi-card ag-kpi-card--teal"><span class="ag-kpi-label">Moyenne / dépense</span><strong class="ag-kpi-val"><?=number_format($avgExp,2,',',' ')?> DT</strong><span class="ag-kpi-sub">Montant moyen</span></article>
+  <article class="ag-kpi-card ag-kpi-card--gold"><span class="ag-kpi-label">Catégorie principale</span><strong class="ag-kpi-val"><?=e((string)$topCat)?></strong><span class="ag-kpi-sub"><?=$byCat?number_format((float)$byCat[$topCat],2,',',' ').' DT':'Aucune donnée'?></span></article>
+</section>
+<?php if($byCat): ?>
+<section class="ag-breakdown-grid"><article class="ag-breakdown-card"><h3>Répartition par catégorie</h3><div class="ag-bar-list">
+<?php foreach(array_slice($byCat,0,5,true) as $catName=>$catVal): $pct=$sum>0?round(($catVal/$sum)*100,1):0; ?>
+  <div class="ag-bar-row"><div class="ag-bar-meta"><span><?=e((string)$catName)?></span><strong><?=number_format($catVal,2,',',' ')?> DT (<?=$pct?> %)</strong></div><div class="ag-bar-track"><div class="ag-bar-fill" style="width:<?=$pct?>%"></div></div></div>
+<?php endforeach; ?>
+</div></article></section>
+<?php endif; ?>
 <section class="sheet"><h2 class="section-title">Analyse intelligente de mes dépenses</h2><p>Consultez vos statistiques personnelles, comparez vos mois et définissez un budget mensuel avec alertes automatiques.</p><a class="primary-btn" href="<?=e(route('budget-depenses'))?>">Ouvrir mon tableau de bord dépenses</a></section>
 <datalist id="expense-category-options"><?php foreach($context['data']['categories'] as $category): ?><option value="<?=e($category['nom'])?>"></option><?php endforeach; ?></datalist>
 <?php elseif($module==='irrigation'): ?>
 <div class="kpi-grid"><div class="kpi"><div><strong><?=count($records)?></strong><span>Plans</span></div></div><div class="kpi"><div><strong><?=count(array_filter($records,static fn($r)=>$r['statut']==='Actif'))?></strong><span>Plans actifs</span></div></div></div>
-<?php elseif($module==='equipements'): ?>
-<div class="kpi-grid"><div class="kpi"><div><strong><?=count($records)?></strong><span>Équipements</span></div></div><div class="kpi"><div><strong><?=count(array_filter($records,static fn($r)=>$r['etat']==='Opérationnel'))?></strong><span>Opérationnels</span></div></div></div>
+<?php elseif($module==='equipements'):
+$opCnt=count(array_filter($records,static fn($r)=>$r['etat']==='Opérationnel'));
+$maintList=$context['data']['children']??[];
+$maintCost=array_sum(array_map(static fn($r)=>(float)($r['cout']??0),$maintList));
+$opPct=count($records)>0?round(($opCnt/count($records))*100,1):0.0;
+$byState=[];
+foreach($records as $rec){$st=(string)($rec['etat']?:'Autre');$byState[$st]=($byState[$st]??0)+1;}
+?>
+<section class="ag-kpi-strip" aria-label="Indicateurs équipements agricoles">
+  <article class="ag-kpi-card"><span class="ag-kpi-label">Équipements</span><strong class="ag-kpi-val"><?=count($records)?></strong><span class="ag-kpi-sub">Parc matériel suivi</span></article>
+  <article class="ag-kpi-card ag-kpi-card--forest"><span class="ag-kpi-label">Opérationnels</span><strong class="ag-kpi-val"><?=$opCnt?> / <?=count($records)?></strong><span class="ag-kpi-sub">Disponibilité : <?=number_format($opPct,1,',',' ')?> %</span></article>
+  <article class="ag-kpi-card ag-kpi-card--teal"><span class="ag-kpi-label">Maintenances</span><strong class="ag-kpi-val"><?=count($maintList)?></strong><span class="ag-kpi-sub">Interventions documentées</span></article>
+  <article class="ag-kpi-card ag-kpi-card--gold"><span class="ag-kpi-label">Coût total entretien</span><strong class="ag-kpi-val"><?=number_format($maintCost,2,',',' ')?> DT</strong><span class="ag-kpi-sub"><?=count($maintList)>0?number_format($maintCost/count($maintList),2,',',' ').' DT / intervention':'Aucune dépense'?></span></article>
+</section>
+<?php if($byState): ?>
+<section class="ag-breakdown-grid"><article class="ag-breakdown-card"><h3>État du parc matériel</h3><div class="ag-bar-list">
+<?php foreach($byState as $stName=>$stCnt): $pct=count($records)>0?round(($stCnt/count($records))*100,1):0; ?>
+  <div class="ag-bar-row"><div class="ag-bar-meta"><span><?=e($stName)?></span><strong><?=$stCnt?> (<?=$pct?> %)</strong></div><div class="ag-bar-track"><div class="ag-bar-fill <?=$stName!=='Opérationnel'?'ag-bar-fill--gold':''?>" style="width:<?=$pct?>%"></div></div></div>
+<?php endforeach; ?>
+</div></article></section>
+<?php endif; ?>
 <?php endif; ?>
 <section class="sheet"><h2 class="section-title">Ajouter</h2>
 <form method="post" action="<?=e(route($context['page']))?>" data-team-form>

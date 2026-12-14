@@ -30,6 +30,24 @@ function setAppLanguage(string $lang): void
     }
 }
 
+function langSwitchUrl(string $lang): string
+{
+    $target = $lang === 'en' ? 'en' : 'fr';
+    $qs = $_SERVER['QUERY_STRING'] ?? '';
+    $back = 'index.php' . ($qs !== '' ? '?' . $qs : '?page=accueil');
+    return 'index.php?page=langue&lang=' . $target . '&back=' . rawurlencode($back);
+}
+
+function renderLangPill(string $extraClass = ''): string
+{
+    $cur = currentLang();
+    $cls = trim('lang-pill ' . $extraClass);
+    return '<div class="' . e($cls) . '" role="group" aria-label="Language">'
+        . '<a href="' . e(langSwitchUrl('fr')) . '" class="' . ($cur === 'fr' ? 'is-active' : '') . '" hreflang="fr" title="Français">FR</a>'
+        . '<a href="' . e(langSwitchUrl('en')) . '" class="' . ($cur === 'en' ? 'is-active' : '') . '" hreflang="en" title="English">EN</a>'
+        . '</div>';
+}
+
 function ag_en_bundle(): array
 {
     static $bundle = null;
