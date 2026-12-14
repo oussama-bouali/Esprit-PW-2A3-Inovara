@@ -94,14 +94,16 @@ $nav = [
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#135637">
+    <meta name="theme-color" content="#133320">
     <title><?= e($title) ?> · AgriGreen</title>
     <link rel="icon" href="public/img/01_logo_agrigreen.png">
     <?php require __DIR__ . '/../includes/stitch/fonts.php'; ?>
     <link rel="stylesheet" href="public/css/parcelles.css">
     <link rel="stylesheet" href="public/css/custom-select.css">
+    <link rel="stylesheet" href="public/css/site-animations.css">
     <script src="public/js/parcelles.js" defer></script>
     <script src="public/js/custom-select.js" defer></script>
+    <script src="public/js/site-animations.js" defer></script>
 </head>
 <body class="ma<?= $isCrop ? ' ma-crop-page' : '' ?>">
 <a class="ma-skip" href="#contenu">Aller au contenu</a>

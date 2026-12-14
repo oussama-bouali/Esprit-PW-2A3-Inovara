@@ -80,8 +80,8 @@
 
               du projet</a></li>
 
-        <li><a class="hover:text-primary transition-colors" href="<?= route('agriculteur') ?>">Espace agriculteur · démo</a></li>
-          <li><a class="hover:text-primary transition-colors" href="<?= route('admin') ?>">Administration · démo</a></li>
+        <li><a class="hover:text-primary transition-colors" href="<?= route('agriculteur') ?>">Espace agriculteur</a></li>
+          <li><a class="hover:text-primary transition-colors" href="<?= route('admin') ?>">Administration</a></li>
         </ul>
 
       </div>

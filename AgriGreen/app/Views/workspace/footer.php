@@ -1,6 +1,6 @@
 <footer class="space-footer">
   <a href="<?= route('accueil') ?>">AgriGreen <span>· Tunisie</span></a>
-  <span>Données de démonstration</span>
+  <span>Agriculture durable · Données en direct</span>
   <a href="#haut">Retour en haut ↑</a>
 </footer>
 <div class="toast" role="status" aria-live="polite"></div>

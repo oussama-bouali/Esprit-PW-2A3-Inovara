@@ -45,6 +45,19 @@ $distribution = [
 $distTotal = array_sum(array_column($distribution, 1));
 ?>
 <div class="dk-grid">
+  <!-- En-tête exécutif du tableau de bord -->
+  <section class="dk-hero-bar" aria-label="Synthèse administration">
+    <div class="dk-hero-copy">
+      <span class="dk-hero-eyebrow">Console d'administration · Données en temps réel</span>
+      <h1>Tableau de bord global</h1>
+      <p>Supervision unifiée des exploitations, irrigation, équipements, résidus agricoles, conseils et finances.</p>
+    </div>
+    <div class="dk-hero-actions">
+      <a class="outline-btn" href="<?= route('admin-suivi-modules') ?>">Suivi des modules</a>
+      <a class="primary-btn" href="<?= route('admin-irrigation') ?>">Rapport irrigation</a>
+    </div>
+  </section>
+
   <!-- Rangée supérieure : Matrice 2x3 + 2 cartes analytiques (gauche) | Rapport mensuel (droite) -->
   <div class="dk-row-top">
     <div class="dk-left-stack">
@@ -125,12 +138,14 @@ $distTotal = array_sum(array_column($distribution, 1));
           <svg class="dk-mini-wave" viewBox="0 0 260 54" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id="dkWaveGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#006c49" stop-opacity="0.30"/>
-                <stop offset="100%" stop-color="#006c49" stop-opacity="0.04"/>
+                <stop offset="0%" stop-color="#006c49" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#006c49" stop-opacity="0.03"/>
               </linearGradient>
             </defs>
-            <path d="M0,42 Q35,16 70,32 T140,22 T210,30 T260,14 L260,54 L0,54 Z" fill="url(#dkWaveGrad)"/>
-            <path d="M0,42 Q35,16 70,32 T140,22 T210,30 T260,14" fill="none" stroke="#006c49" stroke-width="2.2"/>
+            <g class="dk-wave-group">
+              <path class="dk-wave-fill" d="M0,42 Q35,16 70,32 T140,22 T210,30 T260,14 L260,54 L0,54 Z" fill="url(#dkWaveGrad)"/>
+              <path class="dk-wave-line" d="M0,42 Q35,16 70,32 T140,22 T210,30 T260,14" fill="none" stroke="#006c49" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
           </svg>
           <div class="dk-mini-band">
             <div><strong><?= $totalArrosages ?></strong><span>Arrosages</span></div>
@@ -215,33 +230,37 @@ $distTotal = array_sum(array_column($distribution, 1));
     <section class="dk-card">
       <h2 class="dk-card-title">Répartition des activités AgriGreen</h2>
       <p class="dk-card-sub">Distribution en temps réel des données enregistrées dans les 6 modules</p>
-      <div class="dk-donut-layout">
+      <div class="dk-donut-layout" data-adm-donut>
         <?php
         $radius = 56;
         $circ = 2 * M_PI * $radius;
         $offset = 0.0;
         ?>
-        <svg width="164" height="164" viewBox="0 0 164 164" role="img" aria-label="Répartition des activités AgriGreen">
-          <circle cx="82" cy="82" r="<?= $radius ?>" fill="none" stroke="#e4ebe6" stroke-width="22"></circle>
-          <?php if ($distTotal > 0): foreach ($distribution as [$lbl, $cnt, $col]):
+        <svg class="dk-donut-svg" width="168" height="168" viewBox="0 0 164 164" role="img" aria-label="Répartition des activités AgriGreen">
+          <circle class="dk-donut-track" cx="82" cy="82" r="<?= $radius ?>" fill="none" stroke="#e4ebe6" stroke-width="22"></circle>
+          <?php if ($distTotal > 0): foreach ($distribution as $segIdx => [$lbl, $cnt, $col]):
             if ($cnt <= 0) continue;
             $seg = ($cnt / $distTotal) * $circ;
           ?>
-          <circle cx="82" cy="82" r="<?= $radius ?>" fill="none"
+          <circle class="dk-donut-seg"
+                  data-donut-idx="<?= (int) $segIdx ?>"
+                  data-donut-seg="<?= number_format($seg, 2, '.', '') ?>"
+                  data-donut-circ="<?= number_format($circ, 2, '.', '') ?>"
+                  cx="82" cy="82" r="<?= $radius ?>" fill="none"
                   stroke="<?= e($col) ?>" stroke-width="22"
                   stroke-dasharray="<?= number_format($seg, 2, '.', '') ?> <?= number_format($circ, 2, '.', '') ?>"
                   stroke-dashoffset="<?= number_format(-$offset, 2, '.', '') ?>"
                   transform="rotate(-90 82 82)"></circle>
           <?php $offset += $seg; endforeach; endif; ?>
-          <text x="82" y="79" text-anchor="middle" font-size="20" font-weight="800" fill="#133320"><?= $distTotal ?></text>
+          <text class="dk-donut-total" x="82" y="79" text-anchor="middle" font-size="21" font-weight="800" fill="#133320"><?= $distTotal ?></text>
           <text x="82" y="97" text-anchor="middle" font-size="11" fill="#55675d">enregistrements</text>
         </svg>
 
         <div class="dk-donut-legend">
-          <?php foreach ($distribution as [$lbl, $cnt, $col]):
+          <?php foreach ($distribution as $segIdx => [$lbl, $cnt, $col]):
             $pct = $distTotal > 0 ? round(($cnt / $distTotal) * 100, 1) : 0.0;
           ?>
-          <div class="dk-legend-item">
+          <div class="dk-legend-item" data-donut-legend="<?= (int) $segIdx ?>">
             <span class="dk-legend-left">
               <span class="dk-legend-dot" style="background:<?= e($col) ?>"></span>
               <?= e($lbl) ?>

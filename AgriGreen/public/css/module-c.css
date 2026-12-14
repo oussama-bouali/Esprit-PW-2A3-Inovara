@@ -1,16 +1,18 @@
-/* Scope all presentation to the three Module C routes. */
+/* Scope all presentation to the three Module C routes — harmonisé avec la palette botanique AgriGreen. */
 .residu-ui {
-  --c-forest: #14532d;
-  --c-ink: #173526;
-  --c-muted: #4e6658;
-  --c-leaf: #22c55e;
-  --c-earth: #d4a373;
-  --c-paper: #fff;
-  --c-mist: #f5f7f2;
-  --c-line: #dbe6d8;
-  --c-shadow: 0 14px 35px #183c2010;
+  --c-forest: #133320;
+  --c-green: #006c49;
+  --c-ink: #001d0d;
+  --c-muted: #424843;
+  --c-leaf: #00875a;
+  --c-earth: #735c00;
+  --c-paper: #ffffff;
+  --c-mist: #faf9f5;
+  --c-line: #d9ddd5;
+  --c-display: "Playfair Display", Georgia, serif;
+  --c-shadow: 0 4px 18px rgba(19, 51, 32, .06);
   display: grid;
-  gap: clamp(16px, 2vw, 28px);
+  gap: clamp(16px, 2vw, 26px);
   min-width: 0;
   color: var(--c-ink);
 }
@@ -22,34 +24,34 @@
 }
 .residu-ui [id] { scroll-margin-top: 100px; }
 .residu-ui :is(h1,h2,h3,p,dl,dd) { margin: 0; overflow-wrap: anywhere; }
-.residu-ui :is(h2,h3) { color: var(--c-ink); }
-.residu-ui h2 { font-size: clamp(1.3rem, 2.2vw, 1.85rem); letter-spacing: -.035em; line-height: 1.15; }
-.residu-ui h3 { font-size: 1.1rem; line-height: 1.25; }
+.residu-ui :is(h2,h3) { color: var(--c-forest); font-family: var(--c-display); font-weight: 600; }
+.residu-ui h2 { font-size: clamp(1.35rem, 2.2vw, 1.85rem); letter-spacing: -.025em; line-height: 1.18; }
+.residu-ui h3 { font-size: 1.12rem; line-height: 1.25; }
 .residu-ui a { color: var(--c-forest); }
 .residu-ui :is(.primary-btn,.outline-btn,.danger-btn) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: .65rem .95rem;
+  min-height: 42px;
+  padding: .62rem .95rem;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 10px;
   font: inherit;
-  font-size: .86rem;
-  font-weight: 750;
+  font-size: .85rem;
+  font-weight: 700;
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
   white-space: normal;
-  transition: background-color .2s, box-shadow .2s, transform .2s;
+  transition: background-color .2s, box-shadow .2s, transform .2s, border-color .2s;
 }
-.residu-ui .primary-btn { background: var(--c-forest); color: #fff; }
-.residu-ui .outline-btn { background: #fff; color: var(--c-forest); border-color: #cad9ca; }
-.residu-ui .danger-btn { color: #8f352d; background: #fff4ef; border-color: #efc5b8; }
-.residu-ui .primary-btn:hover { background: #1d6b3d; }
-.residu-ui .outline-btn:hover { background: #eaf4e9; }
-.residu-ui .danger-btn:hover { background: #fbe6de; }
-.residu-ui :is(.primary-btn,.outline-btn,.danger-btn):hover { transform: translateY(-2px); box-shadow: 0 5px 14px #264f2620; }
+.residu-ui .primary-btn { background: var(--c-forest); color: #fff; border-color: var(--c-forest); }
+.residu-ui .outline-btn { background: #fff; color: var(--c-forest); border-color: #c5d1c8; }
+.residu-ui .danger-btn { color: #9e1c1c; background: #fdf4f4; border-color: #ecc4c2; }
+.residu-ui .primary-btn:hover { background: var(--c-green); border-color: var(--c-green); }
+.residu-ui .outline-btn:hover { background: #ebf0e9; border-color: var(--c-green); }
+.residu-ui .danger-btn:hover { background: #fae4e4; }
+.residu-ui :is(.primary-btn,.outline-btn,.danger-btn):hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(19, 51, 32, .12); }
 .residu-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
 .residu-actions form { margin: 0; }
 .residu-hero {
@@ -87,11 +89,11 @@
 .residu-hero h1 {
   color: #fff;
   max-width: 15ch;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(2.55rem, 5.5vw, 5.45rem);
-  line-height: .98;
+  font-family: var(--c-display);
+  font-size: clamp(2.5rem, 5.2vw, 5.1rem);
+  line-height: 1.02;
   font-weight: 600;
-  letter-spacing: -.055em;
+  letter-spacing: -.035em;
 }
 .residu-hero--admin h1 { max-width: 18ch; font-size: clamp(2.35rem, 4.6vw, 4.4rem); }
 .residu-overline { color: #e3edcf; font-size: .76rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 16px !important; }
@@ -140,9 +142,9 @@
 .residu-jump a:hover { background: #eaf3e6; }
 .residu-panel {
   min-width: 0;
-  padding: clamp(16px, 3vw, 34px);
+  padding: clamp(18px, 2.6vw, 30px);
   border: 1px solid var(--c-line);
-  border-radius: clamp(17px, 2vw, 25px);
+  border-radius: 16px;
   background: var(--c-paper);
   box-shadow: var(--c-shadow);
 }
@@ -271,16 +273,16 @@
 .residu-facts dd { font-weight: 730; }
 .residu-table-wrap { max-width: 100%; overflow-x: auto; border-radius: 13px; border: 1px solid var(--c-line); }
 .residu-table { width: 100%; min-width: 650px; border-collapse: collapse; text-align: left; font-size: .86rem; }
-.residu-table thead { background: #eaf3e7; color: var(--c-forest); }
+.residu-table thead { background: #efeeea; color: var(--c-forest); }
 .residu-table :is(th,td) { padding: 11px 12px; vertical-align: middle; overflow-wrap: anywhere; max-width: 28ch; }
-.residu-table tbody tr + tr { border-top: 1px solid var(--c-line); }
-.residu-table tbody tr:hover { background: #f4f8f2; }
+.residu-table tbody tr + tr { border-top: 1px solid #ebeee8; }
+.residu-table tbody tr:hover { background: #f7f8f4; }
 .residu-period { padding: 12px; background: var(--c-mist); border: 1px solid var(--c-line); border-radius: 13px; }
 .residu-period .form-grid { flex: 1 1 280px; }
-.residu-kpis { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 11px; margin-top: 14px; }
-.residu-kpi { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 13px; padding: 13px; border: 1px solid var(--c-line); border-radius: 13px; background: linear-gradient(135deg,#fff,#f0f7ee); }
-.residu-kpi > span { grid-column: 1; grid-row: 1; color: var(--c-muted); font-weight: 750; font-size: .8rem; overflow-wrap: anywhere; }
-.residu-kpi strong { grid-column: 1; font-size: clamp(1.5rem, 3vw, 2.35rem); line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.residu-kpis { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 14px; }
+.residu-kpi { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 13px; padding: 16px; border: 1px solid var(--c-line); border-radius: 14px; background: #fff; box-shadow: var(--c-shadow); }
+.residu-kpi > span { grid-column: 1; grid-row: 1; color: var(--c-muted); font-weight: 700; font-size: .8rem; overflow-wrap: anywhere; }
+.residu-kpi strong { grid-column: 1; font: 600 clamp(1.5rem, 2.8vw, 2.2rem)/1.12 var(--c-display); color: var(--c-forest); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .residu-kpi__mark { grid-column: 2; grid-row: 1 / 3; align-self: center; display: grid; place-items: center; width: 33px; height: 33px; border-radius: 10px; background: #e1f0e0; color: var(--c-forest); font-weight: 800; }
 .residu-kpi[data-kpi="masquees"] .residu-kpi__mark, .residu-kpi[data-kpi="refusees"] .residu-kpi__mark { background: #f4e3d6; color: #884936; }
 .residu-kpi[data-kpi="attente"] .residu-kpi__mark { background: #f7edcd; color: #76531c; }

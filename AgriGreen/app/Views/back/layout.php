@@ -39,14 +39,16 @@ $navGroups = [
   <?php require __DIR__ . '/partials/head.php'; ?>
   <link rel="stylesheet" href="public/css/admin-shell.css">
 </head>
-<body class="workspace admin-shell" id="haut">
+<body class="workspace admin-shell" id="haut" data-adm-page="<?= e($page) ?>">
 <a class="skip-content" href="#contenu">Aller au contenu</a>
 <div class="adm-backdrop" data-adm-backdrop></div>
 
 <div class="adm-layout">
   <aside class="adm-sidebar" aria-label="Navigation administrateur">
     <a class="adm-brand" href="<?= route('admin') ?>">
-      <img src="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png" alt="" width="34" height="34">
+      <span class="adm-brand-logo">
+        <img src="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png" alt="" width="34" height="34">
+      </span>
       <span class="adm-brand-text">
         <strong>AgriGreen</strong>
         <small>Console Admin</small>
@@ -68,19 +70,30 @@ $navGroups = [
     </nav>
 
     <div class="adm-sidebar-foot">
-      <a href="<?= route('accueil') ?>">← Retour au site public</a>
+      <a class="adm-foot-link" href="<?= route('accueil') ?>">
+        <span class="adm-foot-arrow" aria-hidden="true">←</span>
+        <span>Retour au site public</span>
+      </a>
     </div>
   </aside>
 
   <div class="adm-body">
-    <header class="adm-topbar">
+    <header class="adm-topbar" data-adm-topbar>
       <div class="adm-topbar-left">
-        <button type="button" class="adm-menu-toggle" data-adm-toggle aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
-        <span class="adm-role-pill">Admin Panel</span>
+        <button type="button" class="adm-menu-toggle" data-adm-toggle aria-label="Ouvrir le menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <span class="adm-role-pill">
+          <span class="adm-live-dot" aria-hidden="true"></span>
+          Admin Panel
+        </span>
         <h2 class="adm-topbar-title"><?= e($title) ?></h2>
       </div>
       <div class="adm-topbar-right">
-        <a class="adm-public-link" href="<?= route('accueil') ?>">Site public</a>
+        <a class="adm-public-link" href="<?= route('accueil') ?>">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg>
+          <span>Site public</span>
+        </a>
         <div class="adm-user-chip">
           <span class="adm-avatar" aria-hidden="true"><?= e($initials) ?></span>
           <div class="adm-user-meta">
@@ -102,7 +115,7 @@ $navGroups = [
     </main>
 
     <footer class="adm-footer">
-      <span><strong>AgriGreen</strong> · Espace d'administration</span>
+      <span><strong>AgriGreen</strong> · Console d'administration</span>
       <span>Agriculture durable en Tunisie · <?= date('Y') ?></span>
     </footer>
   </div>

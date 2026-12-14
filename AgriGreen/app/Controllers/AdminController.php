@@ -13,7 +13,7 @@ final class AdminController extends BaseController
         $context = [
             'page' => $page,
             'title' => $title,
-            'data' => DemoData::all(),
+            'data' => [],
             'error' => '',
             'notice' => $_SESSION['admin_notice'] ?? '',
             'form' => [],

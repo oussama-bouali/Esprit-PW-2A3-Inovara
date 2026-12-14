@@ -1,0 +1,470 @@
+/* ============================================================
+   AgriGreen — Couche d'animations & micro-interactions partagée
+   Compatible Front Office, Parcelles/Cultures et Back Office
+   Strict CSP · Respect complet de prefers-reduced-motion
+   ============================================================ */
+
+:root {
+  --ag-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ag-ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ag-dur-fast: 190ms;
+  --ag-dur-base: 420ms;
+  --ag-dur-slow: 640ms;
+}
+
+/* --- Keyframes --- */
+@keyframes agFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes agFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes agScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes agImgSettle {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes agBarRise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes agBarGrowX {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes agFloatGentle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes agPulseDot {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(0, 108, 73, 0.38);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(0, 108, 73, 0);
+    transform: scale(1.08);
+  }
+}
+
+@keyframes agDrawerOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   ENTRÉE DE PAGE & HERO
+   ============================================================ */
+.overview-copy {
+  animation: agFadeUp var(--ag-dur-slow) var(--ag-ease-out) both;
+}
+
+.overview-image {
+  animation: agScaleIn var(--ag-dur-slow) var(--ag-ease-out) 90ms both;
+}
+
+.overview-image img {
+  animation: agImgSettle 780ms var(--ag-ease-out) 60ms both;
+  transition: transform 0.65s var(--ag-ease-out);
+}
+
+.overview-image:hover img {
+  transform: scale(1.025);
+}
+
+.workspace .hero,
+.ma-crop-hero,
+.ma-heading {
+  animation: agFadeUp var(--ag-dur-base) var(--ag-ease-out) both;
+}
+
+.space-kicker span {
+  animation: agPulseDot 2.8s ease-in-out infinite;
+}
+
+/* Accent ambiant flottant discret */
+.ag-float {
+  animation: agFloatGentle 4.8s ease-in-out infinite;
+}
+
+.overview-hero {
+  position: relative;
+}
+
+.overview-hero::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  right: -20px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 108, 73, 0.08) 0%, rgba(115, 92, 0, 0.04) 55%, transparent 74%);
+  pointer-events: none;
+  z-index: -1;
+  animation: agFloatGentle 6.4s ease-in-out infinite;
+}
+
+/* ============================================================
+   SCROLL-REVEAL PROGRESSIF (FALLBACK SÛR SANS JS)
+   ============================================================ */
+html.ag-anim-ready .ag-reveal:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+html.ag-anim-ready .ag-reveal[data-animate="fade-in"]:not(.is-visible) {
+  transform: none;
+}
+
+html.ag-anim-ready .ag-reveal[data-animate="scale-in"]:not(.is-visible) {
+  transform: scale(0.97);
+}
+
+html.ag-anim-ready .ag-reveal {
+  transition:
+    opacity var(--ag-dur-base) var(--ag-ease-out) var(--ag-delay, 0ms),
+    transform var(--ag-dur-base) var(--ag-ease-out) var(--ag-delay, 0ms),
+    box-shadow var(--ag-dur-fast) var(--ag-ease-smooth),
+    border-color var(--ag-dur-fast) var(--ag-ease-smooth);
+  will-change: opacity, transform;
+}
+
+html.ag-anim-ready .ag-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* ============================================================
+   BARRE DE NAVIGATION & ÉTAT DÉFILÉ
+   ============================================================ */
+.space-bar {
+  transition: box-shadow 0.25s var(--ag-ease-smooth), background-color 0.25s var(--ag-ease-smooth), border-color 0.25s var(--ag-ease-smooth);
+}
+
+body.ag-scrolled .space-bar {
+  box-shadow: 0 8px 26px rgba(19, 51, 32, 0.08);
+  background: rgba(250, 249, 245, 0.98);
+}
+
+.space-brand img {
+  transition: transform 0.32s var(--ag-ease-out);
+}
+
+.space-brand:hover img {
+  transform: rotate(-5deg) scale(1.06);
+}
+
+.space-links > a,
+.space-menu summary {
+  transition: background-color var(--ag-dur-fast) var(--ag-ease-smooth), color var(--ag-dur-fast) var(--ag-ease-smooth), transform var(--ag-dur-fast) var(--ag-ease-out), box-shadow var(--ag-dur-fast) var(--ag-ease-smooth);
+}
+
+.space-links > a:active,
+.space-menu summary:active {
+  transform: scale(0.98);
+}
+
+/* ============================================================
+   MICRO-INTERACTIONS : CARTES, TUILES, BOUTONS & REFLETS
+   ============================================================ */
+.tool-tile,
+.workspace .kpi,
+.irr-kpi,
+.irr-plan-card,
+.bd-kpi,
+.ce-kpi-card,
+.ce-article-card,
+.cat-kpis article,
+.residu-card,
+.residu-kpi,
+.ma-card,
+.ma-metric,
+.dk-mini-card,
+.dk-hi-card,
+.dk-quick-link {
+  transition:
+    transform 0.28s var(--ag-ease-out),
+    box-shadow 0.28s var(--ag-ease-out),
+    border-color 0.22s var(--ag-ease-smooth),
+    background-color 0.22s var(--ag-ease-smooth);
+}
+
+.tool-tile:hover,
+.tool-tile:focus-visible,
+.workspace .kpi:hover,
+.irr-kpi:hover,
+.irr-plan-card:hover,
+.bd-kpi:hover,
+.ce-kpi-card:hover,
+.ce-article-card:hover,
+.cat-kpis article:hover,
+.residu-card:hover,
+.residu-kpi:hover,
+.ma-card:hover,
+.ma-metric:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(19, 51, 32, 0.10);
+  border-color: rgba(0, 108, 73, 0.24);
+}
+
+.tool-tile > img,
+.ma-card-image img {
+  transition: transform 0.55s var(--ag-ease-out);
+}
+
+.tool-tile:hover > img,
+.tool-tile:focus-visible > img,
+.ma-card:hover .ma-card-image img {
+  transform: scale(1.045);
+}
+
+.tool-title svg {
+  transition: transform 0.26s var(--ag-ease-out), color 0.2s ease;
+}
+
+.tool-tile:hover .tool-title svg,
+.tool-tile:focus-visible .tool-title svg {
+  transform: translate(3px, -3px);
+}
+
+.space-cta svg {
+  transition: transform 0.26s var(--ag-ease-out);
+}
+
+.space-cta:hover svg,
+.space-cta:focus-visible svg {
+  transform: translateX(4px);
+}
+
+/* Reflet discret et retour tactile sur les boutons principaux */
+.space-cta,
+.workspace .primary-btn,
+.ma .ma-btn--primary,
+.residu-ui .primary-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 0.22s var(--ag-ease-out),
+    box-shadow 0.22s var(--ag-ease-out),
+    background-color 0.22s var(--ag-ease-smooth),
+    border-color 0.22s var(--ag-ease-smooth);
+}
+
+.space-cta::after,
+.workspace .primary-btn::after,
+.ma .ma-btn--primary::after,
+.residu-ui .primary-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.22) 50%, transparent 78%);
+  transform: translateX(-125%);
+  transition: transform 0.58s var(--ag-ease-out);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.space-cta:hover::after,
+.workspace .primary-btn:hover::after,
+.ma .ma-btn--primary:hover::after,
+.residu-ui .primary-btn:hover::after {
+  transform: translateX(125%);
+}
+
+.space-cta:hover,
+.workspace .primary-btn:hover,
+.ma .ma-btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(19, 51, 32, 0.18);
+}
+
+.space-cta:active,
+.workspace .primary-btn:active,
+.workspace .outline-btn:active,
+.workspace .ghost-btn:active,
+.workspace .danger-btn:active,
+.ma-btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* ============================================================
+   BARRES DE PROGRESSION & GRAPHIQUES ANIMÉS
+   ============================================================ */
+.irr-bar-fill,
+.chartbars span,
+.dk-bar-pill,
+.dk-spark-bar {
+  transform-origin: bottom center;
+}
+
+html.ag-anim-ready .ag-bars-pending .irr-bar-fill,
+html.ag-anim-ready .ag-bars-pending .chartbars span,
+html.ag-anim-ready .ag-bars-pending .dk-bar-pill,
+html.ag-anim-ready .ag-bars-pending .dk-spark-bar {
+  transform: scaleY(0);
+}
+
+html.ag-anim-ready .ag-bars-visible .irr-bar-fill,
+html.ag-anim-ready .ag-bars-visible .chartbars span,
+html.ag-anim-ready .ag-bars-visible .dk-bar-pill,
+html.ag-anim-ready .ag-bars-visible .dk-spark-bar {
+  animation: agBarRise 620ms var(--ag-ease-out) both;
+}
+
+.irr-bar-col:nth-child(2) .irr-bar-fill,
+.dk-bar-item:nth-child(2) .dk-bar-pill,
+.dk-spark-bar:nth-child(2) { animation-delay: 55ms; }
+.irr-bar-col:nth-child(3) .irr-bar-fill,
+.dk-bar-item:nth-child(3) .dk-bar-pill,
+.dk-spark-bar:nth-child(3) { animation-delay: 110ms; }
+.irr-bar-col:nth-child(4) .irr-bar-fill,
+.dk-bar-item:nth-child(4) .dk-bar-pill,
+.dk-spark-bar:nth-child(4) { animation-delay: 165ms; }
+.irr-bar-col:nth-child(5) .irr-bar-fill,
+.dk-bar-item:nth-child(5) .dk-bar-pill,
+.dk-spark-bar:nth-child(5) { animation-delay: 220ms; }
+.irr-bar-col:nth-child(6) .irr-bar-fill,
+.dk-bar-item:nth-child(6) .dk-bar-pill,
+.dk-spark-bar:nth-child(6) { animation-delay: 275ms; }
+.dk-spark-bar:nth-child(7) { animation-delay: 320ms; }
+.dk-spark-bar:nth-child(8) { animation-delay: 365ms; }
+
+.irr-progress-fill,
+.bd-progress-fill {
+  transform-origin: left center;
+}
+
+html.ag-anim-ready .ag-bars-pending .irr-progress-fill,
+html.ag-anim-ready .ag-bars-pending .bd-progress-fill {
+  transform: scaleX(0);
+}
+
+html.ag-anim-ready .ag-bars-visible .irr-progress-fill,
+html.ag-anim-ready .ag-bars-visible .bd-progress-fill {
+  animation: agBarGrowX 700ms var(--ag-ease-out) both;
+}
+
+/* ============================================================
+   OUVERTURE FLUIDE DES <details> ET MENUS DÉROULANTS
+   ============================================================ */
+.space-menu[open] > .space-options,
+.irr-history-item[open] > .irr-drawer-body,
+.residu-record[open] > .residu-record__body,
+.residu-filter-details[open] > .form-grid,
+.ma-delete[open] > .ma-delete-confirm,
+.cat-edit[open] > form,
+.notification-panel:not([hidden]) {
+  animation: agDrawerOpen 230ms var(--ag-ease-out) both;
+}
+
+/* Tableaux : survol fluide des lignes */
+.data-table tbody tr td,
+.residu-table tbody tr,
+.ma-associated tbody tr {
+  transition: background-color 0.16s ease;
+}
+
+/* ============================================================
+   RESPECT COMPLET DE PREFERS-REDUCED-MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .overview-copy,
+  .overview-image,
+  .overview-image img,
+  .overview-hero::after,
+  .workspace .hero,
+  .ma-crop-hero,
+  .ma-heading,
+  .space-kicker span,
+  .ag-float,
+  .space-menu[open] > .space-options,
+  .irr-history-item[open] > .irr-drawer-body,
+  .residu-record[open] > .residu-record__body,
+  .residu-filter-details[open] > .form-grid,
+  .ma-delete[open] > .ma-delete-confirm,
+  .cat-edit[open] > form,
+  .notification-panel:not([hidden]),
+  html.ag-anim-ready .ag-bars-visible .irr-bar-fill,
+  html.ag-anim-ready .ag-bars-visible .chartbars span,
+  html.ag-anim-ready .ag-bars-visible .dk-bar-pill,
+  html.ag-anim-ready .ag-bars-visible .dk-spark-bar,
+  html.ag-anim-ready .ag-bars-visible .irr-progress-fill,
+  html.ag-anim-ready .ag-bars-visible .bd-progress-fill {
+    animation: none !important;
+  }
+
+  html.ag-anim-ready .ag-reveal,
+  html.ag-anim-ready .ag-reveal:not(.is-visible),
+  html.ag-anim-ready .ag-bars-pending .irr-bar-fill,
+  html.ag-anim-ready .ag-bars-pending .chartbars span,
+  html.ag-anim-ready .ag-bars-pending .dk-bar-pill,
+  html.ag-anim-ready .ag-bars-pending .dk-spark-bar,
+  html.ag-anim-ready .ag-bars-pending .irr-progress-fill,
+  html.ag-anim-ready .ag-bars-pending .bd-progress-fill {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .space-cta::after,
+  .workspace .primary-btn::after,
+  .ma .ma-btn--primary::after,
+  .residu-ui .primary-btn::after {
+    display: none !important;
+  }
+}

@@ -3,7 +3,7 @@ $labels=['depenses'=>'Dépenses / catégories','irrigation'=>'Irrigation / arros
 'equipements'=>'Équipements / maintenances','residus'=>'Résidus / demandes'];
 ?>
 <section class="hero"><div class="eyebrow">Administration › Suivi des modules</div><h1>Suivi de l'exploitation</h1>
-<p>Vue Back Office sur les enregistrements créés en Front Office. Les relations sont établies par les jointures PDO, sans données de démonstration.</p></section>
+<p>Vue Back Office consolidée en temps réel sur les enregistrements agricoles créés dans chaque module.</p></section>
 <?php foreach ($context['data']['modules'] as $module=>$rows): ?>
 <section class="sheet"><h2 class="section-title"><?=e($labels[$module]??$module)?> (<?=count($rows)?> affichés)</h2>
 <?php if ($module === 'irrigation' && isset($context['data']['irrigation_kpis'])):

@@ -30,7 +30,7 @@ $renderField=function(string $name,array $def,$value='') use($parcels,$categorie
   echo '</label>';
 };
 ?>
-<section class="hero" data-hero="<?=e($module)?>"><div class="eyebrow">AgriGreen › <?=e($cfg['title'])?></div><h1><?=e($cfg['title'])?></h1><p>Données enregistrées dans MySQL, propres à votre compte.</p></section>
+<section class="hero" data-hero="<?=e($module)?>"><div class="eyebrow">AgriGreen › <?=e($cfg['title'])?></div><h1><?=e($cfg['title'])?></h1><p>Gérez et suivez en temps réel les enregistrements de votre exploitation.</p></section>
 <?php if($context['error']): ?><section class="sheet" role="alert" style="color:#a91b1b"><?=e($context['error'])?></section><?php endif; ?>
 <?php if($context['notice']): ?><section class="sheet" role="status"><?=e($context['notice'])?></section><?php endif; ?>
 <?php if($module==='depenses'): ?>
