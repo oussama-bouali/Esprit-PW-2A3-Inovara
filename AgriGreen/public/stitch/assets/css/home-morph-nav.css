@@ -258,6 +258,28 @@
     background: linear-gradient(135deg, #009c68, #00bf7f);
     box-shadow: 0 8px 22px rgba(0, 168, 112, 0.45);
   }
+
+  /* Ajustement compact pour le dock connecté (8 modules + pied) */
+  .hm-dock--ws {
+    max-height: calc(100vh - 28px);
+    overflow-y: auto;
+    scrollbar-width: none;
+    gap: 8px;
+    padding: 10px 10px;
+  }
+  .hm-dock--ws::-webkit-scrollbar {
+    display: none;
+  }
+  .hm-dock--ws .hm-dock-item {
+    height: 38px;
+    font-size: 13px;
+  }
+  .hm-dock--ws .hm-dock-ico {
+    height: 38px;
+  }
+  .hm-dock--ws .hm-dock-nav {
+    gap: 3px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

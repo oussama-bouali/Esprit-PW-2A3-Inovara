@@ -31,4 +31,5 @@
 <?php endif; ?>
 <link rel="stylesheet" href="public/css/settings.css">
 <link rel="stylesheet" href="public/css/module-analytics.css">
+<link rel="stylesheet" href="public/stitch/assets/css/home-morph-nav.css">
 <link rel="stylesheet" href="public/css/site-animations.css">

@@ -4,24 +4,26 @@ $loggedAccount = $loggedIn ? currentAccount() : null;
 $isLoggedAdmin = $loggedAccount !== null && $loggedAccount['role'] === 'admin';
 $effectiveDashboard = $isLoggedAdmin ? 'admin' : 'agriculteur';
 $effectivePartials = $isLoggedAdmin ? __DIR__ . '/../back/partials' : __DIR__ . '/../front/includes';
+$nextLang = currentLang() === 'en' ? 'fr' : 'en';
 ?>
-<header class="space-bar">
+<header class="space-bar" id="ws-header">
   <div class="space-bar-inner">
-    <a class="space-brand" href="<?= route('accueil') ?>">
-      <img src="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png" alt="" width="46" height="46">
+    <a class="space-brand" href="<?= route('accueil') ?>" title="Accueil public">
+      <img src="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png" alt="" width="44" height="44">
       <span><strong>AgriGreen</strong><small>Agriculture durable en Tunisie</small></span>
     </a>
     <nav class="space-links" aria-label="Navigation principale">
-      <a class="home-link" href="<?= route('accueil') ?>">Accueil public</a>
-      <?= renderLangPill() ?>
       <?php if ($loggedIn && $loggedAccount): ?>
         <a href="<?= route($effectiveDashboard) ?>" <?= $page === $effectiveDashboard ? 'aria-current="page"' : '' ?>>Tableau de bord</a>
-        <?php if (!$isLoggedAdmin): ?><a href="<?= route('boutique') ?>" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>Boutique</a><?php endif; ?>
-        <?php if ($isLoggedAdmin): ?><a href="<?= route('admin-utilisateurs') ?>">Utilisateurs</a><?php endif; ?>
+        <?php if (!$isLoggedAdmin): ?>
+          <a href="<?= route('boutique') ?>" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>Boutique</a>
+        <?php else: ?>
+          <a href="<?= route('admin-utilisateurs') ?>">Utilisateurs</a>
+        <?php endif; ?>
         <?php if (!$isLoggedAdmin): ?>
         <div class="notification-bell" data-notification-root data-url="<?= e(route('notifications')) ?>" data-csrf="<?= e($_SESSION['csrf']) ?>">
-          <button class="notification-trigger" type="button" aria-expanded="false" aria-controls="notification-panel">
-            <span aria-hidden="true">🔔</span><span>Notifications</span><span class="notification-count" data-notification-count hidden>0</span>
+          <button class="notification-trigger" type="button" aria-expanded="false" aria-controls="notification-panel" title="Notifications">
+            <span aria-hidden="true">🔔</span><span class="notification-count" data-notification-count hidden>0</span>
           </button>
           <section class="notification-panel" id="notification-panel" data-notification-panel hidden aria-label="Mes notifications">
             <div class="notification-panel-head"><strong>Mes notifications</strong><button type="button" class="notification-mark-all" data-mark-all>Tout marquer comme lu</button></div>
@@ -29,6 +31,7 @@ $effectivePartials = $isLoggedAdmin ? __DIR__ . '/../back/partials' : __DIR__ . 
           </section>
         </div>
         <?php endif; ?>
+        <?= renderLangPill() ?>
         <?php
           $chipName = (string) ($loggedAccount['name'] ?? 'Compte');
           $chipInitials = strtoupper(substr(preg_replace('/[^a-zA-Z0-9]/', '', $chipName) ?: 'AG', 0, 2));
@@ -42,12 +45,14 @@ $effectivePartials = $isLoggedAdmin ? __DIR__ . '/../back/partials' : __DIR__ . 
           </span>
           <span class="space-profile-name"><?= e($chipName) ?></span>
         </a>
-        <form method="post" action="<?= route('deconnexion') ?>"><input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>"><button class="outline-btn">Déconnexion</button></form>
         <details class="space-menu">
           <summary><?= $isLoggedAdmin ? 'Administration' : 'Mes modules' ?> <span aria-hidden="true">⌄</span></summary>
           <?php require $effectivePartials . '/sidebar.php'; ?>
         </details>
+        <form method="post" action="<?= route('deconnexion') ?>"><input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>"><button class="outline-btn">Déconnexion</button></form>
       <?php else: ?>
+        <a class="home-link" href="<?= route('accueil') ?>">Accueil public</a>
+        <?= renderLangPill() ?>
         <a href="<?= route('conseils') ?>" <?= in_array($page, ['conseils', 'conseil'], true) ? 'aria-current="page"' : '' ?>>Conseils écologiques</a>
         <a href="<?= route('connexion') ?>">Se connecter</a>
         <a class="primary-btn" href="<?= route('inscription') ?>">S’inscrire</a>
@@ -55,3 +60,58 @@ $effectivePartials = $isLoggedAdmin ? __DIR__ . '/../back/partials' : __DIR__ . 
     </nav>
   </div>
 </header>
+
+<?php if ($loggedIn && $loggedAccount && !$isLoggedAdmin):
+  $dockItems = [
+    ['agriculteur', 'dashboard', 'Tableau de bord'],
+    ['parcelles', 'grid_view', 'Parcelles et cultures'],
+    ['irrigation', 'water_drop', 'Irrigation'],
+    ['residus', 'recycling', 'Résidus agricoles'],
+    ['conseils', 'eco', 'Conseils écologiques'],
+    ['equipements', 'construction', 'Équipements agricoles'],
+    ['depenses', 'account_balance_wallet', 'Dépenses agricoles'],
+    ['boutique', 'storefront', 'Boutique agricole'],
+  ];
+?>
+<aside class="hm-dock hm-dock--ws" id="ws-sidebar" aria-label="Navigation rapide" aria-hidden="true">
+  <a class="hm-dock-brand" href="<?= route('agriculteur') ?>" title="Tableau de bord">
+    <span class="hm-dock-emblem">
+      <svg class="hm-dock-ring" viewBox="0 0 46 46" aria-hidden="true">
+        <circle class="hm-dock-ring-bg" cx="23" cy="23" r="20.5"/>
+        <circle class="hm-dock-ring-fg" cx="23" cy="23" r="20.5" data-ws-scroll-ring/>
+      </svg>
+      <img alt="" src="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png" width="32" height="32">
+    </span>
+    <span class="hm-dock-brand-text">
+      <strong>AgriGreen</strong>
+      <small>Mon espace</small>
+    </span>
+  </a>
+
+  <nav class="hm-dock-nav" aria-label="Modules">
+    <?php foreach ($dockItems as [$rKey, $glyph, $lbl]):
+      $active = ($page === $rKey) || ($rKey === 'depenses' && $page === 'budget-depenses') || ($rKey === 'conseils' && $page === 'conseil');
+    ?>
+      <a class="hm-dock-item <?= $active ? 'is-current' : '' ?>" href="<?= route($rKey) ?>" title="<?= e($lbl) ?>" <?= $active ? 'aria-current="page"' : '' ?>>
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true"><?= e($glyph) ?></span></span>
+        <span class="hm-dock-lbl"><?= e($lbl) ?></span>
+      </a>
+    <?php endforeach; ?>
+  </nav>
+
+  <div class="hm-dock-foot">
+    <a class="hm-dock-item <?= $page === 'parametres' ? 'is-current' : '' ?>" href="<?= route('parametres') ?>" title="Paramètres du compte">
+      <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">settings</span></span>
+      <span class="hm-dock-lbl">Paramètres</span>
+    </a>
+    <a class="hm-dock-item hm-dock-lang" href="<?= e(langSwitchUrl($nextLang)) ?>" title="<?= $nextLang === 'en' ? 'Switch to English' : 'Passer en français' ?>">
+      <span class="hm-dock-ico"><span class="hm-dock-lang-badge"><?= strtoupper(currentLang()) ?></span></span>
+      <span class="hm-dock-lbl"><?= $nextLang === 'en' ? 'English (EN)' : 'Français (FR)' ?></span>
+    </a>
+    <a class="hm-dock-item hm-dock-login" href="<?= route('accueil') ?>" title="Accueil public">
+      <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">home</span></span>
+      <span class="hm-dock-lbl">Accueil public</span>
+    </a>
+  </div>
+</aside>
+<?php endif; ?>

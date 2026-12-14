@@ -17,7 +17,7 @@ $fallbackByType = static fn(string $t): string => match ($t) {
     'Irrigation & Eau' => 'public/stitch/assets/images/Ferme méditerranéenne irriguée sous le soleil.png',
     'Engrais & Compost' => 'public/stitch/assets/images/Gestion des résidus agricoles à l’oliveraie.png',
     'Culture & Récolte', 'Semences & Plants' => 'public/stitch/assets/images/Paysage agricole tunisien ensoleillé.png',
-    default => 'public/stitch/assets/images/Vallée agricole et oliveraie ensoleillée.png',
+    default => 'public/stitch/assets/images/boutique-agrigreen.jpg',
 };
 $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['localisation'] !== '' || $filters['prix_min'] !== '' || $filters['prix_max'] !== '' || $filters['statut'] !== '' || $filters['sort'] !== 'newest');
 ?>
