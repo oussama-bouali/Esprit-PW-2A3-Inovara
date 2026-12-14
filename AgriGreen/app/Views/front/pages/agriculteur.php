@@ -29,6 +29,26 @@ $cards = [
     ['conseils', 'Conseils écologiques', 'Parcourir les conseils publiés sur les sols, l’eau et les cultures.', 'Conseils agricoles au cœur de l’oliveraie.png'],
     ['equipements', 'Équipements agricoles', count($equipements) > 0 ? count($equipements) . ' équipement(s) suivi(s) dans votre parc.' : 'Enregistrez votre matériel et son calendrier de maintenance.', 'Atelier agricole sous l’olivier.png'],
     ['depenses', 'Dépenses agricoles', count($depenses) > 0 ? number_format($totalDepenses, 2, ',', ' ') . ' DT sur ' . count($depenses) . ' dépense(s).' : 'Suivez vos charges agricoles et votre budget mensuel.', 'Gestion des dépenses agricoles au champ.png'],
-    ['boutique', 'Boutique agricole', 'Achetez et vendez animaux, véhicules, cultures et matériel entre agriculteurs.', 'boutique-agrigreen.jpg'],
 ];
 require __DIR__ . '/../../workspace/overview.php';
+?>
+<section class="store-spotlight" aria-labelledby="store-spotlight-title">
+  <div class="store-spotlight-copy">
+    <span class="store-spotlight-badge"><span></span>AgriGreen Store · Espace Marketplace Indépendant</span>
+    <h2 id="store-spotlight-title">Boutique agricole AgriGreen</h2>
+    <p>Un espace dédié et indépendant de vos modules de gestion pour acheter, vendre et échanger directement avec la communauté agricole tunisienne.</p>
+    <div class="store-spotlight-tags" aria-hidden="true">
+      <span>Animaux &amp; Élevage</span>
+      <span>Véhicules &amp; Matériel</span>
+      <span>Cultures &amp; Récoltes</span>
+      <span>Semences &amp; Équipements</span>
+    </div>
+    <a class="store-spotlight-cta" href="<?= route('boutique') ?>">
+      <span>Accéder à la Boutique</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+    </a>
+  </div>
+  <figure class="store-spotlight-media">
+    <img src="public/stitch/assets/images/boutique-agrigreen.jpg" alt="AgriGreen Store — Achetez, Vendez, Échangez" loading="lazy">
+  </figure>
+</section>

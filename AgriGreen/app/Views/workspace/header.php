@@ -70,7 +70,6 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
     ['conseils', 'eco', 'Conseils écologiques'],
     ['equipements', 'construction', 'Équipements agricoles'],
     ['depenses', 'account_balance_wallet', 'Dépenses agricoles'],
-    ['boutique', 'storefront', 'Boutique agricole'],
   ];
 ?>
 <aside class="hm-dock hm-dock--ws" id="ws-sidebar" aria-label="Navigation rapide" aria-hidden="true">
@@ -100,6 +99,10 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
   </nav>
 
   <div class="hm-dock-foot">
+    <a class="hm-dock-item <?= $page === 'boutique' ? 'is-current' : 'hm-dock-signup' ?>" href="<?= route('boutique') ?>" title="Boutique agricole" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>
+      <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">storefront</span></span>
+      <span class="hm-dock-lbl">Boutique agricole</span>
+    </a>
     <a class="hm-dock-item <?= $page === 'parametres' ? 'is-current' : '' ?>" href="<?= route('parametres') ?>" title="Paramètres du compte">
       <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">settings</span></span>
       <span class="hm-dock-lbl">Paramètres</span>
