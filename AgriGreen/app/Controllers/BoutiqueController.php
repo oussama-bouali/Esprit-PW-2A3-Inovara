@@ -156,7 +156,10 @@ final class BoutiqueController extends BaseController
         if ($action === 'buy') {
             $productId = InputValidator::integer(InputValidator::post('produit_id'), 'Produit');
             $qty = InputValidator::integer(InputValidator::post('quantite'), 'Quantité', 1, 10000);
-            $phone = InputValidator::text(InputValidator::post('telephone'), 'Téléphone', 60, false);
+            $phone = InputValidator::text(InputValidator::post('telephone'), 'Numéro de téléphone', 60, true);
+            if (!preg_match('/^[0-9+\s\-\(\)]{8,30}$/', $phone)) {
+                throw new DomainException('Numéro de téléphone invalide (au moins 8 chiffres requis).');
+            }
             $msg = InputValidator::text(InputValidator::post('message'), 'Message', 250, false);
             $model->createOrder($userId, $productId, $qty, $phone, $msg);
             $_SESSION['boutique_notice'] = 'Votre commande / demande d’achat a été envoyée au vendeur.';
@@ -222,7 +225,10 @@ final class BoutiqueController extends BaseController
         $type = InputValidator::choice(InputValidator::post('type'), BoutiqueModel::TYPES, 'Type');
         $prix = InputValidator::decimal(InputValidator::post('prix'), 'Prix (DT)', true, 9, 999999999.99);
         $localisation = InputValidator::text(InputValidator::post('localisation'), 'Localisation', 120, true);
-        $contact = InputValidator::text(InputValidator::post('contact'), 'Contact', 60, false);
+        $contact = InputValidator::text(InputValidator::post('contact'), 'Numéro de téléphone', 60, true);
+        if (!preg_match('/^[0-9+\s\-\(\)]{8,30}$/', $contact)) {
+            throw new DomainException('Numéro de téléphone invalide (au moins 8 chiffres requis).');
+        }
         $description = InputValidator::text(InputValidator::post('description'), 'Description', 1500, false);
         $statut = $isUpdate
             ? InputValidator::choice(InputValidator::post('statut'), BoutiqueModel::STATUTS, 'Statut')

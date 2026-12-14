@@ -66,8 +66,8 @@ final class ModuleExportService
             ? ['ID', 'Agriculteur', 'Parcelle', 'Localisation', 'Superficie (ha)', 'Occupée (ha)', 'Occupation (%)', 'Cultures actives', 'Statut']
             : ['ID', 'Parcelle', 'Localisation', 'Superficie (ha)', 'Occupée (ha)', 'Occupation (%)', 'Cultures actives', 'Statut'];
         $pTypes = $isAdmin
-            ? ['int', 'text', 'text', 'text', 'dec', 'dec', 'dec', 'int', 'text']
-            : ['int', 'text', 'text', 'dec', 'dec', 'dec', 'int', 'text'];
+            ? ['id', 'text', 'text', 'text', 'dec', 'dec', 'pct', 'int', 'center']
+            : ['id', 'text', 'text', 'dec', 'dec', 'pct', 'int', 'center'];
 
         $pRows = [];
         foreach ($parcelles as $p) {
@@ -91,8 +91,8 @@ final class ModuleExportService
             ? ['ID', 'Agriculteur', 'Culture', 'Parcelle', 'Superficie (ha)', 'Date plantation', 'Statut']
             : ['ID', 'Culture', 'Parcelle', 'Superficie (ha)', 'Date plantation', 'Statut'];
         $cTypes = $isAdmin
-            ? ['int', 'text', 'text', 'text', 'dec', 'text', 'text']
-            : ['int', 'text', 'text', 'dec', 'text', 'text'];
+            ? ['id', 'text', 'text', 'text', 'dec', 'center', 'center']
+            : ['id', 'text', 'text', 'dec', 'center', 'center'];
         $cRows = [];
         foreach ($cultures as $c) {
             $row = [(int) $c['id']];
@@ -131,11 +131,41 @@ final class ModuleExportService
             [
                 'name' => 'Cultures',
                 'title' => 'AgriGreen — Détail des Cultures',
-                'subtitle' => ($isAdmin ? 'Toutes les exploitations' : 'Mes cultures') . ' | ' . count($cultures) . ' culture(s)',
+                'subtitle' => ($isAdmin ? 'Toutes les exploitations' : 'Mes cultures') . '   |   ' . count($cultures) . ' culture(s)',
                 'headers' => $cHeaders,
                 'types' => $cTypes,
                 'rows' => $cRows,
                 'totals' => $cTotals,
+            ],
+            [
+                'kind' => 'stats',
+                'name' => 'Statistiques',
+                'title' => 'AgriGreen — Statistiques Parcelles & Cultures',
+                'subtitle' => ($isAdmin ? 'Administration Globale' : 'Espace Agriculteur') . '   |   Synthèse générée le ' . date('d/m/Y à H:i'),
+                'sections' => [
+                    [
+                        'title' => '1. Indicateurs clés de performance',
+                        'rows' => [
+                            ['Parcelles actives', count($activeP)],
+                            ['Cultures actives', count($activeC)],
+                            ['Surface totale active (ha)', round($totalHa, 2)],
+                            ['Surface cultivée active (ha)', round($usedHa, 2)],
+                            ['Surface disponible restante (ha)', round(max(0.0, $totalHa - $usedHa), 2)],
+                            ['Taux moyen d\'occupation (%)', $totalHa > 0 ? round($usedHa / $totalHa, 4) : 0.0],
+                        ],
+                        'types' => ['text', 'dec'],
+                    ],
+                    [
+                        'title' => '2. Taux d\'occupation par parcelle active',
+                        'headers' => ['Parcelle', 'Localisation', 'Superficie (ha)', 'Occupée (ha)', 'Occupation (%)'],
+                        'types' => ['text', 'text', 'dec', 'dec', 'pct'],
+                        'rows' => array_values(array_map(static function (array $p): array {
+                            $s = (float) $p['superficie'];
+                            $o = (float) $p['occupee'];
+                            return [(string) $p['nom'], (string) $p['localisation'], $s, $o, $s > 0 ? round($o / $s, 4) : 0.0];
+                        }, $activeP)),
+                    ],
+                ],
             ],
         ], $baseName . '.xlsx');
     }
@@ -230,6 +260,26 @@ final class ModuleExportService
                 'rows' => $dRows,
                 'totals' => ['', 'TOTAL ACCEPTÉ', '', $acceptedQty, '', $acceptedCnt . ' acceptée(s)', '', ''],
             ],
+            [
+                'kind' => 'stats',
+                'name' => 'Statistiques',
+                'title' => 'AgriGreen — Statistiques & Analyses des Résidus',
+                'subtitle' => ($isAdmin ? 'Administration Globale' : 'Espace Agriculteur') . '   |   Synthèse générée le ' . date('d/m/Y à H:i'),
+                'sections' => [
+                    [
+                        'title' => '1. Indicateurs clés de valorisation',
+                        'rows' => [
+                            ['Annonces totales', count($annonces)],
+                            ['Annonces publiées actives', $publishedCnt],
+                            ['Stock total disponible', round($totalQty, 2)],
+                            ['Total des demandes', count($demandes)],
+                            ['Demandes acceptées', $acceptedCnt],
+                            ['Volume total attribué', round($acceptedQty, 2)],
+                        ],
+                        'types' => ['text', 'dec'],
+                    ],
+                ],
+            ],
         ], $baseName . '.xlsx');
     }
 
@@ -302,9 +352,34 @@ final class ModuleExportService
                 'name' => 'Par Catégorie',
                 'title' => 'AgriGreen — Statistiques par Thématique',
                 'headers' => ['Catégorie', 'Articles', 'Vues totales', 'Part (%)'],
-                'types' => ['text', 'int', 'int', 'dec'],
+                'types' => ['text', 'int', 'int', 'pct'],
                 'rows' => $catRows,
                 'totals' => ['TOTAL', count($articles), $totalViews, 100.0],
+            ],
+            [
+                'kind' => 'stats',
+                'name' => 'Statistiques',
+                'title' => 'AgriGreen — Statistiques Éditoriales',
+                'subtitle' => ($isAdmin ? 'Administration Globale' : 'Bibliothèque Publique') . '   |   Synthèse générée le ' . date('d/m/Y à H:i'),
+                'sections' => [
+                    [
+                        'title' => '1. Indicateurs éditoriaux',
+                        'rows' => [
+                            ['Articles totaux', count($articles)],
+                            ['Articles publiés', $publishedCnt],
+                            ['Brouillons', $draftCnt],
+                            ['Vues cumulées', $totalViews],
+                            ['Catégories actives', count($byCat)],
+                        ],
+                        'types' => ['text', 'int'],
+                    ],
+                    [
+                        'title' => '2. Répartition par thématique',
+                        'headers' => ['Catégorie', 'Articles', 'Vues totales', 'Part (%)'],
+                        'types' => ['text', 'int', 'int', 'pct'],
+                        'rows' => $catRows,
+                    ],
+                ],
             ],
         ], $baseName . '.xlsx');
     }
@@ -413,6 +488,26 @@ final class ModuleExportService
                 'rows' => $mRows,
                 'totals' => $mTotals,
             ],
+            [
+                'kind' => 'stats',
+                'name' => 'Statistiques',
+                'title' => 'AgriGreen — Statistiques du Parc Équipements',
+                'subtitle' => ($isAdmin ? 'Administration Globale' : 'Mon parc matériel') . '   |   Synthèse générée le ' . date('d/m/Y à H:i'),
+                'sections' => [
+                    [
+                        'title' => '1. Indicateurs clés de disponibilité & coûts',
+                        'rows' => [
+                            ['Équipements enregistrés', count($equipements)],
+                            ['Équipements opérationnels', $opCnt],
+                            ['Taux opérationnel (%)', count($equipements) > 0 ? round($opCnt / count($equipements), 4) : 0.0],
+                            ['Maintenances documentées', count($maintenances)],
+                            ['Coût total entretien (DT)', round($totalCost, 2)],
+                            ['Coût moyen par intervention (DT)', count($maintenances) > 0 ? round($totalCost / count($maintenances), 2) : 0.0],
+                        ],
+                        'types' => ['text', 'dec'],
+                    ],
+                ],
+            ],
         ], $baseName . '.xlsx');
     }
 
@@ -512,7 +607,7 @@ final class ModuleExportService
                 'name' => 'Par Catégorie',
                 'title' => 'AgriGreen — Répartition par Catégorie',
                 'headers' => ['Catégorie', 'Nb dépenses', 'Total (DT)', 'Part (%)'],
-                'types' => ['text', 'int', 'dec', 'dec'],
+                'types' => ['text', 'int', 'dec', 'pct'],
                 'rows' => $catRows,
                 'totals' => ['TOTAL', count($depenses), $total, 100.0],
             ],
@@ -520,9 +615,40 @@ final class ModuleExportService
                 'name' => 'Évolution Mensuelle',
                 'title' => 'AgriGreen — Évolution Mensuelle des Dépenses',
                 'headers' => ['Mois (AAAA-MM)', 'Nb dépenses', 'Total (DT)'],
-                'types' => ['text', 'int', 'dec'],
+                'types' => ['center', 'int', 'dec'],
                 'rows' => $monthRows,
                 'totals' => ['TOTAL', count($depenses), $total],
+            ],
+            [
+                'kind' => 'stats',
+                'name' => 'Statistiques',
+                'title' => 'AgriGreen — Synthèse & Analyses Financières',
+                'subtitle' => ($isAdmin ? 'Finances Globales Plateforme' : 'Mes finances') . '   |   Synthèse générée le ' . date('d/m/Y à H:i'),
+                'sections' => [
+                    [
+                        'title' => '1. Indicateurs clés financiers',
+                        'rows' => [
+                            ['Total des dépenses (DT)', round($total, 2)],
+                            ['Dépenses du mois en cours (DT)', round($thisMonth, 2)],
+                            ['Nombre total de dépenses', count($depenses)],
+                            ['Montant moyen par dépense (DT)', $avg],
+                            ['Catégorie principale', $topCat],
+                        ],
+                        'types' => ['text', 'dec'],
+                    ],
+                    [
+                        'title' => '2. Répartition par catégorie',
+                        'headers' => ['Catégorie', 'Nb dépenses', 'Total (DT)', 'Part (%)'],
+                        'types' => ['text', 'int', 'dec', 'pct'],
+                        'rows' => $catRows,
+                    ],
+                    [
+                        'title' => '3. Évolution mensuelle',
+                        'headers' => ['Mois', 'Nb dépenses', 'Total (DT)'],
+                        'types' => ['center', 'int', 'dec'],
+                        'rows' => $monthRows,
+                    ],
+                ],
             ],
         ], $baseName . '.xlsx');
     }
@@ -616,6 +742,25 @@ final class ModuleExportService
                 'rows' => $oRows,
                 'totals' => ['', 'TOTAL ACCEPTÉ', '', '', '', $accRev, '', '', ''],
             ],
+            [
+                'kind' => 'stats',
+                'name' => 'Statistiques',
+                'title' => 'AgriGreen — Statistiques & Analyses Boutique',
+                'subtitle' => ($isAdmin ? 'Modération Boutique Globale' : 'Mon activité Boutique') . '   |   Synthèse générée le ' . date('d/m/Y à H:i'),
+                'sections' => [
+                    [
+                        'title' => '1. Indicateurs clés de la Boutique',
+                        'rows' => [
+                            ['Annonces publiées', count($products)],
+                            ['Articles disponibles', $availCnt],
+                            ['Valeur catalogue cumulée (DT)', round($totalVal, 2)],
+                            ['Commandes totales', count($orders)],
+                            ['Chiffre d\'affaires accepté (DT)', round($accRev, 2)],
+                        ],
+                        'types' => ['text', 'dec'],
+                    ],
+                ],
+            ],
         ], $baseName . '.xlsx');
     }
 
@@ -643,6 +788,9 @@ final class ModuleExportService
         $mCost = (float) $db->query('SELECT COALESCE(SUM(cout),0) FROM maintenances')->fetchColumn();
         $expTotal = (int) $db->query('SELECT COUNT(*) FROM depenses')->fetchColumn();
         $expSum = (float) $db->query('SELECT COALESCE(SUM(montant),0) FROM depenses')->fetchColumn();
+        $btqTotal = (int) $db->query('SELECT COUNT(*) FROM boutique_produits')->fetchColumn();
+        $btqVal = (float) $db->query('SELECT COALESCE(SUM(prix),0) FROM boutique_produits')->fetchColumn();
+        $btqOrd = (int) $db->query('SELECT COUNT(*) FROM boutique_commandes')->fetchColumn();
 
         $summaryHeaders = ['Module', 'Enregistrements', 'Indicateur principal', 'Indicateur secondaire'];
         $summaryRows = [
@@ -653,6 +801,7 @@ final class ModuleExportService
             ['Conseils Écologiques', $artTotal, $artPub . ' publié(s)', $artViews . ' vue(s) cumulée(s)'],
             ['Équipements & Maintenances', $eqTotal + $mTotal, $eqOp . ' / ' . $eqTotal . ' opérationnel(s)', number_format($mCost, 2, ',', ' ') . ' DT entretien'],
             ['Dépenses & Finances', $expTotal, number_format($expSum, 2, ',', ' ') . ' DT total', $expTotal . ' dépense(s) enregistrée(s)'],
+            ['Boutique Agricole', $btqTotal + $btqOrd, number_format($btqVal, 2, ',', ' ') . ' DT catalogue', $btqTotal . ' annonce(s) · ' . $btqOrd . ' commande(s)'],
         ];
 
         if ($format === 'csv') {
@@ -687,6 +836,10 @@ final class ModuleExportService
             'SELECT d.id, u.username, d.date_depense, COALESCE(c.nom,d.categorie,"Autre"), d.description, d.montant
              FROM depenses d INNER JOIN users u ON u.id=d.user_id LEFT JOIN depense_categories c ON c.id=d.categorie_id
              ORDER BY d.date_depense DESC, d.id DESC'
+        )->fetchAll(PDO::FETCH_NUM);
+        $bRows = $db->query(
+            'SELECT p.id, u.username, p.nom, p.type, p.prix, p.localisation, p.contact, p.statut
+             FROM boutique_produits p INNER JOIN users u ON u.id=p.user_id ORDER BY p.id DESC'
         )->fetchAll(PDO::FETCH_NUM);
 
         AgriExcelExporter::sendXlsx([
@@ -745,8 +898,15 @@ final class ModuleExportService
                 'name' => 'Dépenses',
                 'title' => 'Module F — Dépenses Agricoles',
                 'headers' => ['ID', 'Agriculteur', 'Date', 'Catégorie', 'Description', 'Montant (DT)'],
-                'types' => ['int', 'text', 'text', 'text', 'text', 'dec'],
+                'types' => ['id', 'text', 'center', 'text', 'text', 'dec'],
                 'rows' => $dRows,
+            ],
+            [
+                'name' => 'Boutique',
+                'title' => 'Module G — Boutique Agricole',
+                'headers' => ['ID', 'Vendeur', 'Produit', 'Type', 'Prix (DT)', 'Localisation', 'Téléphone', 'Statut'],
+                'types' => ['id', 'text', 'text', 'text', 'dec', 'text', 'center', 'center'],
+                'rows' => $bRows,
             ],
         ], $baseName . '.xlsx');
     }

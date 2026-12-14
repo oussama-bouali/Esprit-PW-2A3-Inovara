@@ -117,7 +117,8 @@
       const type = publishForm.elements.namedItem('type')?.value || '';
       const prix = publishForm.elements.namedItem('prix')?.value || '';
       const loc = publishForm.elements.namedItem('localisation')?.value?.trim() || '';
-      if (nom.length < 3 || !type || prix === '' || Number(prix) < 0 || !loc) {
+      const contact = publishForm.elements.namedItem('contact')?.value?.trim() || '';
+      if (nom.length < 3 || !type || prix === '' || Number(prix) < 0 || !loc || !/^[0-9+\s\-()]{8,30}$/.test(contact)) {
         return; // laisser form-validation.js afficher les erreurs de saisie
       }
       e.preventDefault();

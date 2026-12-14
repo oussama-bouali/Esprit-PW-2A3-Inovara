@@ -162,7 +162,7 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
                   <input type="hidden" name="action" value="buy">
                   <input type="hidden" name="produit_id" value="<?= (int) $prod['id'] ?>">
                   <label class="form-control"><span>Quantité</span><input type="number" name="quantite" min="1" max="10000" value="1" required></label>
-                  <label class="form-control"><span>Votre téléphone</span><input type="text" name="telephone" maxlength="60" placeholder="Ex. 22 000 000"></label>
+                  <label class="form-control"><span>Votre téléphone *</span><input type="tel" name="telephone" minlength="8" maxlength="30" pattern="[0-9+\s\-\(\)]{8,30}" required placeholder="Ex. 22 000 000"></label>
                   <label class="form-control"><span>Message au vendeur</span><input type="text" name="message" maxlength="250" placeholder="Lieu de livraison, questions…"></label>
                   <div class="btq-total-preview"><span>Total estimé</span><span data-btq-total><?= e($money((float) $prod['prix'])) ?></span></div>
                   <button type="submit" class="primary-btn">Envoyer la demande d'achat</button>
@@ -216,8 +216,8 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
           <input name="localisation" maxlength="120" required placeholder="Ex. Béja, Kairouan, Sfax…">
         </label>
         <label class="form-control">
-          <span>Téléphone / Contact (facultatif)</span>
-          <input name="contact" maxlength="60" placeholder="Ex. 98 123 456">
+          <span>Téléphone / Contact *</span>
+          <input type="tel" name="contact" minlength="8" maxlength="30" pattern="[0-9+\s\-\(\)]{8,30}" required placeholder="Ex. 98 123 456">
         </label>
       </div>
       <label class="form-control" style="margin-top:12px">
@@ -250,7 +250,7 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
               <label class="form-control"><span>Type agricole</span><select name="type" required><?php foreach ($types as $t): ?><option value="<?= e($t) ?>" <?= $mp['type'] === $t ? 'selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?></select></label>
               <label class="form-control"><span>Prix (DT)</span><input type="number" name="prix" min="0" step="0.01" required value="<?= e((string) $mp['prix']) ?>"></label>
               <label class="form-control"><span>Localisation</span><input name="localisation" maxlength="120" required value="<?= e((string) $mp['localisation']) ?>"></label>
-              <label class="form-control"><span>Contact</span><input name="contact" maxlength="60" value="<?= e((string) $mp['contact']) ?>"></label>
+              <label class="form-control"><span>Téléphone / Contact *</span><input type="tel" name="contact" minlength="8" maxlength="30" pattern="[0-9+\s\-\(\)]{8,30}" required value="<?= e((string) $mp['contact']) ?>"></label>
               <label class="form-control"><span>Statut</span><select name="statut" required><?php foreach (BoutiqueModel::STATUTS as $st): ?><option value="<?= e($st) ?>" <?= $mp['statut'] === $st ? 'selected' : '' ?>><?= e($st) ?></option><?php endforeach; ?></select></label>
             </div>
             <label class="form-control" style="margin-top:10px"><span>Description</span><textarea name="description" rows="2" maxlength="1500"><?= e((string) ($mp['description'] ?? '')) ?></textarea></label>
