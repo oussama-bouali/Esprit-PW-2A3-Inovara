@@ -23,27 +23,22 @@
         <a <?= $page === "accueil" ? 'aria-current="page"' : '' ?>
           class="hm-link is-current transition-colors text-primary font-bold bg-surface-container px-3.5 py-1.5 rounded-lg text-label-md"
           data-path="accueil" data-section="accueil" href="#accueil" title="Accueil">
-          <span class="material-symbols-outlined hm-link-icon" aria-hidden="true">home</span>
           <span class="hm-link-text">Accueil</span>
         </a>
         <a class="hm-link text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1.5 rounded-lg transition-colors font-label-md text-label-md"
           data-path="modules" data-section="modules" href="#modules" title="Modules">
-          <span class="material-symbols-outlined hm-link-icon" aria-hidden="true">apps</span>
           <span class="hm-link-text">Modules</span>
         </a>
         <a class="hm-link text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1.5 rounded-lg transition-colors font-label-md text-label-md"
           data-path="annonces-agricoles" data-section="bourse" href="#bourse" title="Annonces agricoles">
-          <span class="material-symbols-outlined hm-link-icon" aria-hidden="true">recycling</span>
           <span class="hm-link-text">Annonces agricoles</span>
         </a>
         <a class="hm-link text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1.5 rounded-lg transition-colors font-label-md text-label-md"
           data-path="conseils-ecologiques" data-section="guides" href="#guides" title="Conseils écologiques">
-          <span class="material-symbols-outlined hm-link-icon" aria-hidden="true">eco</span>
           <span class="hm-link-text">Conseils écologiques</span>
         </a>
         <a class="hm-link text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1.5 rounded-lg transition-colors font-label-md text-label-md"
           data-path="a-propos" data-section="apropos" href="#apropos" title="À propos">
-          <span class="material-symbols-outlined hm-link-icon" aria-hidden="true">info</span>
           <span class="hm-link-text">À propos</span>
         </a>
       </nav>
@@ -52,7 +47,6 @@
         <?= renderLangPill('hm-lang-pill') ?>
         <a class="hm-auth-login text-primary hover:text-secondary px-3.5 py-2 rounded-lg font-label-md text-label-md transition-colors"
           data-path="connexion" href="<?= route('connexion') ?>" title="Se connecter">
-          <span class="material-symbols-outlined hm-link-icon" aria-hidden="true">login</span>
           <span class="hm-link-text">Se connecter</span>
         </a>
         <a class="hm-auth-signup inline-flex items-center gap-2 font-label-md text-label-md text-on-primary bg-secondary hover:bg-primary-container px-5 py-2.5 rounded-lg shadow-[0_3px_10px_rgba(0,108,73,0.18)] hover:shadow-[0_5px_16px_rgba(0,108,73,0.25)] transition-all font-semibold"
@@ -73,3 +67,59 @@
       <a href="<?= route('connexion') ?>">Se connecter</a><a class="mobilesignup" href="<?= route('inscription') ?>">S'inscrire</a>
     </nav>
   </header>
+
+  <!-- Floating Glassmorphic Sidebar Dock (apparaît en douceur au scroll sur desktop) -->
+  <?php $nextLang = currentLang() === 'en' ? 'fr' : 'en'; ?>
+  <aside class="hm-dock" id="home-sidebar" aria-label="Navigation principale" aria-hidden="true">
+    <a class="hm-dock-brand" href="#accueil" title="AgriGreen">
+      <span class="hm-dock-emblem">
+        <svg class="hm-dock-ring" viewBox="0 0 46 46" aria-hidden="true">
+          <circle class="hm-dock-ring-bg" cx="23" cy="23" r="20.5"/>
+          <circle class="hm-dock-ring-fg" cx="23" cy="23" r="20.5" data-scroll-ring/>
+        </svg>
+        <img alt="" src="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png" width="32" height="32" />
+      </span>
+      <span class="hm-dock-brand-text">
+        <strong>AgriGreen</strong>
+        <small>Tunisie</small>
+      </span>
+    </a>
+
+    <nav class="hm-dock-nav" aria-label="Sections">
+      <a class="hm-dock-item is-current" data-section="accueil" href="#accueil" title="Accueil">
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">home</span></span>
+        <span class="hm-dock-lbl">Accueil</span>
+      </a>
+      <a class="hm-dock-item" data-section="modules" href="#modules" title="Modules">
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">apps</span></span>
+        <span class="hm-dock-lbl">Modules</span>
+      </a>
+      <a class="hm-dock-item" data-section="bourse" href="#bourse" title="Annonces agricoles">
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">recycling</span></span>
+        <span class="hm-dock-lbl">Annonces agricoles</span>
+      </a>
+      <a class="hm-dock-item" data-section="guides" href="#guides" title="Conseils écologiques">
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">eco</span></span>
+        <span class="hm-dock-lbl">Conseils écologiques</span>
+      </a>
+      <a class="hm-dock-item" data-section="apropos" href="#apropos" title="À propos">
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">info</span></span>
+        <span class="hm-dock-lbl">À propos</span>
+      </a>
+    </nav>
+
+    <div class="hm-dock-foot">
+      <a class="hm-dock-item hm-dock-lang" href="<?= e(langSwitchUrl($nextLang)) ?>" title="<?= $nextLang === 'en' ? 'Switch to English' : 'Passer en français' ?>">
+        <span class="hm-dock-ico"><span class="hm-dock-lang-badge"><?= strtoupper(currentLang()) ?></span></span>
+        <span class="hm-dock-lbl"><?= $nextLang === 'en' ? 'English (EN)' : 'Français (FR)' ?></span>
+      </a>
+      <a class="hm-dock-item hm-dock-login" href="<?= route('connexion') ?>" title="Se connecter">
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">login</span></span>
+        <span class="hm-dock-lbl">Se connecter</span>
+      </a>
+      <a class="hm-dock-item hm-dock-signup" href="<?= route('inscription') ?>" title="S'inscrire">
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">person_add</span></span>
+        <span class="hm-dock-lbl">S'inscrire</span>
+      </a>
+    </div>
+  </aside>

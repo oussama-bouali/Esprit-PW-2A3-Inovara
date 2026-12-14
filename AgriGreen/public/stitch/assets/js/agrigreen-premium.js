@@ -221,50 +221,70 @@
  // Reveal choreography, reduced motion compliant.
  const revealElements=$$('.reveal');
  if('IntersectionObserver' in window&&!reducedMotion){const io=new IntersectionObserver((entries)=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');io.unobserve(entry.target)}})},{threshold:.08,rootMargin:'0px 0px -22px 0px'});revealElements.forEach((el,i)=>{el.style.transitionDelay=((i%3)*65)+'ms';io.observe(el)})}else revealElements.forEach(el=>el.classList.add('is-visible'));
- const topButton=$('#totop'),header=$('#header');
- let sidebarActive = false;
- const onScroll=()=>{
+ const topButton=$('#totop'),header=$('#header'),dock=$('#home-sidebar'),ring=$('[data-scroll-ring]');
+ const ringCirc = 128.8;
+ let sidebarActive = false, ticking = false;
+ const updateNav = () => {
+   ticking = false;
    const y = window.scrollY;
    header?.classList.toggle('scrolled', y > 40);
    topButton?.classList.toggle('visible', y > 650);
-   // Morph smoothly between topbar and floating left sidebar on desktop with hysteresis
-   if (header && window.innerWidth >= 1024) {
-     if (!sidebarActive && y > 160) {
+   // Smooth scroll-progress ring on the floating dock emblem
+   if (ring) {
+     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+     const ratio = Math.min(1, Math.max(0, y / maxScroll));
+     ring.style.strokeDashoffset = String((ringCirc * (1 - ratio)).toFixed(2));
+   }
+   // Silky choreographed handoff between topbar and floating left dock on desktop
+   if (header && dock && window.innerWidth >= 1024) {
+     if (!sidebarActive && y > 150) {
        sidebarActive = true;
-       header.classList.add('is-sidebar');
-     } else if (sidebarActive && y < 100) {
+       header.classList.add('is-hidden-top');
+       dock.classList.add('is-visible');
+       dock.setAttribute('aria-hidden', 'false');
+     } else if (sidebarActive && y < 90) {
        sidebarActive = false;
-       header.classList.remove('is-sidebar');
+       dock.classList.remove('is-visible');
+       dock.setAttribute('aria-hidden', 'true');
+       header.classList.remove('is-hidden-top');
      }
-   } else if (header && sidebarActive) {
+   } else if (sidebarActive) {
      sidebarActive = false;
-     header.classList.remove('is-sidebar');
+     dock?.classList.remove('is-visible');
+     dock?.setAttribute('aria-hidden', 'true');
+     header?.classList.remove('is-hidden-top');
    }
  };
- window.addEventListener('scroll',onScroll,{passive:true});
- window.addEventListener('resize',onScroll,{passive:true});
- onScroll();
+ const onScroll = () => {
+   if (!ticking) {
+     ticking = true;
+     window.requestAnimationFrame(updateNav);
+   }
+ };
+ window.addEventListener('scroll', onScroll, {passive: true});
+ window.addEventListener('resize', onScroll, {passive: true});
+ updateNav();
 
- // Sync active section highlight in the morphing sidebar/topbar
- const navLinks = $$('.hm-link[data-section]');
- const sectionMap = new Map();
- navLinks.forEach(link => {
-   const sec = document.getElementById(link.dataset.section);
-   if (sec) sectionMap.set(sec, link);
+ // Sync active section highlight across BOTH topbar and floating sidebar dock
+ const allSectionLinks = $$('[data-section]');
+ const sectionsById = new Map();
+ allSectionLinks.forEach(link => {
+   const id = link.dataset.section;
+   const sec = document.getElementById(id);
+   if (sec) sectionsById.set(sec, id);
  });
- if ('IntersectionObserver' in window && sectionMap.size > 0) {
+ if ('IntersectionObserver' in window && sectionsById.size > 0) {
    const secObserver = new IntersectionObserver((entries) => {
      entries.forEach(entry => {
        if (entry.isIntersecting) {
-         const activeLink = sectionMap.get(entry.target);
-         if (activeLink) {
-           navLinks.forEach(l => l.classList.remove('is-current'));
-           activeLink.classList.add('is-current');
+         const activeId = sectionsById.get(entry.target);
+         if (activeId) {
+           allSectionLinks.forEach(l => l.classList.toggle('is-current', l.dataset.section === activeId));
          }
        }
      });
-   }, { rootMargin: '-30% 0px -55% 0px', threshold: 0.05 });
-   sectionMap.forEach((_, sec) => secObserver.observe(sec));
+   }, { rootMargin: '-28% 0px -56% 0px', threshold: 0.05 });
+   sectionsById.forEach((_, sec) => secObserver.observe(sec));
  }
  topButton?.addEventListener('click',()=>window.scrollTo({top:0,behavior:reducedMotion?'auto':'smooth'}));
  // View-only public prototype. No network requests, no storing user credentials.

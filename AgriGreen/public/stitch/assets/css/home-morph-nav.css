@@ -1,221 +1,272 @@
-/* AgriGreen Home — Transition fluide Topbar -> Floating Glassmorphic Sidebar au scroll (desktop) */
+/* AgriGreen Home — Transition 60fps ultra-fluide Topbar <-> Floating Left Sidebar Dock (GPU composited) */
 
+/* 1. Barre horizontale supérieure : glisse doucement vers le haut au scroll */
 .home-morph-header {
+  will-change: transform, opacity;
   transition:
-    top 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    left 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.38s ease,
-    box-shadow 0.42s ease,
-    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.38s ease;
+    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
 }
 
 .home-morph-header .hm-link {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
   white-space: nowrap;
 }
-.home-morph-header .hm-link-icon {
+
+/* 2. Sidebar flottante dédiée : masquée sur mobile, purement GPU sur desktop */
+.hm-dock {
   display: none;
-  font-size: 20px;
-  line-height: 1;
-  flex-shrink: 0;
-}
-.home-morph-header .hm-auth-login {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
 }
 
 @media (min-width: 1024px) {
-  .home-morph-header.is-sidebar {
-    top: 50%;
+  .home-morph-header.is-hidden-top {
+    transform: translate3d(0, -108%, 0);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .hm-dock {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: fixed;
     left: 18px;
-    right: auto;
-    width: 72px;
-    max-height: calc(100vh - 36px);
-    transform: translateY(-50%);
+    top: 50%;
+    z-index: 60;
+    width: 68px;
+    padding: 12px 10px;
     border-radius: 24px;
-    background: linear-gradient(170deg, rgba(19, 51, 32, 0.94), rgba(11, 35, 22, 0.96)) !important;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(116, 224, 168, 0.24) !important;
+    background: linear-gradient(175deg, rgba(19, 51, 32, 0.92), rgba(11, 33, 21, 0.96));
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid rgba(116, 224, 168, 0.22);
     box-shadow:
-      0 20px 50px rgba(8, 28, 17, 0.32),
-      0 0 0 1px rgba(255, 255, 255, 0.06) inset !important;
+      0 18px 46px rgba(8, 28, 17, 0.28),
+      0 0 0 1px rgba(255, 255, 255, 0.06) inset;
     overflow: hidden;
+    will-change: transform, opacity, width;
+    /* État caché à gauche (hors champ) */
+    transform: translate3d(-115%, -50%, 0) scale(0.95);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.32s ease,
+      border-color 0.32s ease;
   }
 
-  .home-morph-header.is-sidebar:hover,
-  .home-morph-header.is-sidebar:focus-within {
-    width: 238px;
+  .hm-dock.is-visible {
+    transform: translate3d(0, -50%, 0) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: 0.06s, 0.06s, 0s, 0s, 0s;
+  }
+
+  .hm-dock.is-visible:hover,
+  .hm-dock.is-visible:focus-within {
+    width: 234px;
+    border-color: rgba(116, 224, 168, 0.38);
     box-shadow:
-      0 26px 60px rgba(8, 28, 17, 0.42),
-      0 0 0 1px rgba(116, 224, 168, 0.35) inset !important;
+      0 26px 64px rgba(8, 28, 17, 0.42),
+      0 0 0 1px rgba(255, 255, 255, 0.1) inset;
   }
 
-  .home-morph-header.is-sidebar .hm-inner {
-    height: auto !important;
-    max-width: none !important;
-    padding: 16px 12px !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    justify-content: flex-start !important;
-    gap: 14px;
-  }
-
-  /* Brand block */
-  .home-morph-header.is-sidebar .hm-brand {
-    justify-content: flex-start;
-    padding: 4px 2px 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  /* Brand + anneau de progression du scroll */
+  .hm-dock-brand {
+    display: flex;
+    align-items: center;
     gap: 12px;
+    padding: 2px 1px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    text-decoration: none;
+    flex-shrink: 0;
   }
-  .home-morph-header.is-sidebar .hm-emblem {
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.1);
-    padding: 4px;
+
+  .hm-dock-emblem {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .home-morph-header.is-sidebar .hm-emblem img {
-    width: 34px;
-    height: 34px;
+  .hm-dock-emblem img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    position: relative;
+    z-index: 1;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .home-morph-header.is-sidebar .hm-brand-copy {
-    opacity: 0;
-    transform: translateX(-8px);
-    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    white-space: nowrap;
-    overflow: hidden;
-  }
-  .home-morph-header.is-sidebar .hm-brand-copy span:first-child {
-    color: #ffffff !important;
-    font-size: 19px;
-  }
-  .home-morph-header.is-sidebar .hm-brand-copy span:last-child {
-    color: #9be2bc !important;
-    font-size: 9.5px;
-  }
-  .home-morph-header.is-sidebar:hover .hm-brand-copy,
-  .home-morph-header.is-sidebar:focus-within .hm-brand-copy {
-    opacity: 1;
-    transform: translateX(0);
-    transition-delay: 0.04s;
+  .hm-dock-brand:hover .hm-dock-emblem img {
+    transform: scale(1.08) rotate(-4deg);
   }
 
-  /* Vertical Navigation Links */
-  .home-morph-header.is-sidebar .hm-nav {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 6px !important;
+  .hm-dock-ring {
+    position: absolute;
+    inset: 0;
+    width: 46px;
+    height: 46px;
+    transform: rotate(-90deg);
   }
-  .home-morph-header.is-sidebar .hm-link {
-    justify-content: flex-start;
-    padding: 10px 13px !important;
-    border-radius: 13px !important;
-    color: rgba(232, 245, 237, 0.86) !important;
-    background: transparent !important;
-    font-weight: 600 !important;
-    transition: background 0.22s ease, color 0.22s ease, transform 0.2s ease;
+  .hm-dock-ring-bg {
+    fill: rgba(255, 255, 255, 0.06);
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 2;
   }
-  .home-morph-header.is-sidebar .hm-link:hover {
-    background: rgba(255, 255, 255, 0.12) !important;
-    color: #ffffff !important;
-    transform: translateX(2px);
+  .hm-dock-ring-fg {
+    fill: none;
+    stroke: #4ade80;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-dasharray: 128.8;
+    stroke-dashoffset: 128.8;
+    transition: stroke-dashoffset 0.14s linear;
   }
-  .home-morph-header.is-sidebar .hm-link.is-current {
-    background: linear-gradient(135deg, #00875a, #006c49) !important;
-    color: #ffffff !important;
+
+  .hm-dock-brand-text {
+    display: flex;
+    flex-direction: column;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate3d(-8px, 0, 0);
+    transition: opacity 0.24s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hm-dock-brand-text strong {
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .hm-dock-brand-text small {
+    color: #9be2bc;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .hm-dock:hover .hm-dock-brand-text,
+  .hm-dock:focus-within .hm-dock-brand-text {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition-delay: 0.05s;
+  }
+
+  /* Navigation verticale — icônes verrouillées sur 46px pour zéro saut de mise en page */
+  .hm-dock-nav,
+  .hm-dock-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hm-dock-foot {
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .hm-dock-item {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    border-radius: 14px;
+    text-decoration: none;
+    color: rgba(232, 245, 237, 0.84);
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    transition:
+      background-color 0.24s ease,
+      color 0.24s ease,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.24s ease;
+  }
+  .hm-dock-item:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+  .hm-dock-item.is-current {
+    background: linear-gradient(135deg, #00875a, #006c49);
+    color: #ffffff;
     box-shadow: 0 6px 16px rgba(0, 135, 90, 0.38);
   }
-  .home-morph-header.is-sidebar .hm-link-icon {
+
+  .hm-dock-ico {
+    width: 48px;
+    height: 44px;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
   }
-  .home-morph-header.is-sidebar .hm-link-text {
+  .hm-dock-ico .material-symbols-outlined {
+    font-size: 21px;
+    line-height: 1;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hm-dock-item:hover .hm-dock-ico .material-symbols-outlined {
+    transform: scale(1.1);
+  }
+
+  .hm-dock-lbl {
+    padding-right: 14px;
     opacity: 0;
-    transform: translateX(-8px);
-    transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-    overflow: hidden;
+    transform: translate3d(-8px, 0, 0);
+    transition:
+      opacity 0.22s ease,
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .home-morph-header.is-sidebar:hover .hm-link-text,
-  .home-morph-header.is-sidebar:focus-within .hm-link-text {
+  .hm-dock:hover .hm-dock-lbl,
+  .hm-dock:focus-within .hm-dock-lbl {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
+    transition-delay: 0.05s;
   }
 
-  /* Bottom Actions: Lang pill + Login + Signup */
-  .home-morph-header.is-sidebar .hm-actions {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 8px !important;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-  }
-  .home-morph-header.is-sidebar .hm-lang-pill {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.16);
+  /* Badge langue compact (FR/EN) qui ne change jamais de flex-direction */
+  .hm-dock-lang-badge {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    flex-direction: column;
-    border-radius: 14px;
-    padding: 3px;
-  }
-  .home-morph-header.is-sidebar:hover .hm-lang-pill,
-  .home-morph-header.is-sidebar:focus-within .hm-lang-pill {
-    flex-direction: row;
-  }
-  .home-morph-header.is-sidebar .hm-lang-pill a {
-    color: rgba(232, 245, 237, 0.88);
-    width: 100%;
+    width: 28px;
     height: 24px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     font-size: 11px;
-  }
-  .home-morph-header.is-sidebar .hm-lang-pill a.is-active {
-    background: #00875a;
-    color: #ffffff;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #e6f7ee;
   }
 
-  .home-morph-header.is-sidebar .hm-auth-login {
-    justify-content: flex-start;
-    padding: 10px 13px !important;
-    border-radius: 13px !important;
-    color: rgba(232, 245, 237, 0.9) !important;
-    background: rgba(255, 255, 255, 0.08);
+  .hm-dock-login {
+    background-color: rgba(255, 255, 255, 0.07);
   }
-  .home-morph-header.is-sidebar .hm-auth-login:hover {
-    background: rgba(255, 255, 255, 0.16);
-    color: #ffffff !important;
+  .hm-dock-signup {
+    background: linear-gradient(135deg, #00875a, #00a870);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(0, 168, 112, 0.32);
   }
-  .home-morph-header.is-sidebar .hm-auth-signup {
-    justify-content: flex-start;
-    padding: 10px 14px !important;
-    border-radius: 13px !important;
-    background: linear-gradient(135deg, #00875a, #00a870) !important;
-    color: #ffffff !important;
-    gap: 10px;
-  }
-  .home-morph-header.is-sidebar .hm-auth-signup .material-symbols-outlined {
-    width: 20px;
-    text-align: center;
-    flex-shrink: 0;
+  .hm-dock-signup:hover {
+    background: linear-gradient(135deg, #009c68, #00bf7f);
+    box-shadow: 0 8px 22px rgba(0, 168, 112, 0.45);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .home-morph-header,
-  .home-morph-header .hm-brand-copy,
-  .home-morph-header .hm-link-text {
+  .hm-dock,
+  .hm-dock-brand-text,
+  .hm-dock-lbl,
+  .hm-dock-item,
+  .hm-dock-ring-fg {
     transition: none !important;
   }
 }
