@@ -9,7 +9,7 @@ final class ModuleExportService
     public static function handleExportIfRequested(PDO $db, string $module, ?int $ownerId, bool $isAdmin = false): void
     {
         $fmt = $_GET['export'] ?? '';
-        if (!is_string($fmt) || !in_array($fmt, ['xlsx', 'csv'], true)) {
+        if (!is_string($fmt) || $fmt !== 'xlsx') {
             return;
         }
         $date = date('Y-m-d');
@@ -691,20 +691,25 @@ final class ModuleExportService
         $totalVal = array_sum(array_map(static fn(array $r): float => (float) $r['prix'], $products));
         $accRev = array_sum(array_map(static fn(array $r): float => ($r['statut'] ?? '') === 'Acceptée' ? (float) $r['montant_total'] : 0.0, $orders));
 
-        $pHeaders = ['ID', 'Produit', 'Type', 'Prix (DT)', 'Localisation', 'Vendeur', 'Contact', 'Statut', 'Commandes', 'Date'];
-        $pTypes = ['int', 'text', 'text', 'dec', 'text', 'text', 'text', 'text', 'int', 'text'];
+        $pHeaders = $isAdmin
+            ? ['ID', 'Produit', 'Type', 'Prix (DT)', 'Localisation', 'Vendeur', 'Téléphone', 'Statut', 'Commandes', 'Date']
+            : ['ID', 'Produit', 'Type', 'Prix (DT)', 'Localisation', 'Téléphone', 'Statut', 'Commandes', 'Date'];
+        $pTypes = $isAdmin
+            ? ['id', 'text', 'text', 'dec', 'text', 'text', 'center', 'center', 'int', 'center']
+            : ['id', 'text', 'text', 'dec', 'text', 'center', 'center', 'int', 'center'];
         $pRows = [];
         foreach ($products as $p) {
-            $pRows[] = [
-                (int) $p['id'], (string) $p['nom'], (string) $p['type'], (float) $p['prix'],
-                (string) $p['localisation'], (string) $p['vendeur'], (string) $p['contact'],
-                (string) $p['statut'], (int) $p['nb_cmd'], substr((string) $p['created_at'], 0, 10),
-            ];
+            $row = [(int) $p['id'], (string) $p['nom'], (string) $p['type'], (float) $p['prix'], (string) $p['localisation']];
+            if ($isAdmin) {
+                $row[] = (string) $p['vendeur'];
+            }
+            array_push($row, (string) $p['contact'], (string) $p['statut'], (int) $p['nb_cmd'], substr((string) $p['created_at'], 0, 10));
+            $pRows[] = $row;
         }
 
-        if ($format === 'csv') {
-            AgriExcelExporter::sendCsv($pHeaders, $pRows, $baseName . '.csv');
-        }
+        $pTotals = $isAdmin
+            ? ['', 'TOTAL', '', $totalVal, '', '', '', $availCnt . ' disponible(s)', count($orders), '']
+            : ['', 'TOTAL', '', $totalVal, '', '', $availCnt . ' disponible(s)', count($orders), ''];
 
         $oHeaders = ['ID', 'Produit', 'Vendeur', 'Acheteur', 'Quantité', 'Total (DT)', 'Téléphone', 'Statut', 'Date'];
         $oTypes = ['int', 'text', 'text', 'text', 'int', 'dec', 'text', 'text', 'text'];
@@ -719,24 +724,24 @@ final class ModuleExportService
 
         AgriExcelExporter::sendXlsx([
             [
-                'name' => 'Produits Boutique',
-                'title' => 'AgriGreen — Rapport Boutique Agricole',
-                'subtitle' => ($isAdmin ? 'Modération Boutique Globale' : 'Mes annonces Boutique') . ' | Généré le ' . date('d/m/Y à H:i'),
+                'name' => $isAdmin ? 'Produits Boutique' : 'Mes Annonces',
+                'title' => $isAdmin ? 'AgriGreen — Rapport Global Boutique Agricole' : 'AgriGreen — Mes Annonces Boutique',
+                'subtitle' => ($isAdmin ? 'Modération Boutique Globale' : 'Espace Personnel · Mes annonces uniquement') . '   |   Généré le ' . date('d/m/Y à H:i'),
                 'kpis' => [
-                    ['Annonces totales', count($products)],
+                    [$isAdmin ? 'Annonces totales' : 'Mes annonces', count($products)],
                     ['Disponibles', $availCnt],
                     ['Valeur catalogue (DT)', round($totalVal, 2)],
-                    ['Commandes totales', count($orders)],
+                    ['Commandes', count($orders)],
                     ['Ventes acceptées (DT)', round($accRev, 2)],
                 ],
                 'headers' => $pHeaders,
                 'types' => $pTypes,
                 'rows' => $pRows,
-                'totals' => ['', 'TOTAL', '', $totalVal, '', '', '', $availCnt . ' disponible(s)', count($orders), ''],
+                'totals' => $pTotals,
             ],
             [
-                'name' => 'Commandes',
-                'title' => 'AgriGreen — Suivi des Commandes Boutique',
+                'name' => $isAdmin ? 'Commandes' : 'Mes Commandes',
+                'title' => $isAdmin ? 'AgriGreen — Toutes les Commandes Boutique' : 'AgriGreen — Mes Commandes & Ventes',
                 'headers' => $oHeaders,
                 'types' => $oTypes,
                 'rows' => $oRows,

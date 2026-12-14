@@ -313,8 +313,7 @@ $parcelOptions = static function (int $selected = 0, ?int $ownerId = null) use (
           <?php endif; ?>
         </div>
         <div class="irr-btn-group">
-          <a class="outline-btn" href="<?= e($xlsxUrl) ?>">Exporter en Excel (.xlsx)</a>
-          <a class="ghost-btn" href="<?= e($csvUrl) ?>">Exporter en CSV</a>
+          <a class="ag-btn-excel" href="<?= e($xlsxUrl) ?>">Exporter en Excel (.xlsx)</a>
         </div>
       </div>
     </form>

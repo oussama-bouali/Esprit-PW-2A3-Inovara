@@ -17,8 +17,7 @@ $labels=['depenses'=>'Dépenses / catégories','irrigation'=>'Irrigation / arros
 </div>
 <div class="form-foot" style="margin-bottom:14px">
   <a class="primary-btn" href="<?= e(route('admin-irrigation')) ?>">Gérer l'irrigation &amp; statistiques</a>
-  <a class="outline-btn" href="index.php?page=admin-suivi-modules&amp;export=irrigation-xlsx">Exporter en Excel (.xlsx)</a>
-  <a class="ghost-btn" href="index.php?page=admin-suivi-modules&amp;export=irrigation-csv">Exporter en CSV</a>
+  <a class="ag-btn-excel" href="index.php?page=admin-suivi-modules&amp;export=irrigation-xlsx">Exporter en Excel (.xlsx)</a>
 </div>
 <?php endif; ?>
 <?php if (!$rows): ?><p>Aucun enregistrement.</p><?php endif; ?>

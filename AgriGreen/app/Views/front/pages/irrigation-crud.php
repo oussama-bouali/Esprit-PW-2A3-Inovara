@@ -311,8 +311,7 @@ $hasFilters = !empty($filters['parcelle_id']) || !empty($filters['plan_id']) || 
           <?php endif; ?>
         </div>
         <div class="irr-btn-group">
-          <a class="outline-btn" href="<?= e($xlsxUrl) ?>">Exporter en Excel (.xlsx)</a>
-          <a class="ghost-btn" href="<?= e($csvUrl) ?>">Exporter en CSV</a>
+          <a class="ag-btn-excel" href="<?= e($xlsxUrl) ?>">Exporter en Excel (.xlsx)</a>
         </div>
       </div>
     </form>

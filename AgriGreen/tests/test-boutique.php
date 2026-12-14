@@ -147,11 +147,34 @@ try {
     ], $cSell);
     ok($stNoRule === 422 && str_contains($bNoRule, 'règlement'), 'Publication bloquée côté serveur si accept_rules != 1');
 
-    // Exports FO Excel & CSV
+    // Créer aussi un produit d'un AUTRE utilisateur ($buyerId) pour vérifier que l'Excel de $sellerId ne le contient PAS
+    $otherProdName = 'AutreProduitPrive_' . $sfx;
+    $model->createProduct($buyerId, [
+        'nom' => $otherProdName, 'type' => 'Culture & Récolte',
+        'prix' => '99.00', 'localisation' => 'Nabeul', 'contact' => '55444333', 'description' => 'Privé',
+    ], null);
+
+    // Fonction pour extraire le texte des feuilles XML d'un ZIP .xlsx
+    $extractZipText = static function (string $zipBin): string {
+        $text = '';
+        $offset = 0;
+        $len = strlen($zipBin);
+        while ($offset + 30 <= $len && substr($zipBin, $offset, 4) === "PK\x03\x04") {
+            $hdr = unpack('vver/vflag/vmethod/vtime/vdate/Vcrc/Vcomp/Vuncomp/vnamelen/vextralen', substr($zipBin, $offset + 4, 26));
+            $dataStart = $offset + 30 + $hdr['namelen'] + $hdr['extralen'];
+            $raw = substr($zipBin, $dataStart, $hdr['comp']);
+            $text .= ($hdr['method'] === 8 ? (string) @gzinflate($raw) : $raw);
+            $offset = $dataStart + $hdr['comp'];
+        }
+        return $text;
+    };
+
+    // Export FO Excel : uniquement les annonces du vendeur connecté (AUCUNE annonce d'un autre utilisateur)
     [$sxF, $hxF, $bxF] = $cgiCall('page=boutique&export=xlsx', 'GET', [], $cSell);
+    $foXml = $extractZipText($bxF);
     ok($sxF === 200 && str_starts_with($bxF, "PK\x03\x04") && str_contains($hxF, 'spreadsheetml'), 'Export FO Boutique .xlsx valide');
-    [$scF, , $bcF] = $cgiCall('page=boutique&export=csv', 'GET', [], $cSell);
-    ok($scF === 200 && str_starts_with($bcF, "\xEF\xBB\xBF"), 'Export FO Boutique .csv valide');
+    ok(str_contains($foXml, 'Brebis Barbarine ' . $sfx) && !str_contains($foXml, $otherProdName), 'Export FO Boutique contient uniquement les données de l\'utilisateur connecté');
+    ok(!str_contains($bFo, 'Exporter en CSV'), 'Bouton CSV supprimé en FO Boutique');
 
     // Ban bloque connexion
     $users->banUser($adminId, $sellerId, 'Test ban');
@@ -173,7 +196,9 @@ try {
     [$stAdm2, , $bAdm2] = $cgiCall('page=admin-boutique', 'GET', [], $cAdm);
     ok($stAdm2 === 200 && str_contains($bAdm2, 'admin_unban'), 'Rendu BO Admin Boutique (liste bannis + débannir)');
     [$sxA, $hxA, $bxA] = $cgiCall('page=admin-boutique&export=xlsx', 'GET', [], $cAdm);
+    $admXml = $extractZipText($bxA);
     ok($sxA === 200 && str_starts_with($bxA, "PK\x03\x04") && str_contains($hxA, 'spreadsheetml'), 'Export BO Admin Boutique .xlsx valide');
+    ok(str_contains($admXml, 'Brebis Barbarine ' . $sfx) && str_contains($admXml, $otherProdName), 'Export BO Admin Boutique contient toutes les annonces');
 } finally {
     if ($sellerId > 0) $db->prepare('DELETE FROM users WHERE id = ?')->execute([$sellerId]);
     if ($buyerId > 0) $db->prepare('DELETE FROM users WHERE id = ?')->execute([$buyerId]);
