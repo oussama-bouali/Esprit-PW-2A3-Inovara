@@ -60,7 +60,7 @@ function currentAccount(): ?array
         return null;
     }
     $account = (new UserController(database()))->byId((int) $_SESSION['user_id']);
-    if (!$account || (int) $account['session_version'] !== ($_SESSION['session_version'] ?? null)) {
+    if (!$account || (int) $account['session_version'] !== ($_SESSION['session_version'] ?? null) || !empty($account['is_banned'])) {
         clearIdentity();
         return null;
     }

@@ -10,7 +10,8 @@ final class UserController
         $query = $this->db->prepare(
             "SELECT id, username AS name, email, password AS password_hash, role, session_version,
                     COALESCE(preferred_lang, 'fr') AS preferred_lang,
-                    (avatar_type IS NOT NULL) AS has_avatar
+                    (avatar_type IS NOT NULL) AS has_avatar,
+                    COALESCE(is_banned, 0) AS is_banned, ban_reason, banned_at
              FROM users WHERE email = ?"
         );
         $query->execute([$email]);
@@ -22,7 +23,8 @@ final class UserController
         $query = $this->db->prepare(
             "SELECT id, username AS name, email, role, session_version,
                     COALESCE(preferred_lang, 'fr') AS preferred_lang,
-                    (avatar_type IS NOT NULL) AS has_avatar
+                    (avatar_type IS NOT NULL) AS has_avatar,
+                    COALESCE(is_banned, 0) AS is_banned, ban_reason, banned_at
              FROM users WHERE id = ?"
         );
         $query->execute([$id]);
@@ -33,7 +35,8 @@ final class UserController
     {
         return $this->db->query(
             "SELECT id, username AS name, email, role, COALESCE(preferred_lang, 'fr') AS preferred_lang,
-                    (avatar_type IS NOT NULL) AS has_avatar
+                    (avatar_type IS NOT NULL) AS has_avatar,
+                    COALESCE(is_banned, 0) AS is_banned, ban_reason, banned_at
              FROM users ORDER BY name, id"
         )->fetchAll();
     }
@@ -104,6 +107,45 @@ final class UserController
         $lang = InputValidator::choice($lang, ['fr', 'en'], 'Langue');
         $stmt = $this->db->prepare('UPDATE users SET preferred_lang = ? WHERE id = ?');
         $stmt->execute([$lang, $id]);
+    }
+
+    /** Bannit un utilisateur non-admin et révoque immédiatement sa session active. */
+    public function banUser(int $adminId, int $targetId, string $reason = ''): void
+    {
+        if ($targetId === $adminId) {
+            throw new DomainException('Vous ne pouvez pas bannir votre propre compte administrateur.');
+        }
+        $target = $this->byId($targetId);
+        if (!$target) {
+            throw new DomainException('Compte utilisateur introuvable.');
+        }
+        if (($target['role'] ?? '') === 'admin') {
+            throw new DomainException('Impossible de bannir un compte administrateur.');
+        }
+        $cleanReason = trim(mb_substr($reason, 0, 250, 'UTF-8'));
+        if ($cleanReason === '') {
+            $cleanReason = 'Non-respect du règlement de la Boutique AgriGreen (contenu non agricole ou inapproprié).';
+        }
+        $stmt = $this->db->prepare(
+            'UPDATE users SET is_banned = 1, ban_reason = ?, banned_at = NOW(), session_version = session_version + 1 WHERE id = ?'
+        );
+        $stmt->execute([$cleanReason, $targetId]);
+    }
+
+    /** Lève le bannissement d'un utilisateur. */
+    public function unbanUser(int $targetId): void
+    {
+        $stmt = $this->db->prepare('UPDATE users SET is_banned = 0, ban_reason = NULL, banned_at = NULL WHERE id = ?');
+        $stmt->execute([$targetId]);
+    }
+
+    /** Liste tous les utilisateurs bannis. */
+    public function bannedUsers(): array
+    {
+        return $this->db->query(
+            "SELECT id, username AS name, email, ban_reason, banned_at
+             FROM users WHERE COALESCE(is_banned, 0) = 1 ORDER BY banned_at DESC, id DESC"
+        )->fetchAll();
     }
 
     // Serialize administrative writes and recheck both accounts inside the transaction.

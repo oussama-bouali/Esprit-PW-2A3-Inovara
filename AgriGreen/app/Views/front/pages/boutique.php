@@ -1,0 +1,338 @@
+<?php
+/** Front Office — Boutique Agricole : acheter, vendre, filtrer (type, prix, lieu) avec charte obligatoire. */
+$d = $context['data'];
+$products = $d['products'] ?? [];
+$myProducts = $d['my_products'] ?? [];
+$ordersSent = $d['orders_sent'] ?? [];
+$ordersReceived = $d['orders_received'] ?? [];
+$kpis = $d['kpis'] ?? [];
+$myKpis = $d['my_kpis'] ?? [];
+$filters = $d['filters'] ?? ['q' => '', 'type' => '', 'localisation' => '', 'prix_min' => '', 'prix_max' => '', 'sort' => 'newest'];
+$types = $d['types'] ?? BoutiqueModel::TYPES;
+$userId = (int) ($d['user_id'] ?? 0);
+$csrf = $context['csrf'] ?? '';
+$money = static fn(float $v): string => number_format($v, 2, ',', ' ') . ' DT';
+$fallbackByType = static fn(string $t): string => match ($t) {
+    'Véhicule & Matériel' => 'public/stitch/assets/images/Atelier agricole sous l’olivier.png',
+    'Irrigation & Eau' => 'public/stitch/assets/images/Ferme méditerranéenne irriguée sous le soleil.png',
+    'Engrais & Compost' => 'public/stitch/assets/images/Gestion des résidus agricoles à l’oliveraie.png',
+    'Culture & Récolte', 'Semences & Plants' => 'public/stitch/assets/images/Paysage agricole tunisien ensoleillé.png',
+    default => 'public/stitch/assets/images/Vallée agricole et oliveraie ensoleillée.png',
+};
+$hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['localisation'] !== '' || $filters['prix_min'] !== '' || $filters['prix_max'] !== '' || $filters['sort'] !== 'newest');
+?>
+<div class="btq-page">
+  <section class="hero" data-hero="boutique">
+    <div class="eyebrow">Espace agriculteur › Boutique</div>
+    <h1>Boutique agricole</h1>
+    <p>Achetez et vendez des animaux, véhicules agricoles, cultures, semences et équipements directement entre agriculteurs.</p>
+    <div class="ag-export-bar">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="primary-btn" href="#publier-produit">+ Publier un article</a>
+        <a class="outline-btn" href="#mes-commandes">Mes commandes (<?= count($ordersSent) + count($ordersReceived) ?>)</a>
+      </div>
+      <?php
+        $exportXlsxUrl = route('boutique') . '&export=xlsx';
+        $exportCsvUrl = route('boutique') . '&export=csv';
+        require __DIR__ . '/../../partials/export-buttons.php';
+      ?>
+    </div>
+  </section>
+
+  <?php if (!empty($context['error'])): ?>
+    <section class="sheet" role="alert" style="border-left:4px solid #b91c1c;color:#991b1b;font-weight:600"><?= e($context['error']) ?></section>
+  <?php endif; ?>
+  <?php if (!empty($context['notice'])): ?>
+    <section class="sheet" role="status" style="border-left:4px solid #006c49;color:#133320;font-weight:600"><?= e($context['notice']) ?></section>
+  <?php endif; ?>
+
+  <!-- KPIs Boutique -->
+  <section class="ag-kpi-strip" aria-label="Indicateurs Boutique agricole">
+    <article class="ag-kpi-card">
+      <span class="ag-kpi-label">Articles disponibles</span>
+      <strong class="ag-kpi-val"><?= (int) ($kpis['available_products'] ?? 0) ?></strong>
+      <span class="ag-kpi-sub"><?= (int) ($kpis['total_products'] ?? 0) ?> publiés sur la plateforme</span>
+    </article>
+    <article class="ag-kpi-card ag-kpi-card--forest">
+      <span class="ag-kpi-label">Mes annonces</span>
+      <strong class="ag-kpi-val"><?= count($myProducts) ?></strong>
+      <span class="ag-kpi-sub"><?= (int) ($myKpis['available_products'] ?? 0) ?> disponible(s)</span>
+    </article>
+    <article class="ag-kpi-card ag-kpi-card--teal">
+      <span class="ag-kpi-label">Commandes</span>
+      <strong class="ag-kpi-val"><?= count($ordersSent) + count($ordersReceived) ?></strong>
+      <span class="ag-kpi-sub"><?= count($ordersSent) ?> envoyée(s) · <?= count($ordersReceived) ?> reçue(s)</span>
+    </article>
+    <article class="ag-kpi-card ag-kpi-card--gold">
+      <span class="ag-kpi-label">Ventes validées</span>
+      <strong class="ag-kpi-val"><?= e($money((float) ($myKpis['accepted_revenue'] ?? 0))) ?></strong>
+      <span class="ag-kpi-sub"><?= (int) ($myKpis['accepted_orders'] ?? 0) ?> commande(s) acceptée(s)</span>
+    </article>
+  </section>
+
+  <!-- Filtres avancés (Nom, Type, Prix Min/Max, Localisation, Tri) -->
+  <section class="sheet" aria-label="Filtrer la Boutique">
+    <h2 class="section-title">Rechercher &amp; filtrer les annonces</h2>
+    <form method="get" action="index.php" class="btq-filter-grid">
+      <input type="hidden" name="page" value="boutique">
+      <label class="form-control">
+        <span>Mot-clé / Nom</span>
+        <input type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Tracteur, brebis, blé, olive…">
+      </label>
+      <label class="form-control">
+        <span>Type</span>
+        <select name="type">
+          <option value="">Tous les types</option>
+          <?php foreach ($types as $t): ?>
+            <option value="<?= e($t) ?>" <?= $filters['type'] === $t ? 'selected' : '' ?>><?= e($t) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+      <label class="form-control">
+        <span>Prix min (DT)</span>
+        <input type="number" name="prix_min" min="0" step="0.01" value="<?= e($filters['prix_min']) ?>" placeholder="0">
+      </label>
+      <label class="form-control">
+        <span>Prix max (DT)</span>
+        <input type="number" name="prix_max" min="0" step="0.01" value="<?= e($filters['prix_max']) ?>" placeholder="50000">
+      </label>
+      <label class="form-control">
+        <span>Localisation</span>
+        <input type="text" name="localisation" value="<?= e($filters['localisation']) ?>" placeholder="Sfax, Béja, Nabeul…">
+      </label>
+      <label class="form-control">
+        <span>Trier par</span>
+        <select name="sort">
+          <option value="newest" <?= $filters['sort'] === 'newest' ? 'selected' : '' ?>>Plus récentes</option>
+          <option value="price_asc" <?= $filters['sort'] === 'price_asc' ? 'selected' : '' ?>>Prix croissant</option>
+          <option value="price_desc" <?= $filters['sort'] === 'price_desc' ? 'selected' : '' ?>>Prix décroissant</option>
+        </select>
+      </label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="submit" class="primary-btn">Filtrer</button>
+        <?php if ($hasFilters): ?>
+          <a class="outline-btn" href="<?= e(route('boutique')) ?>">Réinitialiser</a>
+        <?php endif; ?>
+      </div>
+    </form>
+    <div class="btq-type-pills" aria-label="Filtres rapides par type">
+      <a class="btq-type-pill <?= $filters['type'] === '' ? 'is-active' : '' ?>" href="<?= e(route('boutique')) ?>">Tous</a>
+      <?php foreach ($types as $t): ?>
+        <a class="btq-type-pill <?= $filters['type'] === $t ? 'is-active' : '' ?>" href="<?= e(route('boutique') . '&type=' . rawurlencode($t)) ?>"><?= e($t) ?></a>
+      <?php endforeach; ?>
+    </div>
+  </section>
+
+  <!-- Catalogue Boutique -->
+  <section class="sheet">
+    <h2 class="section-title">Annonces en vente (<?= count($products) ?>)</h2>
+    <?php if (!$products): ?>
+      <p>Aucun article disponible ne correspond à vos critères pour le moment.</p>
+    <?php else: ?>
+      <div class="btq-grid">
+        <?php foreach ($products as $prod):
+          $imgSrc = !empty($prod['has_photo'])
+            ? route('boutique-media') . '&id=' . (int) $prod['id']
+            : $fallbackByType((string) $prod['type']);
+          $isMine = (int) $prod['user_id'] === $userId;
+        ?>
+        <article class="btq-card">
+          <div class="btq-card-media">
+            <img src="<?= e($imgSrc) ?>" alt="<?= e((string) $prod['nom']) ?>" loading="lazy">
+            <span class="btq-card-type"><?= e((string) $prod['type']) ?></span>
+            <span class="btq-card-price"><?= e($money((float) $prod['prix'])) ?></span>
+          </div>
+          <div class="btq-card-body">
+            <h3><?= e((string) $prod['nom']) ?></h3>
+            <div class="btq-card-meta">
+              <span>📍 <?= e((string) $prod['localisation']) ?></span>
+              <span>👤 <?= e((string) $prod['vendeur']) ?></span>
+              <?php if (!empty($prod['contact'])): ?><span>📞 <?= e((string) $prod['contact']) ?></span><?php endif; ?>
+            </div>
+            <?php if (!empty($prod['description'])): ?>
+              <p class="btq-card-desc"><?= e((string) $prod['description']) ?></p>
+            <?php endif; ?>
+            <?php if ($isMine): ?>
+              <div class="btq-buy-box"><span class="btq-badge btq-badge--accepted">Votre annonce</span></div>
+            <?php else: ?>
+              <details class="btq-buy-box">
+                <summary>Acheter / Commander</summary>
+                <form method="post" action="<?= e(route('boutique')) ?>" class="btq-buy-form" data-btq-buy-form data-unit-price="<?= e((string) $prod['prix']) ?>">
+                  <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+                  <input type="hidden" name="action" value="buy">
+                  <input type="hidden" name="produit_id" value="<?= (int) $prod['id'] ?>">
+                  <label class="form-control"><span>Quantité</span><input type="number" name="quantite" min="1" max="10000" value="1" required></label>
+                  <label class="form-control"><span>Votre téléphone</span><input type="text" name="telephone" maxlength="60" placeholder="Ex. 22 000 000"></label>
+                  <label class="form-control"><span>Message au vendeur</span><input type="text" name="message" maxlength="250" placeholder="Lieu de livraison, questions…"></label>
+                  <div class="btq-total-preview"><span>Total estimé</span><span data-btq-total><?= e($money((float) $prod['prix'])) ?></span></div>
+                  <button type="submit" class="primary-btn">Envoyer la demande d'achat</button>
+                </form>
+              </details>
+            <?php endif; ?>
+          </div>
+        </article>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+  </section>
+
+  <!-- Publier un nouvel article -->
+  <section class="sheet" id="publier-produit">
+    <h2 class="section-title">Publier un article dans la Boutique</h2>
+    <p>Ajoutez une photo, le nom, le prix et la catégorie agricole. Un rappel du règlement s'affiche avant la publication.</p>
+    <form method="post" action="<?= e(route('boutique')) ?>" enctype="multipart/form-data" data-btq-publish-form data-validation-kind="boutique">
+      <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+      <input type="hidden" name="action" value="create">
+      <input type="hidden" name="accept_rules" value="0">
+
+      <div class="btq-photo-row">
+        <div class="btq-photo-preview" data-btq-photo-preview>Aperçu photo</div>
+        <label class="form-control" style="flex:1;min-width:220px">
+          <span>Photo du produit (JPG, PNG, WEBP)</span>
+          <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" data-btq-photo-input>
+        </label>
+      </div>
+
+      <div class="form-grid">
+        <label class="form-control">
+          <span>Nom du produit</span>
+          <input name="nom" minlength="3" maxlength="120" required placeholder="Ex. Tracteur Massey Ferguson, Brebis Barbarine, Huile d'olive…">
+        </label>
+        <label class="form-control">
+          <span>Type agricole</span>
+          <select name="type" required>
+            <option value="">Choisir un type</option>
+            <?php foreach ($types as $t): ?>
+              <option value="<?= e($t) ?>"><?= e($t) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </label>
+        <label class="form-control">
+          <span>Prix (DT)</span>
+          <input type="number" name="prix" min="0" step="0.01" max="999999999.99" required placeholder="Ex. 450.00">
+        </label>
+        <label class="form-control">
+          <span>Localisation</span>
+          <input name="localisation" maxlength="120" required placeholder="Ex. Béja, Kairouan, Sfax…">
+        </label>
+        <label class="form-control">
+          <span>Téléphone / Contact (facultatif)</span>
+          <input name="contact" maxlength="60" placeholder="Ex. 98 123 456">
+        </label>
+      </div>
+      <label class="form-control" style="margin-top:12px">
+        <span>Description détaillée (facultatif)</span>
+        <textarea name="description" rows="3" maxlength="1500" placeholder="État, race, année, quantité, conditions de vente…"></textarea>
+      </label>
+      <div class="form-foot" style="margin-top:14px">
+        <button type="submit" class="primary-btn">Publier l'annonce</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Mes annonces publiées -->
+  <section class="sheet" id="mes-annonces-boutique">
+    <h2 class="section-title">Mes annonces publiées (<?= count($myProducts) ?>)</h2>
+    <?php if (!$myProducts): ?>
+      <p>Vous n'avez encore publié aucun article dans la Boutique.</p>
+    <?php else: ?>
+      <?php foreach ($myProducts as $mp): ?>
+        <details class="mini-item" style="margin-top:12px">
+          <summary>
+            <strong>#<?= (int) $mp['id'] ?> — <?= e((string) $mp['nom']) ?></strong> · <?= e((string) $mp['type']) ?> · <?= e($money((float) $mp['prix'])) ?> · <?= e((string) $mp['statut']) ?> · <?= (int) $mp['nb_commandes'] ?> commande(s)
+          </summary>
+          <form method="post" action="<?= e(route('boutique')) ?>" enctype="multipart/form-data" style="margin-top:14px">
+            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+            <input type="hidden" name="action" value="update">
+            <input type="hidden" name="id" value="<?= (int) $mp['id'] ?>">
+            <div class="form-grid">
+              <label class="form-control"><span>Nom du produit</span><input name="nom" minlength="3" maxlength="120" required value="<?= e((string) $mp['nom']) ?>"></label>
+              <label class="form-control"><span>Type agricole</span><select name="type" required><?php foreach ($types as $t): ?><option value="<?= e($t) ?>" <?= $mp['type'] === $t ? 'selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?></select></label>
+              <label class="form-control"><span>Prix (DT)</span><input type="number" name="prix" min="0" step="0.01" required value="<?= e((string) $mp['prix']) ?>"></label>
+              <label class="form-control"><span>Localisation</span><input name="localisation" maxlength="120" required value="<?= e((string) $mp['localisation']) ?>"></label>
+              <label class="form-control"><span>Contact</span><input name="contact" maxlength="60" value="<?= e((string) $mp['contact']) ?>"></label>
+              <label class="form-control"><span>Statut</span><select name="statut" required><?php foreach (BoutiqueModel::STATUTS as $st): ?><option value="<?= e($st) ?>" <?= $mp['statut'] === $st ? 'selected' : '' ?>><?= e($st) ?></option><?php endforeach; ?></select></label>
+            </div>
+            <label class="form-control" style="margin-top:10px"><span>Description</span><textarea name="description" rows="2" maxlength="1500"><?= e((string) ($mp['description'] ?? '')) ?></textarea></label>
+            <div class="form-foot" style="margin-top:10px"><button type="submit" class="primary-btn">Enregistrer les modifications</button></div>
+          </form>
+          <form method="post" action="<?= e(route('boutique')) ?>" data-confirm-delete style="margin-top:8px">
+            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="id" value="<?= (int) $mp['id'] ?>">
+            <button type="submit" class="danger-btn">Supprimer l'annonce</button>
+          </form>
+        </details>
+      <?php endforeach; ?>
+    <?php endif; ?>
+  </section>
+
+  <!-- Commandes reçues & envoyées -->
+  <div class="btq-orders-grid" id="mes-commandes">
+    <section class="sheet">
+      <h2 class="section-title">Commandes reçues (<?= count($ordersReceived) ?>)</h2>
+      <?php if (!$ordersReceived): ?><p>Aucune commande reçue pour le moment.</p><?php endif; ?>
+      <?php foreach ($ordersReceived as $ord):
+        $badgeCls = match ($ord['statut']) { 'Acceptée' => 'btq-badge--accepted', 'Refusée', 'Annulée' => 'btq-badge--rejected', default => 'btq-badge--pending' };
+      ?>
+        <article class="btq-order-card">
+          <div class="btq-order-head"><strong><?= e((string) $ord['produit_nom']) ?></strong><span class="btq-badge <?= $badgeCls ?>"><?= e((string) $ord['statut']) ?></span></div>
+          <small>Acheteur : <?= e((string) $ord['acheteur']) ?> · Qté : <?= (int) $ord['quantite'] ?> · Total : <strong><?= e($money((float) $ord['montant_total'])) ?></strong></small>
+          <?php if (!empty($ord['telephone'])): ?><small>📞 <?= e((string) $ord['telephone']) ?></small><?php endif; ?>
+          <?php if (!empty($ord['message'])): ?><small>💬 <?= e((string) $ord['message']) ?></small><?php endif; ?>
+          <?php if ($ord['statut'] === 'En attente'): ?>
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <form method="post" action="<?= e(route('boutique')) ?>"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="accept_order"><input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>"><button class="primary-btn">Accepter</button></form>
+              <form method="post" action="<?= e(route('boutique')) ?>"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="reject_order"><input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>"><button class="danger-btn">Refuser</button></form>
+            </div>
+          <?php endif; ?>
+        </article>
+      <?php endforeach; ?>
+    </section>
+
+    <section class="sheet">
+      <h2 class="section-title">Mes achats &amp; commandes envoyées (<?= count($ordersSent) ?>)</h2>
+      <?php if (!$ordersSent): ?><p>Vous n'avez envoyé aucune demande d'achat.</p><?php endif; ?>
+      <?php foreach ($ordersSent as $ord):
+        $badgeCls = match ($ord['statut']) { 'Acceptée' => 'btq-badge--accepted', 'Refusée', 'Annulée' => 'btq-badge--rejected', default => 'btq-badge--pending' };
+      ?>
+        <article class="btq-order-card">
+          <div class="btq-order-head"><strong><?= e((string) $ord['produit_nom']) ?></strong><span class="btq-badge <?= $badgeCls ?>"><?= e((string) $ord['statut']) ?></span></div>
+          <small>Vendeur : <?= e((string) $ord['vendeur']) ?> · Qté : <?= (int) $ord['quantite'] ?> · Total : <strong><?= e($money((float) $ord['montant_total'])) ?></strong></small>
+          <?php if (!empty($ord['vendeur_contact'])): ?><small>📞 Contact vendeur : <?= e((string) $ord['vendeur_contact']) ?></small><?php endif; ?>
+          <?php if ($ord['statut'] === 'En attente'): ?>
+            <form method="post" action="<?= e(route('boutique')) ?>" style="margin-top:6px"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="cancel_order"><input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>"><button class="outline-btn">Annuler la commande</button></form>
+          <?php endif; ?>
+        </article>
+      <?php endforeach; ?>
+    </section>
+  </div>
+</div>
+
+<!-- Modale d'avertissement obligatoire avant publication -->
+<div class="btq-modal-backdrop" data-btq-rules-modal hidden role="dialog" aria-modal="true" aria-labelledby="btq-rules-title">
+  <div class="btq-modal">
+    <div class="btq-modal-head">
+      <div class="btq-modal-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
+      </div>
+      <div>
+        <h2 id="btq-rules-title">Avertissement — Règlement de la Boutique</h2>
+        <p>Veuillez lire et confirmer ces règles avant de publier votre annonce.</p>
+      </div>
+    </div>
+    <ul class="btq-rules-list">
+      <li><strong>Contenu exclusivement agricole :</strong> seuls les articles liés à l'agriculture sont autorisés (animaux, véhicules et matériel agricole, cultures, récoltes, semences, engrais, irrigation).</li>
+      <li><strong>Contenus strictement interdits :</strong> toute publication à caractère politique, religieux, offensant, haineux, illégal ou sans lien avec l'agriculture est formellement proscrite.</li>
+      <li><strong>Sanction immédiate :</strong> tout non-respect de ces règles entraînera la suppression immédiate de l'annonce et pourra être sanctionné par le <strong>bannissement définitif de votre compte</strong> par un administrateur.</li>
+    </ul>
+    <label class="btq-accept-check">
+      <input type="checkbox" data-btq-rules-check>
+      <span>J'ai lu le règlement et je certifie que mon annonce est strictement agricole et respectueuse.</span>
+    </label>
+    <div class="btq-modal-actions">
+      <button type="button" class="outline-btn" data-btq-rules-cancel>Annuler</button>
+      <button type="button" class="primary-btn" data-btq-rules-confirm disabled>Confirmer et publier</button>
+    </div>
+  </div>
+</div>

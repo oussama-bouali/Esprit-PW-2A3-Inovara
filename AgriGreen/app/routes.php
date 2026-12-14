@@ -23,6 +23,8 @@ $routes = [
  'equipements'=>['front','equipements','Équipements agricoles','EquipementController'],
  'depenses'=>['front','depenses','Dépenses agricoles','DepenseController'],
  'budget-depenses'=>['front','budget-depenses','Mon budget & mes dépenses','UserBudgetController'],
+ 'boutique'=>['front','boutique','Boutique agricole','BoutiqueController'],
+ 'boutique-media'=>['front','boutique-media','Photo produit','BoutiqueController'],
  'notifications'=>['front','notifications','Notifications','NotificationController'],
  'archives'=>['front','archives','Archives','ParcelleController'],
  'statistiques'=>['front','statistiques','Statistiques','ParcelleController'],
@@ -38,5 +40,6 @@ $routes = [
  'admin-articles'=>['back','articles','Articles écologiques','AdminController'],
  'admin-budget'=>['back','budget','Budget & statistiques des dépenses','AdminBudgetController'],
  'admin-categories'=>['back','categories','Catégories de dépenses','AdminController'],
+ 'admin-boutique'=>['back','admin-boutique','Modération Boutique agricole','BoutiqueController'],
  '404'=>['front','erreur','Page introuvable','HomeController'],
 ];

@@ -26,6 +26,9 @@
 <?php if (in_array($page ?? '', ['equipements', 'admin-equipements', 'admin-maintenance'], true)): ?>
 <link rel="stylesheet" href="public/css/equipment-health.css">
 <?php endif; ?>
+<?php if (in_array($page ?? '', ['boutique', 'admin-boutique'], true)): ?>
+<link rel="stylesheet" href="public/css/boutique.css">
+<?php endif; ?>
 <link rel="stylesheet" href="public/css/settings.css">
 <link rel="stylesheet" href="public/css/module-analytics.css">
 <link rel="stylesheet" href="public/css/site-animations.css">

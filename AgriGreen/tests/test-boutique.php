@@ -1,0 +1,183 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Tests complets du module Boutique Agricole :
+ * - Règlement obligatoire (accept_rules=1)
+ * - Publication avec photo + lecture média
+ * - Filtres (type, prix min/max, mot-clé, tri)
+ * - Achat / commande entre utilisateurs + acceptation vendeur
+ * - Modération Admin : suppression d'annonce + bannissement vendeur + blocage connexion + débannissement
+ * - Exports Excel (.xlsx) & CSV + rendu FR/EN
+ */
+require_once __DIR__ . '/../app/bootstrap.php';
+
+$db = database();
+$users = new UserController($db);
+$model = new BoutiqueModel($db);
+
+$pass = 0;
+$fail = 0;
+function ok(bool $cond, string $label): void {
+    global $pass, $fail;
+    if ($cond) { $pass++; }
+    else { $fail++; fwrite(STDERR, "FAIL: $label\n"); }
+}
+
+$sfx = bin2hex(random_bytes(3));
+$sellerEmail = "seller_$sfx@example.test";
+$buyerEmail = "buyer_$sfx@example.test";
+$sellerId = 0;
+$buyerId = 0;
+
+try {
+    $users->create(new UserModel("seller_$sfx", $sellerEmail, 'user', 'BoutiquePass1'));
+    $users->create(new UserModel("buyer_$sfx", $buyerEmail, 'user', 'BoutiquePass1'));
+    $sellerId = (int) $users->byEmail($sellerEmail)['id'];
+    $buyerId = (int) $users->byEmail($buyerEmail)['id'];
+
+    // 1. Création de 2 produits avec photo 1x1 PNG
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true);
+    $p1 = $model->createProduct($sellerId, [
+        'nom' => 'Brebis Barbarine ' . $sfx, 'type' => 'Animal / Élevage',
+        'prix' => '650.00', 'localisation' => 'Kairouan', 'contact' => '22111222',
+        'description' => 'Troupeau sain vacciné',
+    ], ['mime' => 'image/png', 'bytes' => $png]);
+    $p2 = $model->createProduct($sellerId, [
+        'nom' => 'Tracteur Massey ' . $sfx, 'type' => 'Véhicule & Matériel',
+        'prix' => '28500.00', 'localisation' => 'Béja', 'contact' => '22111222',
+        'description' => 'Bon état général',
+    ], null);
+    ok($p1 > 0 && $p2 > 0, 'Création produits Boutique');
+    $storedPhoto = $model->photo($p1);
+    ok($storedPhoto !== null && $storedPhoto['mime'] === 'image/png' && $storedPhoto['bytes'] === $png, 'Lecture photo BLOB Boutique');
+
+    // 2. Filtres : type + prix min/max + tri
+    $byType = $model->listProducts(['type' => 'Animal / Élevage', 'q' => $sfx]);
+    ok(count($byType) === 1 && (int) $byType[0]['id'] === $p1, 'Filtre par type Animal / Élevage');
+    $byPrice = $model->listProducts(['prix_min' => '1000', 'prix_max' => '30000', 'q' => $sfx]);
+    ok(count($byPrice) === 1 && (int) $byPrice[0]['id'] === $p2, 'Filtre par plage de prix min/max');
+    $sortedDesc = $model->listProducts(['q' => $sfx, 'sort' => 'price_desc']);
+    ok(count($sortedDesc) === 2 && (int) $sortedDesc[0]['id'] === $p2, 'Tri par prix décroissant');
+
+    // 3. Achat / Commande + Interdiction d'acheter sa propre annonce
+    $selfBuyBlocked = false;
+    try { $model->createOrder($sellerId, $p1, 1, '22', 'test'); }
+    catch (DomainException) { $selfBuyBlocked = true; }
+    ok($selfBuyBlocked, 'Achat de sa propre annonce bloqué');
+
+    $ordId = $model->createOrder($buyerId, $p1, 2, '99888777', 'Intéressé par 2 têtes');
+    ok($ordId > 0, 'Création commande acheteur');
+    $sellerOrders = $model->ordersForUser($sellerId);
+    ok(count($sellerOrders['received']) === 1 && (float) $sellerOrders['received'][0]['montant_total'] === 1300.0, 'Total commande calculé (2 x 650 = 1300 DT)');
+    $model->updateOrderStatus($sellerId, $ordId, 'accept');
+    $afterAcc = $model->ordersForUser($buyerId);
+    ok(($afterAcc['sent'][0]['statut'] ?? '') === 'Acceptée', 'Commande acceptée par le vendeur');
+
+    // 4. Bannissement Admin + masquage des annonces + révocation session + débannissement
+    $admin = $users->byEmail('admin@gmail.com');
+    $adminId = (int) ($admin['id'] ?? 1);
+    $beforeVer = (int) $users->byId($sellerId)['session_version'];
+    $users->banUser($adminId, $sellerId, 'Contenu politique interdit');
+    $bannedRow = $users->byId($sellerId);
+    ok((int) $bannedRow['is_banned'] === 1, 'Utilisateur marqué banni en base');
+    ok((int) $bannedRow['session_version'] > $beforeVer, 'session_version incrémentée (déconnexion immédiate)');
+    $publicAfterBan = $model->listProducts(['q' => $sfx], false);
+    ok(count($publicAfterBan) === 0, 'Annonces du vendeur banni masquées en Front Office');
+
+    // Suppression Admin
+    $model->deleteProduct($p2, null);
+    ok($model->findById($p2) === null, 'Suppression annonce par Admin');
+
+    // Débannissement
+    $users->unbanUser($sellerId);
+    ok((int) $users->byId($sellerId)['is_banned'] === 0, 'Utilisateur débanni');
+
+    // 5. CGI E2E : blocage publication sans accept_rules=1 + ban bloque connexion + exports Excel/CSV + rendu FR/EN
+    $cgi = 'C:/xampp/php/php-cgi.exe';
+    $root = dirname(__DIR__);
+    $sessDir = sys_get_temp_dir() . '/agrigreen_btq_' . $sfx;
+    @mkdir($sessDir, 0700, true);
+    $cgiCall = static function (string $qs, string $method, array $post, string &$cookie, string $extra = '') use ($cgi, $root, $sessDir): array {
+        $payload = http_build_query($post);
+        $env = array_merge(getenv(), [
+            'REQUEST_METHOD' => $method, 'QUERY_STRING' => $qs,
+            'SCRIPT_FILENAME' => $root . '/index.php', 'REDIRECT_STATUS' => '1',
+            'SCRIPT_NAME' => '/index.php', 'SERVER_PROTOCOL' => 'HTTP/1.1',
+            'CONTENT_TYPE' => 'application/x-www-form-urlencoded',
+            'CONTENT_LENGTH' => (string) strlen($payload),
+            'HTTP_COOKIE' => trim($cookie . ($extra ? '; ' . $extra : ''), '; '),
+            'HTTP_ACCEPT' => 'text/html',
+        ]);
+        $p = proc_open([$cgi, '-d', 'session.save_path=' . $sessDir], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $root, $env);
+        fwrite($pipes[0], $payload); fclose($pipes[0]);
+        $out = stream_get_contents($pipes[1]); $err = stream_get_contents($pipes[2]);
+        fclose($pipes[1]); fclose($pipes[2]); proc_close($p);
+        $pos = strpos($out, "\r\n\r\n"); $sep = 4;
+        if ($pos === false) { $pos = strpos($out, "\n\n"); $sep = 2; }
+        $head = $pos !== false ? substr($out, 0, $pos) : $out;
+        $body = $pos !== false ? substr($out, $pos + $sep) : '';
+        $st = preg_match('/^Status:\s*(\d+)/mi', $head, $m) ? (int) $m[1] : 200;
+        if (preg_match_all('/^Set-Cookie:\s*(agrigreen_mysql_session=[^;\r\n]+)/mi', $head, $cm)) {
+            $cookie = end($cm[1]);
+        }
+        return [$st, $head, $body, $err];
+    };
+
+    // Connexion vendeur
+    $cSell = '';
+    [, , $bL] = $cgiCall('page=connexion', 'GET', [], $cSell);
+    preg_match('/name="csrf" value="([^"]+)"/', $bL, $m);
+    $cgiCall('page=connexion', 'POST', ['csrf' => html_entity_decode($m[1], ENT_QUOTES, 'UTF-8'), 'email' => $sellerEmail, 'password' => 'BoutiquePass1'], $cSell);
+
+    [$stFo, , $bFo, $eFo] = $cgiCall('page=boutique', 'GET', [], $cSell);
+    ok($stFo === 200 && str_contains($bFo, 'data-btq-rules-modal') && !preg_match('/Warning|Fatal/i', $bFo . $eFo), 'Rendu FO Boutique FR + modale règlement');
+
+    $cgiCall('page=langue&lang=en&back=index.php%3Fpage%3Dboutique', 'GET', [], $cSell);
+    [$stFoEn, , $bFoEn] = $cgiCall('page=boutique', 'GET', [], $cSell);
+    ok($stFoEn === 200 && str_contains($bFoEn, 'Warning — Marketplace Rules'), 'Rendu FO Boutique EN traduit');
+    $cgiCall('page=langue&lang=fr&back=index.php%3Fpage%3Dboutique', 'GET', [], $cSell);
+
+    // Rejet publication sans accept_rules=1
+    preg_match_all('/name="csrf" value="([^"]+)"/', $bFo, $mc);
+    $bCsrf = html_entity_decode(end($mc[1]), ENT_QUOTES, 'UTF-8');
+    [$stNoRule, , $bNoRule] = $cgiCall('page=boutique', 'POST', [
+        'csrf' => $bCsrf, 'action' => 'create', 'accept_rules' => '0',
+        'nom' => 'Test sans regle', 'type' => 'Culture & Récolte', 'prix' => '50', 'localisation' => 'Sfax',
+    ], $cSell);
+    ok($stNoRule === 422 && str_contains($bNoRule, 'règlement'), 'Publication bloquée côté serveur si accept_rules != 1');
+
+    // Exports FO Excel & CSV
+    [$sxF, $hxF, $bxF] = $cgiCall('page=boutique&export=xlsx', 'GET', [], $cSell);
+    ok($sxF === 200 && str_starts_with($bxF, "PK\x03\x04") && str_contains($hxF, 'spreadsheetml'), 'Export FO Boutique .xlsx valide');
+    [$scF, , $bcF] = $cgiCall('page=boutique&export=csv', 'GET', [], $cSell);
+    ok($scF === 200 && str_starts_with($bcF, "\xEF\xBB\xBF"), 'Export FO Boutique .csv valide');
+
+    // Ban bloque connexion
+    $users->banUser($adminId, $sellerId, 'Test ban');
+    $cBan = '';
+    [, , $bL2] = $cgiCall('page=connexion', 'GET', [], $cBan);
+    preg_match('/name="csrf" value="([^"]+)"/', $bL2, $m2);
+    [$stBan, , $bBan] = $cgiCall('page=connexion', 'POST', ['csrf' => html_entity_decode($m2[1], ENT_QUOTES, 'UTF-8'), 'email' => $sellerEmail, 'password' => 'BoutiquePass1'], $cBan);
+    ok($stBan === 422 && str_contains($bBan, 'banni'), 'Connexion refusée pour un utilisateur banni');
+
+    // Admin Boutique rendu (avant ban -> bouton admin_delete_and_ban visible) + après ban (bouton admin_unban visible) + exports
+    $users->unbanUser($sellerId);
+    $cAdm = '';
+    [, , $bAL] = $cgiCall('page=connexion', 'GET', [], $cAdm);
+    preg_match('/name="csrf" value="([^"]+)"/', $bAL, $ma);
+    $cgiCall('page=connexion', 'POST', ['csrf' => html_entity_decode($ma[1], ENT_QUOTES, 'UTF-8'), 'email' => 'admin@gmail.com', 'password' => '00000000'], $cAdm);
+    [$stAdm, , $bAdm, $eAdm] = $cgiCall('page=admin-boutique', 'GET', [], $cAdm);
+    ok($stAdm === 200 && str_contains($bAdm, 'admin_delete_and_ban') && !preg_match('/Warning|Fatal/i', $bAdm . $eAdm), 'Rendu BO Admin Boutique FR (suppression & ban)');
+    $users->banUser($adminId, $sellerId, 'Test ban 2');
+    [$stAdm2, , $bAdm2] = $cgiCall('page=admin-boutique', 'GET', [], $cAdm);
+    ok($stAdm2 === 200 && str_contains($bAdm2, 'admin_unban'), 'Rendu BO Admin Boutique (liste bannis + débannir)');
+    [$sxA, $hxA, $bxA] = $cgiCall('page=admin-boutique&export=xlsx', 'GET', [], $cAdm);
+    ok($sxA === 200 && str_starts_with($bxA, "PK\x03\x04") && str_contains($hxA, 'spreadsheetml'), 'Export BO Admin Boutique .xlsx valide');
+} finally {
+    if ($sellerId > 0) $db->prepare('DELETE FROM users WHERE id = ?')->execute([$sellerId]);
+    if ($buyerId > 0) $db->prepare('DELETE FROM users WHERE id = ?')->execute([$buyerId]);
+}
+
+echo "Boutique tests: $pass passed, $fail failed.\n";
+exit($fail > 0 ? 1 : 0);

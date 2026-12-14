@@ -20,6 +20,7 @@ final class ModuleExportService
             'conseils' => self::exportConseils($db, $isAdmin, $fmt, $prefix . 'conseils_' . $date),
             'equipements' => self::exportEquipements($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'equipements_maintenances_' . $date),
             'depenses' => self::exportDepenses($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'depenses_budget_' . $date),
+            'boutique' => self::exportBoutique($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'boutique_' . $date),
             'admin-global' => self::exportAdminGlobal($db, $fmt, 'agrigreen_rapport_global_' . $date),
             default => null,
         };
@@ -522,6 +523,98 @@ final class ModuleExportService
                 'types' => ['text', 'int', 'dec'],
                 'rows' => $monthRows,
                 'totals' => ['TOTAL', count($depenses), $total],
+            ],
+        ], $baseName . '.xlsx');
+    }
+
+    /** Module G — Boutique Agricole (Annonces & Commandes) */
+    public static function exportBoutique(PDO $db, ?int $ownerId, string $format, string $baseName): never
+    {
+        $isAdmin = $ownerId === null;
+        $whereP = $isAdmin ? '' : ' WHERE p.user_id = ?';
+        $paramsP = $isAdmin ? [] : [$ownerId];
+
+        $stmtP = $db->prepare(
+            "SELECT p.id, p.nom, p.type, p.prix, p.localisation, p.contact, p.statut, p.created_at,
+                    u.username AS vendeur,
+                    COALESCE((SELECT COUNT(*) FROM boutique_commandes c WHERE c.produit_id = p.id), 0) AS nb_cmd
+             FROM boutique_produits p
+             INNER JOIN users u ON u.id = p.user_id
+             $whereP
+             ORDER BY p.id DESC"
+        );
+        $stmtP->execute($paramsP);
+        $products = $stmtP->fetchAll();
+
+        $whereC = $isAdmin ? '' : ' WHERE c.acheteur_id = ? OR p.user_id = ?';
+        $paramsC = $isAdmin ? [] : [$ownerId, $ownerId];
+        $stmtC = $db->prepare(
+            "SELECT c.id, p.nom AS produit, seller.username AS vendeur, buyer.username AS acheteur,
+                    c.quantite, c.montant_total, c.telephone, c.statut, c.created_at
+             FROM boutique_commandes c
+             INNER JOIN boutique_produits p ON p.id = c.produit_id
+             INNER JOIN users seller ON seller.id = p.user_id
+             INNER JOIN users buyer ON buyer.id = c.acheteur_id
+             $whereC
+             ORDER BY c.id DESC"
+        );
+        $stmtC->execute($paramsC);
+        $orders = $stmtC->fetchAll();
+
+        $availCnt = count(array_filter($products, static fn(array $r): bool => ($r['statut'] ?? '') === 'Disponible'));
+        $totalVal = array_sum(array_map(static fn(array $r): float => (float) $r['prix'], $products));
+        $accRev = array_sum(array_map(static fn(array $r): float => ($r['statut'] ?? '') === 'Acceptée' ? (float) $r['montant_total'] : 0.0, $orders));
+
+        $pHeaders = ['ID', 'Produit', 'Type', 'Prix (DT)', 'Localisation', 'Vendeur', 'Contact', 'Statut', 'Commandes', 'Date'];
+        $pTypes = ['int', 'text', 'text', 'dec', 'text', 'text', 'text', 'text', 'int', 'text'];
+        $pRows = [];
+        foreach ($products as $p) {
+            $pRows[] = [
+                (int) $p['id'], (string) $p['nom'], (string) $p['type'], (float) $p['prix'],
+                (string) $p['localisation'], (string) $p['vendeur'], (string) $p['contact'],
+                (string) $p['statut'], (int) $p['nb_cmd'], substr((string) $p['created_at'], 0, 10),
+            ];
+        }
+
+        if ($format === 'csv') {
+            AgriExcelExporter::sendCsv($pHeaders, $pRows, $baseName . '.csv');
+        }
+
+        $oHeaders = ['ID', 'Produit', 'Vendeur', 'Acheteur', 'Quantité', 'Total (DT)', 'Téléphone', 'Statut', 'Date'];
+        $oTypes = ['int', 'text', 'text', 'text', 'int', 'dec', 'text', 'text', 'text'];
+        $oRows = [];
+        foreach ($orders as $o) {
+            $oRows[] = [
+                (int) $o['id'], (string) $o['produit'], (string) $o['vendeur'], (string) $o['acheteur'],
+                (int) $o['quantite'], (float) $o['montant_total'], (string) $o['telephone'],
+                (string) $o['statut'], substr((string) $o['created_at'], 0, 10),
+            ];
+        }
+
+        AgriExcelExporter::sendXlsx([
+            [
+                'name' => 'Produits Boutique',
+                'title' => 'AgriGreen — Rapport Boutique Agricole',
+                'subtitle' => ($isAdmin ? 'Modération Boutique Globale' : 'Mes annonces Boutique') . ' | Généré le ' . date('d/m/Y à H:i'),
+                'kpis' => [
+                    ['Annonces totales', count($products)],
+                    ['Disponibles', $availCnt],
+                    ['Valeur catalogue (DT)', round($totalVal, 2)],
+                    ['Commandes totales', count($orders)],
+                    ['Ventes acceptées (DT)', round($accRev, 2)],
+                ],
+                'headers' => $pHeaders,
+                'types' => $pTypes,
+                'rows' => $pRows,
+                'totals' => ['', 'TOTAL', '', $totalVal, '', '', '', $availCnt . ' disponible(s)', count($orders), ''],
+            ],
+            [
+                'name' => 'Commandes',
+                'title' => 'AgriGreen — Suivi des Commandes Boutique',
+                'headers' => $oHeaders,
+                'types' => $oTypes,
+                'rows' => $oRows,
+                'totals' => ['', 'TOTAL ACCEPTÉ', '', '', '', $accRev, '', '', ''],
             ],
         ], $baseName . '.xlsx');
     }

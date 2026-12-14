@@ -16,6 +16,7 @@ $effectivePartials = $isLoggedAdmin ? __DIR__ . '/../back/partials' : __DIR__ . 
       <?= renderLangPill() ?>
       <?php if ($loggedIn && $loggedAccount): ?>
         <a href="<?= route($effectiveDashboard) ?>" <?= $page === $effectiveDashboard ? 'aria-current="page"' : '' ?>>Tableau de bord</a>
+        <?php if (!$isLoggedAdmin): ?><a href="<?= route('boutique') ?>" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>Boutique</a><?php endif; ?>
         <?php if ($isLoggedAdmin): ?><a href="<?= route('admin-utilisateurs') ?>">Utilisateurs</a><?php endif; ?>
         <?php if (!$isLoggedAdmin): ?>
         <div class="notification-bell" data-notification-root data-url="<?= e(route('notifications')) ?>" data-csrf="<?= e($_SESSION['csrf']) ?>">

@@ -119,19 +119,39 @@ $farmersCount = count($accounts) - $adminsCount;
             <span class="adm-user-email"><?= e((string) $row['email']) ?></span>
           </span>
         </span>
-        <span class="adm-badge <?= $isAdminRow ? 'adm-badge--gold' : 'adm-badge--emerald' ?>">
-          <?= $isAdminRow ? 'Administrateur' : 'Agriculteur' ?>
+        <span style="display:flex;gap:6px;align-items:center">
+          <?php if (!empty($row['is_banned'])): ?>
+            <span class="adm-badge" style="background:#fee2e2;color:#991b1b">Banni</span>
+          <?php endif; ?>
+          <span class="adm-badge <?= $isAdminRow ? 'adm-badge--gold' : 'adm-badge--emerald' ?>">
+            <?= $isAdminRow ? 'Administrateur' : 'Agriculteur' ?>
+          </span>
         </span>
       </summary>
       <div class="adm-user-body">
         <?php $userForm($row); ?>
         <?php if ($current && (int) $row['id'] !== (int) $current['id']): ?>
-          <form method="post" action="<?= e(route('admin-utilisateurs')) ?>" data-confirm-delete class="adm-delete-row">
-            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-            <input type="hidden" name="action" value="delete">
-            <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
-            <button type="submit" class="danger-btn">Supprimer ce compte</button>
-          </form>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
+            <?php if (!$isAdminRow): ?>
+              <form method="post" action="<?= e(route('admin-utilisateurs')) ?>">
+                <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+                <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
+                <?php if (!empty($row['is_banned'])): ?>
+                  <input type="hidden" name="action" value="unban">
+                  <button type="submit" class="outline-btn">Débannir ce compte</button>
+                <?php else: ?>
+                  <input type="hidden" name="action" value="ban">
+                  <button type="submit" class="danger-btn">Bannir ce compte</button>
+                <?php endif; ?>
+              </form>
+            <?php endif; ?>
+            <form method="post" action="<?= e(route('admin-utilisateurs')) ?>" data-confirm-delete class="adm-delete-row" style="margin:0">
+              <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
+              <button type="submit" class="danger-btn">Supprimer ce compte</button>
+            </form>
+          </div>
         <?php endif; ?>
       </div>
     </details>

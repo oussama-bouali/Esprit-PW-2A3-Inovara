@@ -1,0 +1,355 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Modèle Boutique Agricole (Marketplace FO & BO) :
+ * - Publication, modification, filtrage avancé (type, prix min/max, lieu, mot-clé, tri) et suppression d'annonces
+ * - Commandes d'achat entre utilisateurs (acheteur ↔ vendeur)
+ * - KPI, répartition par type et modération Admin (suppression + bannissement vendeur)
+ */
+final class BoutiqueModel
+{
+    public const TYPES = [
+        'Animal / Élevage',
+        'Véhicule & Matériel',
+        'Culture & Récolte',
+        'Semences & Plants',
+        'Engrais & Compost',
+        'Irrigation & Eau',
+        'Autre agricole',
+    ];
+
+    public const STATUTS = ['Disponible', 'Vendu'];
+
+    public function __construct(private PDO $db) {}
+
+    public function listProducts(array $filters = [], bool $adminView = false): array
+    {
+        $where = [];
+        $params = [];
+
+        if (!$adminView) {
+            $where[] = 'COALESCE(u.is_banned, 0) = 0';
+            if (($filters['statut'] ?? '') === '') {
+                $where[] = "p.statut = 'Disponible'";
+            }
+        }
+        if (($filters['statut'] ?? '') !== '' && in_array($filters['statut'], self::STATUTS, true)) {
+            $where[] = 'p.statut = ?';
+            $params[] = $filters['statut'];
+        }
+        if (($filters['type'] ?? '') !== '' && in_array($filters['type'], self::TYPES, true)) {
+            $where[] = 'p.type = ?';
+            $params[] = $filters['type'];
+        }
+        if (($filters['q'] ?? '') !== '') {
+            $like = '%' . $filters['q'] . '%';
+            $where[] = '(p.nom LIKE ? OR p.description LIKE ? OR p.localisation LIKE ? OR u.username LIKE ?)';
+            array_push($params, $like, $like, $like, $like);
+        }
+        if (($filters['localisation'] ?? '') !== '') {
+            $where[] = 'p.localisation LIKE ?';
+            $params[] = '%' . $filters['localisation'] . '%';
+        }
+        if (isset($filters['prix_min']) && $filters['prix_min'] !== '' && is_numeric($filters['prix_min'])) {
+            $where[] = 'p.prix >= ?';
+            $params[] = (float) $filters['prix_min'];
+        }
+        if (isset($filters['prix_max']) && $filters['prix_max'] !== '' && is_numeric($filters['prix_max'])) {
+            $where[] = 'p.prix <= ?';
+            $params[] = (float) $filters['prix_max'];
+        }
+
+        $orderBy = match ($filters['sort'] ?? 'newest') {
+            'price_asc' => 'p.prix ASC, p.id DESC',
+            'price_desc' => 'p.prix DESC, p.id DESC',
+            default => 'p.created_at DESC, p.id DESC',
+        };
+
+        $sql = 'SELECT p.id, p.user_id, p.nom, p.type, p.prix, p.localisation, p.contact, p.description,
+                       p.statut, p.created_at, (p.photo_type IS NOT NULL) AS has_photo,
+                       u.username AS vendeur, u.email AS vendeur_email, COALESCE(u.is_banned, 0) AS vendeur_banni,
+                       (SELECT COUNT(*) FROM boutique_commandes c WHERE c.produit_id = p.id) AS nb_commandes
+                FROM boutique_produits p
+                INNER JOIN users u ON u.id = p.user_id'
+            . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
+            . ' ORDER BY ' . $orderBy;
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    public function myProducts(int $userId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT p.id, p.user_id, p.nom, p.type, p.prix, p.localisation, p.contact, p.description,
+                    p.statut, p.created_at, (p.photo_type IS NOT NULL) AS has_photo,
+                    (SELECT COUNT(*) FROM boutique_commandes c WHERE c.produit_id = p.id) AS nb_commandes
+             FROM boutique_produits p
+             WHERE p.user_id = ?
+             ORDER BY p.created_at DESC, p.id DESC'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
+    public function findById(int $id): ?array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT p.id, p.user_id, p.nom, p.type, p.prix, p.localisation, p.contact, p.description,
+                    p.statut, p.created_at, (p.photo_type IS NOT NULL) AS has_photo,
+                    u.username AS vendeur, COALESCE(u.is_banned, 0) AS vendeur_banni
+             FROM boutique_produits p
+             INNER JOIN users u ON u.id = p.user_id
+             WHERE p.id = ?'
+        );
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function photo(int $id): ?array
+    {
+        $stmt = $this->db->prepare('SELECT photo_type AS mime, photo AS bytes FROM boutique_produits WHERE id = ? AND photo_type IS NOT NULL');
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: null;
+    }
+
+    private function checkImageSize(?array $image): void
+    {
+        if ($image === null) {
+            return;
+        }
+        $maxPacket = 0;
+        try {
+            $row = $this->db->query("SHOW VARIABLES LIKE 'max_allowed_packet'")->fetch();
+            $maxPacket = isset($row['Value']) ? (int) $row['Value'] : 0;
+        } catch (Throwable) {
+            $maxPacket = 0;
+        }
+        $safeLimit = $maxPacket > 131072 ? ($maxPacket - 65536) : $maxPacket;
+        if ($safeLimit > 0 && strlen($image['bytes']) > $safeLimit) {
+            $kb = (int) floor($safeLimit / 1024);
+            throw new DomainException('La photo est trop lourde pour le serveur MySQL (' . $kb . ' Ko max).');
+        }
+    }
+
+    public function createProduct(int $userId, array $data, ?array $image): int
+    {
+        $this->checkImageSize($image);
+        $stmt = $this->db->prepare(
+            'INSERT INTO boutique_produits (user_id, nom, type, prix, localisation, contact, description, photo_type, photo, statut)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+        $stmt->bindValue(1, $userId, PDO::PARAM_INT);
+        $stmt->bindValue(2, $data['nom']);
+        $stmt->bindValue(3, $data['type']);
+        $stmt->bindValue(4, $data['prix']);
+        $stmt->bindValue(5, $data['localisation']);
+        $stmt->bindValue(6, $data['contact']);
+        $stmt->bindValue(7, $data['description']);
+        $stmt->bindValue(8, $image['mime'] ?? null, $image === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $stmt->bindValue(9, $image['bytes'] ?? null, $image === null ? PDO::PARAM_NULL : PDO::PARAM_LOB);
+        $stmt->bindValue(10, 'Disponible');
+        $stmt->execute();
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function updateProduct(int $userId, int $id, array $data, ?array $image, bool $removePhoto): void
+    {
+        $existing = $this->findById($id);
+        if (!$existing || (int) $existing['user_id'] !== $userId) {
+            throw new DomainException('Annonce introuvable ou non autorisée.');
+        }
+        $this->checkImageSize($image);
+        if ($image !== null || $removePhoto) {
+            $stmt = $this->db->prepare(
+                'UPDATE boutique_produits
+                 SET nom = ?, type = ?, prix = ?, localisation = ?, contact = ?, description = ?, statut = ?, photo_type = ?, photo = ?
+                 WHERE id = ? AND user_id = ?'
+            );
+            $stmt->bindValue(1, $data['nom']);
+            $stmt->bindValue(2, $data['type']);
+            $stmt->bindValue(3, $data['prix']);
+            $stmt->bindValue(4, $data['localisation']);
+            $stmt->bindValue(5, $data['contact']);
+            $stmt->bindValue(6, $data['description']);
+            $stmt->bindValue(7, $data['statut']);
+            $stmt->bindValue(8, $image['mime'] ?? null, $image === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+            $stmt->bindValue(9, $image['bytes'] ?? null, $image === null ? PDO::PARAM_NULL : PDO::PARAM_LOB);
+            $stmt->bindValue(10, $id, PDO::PARAM_INT);
+            $stmt->bindValue(11, $userId, PDO::PARAM_INT);
+            $stmt->execute();
+        } else {
+            $stmt = $this->db->prepare(
+                'UPDATE boutique_produits
+                 SET nom = ?, type = ?, prix = ?, localisation = ?, contact = ?, description = ?, statut = ?
+                 WHERE id = ? AND user_id = ?'
+            );
+            $stmt->execute([
+                $data['nom'], $data['type'], $data['prix'], $data['localisation'],
+                $data['contact'], $data['description'], $data['statut'], $id, $userId,
+            ]);
+        }
+    }
+
+    public function deleteProduct(int $id, ?int $ownerId = null): ?array
+    {
+        $existing = $this->findById($id);
+        if (!$existing) {
+            throw new DomainException('Annonce introuvable.');
+        }
+        if ($ownerId !== null && (int) $existing['user_id'] !== $ownerId) {
+            throw new DomainException('Vous ne pouvez supprimer que vos propres annonces.');
+        }
+        $stmt = $this->db->prepare('DELETE FROM boutique_produits WHERE id = ?');
+        $stmt->execute([$id]);
+        return $existing;
+    }
+
+    public function createOrder(int $buyerId, int $productId, int $qty, string $phone, string $message): int
+    {
+        $product = $this->findById($productId);
+        if (!$product || !empty($product['vendeur_banni'])) {
+            throw new DomainException('Produit introuvable ou indisponible.');
+        }
+        if ((int) $product['user_id'] === $buyerId) {
+            throw new DomainException('Vous ne pouvez pas acheter votre propre annonce.');
+        }
+        if (($product['statut'] ?? '') !== 'Disponible') {
+            throw new DomainException('Ce produit a déjà été vendu.');
+        }
+        $total = round((float) $product['prix'] * $qty, 2);
+        $stmt = $this->db->prepare(
+            'INSERT INTO boutique_commandes (produit_id, acheteur_id, quantite, montant_total, telephone, message, statut)
+             VALUES (?, ?, ?, ?, ?, ?, ?)'
+        );
+        $stmt->execute([$productId, $buyerId, $qty, $total, $phone, $message, 'En attente']);
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function ordersForUser(int $userId): array
+    {
+        $sentStmt = $this->db->prepare(
+            'SELECT c.*, p.nom AS produit_nom, p.type AS produit_type, p.prix AS prix_unitaire,
+                    u.username AS vendeur, p.contact AS vendeur_contact
+             FROM boutique_commandes c
+             INNER JOIN boutique_produits p ON p.id = c.produit_id
+             INNER JOIN users u ON u.id = p.user_id
+             WHERE c.acheteur_id = ?
+             ORDER BY c.created_at DESC, c.id DESC'
+        );
+        $sentStmt->execute([$userId]);
+
+        $recStmt = $this->db->prepare(
+            'SELECT c.*, p.nom AS produit_nom, p.type AS produit_type, p.prix AS prix_unitaire,
+                    u.username AS acheteur, u.email AS acheteur_email
+             FROM boutique_commandes c
+             INNER JOIN boutique_produits p ON p.id = c.produit_id
+             INNER JOIN users u ON u.id = c.acheteur_id
+             WHERE p.user_id = ?
+             ORDER BY c.created_at DESC, c.id DESC'
+        );
+        $recStmt->execute([$userId]);
+
+        return [
+            'sent' => $sentStmt->fetchAll(),
+            'received' => $recStmt->fetchAll(),
+        ];
+    }
+
+    public function allOrdersForAdmin(): array
+    {
+        return $this->db->query(
+            'SELECT c.*, p.nom AS produit_nom, p.type AS produit_type,
+                    seller.username AS vendeur, buyer.username AS acheteur
+             FROM boutique_commandes c
+             INNER JOIN boutique_produits p ON p.id = c.produit_id
+             INNER JOIN users seller ON seller.id = p.user_id
+             INNER JOIN users buyer ON buyer.id = c.acheteur_id
+             ORDER BY c.created_at DESC, c.id DESC'
+        )->fetchAll();
+    }
+
+    public function updateOrderStatus(int $actorId, int $orderId, string $action): void
+    {
+        $stmt = $this->db->prepare(
+            'SELECT c.id, c.acheteur_id, c.produit_id, c.statut, p.user_id AS vendeur_id
+             FROM boutique_commandes c
+             INNER JOIN boutique_produits p ON p.id = c.produit_id
+             WHERE c.id = ?'
+        );
+        $stmt->execute([$orderId]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            throw new DomainException('Commande introuvable.');
+        }
+        if ($row['statut'] !== 'En attente') {
+            throw new DomainException('Cette commande a déjà été traitée.');
+        }
+        if ($action === 'cancel') {
+            if ((int) $row['acheteur_id'] !== $actorId) {
+                throw new DomainException('Action non autorisée.');
+            }
+            $this->db->prepare("UPDATE boutique_commandes SET statut = 'Annulée' WHERE id = ?")->execute([$orderId]);
+            return;
+        }
+        if (in_array($action, ['accept', 'reject'], true)) {
+            if ((int) $row['vendeur_id'] !== $actorId) {
+                throw new DomainException('Seul le vendeur peut traiter cette commande.');
+            }
+            $next = $action === 'accept' ? 'Acceptée' : 'Refusée';
+            $this->db->prepare('UPDATE boutique_commandes SET statut = ? WHERE id = ?')->execute([$next, $orderId]);
+            return;
+        }
+        throw new DomainException('Action de commande inconnue.');
+    }
+
+    public function kpis(?int $userId = null): array
+    {
+        $whereP = $userId !== null ? ' WHERE p.user_id = ?' : '';
+        $paramsP = $userId !== null ? [$userId] : [];
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) AS total,
+                    SUM(CASE WHEN p.statut = 'Disponible' THEN 1 ELSE 0 END) AS available,
+                    SUM(CASE WHEN p.statut = 'Vendu' THEN 1 ELSE 0 END) AS sold,
+                    COALESCE(SUM(p.prix), 0) AS total_value
+             FROM boutique_produits p $whereP"
+        );
+        $stmt->execute($paramsP);
+        $p = $stmt->fetch() ?: [];
+
+        $whereO = $userId !== null ? ' WHERE c.acheteur_id = ? OR p.user_id = ?' : '';
+        $paramsO = $userId !== null ? [$userId, $userId] : [];
+        $stmtO = $this->db->prepare(
+            "SELECT COUNT(*) AS total_orders,
+                    SUM(CASE WHEN c.statut = 'Acceptée' THEN 1 ELSE 0 END) AS accepted_orders,
+                    COALESCE(SUM(CASE WHEN c.statut = 'Acceptée' THEN c.montant_total ELSE 0 END), 0) AS accepted_revenue
+             FROM boutique_commandes c
+             INNER JOIN boutique_produits p ON p.id = c.produit_id $whereO"
+        );
+        $stmtO->execute($paramsO);
+        $o = $stmtO->fetch() ?: [];
+
+        $stmtType = $this->db->prepare(
+            "SELECT p.type, COUNT(*) AS cnt, COALESCE(SUM(p.prix), 0) AS total_prix
+             FROM boutique_produits p $whereP
+             GROUP BY p.type ORDER BY cnt DESC, total_prix DESC"
+        );
+        $stmtType->execute($paramsP);
+
+        $bannedCnt = (int) $this->db->query('SELECT COUNT(*) FROM users WHERE COALESCE(is_banned, 0) = 1')->fetchColumn();
+
+        return [
+            'total_products' => (int) ($p['total'] ?? 0),
+            'available_products' => (int) ($p['available'] ?? 0),
+            'sold_products' => (int) ($p['sold'] ?? 0),
+            'total_value' => (float) ($p['total_value'] ?? 0),
+            'total_orders' => (int) ($o['total_orders'] ?? 0),
+            'accepted_orders' => (int) ($o['accepted_orders'] ?? 0),
+            'accepted_revenue' => (float) ($o['accepted_revenue'] ?? 0),
+            'by_type' => $stmtType->fetchAll(),
+            'banned_users' => $bannedCnt,
+        ];
+    }
+}

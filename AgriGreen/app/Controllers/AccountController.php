@@ -48,6 +48,12 @@ final class AccountController extends BaseController
                     if (!$user || $password === '' || strlen($password) > 72 || !password_verify($password, $user['password_hash'])) {
                         throw new DomainException('Adresse e-mail ou mot de passe incorrect.');
                     }
+                    if (!empty($user['is_banned'])) {
+                        $reason = trim((string) ($user['ban_reason'] ?? ''));
+                        throw new DomainException(
+                            'Votre compte a été banni par un administrateur.' . ($reason !== '' ? ' Motif : ' . $reason : '')
+                        );
+                    }
                     clearIdentity();
                     $_SESSION['user_id'] = (int) $user['id'];
                     $_SESSION['session_version'] = (int) $user['session_version'];
@@ -66,16 +72,24 @@ final class AccountController extends BaseController
                 }
                 if ($page === 'admin-utilisateurs') {
                     $action = $this->field('action');
-                    if (!in_array($action, ['create', 'update', 'delete'], true)) {
+                    if (!in_array($action, ['create', 'update', 'delete', 'ban', 'unban'], true)) {
                         throw new DomainException('Action inconnue.');
                     }
                     $target = filter_var($this->field('id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
                     if ($action !== 'create' && !$target) {
                         throw new DomainException('Compte introuvable.');
                     }
-                    $values = $action === 'delete' ? null : $this->details(true, $action === 'create');
-                    $users->manage((int) $account['id'], (int) $account['session_version'], $target ?: 0, $action, $values);
-                    $_SESSION['notice'] = 'Modification enregistrée.';
+                    if ($action === 'ban') {
+                        $users->banUser((int) $account['id'], (int) $target, $this->field('ban_reason'));
+                        $_SESSION['notice'] = 'Utilisateur banni avec succès.';
+                    } elseif ($action === 'unban') {
+                        $users->unbanUser((int) $target);
+                        $_SESSION['notice'] = 'Utilisateur réactivé avec succès.';
+                    } else {
+                        $values = $action === 'delete' ? null : $this->details(true, $action === 'create');
+                        $users->manage((int) $account['id'], (int) $account['session_version'], $target ?: 0, $action, $values);
+                        $_SESSION['notice'] = 'Modification enregistrée.';
+                    }
                     redirectPage('admin-utilisateurs');
                 }
                 stopPage(405, 'Méthode indisponible.');

@@ -21,6 +21,7 @@ $navGroups = [
         ['admin-maintenance', 'Maintenances', 'M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
     ],
     'Communauté & Contenu' => [
+        ['admin-boutique', 'Boutique agricole', 'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0'],
         ['admin-annonces', 'Modération annonces', 'M7 19a3 3 0 1 1 0-6h10a3 3 0 1 1 0 6H7ZM4 8l4-4 4 4M20 16l-4 4-4-4'],
         ['admin-residus-statistiques', 'Statistiques résidus', 'M4 19h16M7 16V9M12 16V5M17 16v-4'],
         ['admin-residus-impact', 'Impact environnemental', 'M12 22V10M12 10C12 5.5 8.5 3 4 3c0 4.5 2.5 7 8 7ZM12 13c0-4.5 3.5-7 8-7 0 4.5-2.5 7-8 7Z'],

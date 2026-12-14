@@ -56,6 +56,8 @@ try {
         migrateModuleC($db);
         require_once __DIR__ . '/migrate-profile.php';
         migrateUserProfile($db);
+        require_once __DIR__ . '/migrate-boutique.php';
+        migrateBoutique($db);
         $db->query('SELECT id, username, email, password, role, session_version FROM users LIMIT 0');
         $source = dirname(__DIR__, 2) . '/.agrigreen-local/validation.sqlite';
         if ($defaultDatabase && is_file($source)) {
