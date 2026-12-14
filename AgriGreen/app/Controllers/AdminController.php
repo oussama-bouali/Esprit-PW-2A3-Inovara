@@ -140,11 +140,27 @@ final class AdminController extends BaseController
                 } catch (DomainException $error) { $context['error']=$error->getMessage(); }
             }
         } elseif ($page === 'admin') {
-            $context['data']['parcelle_records'] = (new AdminParcelleModel(database()))->parcelles();
-            $context['data']['culture_records'] = (new AdminParcelleModel(database()))->cultures();
-            $context['data']['article_records'] = (new ArticleModel(database()))->all(false);
-            $context['data']['annonce_records'] = (new AdminModuleModel(database()))->annonces();
-            $context['data']['category_records'] = (new AdminModuleModel(database()))->categories();
+            $db = database();
+            $parcelleModel = new AdminParcelleModel($db);
+            $irrigationModel = new IrrigationModel($db);
+            $equipementModel = new EquipementModel($db);
+            $context['data']['parcelle_records'] = $parcelleModel->parcelles();
+            $context['data']['culture_records'] = $parcelleModel->cultures();
+            $context['data']['article_records'] = (new ArticleModel($db))->all(false);
+            $context['data']['annonce_records'] = (new AdminModuleModel($db))->annonces();
+            $context['data']['category_records'] = (new AdminModuleModel($db))->categories();
+            $context['data']['irrigation_kpis'] = $irrigationModel->kpis(null);
+            $context['data']['equipement_records'] = $equipementModel->allForAdmin();
+            $context['data']['maintenance_records'] = $equipementModel->allMaintenancesForAdmin();
+            $context['data']['users_count'] = (int) $db->query('SELECT COUNT(*) FROM users')->fetchColumn();
+            $context['data']['farmers_count'] = (int) $db->query("SELECT COUNT(*) FROM users WHERE role <> 'admin'")->fetchColumn();
+            $expenseSummary = $db->query('SELECT COUNT(*) AS cnt, COALESCE(SUM(montant), 0) AS total FROM depenses')->fetch() ?: ['cnt' => 0, 'total' => 0];
+            $context['data']['expenses_count'] = (int) $expenseSummary['cnt'];
+            $context['data']['expenses_total'] = (float) $expenseSummary['total'];
+            $context['data']['expenses_monthly'] = $db->query(
+                "SELECT SUBSTR(date_depense, 1, 7) AS ym, COALESCE(SUM(montant), 0) AS total, COUNT(*) AS cnt
+                 FROM depenses GROUP BY ym ORDER BY ym DESC LIMIT 6"
+            )->fetchAll();
         }
 
         require __DIR__ . '/../Views/back/layout.php';

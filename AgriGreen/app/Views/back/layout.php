@@ -1,4 +1,114 @@
 <?php
+/** Layout dédié au Back Office Administrateur (template sombre latéral distinct du Front Office). */
 $admin = true;
+$page = $context['page'];
+$title = $context['title'];
+$data = $context['data'] ?? [];
 $view = __DIR__ . '/pages/' . $file . '.php';
-require __DIR__ . '/../workspace/layout.php';
+$account = currentAccount();
+$adminName = (string) ($account['name'] ?? $account['username'] ?? 'Administrateur');
+$initials = strtoupper(substr(preg_replace('/[^a-zA-Z0-9]/', '', $adminName) ?: 'AD', 0, 2));
+
+$navGroups = [
+    'Navigation' => [
+        ['admin', 'Tableau de bord', 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z'],
+        ['admin-suivi-modules', 'Suivi des modules', 'M4 6h16M4 12h16M4 18h10'],
+    ],
+    'Exploitations' => [
+        ['admin-exploitations', 'Parcelles & Cultures', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
+        ['admin-irrigation', 'Irrigation & Arrosages', 'M12 2.7C12 2.7 6 9.5 6 14a6 6 0 1 0 12 0c0-4.5-6-11.3-6-11.3Z'],
+        ['admin-equipements', 'Équipements', 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.2-2.2 2.6-2.6Z'],
+        ['admin-maintenance', 'Maintenances', 'M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
+    ],
+    'Communauté & Contenu' => [
+        ['admin-annonces', 'Modération annonces', 'M7 19a3 3 0 1 1 0-6h10a3 3 0 1 1 0 6H7ZM4 8l4-4 4 4M20 16l-4 4-4-4'],
+        ['admin-residus-statistiques', 'Statistiques résidus', 'M4 19h16M7 16V9M12 16V5M17 16v-4'],
+        ['admin-residus-impact', 'Impact environnemental', 'M12 22V10M12 10C12 5.5 8.5 3 4 3c0 4.5 2.5 7 8 7ZM12 13c0-4.5 3.5-7 8-7 0 4.5-2.5 7-8 7Z'],
+        ['admin-articles', 'Articles écologiques', 'M4 5h16v14H4zM8 9h8M8 13h8M8 17h5'],
+    ],
+    'Finances & Système' => [
+        ['admin-budget', 'Budget & Dépenses', 'M3 7h18v12H3zM16 13h2M3 10h18'],
+        ['admin-categories', 'Catégories dépenses', 'M20 12 12 20 4 12V4h8l8 8ZM8.5 8.5h.01'],
+        ['admin-utilisateurs', 'Utilisateurs', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'],
+    ],
+];
+?>
+<!doctype html>
+<html lang="fr">
+<head>
+  <?php require __DIR__ . '/partials/head.php'; ?>
+  <link rel="stylesheet" href="public/css/admin-shell.css">
+</head>
+<body class="workspace admin-shell" id="haut">
+<a class="skip-content" href="#contenu">Aller au contenu</a>
+<div class="adm-backdrop" data-adm-backdrop></div>
+
+<div class="adm-layout">
+  <aside class="adm-sidebar" aria-label="Navigation administrateur">
+    <a class="adm-brand" href="<?= route('admin') ?>">
+      <img src="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png" alt="" width="34" height="34">
+      <span class="adm-brand-text">
+        <strong>AgriGreen</strong>
+        <small>Console Admin</small>
+      </span>
+    </a>
+
+    <nav class="adm-nav">
+      <?php foreach ($navGroups as $groupName => $items): ?>
+        <div class="adm-nav-group">
+          <div class="adm-nav-label"><?= e($groupName) ?></div>
+          <?php foreach ($items as [$routeKey, $label, $svgPath]): ?>
+            <a class="adm-nav-link" href="<?= route($routeKey) ?>" <?= $page === $routeKey ? 'aria-current="page"' : '' ?>>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<?= e($svgPath) ?>"/></svg>
+              <span><?= e($label) ?></span>
+            </a>
+          <?php endforeach; ?>
+        </div>
+      <?php endforeach; ?>
+    </nav>
+
+    <div class="adm-sidebar-foot">
+      <a href="<?= route('accueil') ?>">← Retour au site public</a>
+    </div>
+  </aside>
+
+  <div class="adm-body">
+    <header class="adm-topbar">
+      <div class="adm-topbar-left">
+        <button type="button" class="adm-menu-toggle" data-adm-toggle aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+        <span class="adm-role-pill">Admin Panel</span>
+        <h2 class="adm-topbar-title"><?= e($title) ?></h2>
+      </div>
+      <div class="adm-topbar-right">
+        <a class="adm-public-link" href="<?= route('accueil') ?>">Site public</a>
+        <div class="adm-user-chip">
+          <span class="adm-avatar" aria-hidden="true"><?= e($initials) ?></span>
+          <div class="adm-user-meta">
+            <strong><?= e($adminName) ?></strong>
+            <small>Administrateur</small>
+          </div>
+        </div>
+        <?php if (isset($_SESSION['user_id'])): ?>
+        <form class="adm-logout-form" method="post" action="<?= route('deconnexion') ?>">
+          <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
+          <button type="submit" class="adm-logout-btn">Déconnexion</button>
+        </form>
+        <?php endif; ?>
+      </div>
+    </header>
+
+    <main class="adm-main" id="contenu">
+      <?php require $view; ?>
+    </main>
+
+    <footer class="adm-footer">
+      <span><strong>AgriGreen</strong> · Espace d'administration</span>
+      <span>Agriculture durable en Tunisie · <?= date('Y') ?></span>
+    </footer>
+  </div>
+</div>
+
+<?php require __DIR__ . '/partials/scripts.php'; ?>
+<script src="public/js/admin-shell.js" defer></script>
+</body>
+</html>

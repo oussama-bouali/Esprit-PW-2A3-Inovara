@@ -20,7 +20,6 @@ $equipements=$context['data']['equipements'];$maintenances=$context['data']['mai
 </section>
 <section class="sheet">
   <h2 class="section-title">Toutes les maintenances (<?=count($maintenances)?>)</h2>
-  <p>Jointure : <code>maintenances.equipement_id = equipements.id</code> puis <code>equipements.user_id = users.id</code>.</p>
   <?php if(!$maintenances):?><p>Aucune maintenance.</p><?php endif;?>
   <?php foreach($maintenances as $maintenance):?>
   <details class="mini-item" style="margin:12px 0">

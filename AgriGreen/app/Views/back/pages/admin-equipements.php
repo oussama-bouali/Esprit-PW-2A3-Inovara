@@ -19,7 +19,6 @@ $equipements=$context['data']['equipements'];$owners=$context['data']['owners'];
 </section>
 <section class="sheet">
   <h2 class="section-title">Tous les équipements (<?=count($equipements)?>)</h2>
-  <p>Jointure utilisée : <code>equipements.user_id = users.id</code>, maintenances liées par <code>equipements.id = maintenances.equipement_id</code>.</p>
   <?php if(!$equipements):?><p>Aucun équipement.</p><?php endif;?>
   <?php foreach($equipements as $equipement):?>
   <details class="mini-item" style="margin:12px 0">

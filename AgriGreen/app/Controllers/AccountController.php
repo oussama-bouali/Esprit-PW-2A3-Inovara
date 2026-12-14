@@ -53,7 +53,7 @@ final class AccountController extends BaseController
                     $_SESSION['session_version'] = (int) $user['session_version'];
                     $_SESSION['last_seen'] = time();
                     if ($user['role'] !== 'admin') (new NotificationModel(database()))->syncBudgetStatus((int)$user['id']);
-                    redirectPage($user['role'] === 'admin' ? 'admin-utilisateurs' : 'agriculteur');
+                    redirectPage($user['role'] === 'admin' ? 'admin' : 'agriculteur');
                 }
                 if ($page === 'inscription') {
                     $users->create($this->details(false, true));
@@ -93,6 +93,19 @@ final class AccountController extends BaseController
         }
         if ($page === 'admin-utilisateurs') {
             $accounts = (new UserController(database()))->all();
+            $context = [
+                'page' => $page,
+                'title' => $title,
+                'error' => $error,
+                'notice' => $notice,
+                'data' => [
+                    'accounts' => $accounts,
+                    'account' => $account,
+                ],
+            ];
+            $file = 'utilisateurs';
+            require __DIR__ . '/../Views/back/layout.php';
+            return;
         }
         require __DIR__ . '/../Views/account.php';
     }
