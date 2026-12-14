@@ -10,4 +10,12 @@
 <?php if (in_array($page ?? '', ['irrigation', 'admin-irrigation'], true)): ?>
 <link rel="stylesheet" href="public/css/irrigation.css">
 <?php endif; ?>
+<?php if (in_array(($page ?? ''), ['admin-budget', 'budget-depenses'], true)): ?>
+<link rel="stylesheet" href="public/css/budget.css">
+<?php endif; ?>
+<?php if (($page ?? '') === 'admin-categories'): ?>
+<link rel="stylesheet" href="public/css/category-dashboard.css">
+<?php endif; ?>
+<link rel="stylesheet" href="public/css/conseils.css">
 <link rel="stylesheet" href="public/css/form-validation.css">
+<link rel="stylesheet" href="public/css/notifications.css">

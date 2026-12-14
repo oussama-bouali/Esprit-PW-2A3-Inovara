@@ -1,0 +1,126 @@
+<?php
+$article = $data['article'] ?? null;
+$related = $data['related'] ?? [];
+$isAdmin = !empty($data['is_admin']);
+$isDraftPreview = !empty($data['is_draft_preview']);
+
+$categoryFallbacks = [
+    'Irrigation' => 'public/img/03_eau.png',
+    'Compostage' => 'public/img/04_recyclage.png',
+    'Sol' => 'public/img/05_feuille.png',
+    'Agroécologie' => 'public/img/04_olivier.png',
+    'Biodiversité' => 'public/img/13_feuille_verte.png',
+];
+?>
+
+<?php if (!$article): ?>
+  <section class="sheet ce-empty-state" style="margin-top:24px">
+    <div class="ce-empty-icon" aria-hidden="true">🍃</div>
+    <h1>Article introuvable</h1>
+    <p>Cet article écologique n’existe pas, a été supprimé ou n’est pas encore publié.</p>
+    <div class="form-foot" style="justify-content:center">
+      <a class="primary-btn" href="<?= e(route('conseils')) ?>">← Retour aux conseils écologiques</a>
+    </div>
+  </section>
+<?php else:
+  $aid = (int) $article['id'];
+  $catName = (string) ($article['categorie_nom'] ?? $article['categorie'] ?? 'Écologie');
+  $imgSrc = ArticleImage::resolveExistingWebPath($article['image_path'] ?? null)
+      ?? ($categoryFallbacks[$catName] ?? 'public/img/10_conseils_ecologiques.png');
+  $dateFormatted = !empty($article['created_at']) ? date('d/m/Y à H:i', strtotime((string) $article['created_at'])) : '—';
+  $views = (int) ($article['views'] ?? 0);
+  $wordCount = str_word_count(strip_tags((string) $article['contenu']));
+  $readMinutes = max(1, (int) ceil($wordCount / 180));
+?>
+
+  <div class="ce-detail-topbar">
+    <a class="outline-btn" href="<?= e(route('conseils')) ?>">← Retour aux articles</a>
+    <?php if ($isAdmin): ?>
+      <div class="ce-detail-admin-actions">
+        <a class="ghost-btn" href="<?= e(route('admin-articles')) ?>">Liste administration</a>
+        <a class="primary-btn" href="<?= e(route('admin-articles') . '&edit=' . $aid . '#article-form') ?>">Modifier cet article</a>
+      </div>
+    <?php endif; ?>
+  </div>
+
+  <?php if ($isDraftPreview): ?>
+    <section class="ce-alert ce-alert--warning" role="status">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
+      <div><strong>Aperçu administrateur (Brouillon) :</strong> cet article est privé et n’est pas visible par les visiteurs ni par les agriculteurs.</div>
+    </section>
+  <?php endif; ?>
+
+  <article class="sheet ce-detail-article">
+    <header class="ce-detail-header">
+      <div class="ce-detail-badges">
+        <span class="tag"><?= e($catName) ?></span>
+        <?php if ($isDraftPreview): ?>
+          <span class="status warning">Brouillon</span>
+        <?php else: ?>
+          <span class="status">Publié</span>
+        <?php endif; ?>
+      </div>
+      <h1 class="ce-detail-title"><?= e($article['titre']) ?></h1>
+      <div class="ce-detail-meta">
+        <span>Rédigé par <strong><?= e($article['auteur'] ?? 'AgriGreen') ?></strong></span>
+        <span aria-hidden="true">·</span>
+        <span>Publié le <?= e($dateFormatted) ?></span>
+        <span aria-hidden="true">·</span>
+        <span><?= $readMinutes ?> min de lecture</span>
+        <span aria-hidden="true">·</span>
+        <span><?= $views ?> <?= $views <= 1 ? 'consultation' : 'consultations' ?></span>
+      </div>
+    </header>
+
+    <figure class="ce-detail-cover">
+      <img src="<?= e($imgSrc) ?>" alt="<?= e($article['titre']) ?>">
+    </figure>
+
+    <div class="ce-detail-content">
+      <?= nl2br(e($article['contenu']), false) ?>
+    </div>
+
+    <footer class="ce-detail-footer">
+      <a class="outline-btn" href="<?= e(route('conseils')) ?>">← Retour aux conseils écologiques</a>
+      <span class="fine">AgriGreen · Savoirs agroécologiques pour la Tunisie</span>
+    </footer>
+  </article>
+
+  <?php if ($related): ?>
+    <section class="sheet">
+      <div class="section-heading">
+        <div>
+          <h2 class="section-title">Dans la même thématique</h2>
+          <p class="subtitle">Autres conseils publiés dans la catégorie <?= e($catName) ?></p>
+        </div>
+      </div>
+      <div class="three-grid ce-public-grid">
+        <?php foreach ($related as $rel):
+          $relId = (int) $rel['id'];
+          $relCat = (string) ($rel['categorie_nom'] ?? $rel['categorie'] ?? $catName);
+          $relImg = ArticleImage::resolveExistingWebPath($rel['image_path'] ?? null)
+              ?? ($categoryFallbacks[$relCat] ?? 'public/img/10_conseils_ecologiques.png');
+          $relContent = trim((string) ($rel['contenu'] ?? ''));
+          $relExcerpt = mb_strlen($relContent, 'UTF-8') > 100
+              ? mb_substr($relContent, 0, 100, 'UTF-8') . '…'
+              : $relContent;
+          $relUrl = route('conseil') . '&id=' . $relId;
+        ?>
+          <article class="mini-item card-article ce-article-card">
+            <a class="ce-card-media" href="<?= e($relUrl) ?>">
+              <img src="<?= e($relImg) ?>" alt="<?= e($rel['titre']) ?>" loading="lazy">
+            </a>
+            <div class="ce-card-body">
+              <span class="tag"><?= e($relCat) ?></span>
+              <h3 class="ce-card-title"><a href="<?= e($relUrl) ?>"><?= e($rel['titre']) ?></a></h3>
+              <p class="ce-card-excerpt"><?= e($relExcerpt) ?></p>
+            </div>
+            <div class="ce-card-footer">
+              <a class="outline-btn ce-read-btn" href="<?= e($relUrl) ?>">Lire la suite →</a>
+            </div>
+          </article>
+        <?php endforeach; ?>
+      </div>
+    </section>
+  <?php endif; ?>
+<?php endif; ?>

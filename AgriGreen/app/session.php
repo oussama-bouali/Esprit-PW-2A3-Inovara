@@ -10,12 +10,31 @@ function beginSession(): void
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax',
         'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'path' => '/']);
     session_name('agrigreen_mysql_session');
+    useWritableSessionPath();
     session_start();
     if (isset($_SESSION['last_seen']) && time() - $_SESSION['last_seen'] >= 1800) {
         clearIdentity();
     }
     $_SESSION['last_seen'] = time();
     $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+}
+
+/** Si le dossier de sessions configuré n'existe pas ou n'est pas inscriptible, en utiliser un valide. */
+function useWritableSessionPath(): void
+{
+    $configured = session_save_path();
+    $parts = explode(';', $configured);
+    $current = end($parts);
+    if ($current !== '' && is_dir($current) && is_writable($current)) {
+        return;
+    }
+    $dir = rtrim(sys_get_temp_dir(), '\\/') . DIRECTORY_SEPARATOR . 'agrigreen-sessions';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0700, true);
+    }
+    if (is_dir($dir) && is_writable($dir)) {
+        session_save_path($dir);
+    }
 }
 
 function clearIdentity(): void

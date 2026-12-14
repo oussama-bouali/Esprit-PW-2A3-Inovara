@@ -7,19 +7,21 @@
   const rules = window.AgriGreenValidation;
   const formSelector = 'form[method="post"], form[method="POST"]';
   const decimalFields = new Set(['superficie', 'montant', 'quantite', 'quantite_eau', 'cout']);
-  const integerFields = new Set(['frequence', 'duree_minutes', 'parcelle_id', 'plan_id', 'equipement_id', 'proprietaire_id']);
+  const integerFields = new Set(['frequence', 'duree_minutes', 'parcelle_id', 'plan_id', 'equipement_id', 'proprietaire_id', 'categorie_id']);
 
   const formKind = form => form.dataset.validationKind || '';
   const fieldLabel = field => field.closest('label')?.querySelector('span')?.textContent?.trim()
     || field.closest('label')?.textContent?.replace(/\s+/g, ' ').trim().slice(0, 60)
+    || field.closest('.form-control')?.querySelector('label span')?.textContent?.trim()
     || field.name;
   const messageNode = field => {
-    let message = field.nextElementSibling;
+    const anchor = field.closest('[data-ce-dropzone]') || field;
+    let message = anchor.nextElementSibling;
     if (!message || !message.classList.contains('validation-error')) {
       message = document.createElement('small');
       message.className = 'validation-error';
       message.setAttribute('role', 'alert');
-      field.insertAdjacentElement('afterend', message);
+      anchor.insertAdjacentElement('afterend', message);
     }
     return message;
   };
@@ -31,6 +33,12 @@
   const validate = (field, form) => {
     if (!field.name || field.disabled || field.type === 'hidden' || field.type === 'submit') return true;
     if (field.type === 'checkbox' || field.type === 'radio') return true;
+    if (field.type === 'file') {
+      if (field.dataset.imageUpload === 'article' && rules.validateImageFile) {
+        return display(field, rules.validateImageFile(field.files && field.files[0]));
+      }
+      return true;
+    }
     const name = field.name;
     const kind = formKind(form);
     const choices = field.tagName === 'SELECT' ? Array.from(field.options).map(o => o.value) : undefined;
@@ -122,7 +130,8 @@
     const submitter = event.submitter;
     if (!checkForm(form, submitter)) { event.preventDefault(); return; }
     const action = form.querySelector('input[name="action"]')?.value || submitter?.value || '';
+    const confirmMsg = form.dataset.confirmMessage || 'Confirmer la suppression définitive ?';
     if ((['delete', 'child_delete'].includes(action) || form.matches('[data-confirm-delete]')) &&
-        !window.confirm('Confirmer la suppression définitive ?')) event.preventDefault();
+        !window.confirm(confirmMsg)) event.preventDefault();
   });
 })();

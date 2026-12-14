@@ -35,12 +35,20 @@ try {
         require_once __DIR__ . '/migrate-crop-library.php';
         migrateCropLibrary($db);
         echo "Fiches de parcelles et cultures prêtes.\n";
+    } elseif (($argv[1] ?? '') === 'conseils') {
+        require_once __DIR__ . '/migrate-conseils.php';
+        migrateConseils($db);
+        echo "Module Conseil Écologique mis à jour.\n";
     } elseif (($argv[1] ?? '') === 'install') {
         foreach (['users.sql', 'module-a.sql', 'modules-equipe.sql'] as $file) {
             $db->exec(file_get_contents(dirname(__DIR__) . '/docs/' . $file));
         }
         require_once __DIR__ . '/migrate-suivi2.php';
         migrateSuivi2($db);
+        require_once __DIR__ . '/migrate-budget.php';
+        migrateBudget($db);
+        require_once __DIR__ . '/migrate-conseils.php';
+        migrateConseils($db);
         $db->exec(file_get_contents(dirname(__DIR__) . '/docs/parcelles-media.sql'));
         require_once __DIR__ . '/migrate-crop-library.php';
         migrateCropLibrary($db);

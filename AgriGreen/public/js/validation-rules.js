@@ -67,8 +67,12 @@
       return 'Fréquence : entre 1 et 365 jours.';
     if (name === 'duree_minutes' && (!isPositiveId(text) || Number(text) > 100000))
       return 'Durée : entre 1 et 100000 minutes.';
-    if (['parcelle_id', 'plan_id', 'equipement_id', 'annonce_id', 'id'].includes(name) && !isPositiveId(text))
+    if (['parcelle_id', 'plan_id', 'equipement_id', 'annonce_id', 'categorie_id', 'id'].includes(name) && !isPositiveId(text))
       return label + ' : identifiant invalide.';
+    if (name === 'titre' && options.kind === 'article' && [...text].length < 3)
+      return 'Titre : saisissez au moins 3 caractères.';
+    if (name === 'contenu' && options.kind === 'article' && [...text].length < 10)
+      return 'Contenu : saisissez au moins 10 caractères.';
     if (options.type === 'date' || ['plantation', 'date_depense', 'date_acquisition', 'date_arrosage', 'date_maintenance'].includes(name)) {
       if (!realDate(text)) return label + ' : date invalide.';
       if (name === 'date_arrosage' && options.today && !isDateNotFuture(text, options.today)) {
@@ -78,7 +82,31 @@
     if (options.choices && !options.choices.includes(raw)) return label + ' : sélection invalide.';
     return '';
   };
-  const rules = { check, decimal, realDate, isPositiveId, byteLength, fitsArea, isDateNotFuture, isCoherentIrrigationFlow };
+  const validateImageFile = (file, options = {}) => {
+    if (!file) return '';
+    const maxBytes = options.maxBytes || 5 * 1024 * 1024;
+    const allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
+    const allowedExts = ['jpg', 'jpeg', 'png', 'webp'];
+    const name = String(file.name || '');
+    const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
+    if (!allowedExts.includes(ext)) {
+      return 'Image : extension non autorisée. Utilisez JPG, JPEG, PNG ou WEBP.';
+    }
+    if (/\.(?:php\d*|phtml|phar|cgi|pl|py|sh|exe|bat|cmd|js|html?)\./i.test(name)) {
+      return 'Image : nom de fichier non autorisé.';
+    }
+    if (file.type && !allowedMimes.includes(file.type)) {
+      return 'Image : format non supporté. Choisissez JPG, JPEG, PNG ou WEBP.';
+    }
+    if (typeof file.size === 'number' && file.size > maxBytes) {
+      return 'Image : la taille maximale autorisée est de 5 Mo.';
+    }
+    if (typeof file.size === 'number' && file.size === 0) {
+      return 'Image : le fichier sélectionné est vide.';
+    }
+    return '';
+  };
+  const rules = { check, decimal, realDate, isPositiveId, byteLength, fitsArea, isDateNotFuture, isCoherentIrrigationFlow, validateImageFile };
   root.AgriGreenValidation = rules;
   if (typeof module !== 'undefined' && module.exports) module.exports = rules;
 })(typeof window !== 'undefined' ? window : globalThis);

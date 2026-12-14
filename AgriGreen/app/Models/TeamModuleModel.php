@@ -12,6 +12,15 @@ final class TeamModuleModel {
     private function config(string $module): array {
         return self::TABLES[$module] ?? throw new DomainException('Module inconnu');
     }
+    private function syncExpenseBudget(int $user, string $date): void {
+        if (!preg_match('/^(\d{4})-(\d{2})-\d{2}$/', $date, $matches)) return;
+        try {
+            (new NotificationModel($this->db))->syncBudgetStatus($user, (int)$matches[1], (int)$matches[2]);
+        } catch (Throwable $error) {
+            // The expense CRUD has already succeeded; the next dashboard load retries reconciliation.
+            error_log('Expense budget notification sync failed: ' . $error->getMessage());
+        }
+    }
     public function rows(string $module,int $user): array {
         $table=$this->config($module)['table'];
         if ($module === 'depenses') {
@@ -34,13 +43,19 @@ final class TeamModuleModel {
         if(!in_array($action,['create','update','delete'],true)) throw new DomainException('Action inconnue.');
         if($action!=='create') {
             if($id<1) throw new DomainException('Identifiant invalide.');
-            $check=$this->db->prepare("SELECT id FROM `$table` WHERE id=? AND user_id=?");
+            $check=$this->db->prepare($module === 'depenses'
+                ? "SELECT id,date_depense FROM `$table` WHERE id=? AND user_id=?"
+                : "SELECT id FROM `$table` WHERE id=? AND user_id=?");
             $check->execute([$id,$user]);
-            if(!$check->fetchColumn()) throw new DomainException('Élément introuvable ou non autorisé.');
+            $existing=$check->fetch();
+            if(!$existing) throw new DomainException('Élément introuvable ou non autorisé.');
+            if($module==='depenses') $affectedDates[]=(string)$existing['date_depense'];
         }
         if($action==='delete') {
             $stmt=$this->db->prepare("DELETE FROM `$table` WHERE id=? AND user_id=?");
-            $stmt->execute([$id,$user]); return;
+            $stmt->execute([$id,$user]);
+            foreach(array_unique($affectedDates ?? []) as $date) if($module==='depenses') $this->syncExpenseBudget($user,$date);
+            return;
         }
         if($module==='irrigation') {
             $parcels=array_column($this->parcels($user),'id');
@@ -62,11 +77,14 @@ final class TeamModuleModel {
             $ph=implode(',',array_fill(0,count($fields),'?'));
             $stmt=$this->db->prepare("INSERT INTO `$table` (user_id,$columns) VALUES (?,$ph)");
             $stmt->execute(array_merge([$user],array_values($data)));
+            if($module==='depenses') $affectedDates[]=(string)$values['date_depense'];
         } else {
             $set=implode(',',array_map(fn($s)=>"`$s`=?",$fields));
             $stmt=$this->db->prepare("UPDATE `$table` SET $set WHERE id=? AND user_id=?");
             $stmt->execute(array_merge(array_values($data),[$id,$user]));
+            if($module==='depenses') $affectedDates[]=(string)$values['date_depense'];
         }
+        foreach(array_unique($affectedDates ?? []) as $date) if($module==='depenses') $this->syncExpenseBudget($user,$date);
     }
     public function children(string $type,int $user): array {
         if($type==='arrosages') {

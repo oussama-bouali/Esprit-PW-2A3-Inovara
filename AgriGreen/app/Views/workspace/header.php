@@ -1,3 +1,10 @@
+<?php
+$loggedIn = isset($_SESSION['user_id']);
+$loggedAccount = $loggedIn ? currentAccount() : null;
+$isLoggedAdmin = $loggedAccount !== null && $loggedAccount['role'] === 'admin';
+$effectiveDashboard = $isLoggedAdmin ? 'admin' : 'agriculteur';
+$effectivePartials = $isLoggedAdmin ? __DIR__ . '/../back/partials' : __DIR__ . '/../front/includes';
+?>
 <header class="space-bar">
   <div class="space-bar-inner">
     <a class="space-brand" href="<?= route('accueil') ?>">
@@ -6,15 +13,30 @@
     </a>
     <nav class="space-links" aria-label="Navigation principale">
       <a class="home-link" href="<?= route('accueil') ?>">Accueil public</a>
-      <a href="<?= route($dashboard) ?>" <?= $page === $dashboard ? 'aria-current="page"' : '' ?>>Tableau de bord</a>
-      <?php if ($admin): ?><a href="<?= route('admin-utilisateurs') ?>">Utilisateurs</a><?php endif; ?>
-      <?php if (isset($_SESSION['user_id'])): ?>
-      <form method="post" action="<?= route('deconnexion') ?>"><input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>"><button class="outline-btn">Déconnexion</button></form>
+      <?php if ($loggedIn && $loggedAccount): ?>
+        <a href="<?= route($effectiveDashboard) ?>" <?= $page === $effectiveDashboard ? 'aria-current="page"' : '' ?>>Tableau de bord</a>
+        <?php if ($isLoggedAdmin): ?><a href="<?= route('admin-utilisateurs') ?>">Utilisateurs</a><?php endif; ?>
+        <?php if (!$isLoggedAdmin): ?>
+        <div class="notification-bell" data-notification-root data-url="<?= e(route('notifications')) ?>" data-csrf="<?= e($_SESSION['csrf']) ?>">
+          <button class="notification-trigger" type="button" aria-expanded="false" aria-controls="notification-panel">
+            <span aria-hidden="true">🔔</span><span>Notifications</span><span class="notification-count" data-notification-count hidden>0</span>
+          </button>
+          <section class="notification-panel" id="notification-panel" data-notification-panel hidden aria-label="Mes notifications">
+            <div class="notification-panel-head"><strong>Mes notifications</strong><button type="button" class="notification-mark-all" data-mark-all>Tout marquer comme lu</button></div>
+            <div data-notification-list><p class="notification-empty">Chargement…</p></div>
+          </section>
+        </div>
+        <?php endif; ?>
+        <form method="post" action="<?= route('deconnexion') ?>"><input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>"><button class="outline-btn">Déconnexion</button></form>
+        <details class="space-menu">
+          <summary><?= $isLoggedAdmin ? 'Administration' : 'Mes modules' ?> <span aria-hidden="true">⌄</span></summary>
+          <?php require $effectivePartials . '/sidebar.php'; ?>
+        </details>
+      <?php else: ?>
+        <a href="<?= route('conseils') ?>" <?= in_array($page, ['conseils', 'conseil'], true) ? 'aria-current="page"' : '' ?>>Conseils écologiques</a>
+        <a href="<?= route('connexion') ?>">Se connecter</a>
+        <a class="primary-btn" href="<?= route('inscription') ?>">S’inscrire</a>
       <?php endif; ?>
-      <details class="space-menu">
-        <summary><?= $admin ? 'Administration' : 'Mes modules' ?> <span aria-hidden="true">⌄</span></summary>
-        <?php require $partials . '/sidebar.php'; ?>
-      </details>
     </nav>
   </div>
 </header>

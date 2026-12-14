@@ -11,11 +11,11 @@ header("Content-Security-Policy: script-src 'self'; object-src 'none'; frame-anc
 header('Referrer-Policy: strict-origin-when-cross-origin');
 beginSession();
 try {
-    $public = in_array($page, ['accueil', '404', 'connexion', 'inscription'], true);
+    $public = in_array($page, ['accueil', '404', 'connexion', 'inscription', 'conseils', 'conseil'], true);
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $allowed = match (true) {
         $page === 'deconnexion' => ['POST'],
-        $controllerClass === 'AdminParcelleController' || $controllerClass === 'AdminIrrigationController' || $controllerClass === 'IrrigationController' => ['GET', 'POST'],
+        $controllerClass === 'AdminParcelleController' || $controllerClass === 'AdminIrrigationController' || $controllerClass === 'AdminBudgetController' || $controllerClass === 'UserBudgetController' || $controllerClass === 'NotificationController' || $controllerClass === 'IrrigationController' => ['GET', 'POST'],
         ($controllerClass === 'AdminController' && in_array($page, ['admin-articles','admin-annonces','admin-categories'], true)) || $controllerClass === 'AccountController' || $controllerClass === 'TeamModuleController' || is_subclass_of($controllerClass, 'TeamModuleController') || ($controllerClass === 'ParcelleController' && !in_array($page, ['statistiques', 'fiche-media'], true)) => ['GET', 'POST'],
         default => ['GET'],
     };
@@ -37,6 +37,6 @@ try {
     }
     (new $controllerClass())->render($zone, $file, $title, $page);
 } catch (RuntimeException $error) {
-    error_log('AgriGreen: ' . get_class($error) . ' [' . $error->getCode() . ']');
+    error_log('AgriGreen: ' . get_class($error) . ' [' . $error->getCode() . '] ' . $error->getMessage());
     stopPage(503, 'Service indisponible. Vérifiez la connexion à la base et les migrations.');
 }
