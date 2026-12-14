@@ -1,0 +1,14 @@
+[data-c-module] .residu-stock-panel { display:grid; gap:.4rem; padding:.8rem; background:#edf5ea; border-radius:12px; }
+[data-stock-bar] { width:100%; accent-color:#266344; }
+[data-stock-bar]::-webkit-progress-value { transition: width .35s ease; }
+.residu-ui { --c-ink:#172b20; --c-mist:#f5f1e8; --c-highlight:#dcfce7; }
+.residu-ui .residu-card__type { color:var(--c-forest); }
+.residu-ui .residu-stock-panel { background:linear-gradient(120deg,var(--c-highlight),var(--c-mist)); }
+.residu-ui .residu-card:focus-within { box-shadow:0 12px 28px #14532d21; }
+.residu-card { transition:transform .2s ease, box-shadow .2s ease; }
+.residu-card:hover { transform:translateY(-3px); box-shadow:0 12px 28px #14532d21; }
+.residu-pagination [aria-current] { background:#14532d; color:white; }
+@media (prefers-reduced-motion:reduce) {
+    [data-stock-bar]::-webkit-progress-value,.residu-card { transition:none; }
+    .residu-card:hover { transform:none; }
+}
