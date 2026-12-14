@@ -37,6 +37,7 @@ $form = static function (array $row = []) use ($page, $error): void {
 <label class="form-control">Adresse e-mail<input type="email" autocomplete="username" name="email" required maxlength="150" value="<?= e($row['email'] ?? '') ?>"></label>
 <label class="form-control"><?= $edit ? 'Nouveau mot de passe (facultatif)' : 'Mot de passe' ?>
 <input type="password" name="password" autocomplete="<?= $login ? 'current-password' : 'new-password' ?>" <?= $login ? '' : 'minlength="8"' ?> <?= $edit ? '' : 'required' ?>></label>
+<?php if ($page === 'inscription'): ?><label class="form-control">Confirmer le mot de passe<input type="password" name="password_confirm" autocomplete="new-password" minlength="8" required></label><?php endif; ?>
 <?php if ($management): ?><label class="form-control">Rôle<select name="role" required>
 <option value="user">Agriculteur</option><option value="admin" <?= ($row['role'] ?? '') === 'admin' ? 'selected' : '' ?>>Administrateur</option>
 </select></label><?php endif; ?></div>
@@ -55,5 +56,5 @@ $form = static function (array $row = []) use ($page, $error): void {
 </article><?php endforeach; ?></section>
 <?php else: $form(); ?>
 <p><a class="outline-btn" href="<?= route($page === 'connexion' ? 'inscription' : 'connexion') ?>"><?= $page === 'connexion' ? 'Créer un compte agriculteur' : 'J’ai déjà un compte' ?></a></p>
-<?php endif; ?></main><script src="public/js/validation-rules.js" defer></script><script src="public/js/form-validation.js" defer></script><script src="public/js/custom-select.js" defer></script>
+<?php endif; ?></main><script src="public/js/validation-rules.js" defer></script><script src="public/js/form-validation.js" defer></script><script src="public/js/custom-select.js" defer></script><?php if (function_exists('currentLang') && currentLang() === 'en'): ?><script src="public/js/i18n-en.js" defer></script><?php endif; ?>
 </body></html>

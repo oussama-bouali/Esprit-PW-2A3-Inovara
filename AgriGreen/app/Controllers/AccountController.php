@@ -52,10 +52,14 @@ final class AccountController extends BaseController
                     $_SESSION['user_id'] = (int) $user['id'];
                     $_SESSION['session_version'] = (int) $user['session_version'];
                     $_SESSION['last_seen'] = time();
+                    setAppLanguage((string) ($user['preferred_lang'] ?? 'fr'));
                     if ($user['role'] !== 'admin') (new NotificationModel(database()))->syncBudgetStatus((int)$user['id']);
                     redirectPage($user['role'] === 'admin' ? 'admin' : 'agriculteur');
                 }
                 if ($page === 'inscription') {
+                    if ($this->field('password_confirm') !== $this->field('password')) {
+                        throw new DomainException('Les deux mots de passe ne correspondent pas.');
+                    }
                     $users->create($this->details(false, true));
                     $_SESSION['notice'] = 'Votre compte agriculteur est créé. Connectez-vous.';
                     redirectPage('connexion');

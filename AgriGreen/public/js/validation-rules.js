@@ -41,7 +41,7 @@
   };
   const check = (name, value, options = {}) => {
     const raw = String(value == null ? '' : value);
-    const text = name === 'password' ? raw : raw.trim();
+    const text = (name === 'password' || name === 'password_confirm' || name === 'current_password') ? raw : raw.trim();
     const label = options.label || name || 'Champ';
     const required = !!options.required;
     if (raw.includes('\0')) return label + ' : caractères interdits.';

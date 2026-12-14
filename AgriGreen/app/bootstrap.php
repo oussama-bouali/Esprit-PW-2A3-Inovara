@@ -11,6 +11,7 @@ require_once __DIR__ . '/Services/EquipmentHealthScore.php';
 require_once __DIR__ . '/Models/DemoData.php';
 require_once __DIR__ . '/Controllers/BaseController.php';
 require_once __DIR__ . '/session.php';
+require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/Models/UserModel.php';
 require_once __DIR__ . '/Models/TeamModuleView.php';
 require_once __DIR__ . '/Models/ArticleModel.php';
@@ -23,7 +24,7 @@ require_once __DIR__ . '/Models/NotificationModel.php';
 require_once __DIR__ . '/Models/IrrigationExcelExporter.php';
 require_once __DIR__ . '/Models/EquipementModel.php';
 require_once __DIR__ . '/Controllers/TeamModuleController.php';
-foreach (['User','Account','Home','Parcelle','Irrigation','Residu','ResidusAdvanced','Conseil','Equipement','Depense','Admin','AdminParcelle','AdminIrrigation','AdminEquipement','AdminSuivi','AdminBudget','UserBudget','Notification'] as $name) {
+foreach (['User','Account','Settings','Home','Parcelle','Irrigation','Residu','ResidusAdvanced','Conseil','Equipement','Depense','Admin','AdminParcelle','AdminIrrigation','AdminEquipement','AdminSuivi','AdminBudget','UserBudget','Notification'] as $name) {
     require_once __DIR__ . '/Controllers/' . $name . 'Controller.php';
 }
 function e(?string $text): string { return htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8'); }

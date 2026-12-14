@@ -39,9 +39,13 @@ function useWritableSessionPath(): void
 
 function clearIdentity(): void
 {
+    $lang = $_SESSION['lang'] ?? null;
     $_SESSION = [];
     session_regenerate_id(true);
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    if (is_string($lang) && in_array($lang, ['fr', 'en'], true)) {
+        $_SESSION['lang'] = $lang;
+    }
 }
 
 function redirectPage(string $page): never
@@ -66,7 +70,10 @@ function currentAccount(): ?array
 function stopPage(int $status, string $message): never
 {
     http_response_code($status);
-    echo '<!doctype html><html lang="fr"><meta charset="utf-8"><title>AgriGreen</title><main><h1>AgriGreen</h1><p>'
-        . e($message) . '</p><a href="' . route('accueil') . '">Accueil</a></main></html>';
+    $isEn = function_exists('currentLang') && currentLang() === 'en';
+    $shown = $isEn && function_exists('ag_translate_text') ? ag_translate_text($message) : $message;
+    $homeLabel = $isEn ? 'Home' : 'Accueil';
+    echo '<!doctype html><html lang="' . ($isEn ? 'en' : 'fr') . '"><meta charset="utf-8"><title>AgriGreen</title><main><h1>AgriGreen</h1><p>'
+        . e($shown) . '</p><a href="' . route('accueil') . '">' . $homeLabel . '</a></main></html>';
     exit;
 }

@@ -37,7 +37,15 @@ final class Database
                 (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='depense_budgets') AS budgets,
                 (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='depense_budgets_utilisateurs') AS user_budgets,
                 (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='notifications') AS notifications,
-                (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='budget_notification_states') AS notification_states")->fetch();
+                (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='budget_notification_states') AS notification_states,
+                (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='users' AND column_name='preferred_lang') AS user_lang,
+                (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='users' AND column_name='avatar_type') AS user_avatar")->fetch();
+            if (!(int) $flags['user_lang'] || !(int) $flags['user_avatar']) {
+                if (!function_exists('migrateUserProfile')) {
+                    require_once dirname(__DIR__) . '/tools/migrate-profile.php';
+                }
+                migrateUserProfile($db);
+            }
             if (!(int) $flags['depenses']) {
                 return; // base pas encore installée : tools/setup.php install s'en charge
             }

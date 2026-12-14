@@ -27,6 +27,19 @@ $effectivePartials = $isLoggedAdmin ? __DIR__ . '/../back/partials' : __DIR__ . 
           </section>
         </div>
         <?php endif; ?>
+        <?php
+          $chipName = (string) ($loggedAccount['name'] ?? 'Compte');
+          $chipInitials = strtoupper(substr(preg_replace('/[^a-zA-Z0-9]/', '', $chipName) ?: 'AG', 0, 2));
+          $chipHasAvatar = !empty($loggedAccount['has_avatar']);
+          $chipAvatarSrc = $chipHasAvatar ? route('avatar') . '&v=' . (int) ($_SESSION['avatar_v'] ?? 1) : '';
+          $settingsRoute = $isLoggedAdmin ? 'admin-parametres' : 'parametres';
+        ?>
+        <a class="space-profile-chip" href="<?= route($settingsRoute) ?>" <?= $page === $settingsRoute ? 'aria-current="page"' : '' ?> title="Paramètres du compte">
+          <span class="space-profile-avatar" aria-hidden="true">
+            <?php if ($chipHasAvatar): ?><img src="<?= e($chipAvatarSrc) ?>" alt=""><?php else: ?><?= e($chipInitials) ?><?php endif; ?>
+          </span>
+          <span class="space-profile-name"><?= e($chipName) ?></span>
+        </a>
         <form method="post" action="<?= route('deconnexion') ?>"><input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>"><button class="outline-btn">Déconnexion</button></form>
         <details class="space-menu">
           <summary><?= $isLoggedAdmin ? 'Administration' : 'Mes modules' ?> <span aria-hidden="true">⌄</span></summary>

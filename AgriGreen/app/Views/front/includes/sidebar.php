@@ -7,5 +7,6 @@ $links = [
     'equipements' => 'Équipements agricoles', 'depenses' => 'Dépenses agricoles',
     'budget-depenses' => 'Mon budget & mes dépenses',
     'archives' => 'Archives', 'statistiques' => 'Statistiques',
+    'parametres' => 'Paramètres du compte',
 ];
 require __DIR__ . '/../../workspace/menu.php';

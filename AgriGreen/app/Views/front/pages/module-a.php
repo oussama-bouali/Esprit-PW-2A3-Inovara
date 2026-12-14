@@ -87,6 +87,7 @@ $nav = [
     'ajouter-culture' => ['add_circle', 'Ajouter une culture'],
     'statistiques' => ['bar_chart', 'Statistiques'],
     'archives' => ['inventory_2', 'Archives'],
+    'parametres' => ['settings', 'Paramètres'],
 ];
 ?>
 <!doctype html>
@@ -104,6 +105,7 @@ $nav = [
     <script src="public/js/parcelles.js" defer></script>
     <script src="public/js/custom-select.js" defer></script>
     <script src="public/js/site-animations.js" defer></script>
+    <?php if (function_exists('currentLang') && currentLang() === 'en'): ?><script src="public/js/i18n-en.js" defer></script><?php endif; ?>
 </head>
 <body class="ma<?= $isCrop ? ' ma-crop-page' : '' ?>">
 <a class="ma-skip" href="#contenu">Aller au contenu</a>

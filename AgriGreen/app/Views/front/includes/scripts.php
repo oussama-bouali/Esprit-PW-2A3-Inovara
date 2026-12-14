@@ -8,3 +8,9 @@
 <?php if (($page ?? '') === 'budget-depenses'): ?>
 <script src="public/js/budget-dashboard.js" defer></script>
 <?php endif; ?>
+<?php if (($page ?? '') === 'parametres'): ?>
+<script src="public/js/settings.js" defer></script>
+<?php endif; ?>
+<?php if (function_exists('currentLang') && currentLang() === 'en'): ?>
+<script src="public/js/i18n-en.js" defer></script>
+<?php endif; ?>

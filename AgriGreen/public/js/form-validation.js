@@ -88,6 +88,13 @@
         error = 'Règle métier : choisissez un plan d’irrigation actif.';
       }
     }
+    // Confirmation du mot de passe (inscription & paramètres).
+    if (!error && name === 'password_confirm') {
+      const pw = form.elements.namedItem('password');
+      if (pw && field.value !== pw.value) {
+        error = 'Les deux mots de passe ne correspondent pas.';
+      }
+    }
     return display(field, error);
   };
 
@@ -117,7 +124,13 @@
       // Force notre logique explicite au lieu de laisser HTML5 bloquer submit avant le JS.
       form.noValidate = true;
       form.querySelectorAll('input:not([type="hidden"]), select, textarea').forEach(field => {
-        field.addEventListener('input', () => { if (field.getAttribute('aria-invalid') === 'true') validate(field, form); });
+        field.addEventListener('input', () => {
+          if (field.getAttribute('aria-invalid') === 'true') validate(field, form);
+          if (field.name === 'password') {
+            const confirm = form.elements.namedItem('password_confirm');
+            if (confirm && confirm.value) validate(confirm, form);
+          }
+        });
         field.addEventListener('blur', () => validate(field, form));
         field.addEventListener('change', () => validate(field, form));
       });

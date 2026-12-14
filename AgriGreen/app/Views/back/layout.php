@@ -30,6 +30,7 @@ $navGroups = [
         ['admin-budget', 'Budget & Dépenses', 'M3 7h18v12H3zM16 13h2M3 10h18'],
         ['admin-categories', 'Catégories dépenses', 'M20 12 12 20 4 12V4h8l8 8ZM8.5 8.5h.01'],
         ['admin-utilisateurs', 'Utilisateurs', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'],
+        ['admin-parametres', 'Paramètres', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1l2-1.5-2-3.5-2.3.9a7.3 7.3 0 0 0-1.7-1L15 3.5h-4l-.3 2.4a7.3 7.3 0 0 0-1.7 1l-2.3-.9-2 3.5 2 1.5a7.4 7.4 0 0 0 0 2l-2 1.5 2 3.5 2.3-.9a7.3 7.3 0 0 0 1.7 1l.3 2.4h4l.3-2.4a7.3 7.3 0 0 0 1.7-1l2.3.9 2-3.5-2-1.5c.1-.3.1-.7.1-1Z'],
     ],
 ];
 ?>
@@ -94,13 +95,13 @@ $navGroups = [
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg>
           <span>Site public</span>
         </a>
-        <div class="adm-user-chip">
-          <span class="adm-avatar" aria-hidden="true"><?= e($initials) ?></span>
+        <a class="adm-user-chip" href="<?= route('admin-parametres') ?>" title="Paramètres du compte">
+          <span class="adm-avatar" aria-hidden="true"><?php if (!empty($account['has_avatar'])): ?><img src="<?= e(route('avatar') . '&v=' . (int) ($_SESSION['avatar_v'] ?? 1)) ?>" alt=""><?php else: ?><?= e($initials) ?><?php endif; ?></span>
           <div class="adm-user-meta">
             <strong><?= e($adminName) ?></strong>
             <small>Administrateur</small>
           </div>
-        </div>
+        </a>
         <?php if (isset($_SESSION['user_id'])): ?>
         <form class="adm-logout-form" method="post" action="<?= route('deconnexion') ?>">
           <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">

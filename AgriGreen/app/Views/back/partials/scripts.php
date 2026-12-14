@@ -11,3 +11,9 @@
 <?php endif; ?>
 <script src="public/js/conseils-charts.js" defer></script>
 <script src="public/js/conseils-admin.js" defer></script>
+<?php if (($page ?? '') === 'admin-parametres'): ?>
+<script src="public/js/settings.js" defer></script>
+<?php endif; ?>
+<?php if (function_exists('currentLang') && currentLang() === 'en'): ?>
+<script src="public/js/i18n-en.js" defer></script>
+<?php endif; ?>

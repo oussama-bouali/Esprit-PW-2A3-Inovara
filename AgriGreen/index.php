@@ -16,8 +16,9 @@ try {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $allowed = match (true) {
         $page === 'deconnexion' => ['POST'],
+        $page === 'avatar' => ['GET'],
         in_array($page, ['residus', 'admin-annonces'], true) => ['GET', 'POST'],
-        $controllerClass === 'AdminParcelleController' || $controllerClass === 'AdminIrrigationController' || $controllerClass === 'AdminEquipementController' || $controllerClass === 'AdminBudgetController' || $controllerClass === 'UserBudgetController' || $controllerClass === 'NotificationController' || $controllerClass === 'IrrigationController' => ['GET', 'POST'],
+        $controllerClass === 'SettingsController' || $controllerClass === 'AdminParcelleController' || $controllerClass === 'AdminIrrigationController' || $controllerClass === 'AdminEquipementController' || $controllerClass === 'AdminBudgetController' || $controllerClass === 'UserBudgetController' || $controllerClass === 'NotificationController' || $controllerClass === 'IrrigationController' => ['GET', 'POST'],
         ($controllerClass === 'AdminController' && in_array($page, ['admin-articles','admin-categories'], true)) || $controllerClass === 'AccountController' || $controllerClass === 'TeamModuleController' || is_subclass_of($controllerClass, 'TeamModuleController') || ($controllerClass === 'ParcelleController' && !in_array($page, ['statistiques', 'fiche-media'], true)) => ['GET', 'POST'],
         default => ['GET'],
     };
@@ -30,7 +31,10 @@ try {
         if (!$account) {
             redirectPage('connexion');
         }
-        if ($page !== 'deconnexion') {
+        if (empty($_SESSION['lang']) && !empty($account['preferred_lang'])) {
+            setAppLanguage((string) $account['preferred_lang']);
+        }
+        if ($page !== 'deconnexion' && $page !== 'avatar') {
             $roles = $zone === 'back' ? ['admin'] : ['agriculteur', 'user'];
             if (!in_array($account['role'], $roles, true)) {
                 if ($method === 'GET' && !isset($_GET['format'])
@@ -41,6 +45,12 @@ try {
                 stopPage(403, 'Votre rôle ne permet pas d’ouvrir cette page.');
             }
         }
+    }
+    $isBinaryOrData = in_array($page, ['avatar', 'fiche-media', 'notifications'], true)
+        || !empty($_GET['export'])
+        || (($_GET['format'] ?? '') === 'json');
+    if (currentLang() === 'en' && !$isBinaryOrData) {
+        ob_start('ag_translate_output_buffer');
     }
     (new $controllerClass())->render($zone, $file, $title, $page);
 } catch (RuntimeException $error) {
