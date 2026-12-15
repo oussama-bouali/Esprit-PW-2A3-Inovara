@@ -122,7 +122,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
 
   <div class="hm-dock-foot">
     <?php if ($loggedIn && $loggedAccount && !$isLoggedAdmin): ?>
-      <a class="hm-dock-item <?= $page === 'boutique' ? 'is-current' : 'hm-dock-signup' ?>" href="<?= route('boutique') ?>" title="Boutique agricole" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>
+      <a class="hm-dock-item <?= $page === 'boutique' ? 'is-current' : '' ?>" href="<?= route('boutique') ?>" title="Boutique agricole" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>
         <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">storefront</span></span>
         <span class="hm-dock-lbl">Boutique agricole</span>
       </a>
