@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><?php require __DIR__ . '/workspace/head.php'; ?></head>
 <body class="workspace">
+<?php require __DIR__ . '/front/includes/stitch/ambient.php'; ?>
 <header class="space-bar"><div class="space-bar-inner">
 <a class="space-brand" href="<?= route('accueil') ?>"><strong>AgriGreen</strong></a>
 <nav class="space-links" aria-label="Navigation du compte">

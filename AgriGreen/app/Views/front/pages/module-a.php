@@ -110,6 +110,7 @@ $nav = [
     <?php if (function_exists('currentLang') && currentLang() === 'en'): ?><script src="public/js/i18n-en.js" defer></script><?php endif; ?>
 </head>
 <body class="ma<?= $isCrop ? ' ma-crop-page' : '' ?>">
+<?php require __DIR__ . '/../includes/stitch/ambient.php'; ?>
 <a class="ma-skip" href="#contenu">Aller au contenu</a>
 <?php if ($isCrop): ?>
     <header class="ma-crop-hero">

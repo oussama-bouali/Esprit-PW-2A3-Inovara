@@ -189,6 +189,63 @@ html.ag-anim-ready .ag-reveal.is-visible {
 }
 
 /* ============================================================
+   ATMOSPHÈRE BOTANIQUE GLOBALE (VERT TRÈS DOUX + FEUILLES D'OLIVIER)
+   ============================================================ */
+body.workspace,
+body.ma {
+  background:
+    radial-gradient(circle at 12% 14%, rgba(125, 173, 80, 0.10), transparent 40%),
+    radial-gradient(circle at 88% 22%, rgba(0, 108, 73, 0.08), transparent 44%),
+    radial-gradient(circle at 50% 90%, rgba(173, 218, 134, 0.11), transparent 48%),
+    linear-gradient(180deg, #f5faf6 0%, #f1f7f3 52%, #f5f9f4 100%) !important;
+  background-attachment: fixed;
+}
+
+body.admin-shell .adm-body {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(0, 108, 73, 0.07), transparent 42%),
+    radial-gradient(circle at 15% 85%, rgba(125, 173, 80, 0.08), transparent 45%),
+    linear-gradient(180deg, #f4f9f5 0%, #eff6f1 100%);
+}
+
+.ambient {
+  position: fixed;
+  pointer-events: none;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+}
+.ambient span {
+  position: absolute;
+  top: -30px;
+  width: 14px;
+  height: 25px;
+  border-radius: 100% 4% 100% 2%;
+  background: linear-gradient(145deg, rgba(125, 173, 80, 0.72), rgba(212, 235, 138, 0.70));
+  opacity: 0;
+  box-shadow: inset -2px -2px rgba(37, 106, 38, 0.14);
+  animation: agDriftLeaf 22s linear infinite;
+}
+.ambient span:nth-child(1) { left: 11%; animation-delay: 2s; animation-duration: 24s; }
+.ambient span:nth-child(2) { left: 35%; animation-delay: 8s; animation-duration: 27s; width: 10px; height: 20px; }
+.ambient span:nth-child(3) { left: 67%; animation-delay: 5s; animation-duration: 22s; }
+.ambient span:nth-child(4) { left: 84%; animation-delay: 14s; animation-duration: 29s; width: 11px; height: 16px; }
+.ambient span:nth-child(5) { left: 95%; animation-delay: 1s; animation-duration: 25s; width: 9px; height: 14px; }
+
+@keyframes agDriftLeaf {
+  0% { top: -30px; opacity: 0; transform: translateX(0) rotate(25deg); }
+  7% { opacity: 0.52; }
+  30% { transform: translateX(45px) rotate(125deg); }
+  65% { transform: translateX(-35px) rotate(240deg); }
+  93% { opacity: 0.42; }
+  100% { top: 105vh; opacity: 0; transform: translateX(35px) rotate(390deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient { display: none !important; }
+}
+
+/* ============================================================
    BARRE DE NAVIGATION & ÉTAT DÉFILÉ
    ============================================================ */
 .space-bar {

@@ -42,6 +42,7 @@ $navGroups = [
   <link rel="stylesheet" href="public/css/admin-shell.css">
 </head>
 <body class="workspace admin-shell" id="haut" data-adm-page="<?= e($page) ?>">
+<?php require __DIR__ . '/../front/includes/stitch/ambient.php'; ?>
 <a class="skip-content" href="#contenu">Aller au contenu</a>
 <div class="adm-backdrop" data-adm-backdrop></div>
 
