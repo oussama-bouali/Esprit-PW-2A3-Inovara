@@ -39,6 +39,13 @@
   background: rgba(255, 255, 255, 0.24);
 }
 
+.frm-filter-box {
+  margin: 12px 0 20px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #f6faf7;
+  border: 1px solid rgba(19, 51, 32, 0.10);
+}
 .frm-filter-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));

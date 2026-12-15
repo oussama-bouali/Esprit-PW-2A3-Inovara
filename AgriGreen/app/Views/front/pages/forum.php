@@ -86,59 +86,56 @@ $hasFilters = ($filters['q'] !== '' || $filters['categorie'] !== '' || $filters[
     </form>
   </section>
 
-  <!-- Recherche & filtres -->
-  <section class="sheet" aria-label="Filtrer les discussions">
-    <h2 class="section-title">Rechercher dans le forum</h2>
-    <form method="get" action="index.php" class="frm-filter-grid">
-      <input type="hidden" name="page" value="forum">
-      <label class="form-control">
-        <span>Mot-clé</span>
-        <input type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Olivier, mildiou, brebis, goutte-à-goutte…">
-      </label>
-      <label class="form-control">
-        <span>Catégorie</span>
-        <select name="categorie">
-          <option value="">Toutes les catégories</option>
-          <?php foreach ($categories as $cat): ?>
-            <option value="<?= e($cat) ?>" <?= $filters['categorie'] === $cat ? 'selected' : '' ?>><?= e($cat) ?></option>
-          <?php endforeach; ?>
-        </select>
-      </label>
-      <label class="form-control">
-        <span>Statut</span>
-        <select name="statut">
-          <option value="">Tous les statuts</option>
-          <?php foreach (ForumModel::STATUTS as $st): ?>
-            <option value="<?= e($st) ?>" <?= $filters['statut'] === $st ? 'selected' : '' ?>><?= e($st) ?></option>
-          <?php endforeach; ?>
-        </select>
-      </label>
-      <label class="form-control">
-        <span>Trier par</span>
-        <select name="sort">
-          <option value="newest" <?= $filters['sort'] === 'newest' ? 'selected' : '' ?>>Plus récentes</option>
-          <option value="active" <?= $filters['sort'] === 'active' ? 'selected' : '' ?>>Plus de réponses</option>
-          <option value="unanswered" <?= $filters['sort'] === 'unanswered' ? 'selected' : '' ?>>Sans réponse d'abord</option>
-        </select>
-      </label>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button type="submit" class="primary-btn">Filtrer</button>
-        <?php if ($hasFilters): ?>
-          <a class="outline-btn" href="<?= e(route('forum')) ?>">Réinitialiser</a>
-        <?php endif; ?>
-      </div>
-    </form>
-    <div class="frm-cat-pills">
-      <a class="frm-cat-pill <?= $filters['categorie'] === '' ? 'is-active' : '' ?>" href="<?= e(route('forum')) ?>">Toutes</a>
-      <?php foreach ($categories as $cat): ?>
-        <a class="frm-cat-pill <?= $filters['categorie'] === $cat ? 'is-active' : '' ?>" href="<?= e(route('forum') . '&categorie=' . rawurlencode($cat)) ?>"><?= e($cat) ?></a>
-      <?php endforeach; ?>
-    </div>
-  </section>
-
-  <!-- Discussions communautaires -->
-  <section class="sheet" id="discussions-forum">
+  <!-- Discussions communautaires + Recherche & filtres unifiés -->
+  <section class="sheet" id="discussions-forum" aria-label="Discussions de la communauté">
     <h2 class="section-title">Discussions de la communauté (<?= count($topics) ?>)</h2>
+    <div class="frm-filter-box">
+      <form method="get" action="index.php" class="frm-filter-grid">
+        <input type="hidden" name="page" value="forum">
+        <label class="form-control">
+          <span>Mot-clé</span>
+          <input type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Olivier, mildiou, brebis, goutte-à-goutte…">
+        </label>
+        <label class="form-control">
+          <span>Catégorie</span>
+          <select name="categorie">
+            <option value="">Toutes les catégories</option>
+            <?php foreach ($categories as $cat): ?>
+              <option value="<?= e($cat) ?>" <?= $filters['categorie'] === $cat ? 'selected' : '' ?>><?= e($cat) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </label>
+        <label class="form-control">
+          <span>Statut</span>
+          <select name="statut">
+            <option value="">Tous les statuts</option>
+            <?php foreach (ForumModel::STATUTS as $st): ?>
+              <option value="<?= e($st) ?>" <?= $filters['statut'] === $st ? 'selected' : '' ?>><?= e($st) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </label>
+        <label class="form-control">
+          <span>Trier par</span>
+          <select name="sort">
+            <option value="newest" <?= $filters['sort'] === 'newest' ? 'selected' : '' ?>>Plus récentes</option>
+            <option value="active" <?= $filters['sort'] === 'active' ? 'selected' : '' ?>>Plus de réponses</option>
+            <option value="unanswered" <?= $filters['sort'] === 'unanswered' ? 'selected' : '' ?>>Sans réponse d'abord</option>
+          </select>
+        </label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="submit" class="primary-btn">Filtrer</button>
+          <?php if ($hasFilters): ?>
+            <a class="outline-btn" href="<?= e(route('forum')) ?>#discussions-forum">Réinitialiser</a>
+          <?php endif; ?>
+        </div>
+      </form>
+      <div class="frm-cat-pills">
+        <a class="frm-cat-pill <?= $filters['categorie'] === '' ? 'is-active' : '' ?>" href="<?= e(route('forum')) ?>#discussions-forum">Toutes</a>
+        <?php foreach ($categories as $cat): ?>
+          <a class="frm-cat-pill <?= $filters['categorie'] === $cat ? 'is-active' : '' ?>" href="<?= e(route('forum') . '&categorie=' . rawurlencode($cat)) ?>#discussions-forum"><?= e($cat) ?></a>
+        <?php endforeach; ?>
+      </div>
+    </div>
     <?php if (!$topics): ?>
       <p>Aucune question publiée pour le moment. Soyez le premier à demander conseil à la communauté !</p>
     <?php else: ?>

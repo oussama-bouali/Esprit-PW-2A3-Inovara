@@ -48,45 +48,42 @@ $hasFilters = ($filters['q'] !== '' || $filters['categorie'] !== '' || $filters[
     </article>
   </section>
 
-  <!-- Filtres -->
-  <section class="sheet">
-    <h2 class="section-title">Filtrer les discussions</h2>
-    <form method="get" action="index.php" class="frm-filter-grid">
-      <input type="hidden" name="page" value="admin-forum">
-      <label class="form-control">
-        <span>Recherche</span>
-        <input type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Titre, contenu, auteur…">
-      </label>
-      <label class="form-control">
-        <span>Catégorie</span>
-        <select name="categorie">
-          <option value="">Toutes les catégories</option>
-          <?php foreach ($categories as $cat): ?>
-            <option value="<?= e($cat) ?>" <?= $filters['categorie'] === $cat ? 'selected' : '' ?>><?= e($cat) ?></option>
-          <?php endforeach; ?>
-        </select>
-      </label>
-      <label class="form-control">
-        <span>Statut</span>
-        <select name="statut">
-          <option value="">Tous les statuts</option>
-          <?php foreach (ForumModel::STATUTS as $st): ?>
-            <option value="<?= e($st) ?>" <?= $filters['statut'] === $st ? 'selected' : '' ?>><?= e($st) ?></option>
-          <?php endforeach; ?>
-        </select>
-      </label>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button type="submit" class="primary-btn">Filtrer</button>
-        <?php if ($hasFilters): ?>
-          <a class="outline-btn" href="<?= e(route('admin-forum')) ?>">Réinitialiser</a>
-        <?php endif; ?>
-      </div>
-    </form>
-  </section>
-
-  <!-- Modération des sujets & réponses -->
+  <!-- Modération des sujets & réponses + Filtres unifiés -->
   <section class="sheet">
     <h2 class="section-title">Tous les sujets du Forum (<?= count($topics) ?>)</h2>
+    <div class="frm-filter-box">
+      <form method="get" action="index.php" class="frm-filter-grid">
+        <input type="hidden" name="page" value="admin-forum">
+        <label class="form-control">
+          <span>Recherche</span>
+          <input type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Titre, contenu, auteur…">
+        </label>
+        <label class="form-control">
+          <span>Catégorie</span>
+          <select name="categorie">
+            <option value="">Toutes les catégories</option>
+            <?php foreach ($categories as $cat): ?>
+              <option value="<?= e($cat) ?>" <?= $filters['categorie'] === $cat ? 'selected' : '' ?>><?= e($cat) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </label>
+        <label class="form-control">
+          <span>Statut</span>
+          <select name="statut">
+            <option value="">Tous les statuts</option>
+            <?php foreach (ForumModel::STATUTS as $st): ?>
+              <option value="<?= e($st) ?>" <?= $filters['statut'] === $st ? 'selected' : '' ?>><?= e($st) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="submit" class="primary-btn">Filtrer</button>
+          <?php if ($hasFilters): ?>
+            <a class="outline-btn" href="<?= e(route('admin-forum')) ?>">Réinitialiser</a>
+          <?php endif; ?>
+        </div>
+      </form>
+    </div>
     <?php if (!$topics): ?>
       <p>Aucun sujet publié sur le forum pour le moment.</p>
     <?php else: ?>
