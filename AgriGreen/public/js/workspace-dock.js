@@ -19,12 +19,12 @@
       ring.style.strokeDashoffset = (ringCirc * (1 - ratio)).toFixed(2);
     }
     if (window.innerWidth >= 1024) {
-      if (!sidebarActive && y > 130) {
+      if (!sidebarActive && y > 150) {
         sidebarActive = true;
         header.classList.add('is-hidden-top');
         dock.classList.add('is-visible');
         dock.setAttribute('aria-hidden', 'false');
-      } else if (sidebarActive && y < 75) {
+      } else if (sidebarActive && y < 100) {
         sidebarActive = false;
         dock.classList.remove('is-visible');
         dock.setAttribute('aria-hidden', 'true');

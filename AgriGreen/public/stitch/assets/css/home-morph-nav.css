@@ -1,15 +1,18 @@
 /* AgriGreen Home — Transition 60fps ultra-fluide Topbar <-> Floating Left Sidebar Dock (GPU composited) */
 
-/* 1. Barre horizontale supérieure : glisse doucement vers le haut au scroll */
-.home-morph-header {
+/* 1. Barre horizontale supérieure : haute spécificité pour surclasser #header de agrigreen-premium.css */
+#header.home-morph-header {
   will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
   transition:
-    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.3s ease;
+    transform 0.50s cubic-bezier(0.22, 1, 0.36, 1) 0.10s,
+    opacity 0.40s cubic-bezier(0.22, 1, 0.36, 1) 0.10s,
+    background-color 0.32s ease 0s,
+    box-shadow 0.32s ease 0s;
 }
 
-.home-morph-header .hm-link {
+#header.home-morph-header .hm-link {
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
@@ -21,10 +24,15 @@
 }
 
 @media (min-width: 1024px) {
-  .home-morph-header.is-hidden-top {
+  #header.home-morph-header.is-hidden-top {
     transform: translate3d(0, -108%, 0);
     opacity: 0;
     pointer-events: none;
+    transition:
+      transform 0.40s cubic-bezier(0.4, 0, 0.2, 1) 0s,
+      opacity 0.30s ease 0s,
+      background-color 0.32s ease 0s,
+      box-shadow 0.32s ease 0s;
   }
 
   .hm-dock {
@@ -47,23 +55,28 @@
       0 0 0 1px rgba(255, 255, 255, 0.06) inset;
     overflow: hidden;
     will-change: transform, opacity, width;
-    /* État caché à gauche (hors champ) */
-    transform: translate3d(-115%, -50%, 0) scale(0.95);
+    /* État masqué à gauche : sortie douce immédiate (0s delay) avant le retour de la topbar */
+    transform: translate3d(-120%, -50%, 0) scale(0.95);
     opacity: 0;
     pointer-events: none;
     transition:
-      transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-      width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.32s ease,
-      border-color 0.32s ease;
+      transform 0.40s cubic-bezier(0.4, 0, 0.2, 1) 0s,
+      opacity 0.30s ease 0s,
+      width 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+      box-shadow 0.32s ease 0s,
+      border-color 0.32s ease 0s;
   }
 
   .hm-dock.is-visible {
     transform: translate3d(0, -50%, 0) scale(1);
     opacity: 1;
     pointer-events: auto;
-    transition-delay: 0.06s, 0.06s, 0s, 0s, 0s;
+    transition:
+      transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.09s,
+      opacity 0.40s cubic-bezier(0.22, 1, 0.36, 1) 0.09s,
+      width 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+      box-shadow 0.32s ease 0s,
+      border-color 0.32s ease 0s;
   }
 
   .hm-dock.is-visible:hover,
