@@ -100,6 +100,7 @@ $nav = [
     <link rel="icon" href="public/img/01_logo_agrigreen.png">
     <?php require __DIR__ . '/../includes/stitch/fonts.php'; ?>
     <link rel="stylesheet" href="public/css/parcelles.css">
+    <link rel="stylesheet" href="public/css/form-validation.css">
     <link rel="stylesheet" href="public/css/custom-select.css">
     <link rel="stylesheet" href="public/css/module-analytics.css">
     <link rel="stylesheet" href="public/css/site-animations.css">

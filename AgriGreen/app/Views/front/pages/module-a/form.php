@@ -61,7 +61,7 @@ $upload = static function (string $slot, string $label, string $glyph, ?string $
         <a class="ma-btn ma-btn--primary" href="<?= e($urls('ajouter-parcelle', ['retour' => 'culture'])) ?>"><?= $icon('add') ?> Ajouter une parcelle</a>
     </section>
 <?php else: ?>
-    <form method="post" enctype="multipart/form-data" action="<?= e($action) ?>" data-fiche-form>
+    <form method="post" enctype="multipart/form-data" action="<?= e($action) ?>" data-fiche-form data-entity="<?= e($table) ?>"<?= (!$isCrop && $record) ? ' data-occupied="' . e((string) ($occupied[$record['id']] ?? 0)) . '"' : '' ?>>
         <input type="hidden" name="csrf" value="<?= e($token) ?>">
         <input type="hidden" name="action" value="<?= $record ? 'update' : 'create' ?>">
         <input type="hidden" name="presentation" value="1">
@@ -80,7 +80,7 @@ $upload = static function (string $slot, string $label, string $glyph, ?string $
                                     $remaining = max(0, (float) $parcel['superficie'] - $used + $ownArea);
                                     $code = 'P' . str_pad((string) $parcel['id'], 3, '0', STR_PAD_LEFT);
                                     ?>
-                                    <option value="<?= (int) $parcel['id'] ?>" data-available="<?= $area($remaining) ?>" <?= (string) $parcel['id'] === (string) ($values['parcelle_id'] ?? '') ? 'selected' : '' ?>><?= e($parcel['nom'] . ' (' . $code . ')') ?></option>
+                                    <option value="<?= (int) $parcel['id'] ?>" data-available="<?= $area($remaining) ?>" data-available-raw="<?= e(number_format($remaining, 2, '.', '')) ?>" <?= (string) $parcel['id'] === (string) ($values['parcelle_id'] ?? '') ? 'selected' : '' ?>><?= e($parcel['nom'] . ' (' . $code . ')') ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </label>
