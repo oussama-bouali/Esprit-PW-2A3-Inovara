@@ -244,7 +244,7 @@ $processedReceived = array_values(array_filter(
                   <input type="hidden" name="action" value="buy">
                   <input type="hidden" name="produit_id" value="<?= (int) $prod['id'] ?>">
                   <label class="form-control"><span>Quantité (<?= e($prodUnit) ?>)<?= $hasStock ? ' · max ' . (int) $prod['quantite'] : '' ?></span><input type="number" name="quantite" min="1" max="<?= $maxOrderQty ?>" value="1" required></label>
-                  <label class="form-control"><span>Votre téléphone *</span><input type="tel" name="telephone" minlength="8" maxlength="30" pattern="[0-9+\s\-\(\)]{8,30}" required placeholder="Ex. 22 000 000"></label>
+                  <label class="form-control"><span>Votre téléphone *</span><input type="tel" name="telephone" minlength="8" maxlength="30" pattern="[0-9+\s\-\(\)]{8,30}" required placeholder="Ex. 98 123 456"></label>
                   <label class="form-control"><span>Message au vendeur</span><input type="text" name="message" maxlength="250" placeholder="Lieu de livraison, questions…"></label>
                   <div class="btq-total-preview"><span>Total estimé</span><span data-btq-total><?= e($money((float) $prod['prix'])) ?></span></div>
                   <button type="submit" class="primary-btn">Envoyer la demande d'achat</button>
