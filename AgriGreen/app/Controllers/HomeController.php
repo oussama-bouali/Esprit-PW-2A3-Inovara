@@ -23,6 +23,8 @@ class HomeController extends BaseController
         } elseif ($page === 'accueil') {
             $data['annonces_publiees'] = [];
             $data['articles_publies'] = [];
+            $data['boutique_count'] = 0;
+            $data['boutique_teasers'] = [];
             try {
                 $db = database();
                 $stmt = $db->query(
@@ -36,6 +38,25 @@ class HomeController extends BaseController
                 );
                 $data['annonces_publiees'] = $stmt ? $stmt->fetchAll() : [];
                 $data['articles_publies'] = array_slice((new ArticleModel($db))->all(true), 0, 6);
+
+                // Aperçu anonymisé de la Boutique agricole (sans prix ni contacts : suspense avant connexion)
+                $cntStmt = $db->query(
+                    "SELECT COUNT(*)
+                     FROM boutique_produits p
+                     INNER JOIN users u ON u.id = p.user_id
+                     WHERE p.statut = 'Disponible' AND (p.quantite IS NULL OR p.quantite > 0) AND COALESCE(u.is_banned, 0) = 0"
+                );
+                $data['boutique_count'] = $cntStmt ? (int) $cntStmt->fetchColumn() : 0;
+
+                $btqStmt = $db->query(
+                    "SELECT p.type, p.localisation, p.quantite, p.unite
+                     FROM boutique_produits p
+                     INNER JOIN users u ON u.id = p.user_id
+                     WHERE p.statut = 'Disponible' AND (p.quantite IS NULL OR p.quantite > 0) AND COALESCE(u.is_banned, 0) = 0
+                     ORDER BY p.created_at DESC, p.id DESC
+                     LIMIT 3"
+                );
+                $data['boutique_teasers'] = $btqStmt ? $btqStmt->fetchAll() : [];
             } catch (Throwable) {
                 // La page d'accueil publique reste accessible avec des états vides si la base n'est pas prête.
             }

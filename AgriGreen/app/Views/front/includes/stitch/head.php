@@ -195,3 +195,5 @@
   <link href="public/css/module-analytics.css" rel="stylesheet" />
 
   <link href="public/stitch/assets/css/home-morph-nav.css" rel="stylesheet" />
+
+  <link href="public/css/boutique-teaser.css" rel="stylesheet" />
