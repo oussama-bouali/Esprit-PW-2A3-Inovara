@@ -42,14 +42,15 @@ final class Database
                 (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='users' AND column_name='avatar_type') AS user_avatar,
                 (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='users' AND column_name='is_banned') AS user_ban,
                 (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='boutique_produits') AS boutique_produits,
-                (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='boutique_commandes') AS boutique_commandes")->fetch();
+                (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='boutique_commandes') AS boutique_commandes,
+                (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='boutique_produits' AND column_name='quantite') AS boutique_qty")->fetch();
             if (!(int) $flags['user_lang'] || !(int) $flags['user_avatar']) {
                 if (!function_exists('migrateUserProfile')) {
                     require_once dirname(__DIR__) . '/tools/migrate-profile.php';
                 }
                 migrateUserProfile($db);
             }
-            if (!(int) $flags['user_ban'] || !(int) $flags['boutique_produits'] || !(int) $flags['boutique_commandes']) {
+            if (!(int) $flags['user_ban'] || !(int) $flags['boutique_produits'] || !(int) $flags['boutique_commandes'] || !(int) $flags['boutique_qty']) {
                 if (!function_exists('migrateBoutique')) {
                     require_once dirname(__DIR__) . '/tools/migrate-boutique.php';
                 }

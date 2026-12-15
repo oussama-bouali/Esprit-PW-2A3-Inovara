@@ -168,12 +168,14 @@ final class BoutiqueController extends BaseController
 
         $orderId = InputValidator::integer(InputValidator::post('order_id'), 'Commande');
         $map = ['cancel_order' => 'cancel', 'accept_order' => 'accept', 'reject_order' => 'reject'];
-        $model->updateOrderStatus($userId, $orderId, $map[$action]);
-        $_SESSION['boutique_notice'] = match ($action) {
-            'accept_order' => 'Commande acceptée.',
-            'reject_order' => 'Commande refusée.',
-            default => 'Commande annulée.',
-        };
+        $res = $model->updateOrderStatus($userId, $orderId, $map[$action]);
+        if ($action === 'accept_order') {
+            $_SESSION['boutique_notice'] = !empty($res['sold_out'])
+                ? 'Commande acceptée. Stock épuisé : l’annonce est passée en « Vendu » et retirée du marché.'
+                : 'Commande acceptée. Le stock restant de votre annonce a été mis à jour (' . (int) ($res['remaining'] ?? 0) . ').';
+        } else {
+            $_SESSION['boutique_notice'] = $action === 'reject_order' ? 'Commande refusée.' : 'Commande annulée.';
+        }
     }
 
     private function handleAdminPost(PDO $db, BoutiqueModel $model, int $adminId): void
@@ -224,6 +226,11 @@ final class BoutiqueController extends BaseController
         }
         $type = InputValidator::choice(InputValidator::post('type'), BoutiqueModel::TYPES, 'Type');
         $prix = InputValidator::decimal(InputValidator::post('prix'), 'Prix (DT)', true, 9, 999999999.99);
+        $rawQty = trim(InputValidator::post('quantite'));
+        $quantite = null;
+        if ($rawQty !== '') {
+            $quantite = InputValidator::integer($rawQty, 'Quantité disponible', $isUpdate ? 0 : 1, 1000000);
+        }
         $localisation = InputValidator::text(InputValidator::post('localisation'), 'Localisation', 120, true);
         $contact = InputValidator::text(InputValidator::post('contact'), 'Numéro de téléphone', 60, true);
         if (!preg_match('/^[0-9+\s\-\(\)]{8,30}$/', $contact) || preg_match_all('/\d/', $contact) < 8) {
@@ -238,6 +245,7 @@ final class BoutiqueController extends BaseController
             'nom' => $nom,
             'type' => $type,
             'prix' => $prix,
+            'quantite' => $quantite,
             'localisation' => $localisation,
             'contact' => $contact,
             'description' => $description,

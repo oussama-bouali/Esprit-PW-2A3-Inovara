@@ -15,7 +15,7 @@
     || field.closest('.form-control')?.querySelector('label span')?.textContent?.trim()
     || field.name;
   const messageNode = field => {
-    const anchor = field.closest('[data-ce-dropzone], .pw-field-wrap') || field;
+    const anchor = field.closest('[data-ce-dropzone], .pw-field-wrap, .btq-qty-wrap') || field;
     let message = anchor.nextElementSibling;
     if (!message || !message.classList.contains('validation-error')) {
       message = document.createElement('small');

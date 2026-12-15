@@ -135,11 +135,17 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
             ? route('boutique-media') . '&id=' . (int) $prod['id']
             : $fallbackByType((string) $prod['type']);
           $isMine = (int) $prod['user_id'] === $userId;
+          $prodUnit = (string) ($prod['unite'] ?: BoutiqueModel::unitForType((string) $prod['type']));
+          $hasStock = $prod['quantite'] !== null;
+          $maxOrderQty = $hasStock ? max(1, (int) $prod['quantite']) : 10000;
         ?>
         <article class="btq-card">
           <div class="btq-card-media">
             <img src="<?= e($imgSrc) ?>" alt="<?= e((string) $prod['nom']) ?>" loading="lazy">
             <span class="btq-card-type"><?= e((string) $prod['type']) ?></span>
+            <?php if ($hasStock): ?>
+              <span class="btq-status-tag">Stock : <?= (int) $prod['quantite'] ?> <?= e($prodUnit) ?></span>
+            <?php endif; ?>
             <span class="btq-card-price"><?= e($money((float) $prod['prix'])) ?></span>
           </div>
           <div class="btq-card-body">
@@ -148,6 +154,7 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
               <span>📍 <?= e((string) $prod['localisation']) ?></span>
               <span>👤 <?= e((string) $prod['vendeur']) ?></span>
               <?php if (!empty($prod['contact'])): ?><span>📞 <?= e((string) $prod['contact']) ?></span><?php endif; ?>
+              <?php if ($hasStock): ?><span>📦 <?= (int) $prod['quantite'] ?> <?= e($prodUnit) ?></span><?php endif; ?>
             </div>
             <?php if (!empty($prod['description'])): ?>
               <p class="btq-card-desc"><?= e((string) $prod['description']) ?></p>
@@ -157,11 +164,15 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
             <?php else: ?>
               <details class="btq-buy-box">
                 <summary>Acheter / Commander</summary>
-                <form method="post" action="<?= e(route('boutique')) ?>" class="btq-buy-form" data-btq-buy-form data-unit-price="<?= e((string) $prod['prix']) ?>">
+                <form method="post" action="<?= e(route('boutique')) ?>" class="btq-buy-form" data-btq-buy-form
+                      data-unit-price="<?= e((string) $prod['prix']) ?>"
+                      data-product-name="<?= e((string) $prod['nom']) ?>"
+                      data-seller-name="<?= e((string) $prod['vendeur']) ?>"
+                      data-unit="<?= e($prodUnit) ?>">
                   <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
                   <input type="hidden" name="action" value="buy">
                   <input type="hidden" name="produit_id" value="<?= (int) $prod['id'] ?>">
-                  <label class="form-control"><span>Quantité</span><input type="number" name="quantite" min="1" max="10000" value="1" required></label>
+                  <label class="form-control"><span>Quantité (<?= e($prodUnit) ?>)<?= $hasStock ? ' · max ' . (int) $prod['quantite'] : '' ?></span><input type="number" name="quantite" min="1" max="<?= $maxOrderQty ?>" value="1" required></label>
                   <label class="form-control"><span>Votre téléphone *</span><input type="tel" name="telephone" minlength="8" maxlength="30" pattern="[0-9+\s\-\(\)]{8,30}" required placeholder="Ex. 22 000 000"></label>
                   <label class="form-control"><span>Message au vendeur</span><input type="text" name="message" maxlength="250" placeholder="Lieu de livraison, questions…"></label>
                   <div class="btq-total-preview"><span>Total estimé</span><span data-btq-total><?= e($money((float) $prod['prix'])) ?></span></div>
@@ -200,7 +211,7 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
         </label>
         <label class="form-control">
           <span>Type agricole</span>
-          <select name="type" required>
+          <select name="type" required data-btq-type-select>
             <option value="">Choisir un type</option>
             <?php foreach ($types as $t): ?>
               <option value="<?= e($t) ?>"><?= e($t) ?></option>
@@ -208,8 +219,15 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
           </select>
         </label>
         <label class="form-control">
-          <span>Prix (DT)</span>
+          <span>Prix unitaire (DT)</span>
           <input type="number" name="prix" min="0" step="0.01" max="999999999.99" required placeholder="Ex. 450.00">
+        </label>
+        <label class="form-control">
+          <span>Quantité disponible (facultatif)</span>
+          <span class="btq-qty-wrap">
+            <input type="number" name="quantite" min="1" max="1000000" step="1" placeholder="Ex. 10">
+            <span class="btq-unit-pill" data-btq-unit-badge>unité(s)</span>
+          </span>
         </label>
         <label class="form-control">
           <span>Localisation</span>
@@ -230,16 +248,22 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
     </form>
   </section>
 
-  <!-- Mes annonces publiées -->
+  <!-- Mes annonces publiées (En vente + Articles vendus) -->
+  <?php
+    $myActiveProducts = array_values(array_filter($myProducts, static fn(array $r): bool => ($r['statut'] ?? '') === 'Disponible' && ($r['quantite'] === null || (int) $r['quantite'] > 0)));
+    $mySoldProducts = array_values(array_filter($myProducts, static fn(array $r): bool => ($r['statut'] ?? '') === 'Vendu' || ($r['quantite'] !== null && (int) $r['quantite'] <= 0)));
+  ?>
   <section class="sheet" id="mes-annonces-boutique">
-    <h2 class="section-title">Mes annonces publiées (<?= count($myProducts) ?>)</h2>
-    <?php if (!$myProducts): ?>
-      <p>Vous n'avez encore publié aucun article dans la Boutique.</p>
+    <h2 class="section-title">Mes annonces en vente (<?= count($myActiveProducts) ?>)</h2>
+    <?php if (!$myActiveProducts): ?>
+      <p>Vous n'avez aucune annonce active en vente pour le moment.</p>
     <?php else: ?>
-      <?php foreach ($myProducts as $mp): ?>
+      <?php foreach ($myActiveProducts as $mp):
+        $mpUnit = (string) ($mp['unite'] ?: BoutiqueModel::unitForType((string) $mp['type']));
+      ?>
         <details class="mini-item" style="margin-top:12px">
           <summary>
-            <strong>#<?= (int) $mp['id'] ?> — <?= e((string) $mp['nom']) ?></strong> · <?= e((string) $mp['type']) ?> · <?= e($money((float) $mp['prix'])) ?> · <?= e((string) $mp['statut']) ?> · <?= (int) $mp['nb_commandes'] ?> commande(s)
+            <strong>#<?= (int) $mp['id'] ?> — <?= e((string) $mp['nom']) ?></strong> · <?= e((string) $mp['type']) ?> · <?= e($money((float) $mp['prix'])) ?><?= $mp['quantite'] !== null ? ' · Stock : ' . (int) $mp['quantite'] . ' ' . e($mpUnit) : '' ?> · <?= (int) $mp['nb_commandes'] ?> commande(s)
           </summary>
           <form method="post" action="<?= e(route('boutique')) ?>" enctype="multipart/form-data" style="margin-top:14px">
             <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
@@ -247,8 +271,9 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
             <input type="hidden" name="id" value="<?= (int) $mp['id'] ?>">
             <div class="form-grid">
               <label class="form-control"><span>Nom du produit</span><input name="nom" minlength="3" maxlength="120" required value="<?= e((string) $mp['nom']) ?>"></label>
-              <label class="form-control"><span>Type agricole</span><select name="type" required><?php foreach ($types as $t): ?><option value="<?= e($t) ?>" <?= $mp['type'] === $t ? 'selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?></select></label>
+              <label class="form-control"><span>Type agricole</span><select name="type" required data-btq-type-select><?php foreach ($types as $t): ?><option value="<?= e($t) ?>" <?= $mp['type'] === $t ? 'selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?></select></label>
               <label class="form-control"><span>Prix (DT)</span><input type="number" name="prix" min="0" step="0.01" required value="<?= e((string) $mp['prix']) ?>"></label>
+              <label class="form-control"><span>Quantité (facultatif)</span><span class="btq-qty-wrap"><input type="number" name="quantite" min="0" max="1000000" step="1" value="<?= $mp['quantite'] !== null ? (int) $mp['quantite'] : '' ?>"><span class="btq-unit-pill" data-btq-unit-badge><?= e($mpUnit) ?></span></span></label>
               <label class="form-control"><span>Localisation</span><input name="localisation" maxlength="120" required value="<?= e((string) $mp['localisation']) ?>"></label>
               <label class="form-control"><span>Téléphone / Contact *</span><input type="tel" name="contact" minlength="8" maxlength="30" pattern="[0-9+\s\-\(\)]{8,30}" required value="<?= e((string) $mp['contact']) ?>"></label>
               <label class="form-control"><span>Statut</span><select name="statut" required><?php foreach (BoutiqueModel::STATUTS as $st): ?><option value="<?= e($st) ?>" <?= $mp['statut'] === $st ? 'selected' : '' ?>><?= e($st) ?></option><?php endforeach; ?></select></label>
@@ -260,6 +285,42 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
             <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
             <input type="hidden" name="action" value="delete">
             <input type="hidden" name="id" value="<?= (int) $mp['id'] ?>">
+            <button type="submit" class="danger-btn">Supprimer l'annonce</button>
+          </form>
+        </details>
+      <?php endforeach; ?>
+    <?php endif; ?>
+
+    <?php if ($mySoldProducts): ?>
+      <h3 class="section-title" style="margin-top:24px;font-size:18px">Articles vendus (<?= count($mySoldProducts) ?>)</h3>
+      <p style="margin-top:2px;font-size:13px;color:#52675a">Ces articles ne sont plus affichés dans la Boutique publique.</p>
+      <?php foreach ($mySoldProducts as $sp):
+        $spUnit = (string) ($sp['unite'] ?: BoutiqueModel::unitForType((string) $sp['type']));
+      ?>
+        <details class="mini-item" style="margin-top:10px">
+          <summary>
+            <strong>#<?= (int) $sp['id'] ?> — <?= e((string) $sp['nom']) ?></strong> · <?= e((string) $sp['type']) ?> · <?= e($money((float) $sp['prix'])) ?> · <span class="btq-badge btq-badge--pending">Vendu</span>
+          </summary>
+          <form method="post" action="<?= e(route('boutique')) ?>" enctype="multipart/form-data" style="margin-top:12px">
+            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+            <input type="hidden" name="action" value="update">
+            <input type="hidden" name="id" value="<?= (int) $sp['id'] ?>">
+            <input type="hidden" name="nom" value="<?= e((string) $sp['nom']) ?>">
+            <input type="hidden" name="type" value="<?= e((string) $sp['type']) ?>">
+            <input type="hidden" name="prix" value="<?= e((string) $sp['prix']) ?>">
+            <input type="hidden" name="localisation" value="<?= e((string) $sp['localisation']) ?>">
+            <input type="hidden" name="contact" value="<?= e((string) $sp['contact']) ?>">
+            <input type="hidden" name="description" value="<?= e((string) ($sp['description'] ?? '')) ?>">
+            <input type="hidden" name="statut" value="Disponible">
+            <div class="form-grid">
+              <label class="form-control"><span>Remettre en vente avec un nouveau stock (<?= e($spUnit) ?>)</span><input type="number" name="quantite" min="1" max="1000000" step="1" placeholder="Ex. 5"></label>
+            </div>
+            <div class="form-foot" style="margin-top:10px"><button type="submit" class="outline-btn">Remettre en vente</button></div>
+          </form>
+          <form method="post" action="<?= e(route('boutique')) ?>" data-confirm-delete style="margin-top:8px">
+            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="id" value="<?= (int) $sp['id'] ?>">
             <button type="submit" class="danger-btn">Supprimer l'annonce</button>
           </form>
         </details>
@@ -291,15 +352,30 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
       <?php if (!$ordersReceived): ?><p>Aucune commande reçue pour le moment.</p><?php endif; ?>
       <?php foreach ($ordersReceived as $ord):
         $badgeCls = match ($ord['statut']) { 'Acceptée' => 'btq-badge--accepted', 'Refusée', 'Annulée' => 'btq-badge--rejected', default => 'btq-badge--pending' };
+        $ordUnit = (string) ($ord['produit_unite'] ?: BoutiqueModel::unitForType((string) ($ord['produit_type'] ?? '')));
       ?>
         <article class="btq-order-card">
           <div class="btq-order-head"><strong><?= e((string) $ord['produit_nom']) ?></strong><span class="btq-badge <?= $badgeCls ?>"><?= e((string) $ord['statut']) ?></span></div>
-          <small>Acheteur : <?= e((string) $ord['acheteur']) ?> · Qté : <?= (int) $ord['quantite'] ?> · Total : <strong><?= e($money((float) $ord['montant_total'])) ?></strong></small>
+          <small>Acheteur : <?= e((string) $ord['acheteur']) ?> · Qté : <?= (int) $ord['quantite'] ?> <?= e($ordUnit) ?> · Total : <strong><?= e($money((float) $ord['montant_total'])) ?></strong></small>
           <?php if (!empty($ord['telephone'])): ?><small>📞 <?= e((string) $ord['telephone']) ?></small><?php endif; ?>
           <?php if (!empty($ord['message'])): ?><small>💬 <?= e((string) $ord['message']) ?></small><?php endif; ?>
           <?php if ($ord['statut'] === 'En attente'): ?>
             <div style="display:flex;gap:8px;margin-top:6px">
-              <form method="post" action="<?= e(route('boutique')) ?>"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="accept_order"><input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>"><button class="primary-btn">Accepter</button></form>
+              <form method="post" action="<?= e(route('boutique')) ?>" data-btq-accept-form
+                    data-product-name="<?= e((string) $ord['produit_nom']) ?>"
+                    data-buyer-name="<?= e((string) $ord['acheteur']) ?>"
+                    data-buyer-email="<?= e((string) ($ord['acheteur_email'] ?? '')) ?>"
+                    data-buyer-phone="<?= e((string) ($ord['telephone'] ?? '')) ?>"
+                    data-buyer-msg="<?= e((string) ($ord['message'] ?? '')) ?>"
+                    data-order-qty="<?= (int) $ord['quantite'] ?>"
+                    data-unit="<?= e($ordUnit) ?>"
+                    data-total="<?= e($money((float) $ord['montant_total'])) ?>"
+                    data-stock-remaining="<?= $ord['stock_restant'] !== null ? (int) $ord['stock_restant'] : '' ?>">
+                <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+                <input type="hidden" name="action" value="accept_order">
+                <input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>">
+                <button type="submit" class="primary-btn">Accepter</button>
+              </form>
               <form method="post" action="<?= e(route('boutique')) ?>"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="reject_order"><input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>"><button class="danger-btn">Refuser</button></form>
             </div>
           <?php endif; ?>
@@ -333,6 +409,60 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
     <div class="btq-modal-actions">
       <button type="button" class="outline-btn" data-btq-rules-cancel>Annuler</button>
       <button type="button" class="primary-btn" data-btq-rules-confirm disabled>Confirmer et publier</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale polie de confirmation avant envoi d'une commande (Acheteur) -->
+<div class="btq-modal-backdrop" data-btq-order-modal hidden role="dialog" aria-modal="true" aria-labelledby="btq-order-title">
+  <div class="btq-modal btq-modal--confirm">
+    <div class="btq-modal-head">
+      <div class="btq-modal-badge btq-modal-badge--green" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+      </div>
+      <div>
+        <h2 id="btq-order-title">Confirmer votre commande ?</h2>
+        <p>Êtes-vous sûr de vouloir envoyer cette demande d'achat au vendeur ?</p>
+      </div>
+    </div>
+    <div class="btq-contact-card">
+      <div class="btq-info-row"><span>Article</span><strong data-om-product>—</strong></div>
+      <div class="btq-info-row"><span>Vendeur</span><strong data-om-seller>—</strong></div>
+      <div class="btq-info-row"><span>Quantité</span><strong data-om-qty>—</strong></div>
+      <div class="btq-info-row"><span>Total estimé</span><strong data-om-total class="btq-info-accent">—</strong></div>
+      <div class="btq-info-row"><span>Votre téléphone</span><strong data-om-phone>—</strong></div>
+    </div>
+    <div class="btq-modal-actions">
+      <button type="button" class="outline-btn" data-btq-order-cancel>Annuler</button>
+      <button type="button" class="primary-btn" data-btq-order-confirm>Oui, envoyer la commande</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale polie de vérification avant acceptation d'une commande (Vendeur) -->
+<div class="btq-modal-backdrop" data-btq-accept-modal hidden role="dialog" aria-modal="true" aria-labelledby="btq-accept-title">
+  <div class="btq-modal btq-modal--accept">
+    <div class="btq-modal-head">
+      <div class="btq-modal-badge btq-modal-badge--amber" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+      </div>
+      <div>
+        <h2 id="btq-accept-title">Contacter l'acheteur avant d'accepter</h2>
+        <p>Êtes-vous sûr de vouloir accepter cette commande ? Contactez d'abord l'acheteur pour confirmer le paiement et la livraison.</p>
+      </div>
+    </div>
+    <div class="btq-contact-card">
+      <div class="btq-info-row"><span>Acheteur</span><strong data-am-buyer>—</strong></div>
+      <div class="btq-info-row"><span>Téléphone</span><a class="btq-phone-pill" href="#" data-am-phone>—</a></div>
+      <div class="btq-info-row" data-am-email-row><span>E-mail</span><strong data-am-email>—</strong></div>
+      <div class="btq-info-row"><span>Article</span><strong data-am-product>—</strong></div>
+      <div class="btq-info-row"><span>Quantité &amp; Total</span><strong data-am-qty-total class="btq-info-accent">—</strong></div>
+      <div class="btq-info-row" data-am-msg-row><span>Message</span><strong data-am-msg>—</strong></div>
+    </div>
+    <div class="btq-stock-impact" data-am-stock-impact></div>
+    <div class="btq-modal-actions">
+      <button type="button" class="outline-btn" data-btq-accept-cancel>Annuler</button>
+      <button type="button" class="primary-btn" data-btq-accept-confirm>Oui, accepter la commande</button>
     </div>
   </div>
 </div>

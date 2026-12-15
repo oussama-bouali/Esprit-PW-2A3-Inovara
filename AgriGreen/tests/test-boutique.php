@@ -36,19 +36,22 @@ try {
     $sellerId = (int) $users->byEmail($sellerEmail)['id'];
     $buyerId = (int) $users->byEmail($buyerEmail)['id'];
 
-    // 1. Création de 2 produits avec photo 1x1 PNG
+    // 1. Création de 2 produits : p1 avec stock = 5 (Animal -> tête(s)), p2 sans quantité (lot unique Véhicule -> unité(s))
     $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true);
     $p1 = $model->createProduct($sellerId, [
         'nom' => 'Brebis Barbarine ' . $sfx, 'type' => 'Animal / Élevage',
-        'prix' => '650.00', 'localisation' => 'Kairouan', 'contact' => '22111222',
+        'prix' => '650.00', 'quantite' => 5, 'localisation' => 'Kairouan', 'contact' => '22111222',
         'description' => 'Troupeau sain vacciné',
     ], ['mime' => 'image/png', 'bytes' => $png]);
     $p2 = $model->createProduct($sellerId, [
         'nom' => 'Tracteur Massey ' . $sfx, 'type' => 'Véhicule & Matériel',
-        'prix' => '28500.00', 'localisation' => 'Béja', 'contact' => '22111222',
+        'prix' => '28500.00', 'quantite' => null, 'localisation' => 'Béja', 'contact' => '22111222',
         'description' => 'Bon état général',
     ], null);
     ok($p1 > 0 && $p2 > 0, 'Création produits Boutique');
+    $p1Row = $model->findById($p1);
+    ok(($p1Row['unite'] ?? '') === 'tête(s)' && (int) ($p1Row['quantite'] ?? 0) === 5, 'Unité auto Animal = tête(s) et stock = 5');
+    ok(($model->findById($p2)['unite'] ?? '') === 'unité(s)' && $model->findById($p2)['quantite'] === null, 'Unité auto Véhicule = unité(s) et quantité facultative NULL');
     $storedPhoto = $model->photo($p1);
     ok($storedPhoto !== null && $storedPhoto['mime'] === 'image/png' && $storedPhoto['bytes'] === $png, 'Lecture photo BLOB Boutique');
 
@@ -66,13 +69,29 @@ try {
     catch (DomainException) { $selfBuyBlocked = true; }
     ok($selfBuyBlocked, 'Achat de sa propre annonce bloqué');
 
+    // Vérifier blocage si commande > stock disponible
+    $overStockBlocked = false;
+    try { $model->createOrder($buyerId, $p1, 9, '99888777', 'Trop'); }
+    catch (DomainException) { $overStockBlocked = true; }
+    ok($overStockBlocked, 'Commande supérieure au stock bloquée');
+
     $ordId = $model->createOrder($buyerId, $p1, 2, '99888777', 'Intéressé par 2 têtes');
     ok($ordId > 0, 'Création commande acheteur');
     $sellerOrders = $model->ordersForUser($sellerId);
     ok(count($sellerOrders['received']) === 1 && (float) $sellerOrders['received'][0]['montant_total'] === 1300.0, 'Total commande calculé (2 x 650 = 1300 DT)');
-    $model->updateOrderStatus($sellerId, $ordId, 'accept');
+    $res1 = $model->updateOrderStatus($sellerId, $ordId, 'accept');
     $afterAcc = $model->ordersForUser($buyerId);
     ok(($afterAcc['sent'][0]['statut'] ?? '') === 'Acceptée', 'Commande acceptée par le vendeur');
+    $p1After1 = $model->findById($p1);
+    ok((int) $p1After1['quantite'] === 3 && $p1After1['statut'] === 'Disponible' && !$res1['sold_out'], 'Stock déduit automatiquement (5 -> 3) et encore Disponible');
+
+    // Commander les 3 restantes et accepter -> stock = 0, statut = Vendu, masqué du marché public!
+    $ordId2 = $model->createOrder($buyerId, $p1, 3, '99888777', 'Je prends les 3 restantes');
+    $res2 = $model->updateOrderStatus($sellerId, $ordId2, 'accept');
+    $p1After2 = $model->findById($p1);
+    ok((int) $p1After2['quantite'] === 0 && $p1After2['statut'] === 'Vendu' && $res2['sold_out'], 'Stock épuisé -> statut automatiquement Vendu');
+    $inMarketAfterSold = $model->listProducts(['type' => 'Animal / Élevage', 'q' => $sfx], false);
+    ok(count($inMarketAfterSold) === 0, 'Article épuisé masqué de la Boutique publique');
 
     // 4. Bannissement Admin + masquage des annonces + révocation session + débannissement
     $admin = $users->byEmail('admin@gmail.com');
@@ -131,7 +150,7 @@ try {
     $cgiCall('page=connexion', 'POST', ['csrf' => html_entity_decode($m[1], ENT_QUOTES, 'UTF-8'), 'email' => $sellerEmail, 'password' => 'BoutiquePass1'], $cSell);
 
     [$stFo, , $bFo, $eFo] = $cgiCall('page=boutique', 'GET', [], $cSell);
-    ok($stFo === 200 && str_contains($bFo, 'data-btq-rules-modal') && !preg_match('/Warning|Fatal/i', $bFo . $eFo), 'Rendu FO Boutique FR + modale règlement');
+    ok($stFo === 200 && str_contains($bFo, 'data-btq-rules-modal') && str_contains($bFo, 'data-btq-order-modal') && str_contains($bFo, 'data-btq-accept-modal') && !preg_match('/Warning|Fatal/i', $bFo . $eFo), 'Rendu FO Boutique FR + 3 modales (règlement, achat, acceptation)');
 
     $cgiCall('page=langue&lang=en&back=index.php%3Fpage%3Dboutique', 'GET', [], $cSell);
     [$stFoEn, , $bFoEn] = $cgiCall('page=boutique', 'GET', [], $cSell);

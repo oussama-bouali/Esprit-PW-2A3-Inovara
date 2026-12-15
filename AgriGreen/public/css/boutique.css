@@ -464,3 +464,108 @@
 .btq-badge--pending { background: #fef3c7; color: #92400e; }
 .btq-badge--accepted { background: #dcfce7; color: #166534; }
 .btq-badge--rejected { background: #fee2e2; color: #991b1b; }
+
+/* Champ quantité + badge unité automatique */
+.btq-qty-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.btq-qty-wrap > input {
+  width: 100%;
+  padding-right: 88px !important;
+  box-sizing: border-box;
+}
+.btq-unit-pill {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #e6f4ec;
+  color: #006c49;
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Modales polies Confirmation Achat & Acceptation Vendeur */
+.btq-modal--confirm {
+  border-color: rgba(0, 108, 73, 0.28);
+}
+.btq-modal--confirm .btq-modal-head h2 {
+  color: #133320;
+}
+.btq-modal--accept {
+  border-color: rgba(180, 130, 12, 0.32);
+}
+.btq-modal--accept .btq-modal-head h2 {
+  color: #133320;
+}
+.btq-modal-badge--green {
+  background: #e6f4ec;
+  color: #006c49;
+  border-color: rgba(0, 108, 73, 0.25);
+}
+.btq-modal-badge--amber {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+.btq-contact-card {
+  margin: 14px 0 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f5faf7;
+  border: 1px solid rgba(19, 51, 32, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.btq-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13.5px;
+  color: #465b4f;
+}
+.btq-info-row strong {
+  color: #133320;
+  font-weight: 700;
+  text-align: right;
+}
+.btq-info-accent {
+  color: #006c49 !important;
+  font-size: 15px;
+}
+.btq-phone-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #006c49;
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 13.5px;
+  text-decoration: none;
+  box-shadow: 0 3px 10px rgba(0, 108, 73, 0.25);
+}
+.btq-phone-pill:hover {
+  background: #133320;
+}
+.btq-stock-impact {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #78350f;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}

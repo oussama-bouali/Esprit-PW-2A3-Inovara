@@ -52,4 +52,12 @@ function migrateBoutique(PDO $db): void
         CONSTRAINT fk_bc_produit FOREIGN KEY (produit_id) REFERENCES boutique_produits(id) ON DELETE CASCADE,
         CONSTRAINT fk_bc_acheteur FOREIGN KEY (acheteur_id) REFERENCES users(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+
+    $bpCols = array_column($db->query('SHOW COLUMNS FROM boutique_produits')->fetchAll(), 'Field');
+    if (!in_array('quantite', $bpCols, true)) {
+        $db->exec('ALTER TABLE boutique_produits ADD COLUMN quantite INT NULL DEFAULT NULL AFTER prix');
+    }
+    if (!in_array('unite', $bpCols, true)) {
+        $db->exec("ALTER TABLE boutique_produits ADD COLUMN unite VARCHAR(30) NOT NULL DEFAULT 'unité(s)' AFTER quantite");
+    }
 }

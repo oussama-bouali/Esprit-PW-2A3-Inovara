@@ -21,6 +21,21 @@ final class BoutiqueModel
 
     public const STATUTS = ['Disponible', 'Vendu'];
 
+    public const UNIT_BY_TYPE = [
+        'Animal / Élevage' => 'tête(s)',
+        'Véhicule & Matériel' => 'unité(s)',
+        'Culture & Récolte' => 'kg',
+        'Semences & Plants' => 'kg',
+        'Engrais & Compost' => 'kg',
+        'Irrigation & Eau' => 'unité(s)',
+        'Autre agricole' => 'unité(s)',
+    ];
+
+    public static function unitForType(string $type): string
+    {
+        return self::UNIT_BY_TYPE[$type] ?? 'unité(s)';
+    }
+
     public function __construct(private PDO $db) {}
 
     public function listProducts(array $filters = [], bool $adminView = false): array
@@ -32,6 +47,7 @@ final class BoutiqueModel
             $where[] = 'COALESCE(u.is_banned, 0) = 0';
             if (($filters['statut'] ?? '') === '') {
                 $where[] = "p.statut = 'Disponible'";
+                $where[] = '(p.quantite IS NULL OR p.quantite > 0)';
             }
         }
         if (($filters['statut'] ?? '') !== '' && in_array($filters['statut'], self::STATUTS, true)) {
@@ -66,7 +82,7 @@ final class BoutiqueModel
             default => 'p.created_at DESC, p.id DESC',
         };
 
-        $sql = 'SELECT p.id, p.user_id, p.nom, p.type, p.prix, p.localisation, p.contact, p.description,
+        $sql = 'SELECT p.id, p.user_id, p.nom, p.type, p.prix, p.quantite, p.unite, p.localisation, p.contact, p.description,
                        p.statut, p.created_at, (p.photo_type IS NOT NULL) AS has_photo,
                        u.username AS vendeur, u.email AS vendeur_email, COALESCE(u.is_banned, 0) AS vendeur_banni,
                        (SELECT COUNT(*) FROM boutique_commandes c WHERE c.produit_id = p.id) AS nb_commandes
@@ -83,7 +99,7 @@ final class BoutiqueModel
     public function myProducts(int $userId): array
     {
         $stmt = $this->db->prepare(
-            'SELECT p.id, p.user_id, p.nom, p.type, p.prix, p.localisation, p.contact, p.description,
+            'SELECT p.id, p.user_id, p.nom, p.type, p.prix, p.quantite, p.unite, p.localisation, p.contact, p.description,
                     p.statut, p.created_at, (p.photo_type IS NOT NULL) AS has_photo,
                     (SELECT COUNT(*) FROM boutique_commandes c WHERE c.produit_id = p.id) AS nb_commandes
              FROM boutique_produits p
@@ -97,7 +113,7 @@ final class BoutiqueModel
     public function findById(int $id): ?array
     {
         $stmt = $this->db->prepare(
-            'SELECT p.id, p.user_id, p.nom, p.type, p.prix, p.localisation, p.contact, p.description,
+            'SELECT p.id, p.user_id, p.nom, p.type, p.prix, p.quantite, p.unite, p.localisation, p.contact, p.description,
                     p.statut, p.created_at, (p.photo_type IS NOT NULL) AS has_photo,
                     u.username AS vendeur, COALESCE(u.is_banned, 0) AS vendeur_banni
              FROM boutique_produits p
@@ -137,20 +153,24 @@ final class BoutiqueModel
     public function createProduct(int $userId, array $data, ?array $image): int
     {
         $this->checkImageSize($image);
+        $qty = $data['quantite'] ?? null;
+        $unite = self::unitForType((string) $data['type']);
         $stmt = $this->db->prepare(
-            'INSERT INTO boutique_produits (user_id, nom, type, prix, localisation, contact, description, photo_type, photo, statut)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO boutique_produits (user_id, nom, type, prix, quantite, unite, localisation, contact, description, photo_type, photo, statut)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $stmt->bindValue(1, $userId, PDO::PARAM_INT);
         $stmt->bindValue(2, $data['nom']);
         $stmt->bindValue(3, $data['type']);
         $stmt->bindValue(4, $data['prix']);
-        $stmt->bindValue(5, $data['localisation']);
-        $stmt->bindValue(6, $data['contact']);
-        $stmt->bindValue(7, $data['description']);
-        $stmt->bindValue(8, $image['mime'] ?? null, $image === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
-        $stmt->bindValue(9, $image['bytes'] ?? null, $image === null ? PDO::PARAM_NULL : PDO::PARAM_LOB);
-        $stmt->bindValue(10, 'Disponible');
+        $stmt->bindValue(5, $qty, $qty === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+        $stmt->bindValue(6, $unite);
+        $stmt->bindValue(7, $data['localisation']);
+        $stmt->bindValue(8, $data['contact']);
+        $stmt->bindValue(9, $data['description']);
+        $stmt->bindValue(10, $image['mime'] ?? null, $image === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $stmt->bindValue(11, $image['bytes'] ?? null, $image === null ? PDO::PARAM_NULL : PDO::PARAM_LOB);
+        $stmt->bindValue(12, 'Disponible');
         $stmt->execute();
         return (int) $this->db->lastInsertId();
     }
@@ -162,34 +182,47 @@ final class BoutiqueModel
             throw new DomainException('Annonce introuvable ou non autorisée.');
         }
         $this->checkImageSize($image);
+        $qty = $data['quantite'] ?? null;
+        $unite = self::unitForType((string) $data['type']);
+        $statut = ($qty !== null && (int) $qty <= 0) ? 'Vendu' : (string) $data['statut'];
         if ($image !== null || $removePhoto) {
             $stmt = $this->db->prepare(
                 'UPDATE boutique_produits
-                 SET nom = ?, type = ?, prix = ?, localisation = ?, contact = ?, description = ?, statut = ?, photo_type = ?, photo = ?
+                 SET nom = ?, type = ?, prix = ?, quantite = ?, unite = ?, localisation = ?, contact = ?, description = ?, statut = ?, photo_type = ?, photo = ?
                  WHERE id = ? AND user_id = ?'
             );
             $stmt->bindValue(1, $data['nom']);
             $stmt->bindValue(2, $data['type']);
             $stmt->bindValue(3, $data['prix']);
-            $stmt->bindValue(4, $data['localisation']);
-            $stmt->bindValue(5, $data['contact']);
-            $stmt->bindValue(6, $data['description']);
-            $stmt->bindValue(7, $data['statut']);
-            $stmt->bindValue(8, $image['mime'] ?? null, $image === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
-            $stmt->bindValue(9, $image['bytes'] ?? null, $image === null ? PDO::PARAM_NULL : PDO::PARAM_LOB);
-            $stmt->bindValue(10, $id, PDO::PARAM_INT);
-            $stmt->bindValue(11, $userId, PDO::PARAM_INT);
+            $stmt->bindValue(4, $qty, $qty === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+            $stmt->bindValue(5, $unite);
+            $stmt->bindValue(6, $data['localisation']);
+            $stmt->bindValue(7, $data['contact']);
+            $stmt->bindValue(8, $data['description']);
+            $stmt->bindValue(9, $statut);
+            $stmt->bindValue(10, $image['mime'] ?? null, $image === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+            $stmt->bindValue(11, $image['bytes'] ?? null, $image === null ? PDO::PARAM_NULL : PDO::PARAM_LOB);
+            $stmt->bindValue(12, $id, PDO::PARAM_INT);
+            $stmt->bindValue(13, $userId, PDO::PARAM_INT);
             $stmt->execute();
         } else {
             $stmt = $this->db->prepare(
                 'UPDATE boutique_produits
-                 SET nom = ?, type = ?, prix = ?, localisation = ?, contact = ?, description = ?, statut = ?
+                 SET nom = ?, type = ?, prix = ?, quantite = ?, unite = ?, localisation = ?, contact = ?, description = ?, statut = ?
                  WHERE id = ? AND user_id = ?'
             );
-            $stmt->execute([
-                $data['nom'], $data['type'], $data['prix'], $data['localisation'],
-                $data['contact'], $data['description'], $data['statut'], $id, $userId,
-            ]);
+            $stmt->bindValue(1, $data['nom']);
+            $stmt->bindValue(2, $data['type']);
+            $stmt->bindValue(3, $data['prix']);
+            $stmt->bindValue(4, $qty, $qty === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+            $stmt->bindValue(5, $unite);
+            $stmt->bindValue(6, $data['localisation']);
+            $stmt->bindValue(7, $data['contact']);
+            $stmt->bindValue(8, $data['description']);
+            $stmt->bindValue(9, $statut);
+            $stmt->bindValue(10, $id, PDO::PARAM_INT);
+            $stmt->bindValue(11, $userId, PDO::PARAM_INT);
+            $stmt->execute();
         }
     }
 
@@ -219,6 +252,16 @@ final class BoutiqueModel
         if (($product['statut'] ?? '') !== 'Disponible') {
             throw new DomainException('Ce produit a déjà été vendu.');
         }
+        if ($product['quantite'] !== null) {
+            $avail = (int) $product['quantite'];
+            if ($avail <= 0) {
+                throw new DomainException('Ce produit est en rupture de stock.');
+            }
+            if ($qty > $avail) {
+                $unit = (string) ($product['unite'] ?: self::unitForType((string) $product['type']));
+                throw new DomainException('La quantité demandée dépasse le stock disponible (' . $avail . ' ' . $unit . ').');
+            }
+        }
         $total = round((float) $product['prix'] * $qty, 2);
         $stmt = $this->db->prepare(
             'INSERT INTO boutique_commandes (produit_id, acheteur_id, quantite, montant_total, telephone, message, statut)
@@ -232,6 +275,7 @@ final class BoutiqueModel
     {
         $sentStmt = $this->db->prepare(
             'SELECT c.*, p.nom AS produit_nom, p.type AS produit_type, p.prix AS prix_unitaire,
+                    p.quantite AS stock_restant, p.unite AS produit_unite,
                     u.username AS vendeur, p.contact AS vendeur_contact
              FROM boutique_commandes c
              INNER JOIN boutique_produits p ON p.id = c.produit_id
@@ -243,6 +287,7 @@ final class BoutiqueModel
 
         $recStmt = $this->db->prepare(
             'SELECT c.*, p.nom AS produit_nom, p.type AS produit_type, p.prix AS prix_unitaire,
+                    p.quantite AS stock_restant, p.unite AS produit_unite,
                     u.username AS acheteur, u.email AS acheteur_email
              FROM boutique_commandes c
              INNER JOIN boutique_produits p ON p.id = c.produit_id
@@ -271,38 +316,75 @@ final class BoutiqueModel
         )->fetchAll();
     }
 
-    public function updateOrderStatus(int $actorId, int $orderId, string $action): void
+    public function updateOrderStatus(int $actorId, int $orderId, string $action): array
     {
-        $stmt = $this->db->prepare(
-            'SELECT c.id, c.acheteur_id, c.produit_id, c.statut, p.user_id AS vendeur_id
-             FROM boutique_commandes c
-             INNER JOIN boutique_produits p ON p.id = c.produit_id
-             WHERE c.id = ?'
-        );
-        $stmt->execute([$orderId]);
-        $row = $stmt->fetch();
-        if (!$row) {
-            throw new DomainException('Commande introuvable.');
-        }
-        if ($row['statut'] !== 'En attente') {
-            throw new DomainException('Cette commande a déjà été traitée.');
-        }
-        if ($action === 'cancel') {
-            if ((int) $row['acheteur_id'] !== $actorId) {
-                throw new DomainException('Action non autorisée.');
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                'SELECT c.id, c.acheteur_id, c.produit_id, c.quantite AS order_qty, c.statut,
+                        p.user_id AS vendeur_id, p.quantite AS stock_qty, p.unite AS produit_unite, p.statut AS produit_statut
+                 FROM boutique_commandes c
+                 INNER JOIN boutique_produits p ON p.id = c.produit_id
+                 WHERE c.id = ? FOR UPDATE'
+            );
+            $stmt->execute([$orderId]);
+            $row = $stmt->fetch();
+            if (!$row) {
+                throw new DomainException('Commande introuvable.');
             }
-            $this->db->prepare("UPDATE boutique_commandes SET statut = 'Annulée' WHERE id = ?")->execute([$orderId]);
-            return;
-        }
-        if (in_array($action, ['accept', 'reject'], true)) {
-            if ((int) $row['vendeur_id'] !== $actorId) {
-                throw new DomainException('Seul le vendeur peut traiter cette commande.');
+            if ($row['statut'] !== 'En attente') {
+                throw new DomainException('Cette commande a déjà été traitée.');
             }
-            $next = $action === 'accept' ? 'Acceptée' : 'Refusée';
-            $this->db->prepare('UPDATE boutique_commandes SET statut = ? WHERE id = ?')->execute([$next, $orderId]);
-            return;
+            if ($action === 'cancel') {
+                if ((int) $row['acheteur_id'] !== $actorId) {
+                    throw new DomainException('Action non autorisée.');
+                }
+                $this->db->prepare("UPDATE boutique_commandes SET statut = 'Annulée' WHERE id = ?")->execute([$orderId]);
+                $this->db->commit();
+                return ['sold_out' => false, 'remaining' => $row['stock_qty']];
+            }
+            if (in_array($action, ['accept', 'reject'], true)) {
+                if ((int) $row['vendeur_id'] !== $actorId) {
+                    throw new DomainException('Seul le vendeur peut traiter cette commande.');
+                }
+                if ($action === 'reject') {
+                    $this->db->prepare("UPDATE boutique_commandes SET statut = 'Refusée' WHERE id = ?")->execute([$orderId]);
+                    $this->db->commit();
+                    return ['sold_out' => false, 'remaining' => $row['stock_qty']];
+                }
+
+                // Acceptation : déduction automatique du stock et passage en 'Vendu' si stock épuisé (ou quantité non précisée)
+                $soldOut = false;
+                $remaining = null;
+                if ($row['stock_qty'] !== null) {
+                    $currentStock = (int) $row['stock_qty'];
+                    $orderQty = (int) $row['order_qty'];
+                    if ($orderQty > $currentStock) {
+                        throw new DomainException('Stock insuffisant (' . $currentStock . ' ' . ($row['produit_unite'] ?: 'unité(s)') . ' restant(s)) pour accepter cette commande.');
+                    }
+                    $remaining = $currentStock - $orderQty;
+                    $soldOut = ($remaining <= 0);
+                    $nextProdStatut = $soldOut ? 'Vendu' : 'Disponible';
+                    $this->db->prepare('UPDATE boutique_produits SET quantite = ?, statut = ? WHERE id = ?')
+                        ->execute([$remaining, $nextProdStatut, (int) $row['produit_id']]);
+                } else {
+                    // Annonce sans quantité (lot unique) : passage automatique en Vendu après acceptation
+                    $soldOut = true;
+                    $this->db->prepare("UPDATE boutique_produits SET statut = 'Vendu' WHERE id = ?")
+                        ->execute([(int) $row['produit_id']]);
+                }
+
+                $this->db->prepare("UPDATE boutique_commandes SET statut = 'Acceptée' WHERE id = ?")->execute([$orderId]);
+                $this->db->commit();
+                return ['sold_out' => $soldOut, 'remaining' => $remaining];
+            }
+            throw new DomainException('Action de commande inconnue.');
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
         }
-        throw new DomainException('Action de commande inconnue.');
     }
 
     public function kpis(?int $userId = null): array
