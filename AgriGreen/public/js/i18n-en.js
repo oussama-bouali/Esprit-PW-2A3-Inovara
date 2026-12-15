@@ -9,6 +9,7 @@
     'Supprimer votre photo de profil ?': 'Remove your profile picture?',
     'Identifiant : 3 à 50 lettres, chiffres, tirets ou tirets bas.': 'Username: 3 to 50 letters, digits, hyphens, or underscores.',
     'Saisissez une adresse e-mail valide.': 'Please enter a valid email address.',
+    'Numéro de téléphone invalide (au moins 8 chiffres requis).': 'Invalid phone number (at least 8 digits required).',
     'Mot de passe : 72 octets maximum.': 'Password: 72 bytes maximum.',
     'Mot de passe : au moins 8 caractères.': 'Password: at least 8 characters.',
     'Superficie : nombre positif, 2 décimales maximum, 999999,99 ha maximum.': 'Area: positive number, up to 2 decimals, max 999,999.99 ha.',

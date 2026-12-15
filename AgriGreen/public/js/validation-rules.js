@@ -52,6 +52,8 @@
       return 'Identifiant : 3 à 50 lettres, chiffres, tirets ou tirets bas.';
     if (name === 'email' && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) || byteLength(text) > 150))
       return 'Saisissez une adresse e-mail valide.';
+    if ((name === 'telephone' || name === 'contact' || options.type === 'tel') && (!/^[0-9+\s\-()]{8,30}$/.test(text) || text.replace(/\D/g, '').length < 8))
+      return 'Numéro de téléphone invalide (au moins 8 chiffres requis).';
     if (name === 'password') {
       if (byteLength(raw) > 72) return 'Mot de passe : 72 octets maximum.';
       if (options.kind !== 'login' && [...raw].length < 8) return 'Mot de passe : au moins 8 caractères.';

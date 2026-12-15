@@ -157,7 +157,7 @@ final class BoutiqueController extends BaseController
             $productId = InputValidator::integer(InputValidator::post('produit_id'), 'Produit');
             $qty = InputValidator::integer(InputValidator::post('quantite'), 'Quantité', 1, 10000);
             $phone = InputValidator::text(InputValidator::post('telephone'), 'Numéro de téléphone', 60, true);
-            if (!preg_match('/^[0-9+\s\-\(\)]{8,30}$/', $phone)) {
+            if (!preg_match('/^[0-9+\s\-\(\)]{8,30}$/', $phone) || preg_match_all('/\d/', $phone) < 8) {
                 throw new DomainException('Numéro de téléphone invalide (au moins 8 chiffres requis).');
             }
             $msg = InputValidator::text(InputValidator::post('message'), 'Message', 250, false);
@@ -226,7 +226,7 @@ final class BoutiqueController extends BaseController
         $prix = InputValidator::decimal(InputValidator::post('prix'), 'Prix (DT)', true, 9, 999999999.99);
         $localisation = InputValidator::text(InputValidator::post('localisation'), 'Localisation', 120, true);
         $contact = InputValidator::text(InputValidator::post('contact'), 'Numéro de téléphone', 60, true);
-        if (!preg_match('/^[0-9+\s\-\(\)]{8,30}$/', $contact)) {
+        if (!preg_match('/^[0-9+\s\-\(\)]{8,30}$/', $contact) || preg_match_all('/\d/', $contact) < 8) {
             throw new DomainException('Numéro de téléphone invalide (au moins 8 chiffres requis).');
         }
         $description = InputValidator::text(InputValidator::post('description'), 'Description', 1500, false);

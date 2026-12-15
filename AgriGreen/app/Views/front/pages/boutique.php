@@ -267,8 +267,25 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
     <?php endif; ?>
   </section>
 
-  <!-- Commandes reçues & envoyées -->
+  <!-- Mes achats (gauche) & Commandes reçues (droite) -->
   <div class="btq-orders-grid" id="mes-commandes">
+    <section class="sheet">
+      <h2 class="section-title">Mes achats &amp; commandes envoyées (<?= count($ordersSent) ?>)</h2>
+      <?php if (!$ordersSent): ?><p>Vous n'avez envoyé aucune demande d'achat.</p><?php endif; ?>
+      <?php foreach ($ordersSent as $ord):
+        $badgeCls = match ($ord['statut']) { 'Acceptée' => 'btq-badge--accepted', 'Refusée', 'Annulée' => 'btq-badge--rejected', default => 'btq-badge--pending' };
+      ?>
+        <article class="btq-order-card">
+          <div class="btq-order-head"><strong><?= e((string) $ord['produit_nom']) ?></strong><span class="btq-badge <?= $badgeCls ?>"><?= e((string) $ord['statut']) ?></span></div>
+          <small>Vendeur : <?= e((string) $ord['vendeur']) ?> · Qté : <?= (int) $ord['quantite'] ?> · Total : <strong><?= e($money((float) $ord['montant_total'])) ?></strong></small>
+          <?php if (!empty($ord['vendeur_contact'])): ?><small>📞 Contact vendeur : <?= e((string) $ord['vendeur_contact']) ?></small><?php endif; ?>
+          <?php if ($ord['statut'] === 'En attente'): ?>
+            <form method="post" action="<?= e(route('boutique')) ?>" style="margin-top:6px"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="cancel_order"><input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>"><button class="outline-btn">Annuler la commande</button></form>
+          <?php endif; ?>
+        </article>
+      <?php endforeach; ?>
+    </section>
+
     <section class="sheet">
       <h2 class="section-title">Commandes reçues (<?= count($ordersReceived) ?>)</h2>
       <?php if (!$ordersReceived): ?><p>Aucune commande reçue pour le moment.</p><?php endif; ?>
@@ -285,23 +302,6 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
               <form method="post" action="<?= e(route('boutique')) ?>"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="accept_order"><input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>"><button class="primary-btn">Accepter</button></form>
               <form method="post" action="<?= e(route('boutique')) ?>"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="reject_order"><input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>"><button class="danger-btn">Refuser</button></form>
             </div>
-          <?php endif; ?>
-        </article>
-      <?php endforeach; ?>
-    </section>
-
-    <section class="sheet">
-      <h2 class="section-title">Mes achats &amp; commandes envoyées (<?= count($ordersSent) ?>)</h2>
-      <?php if (!$ordersSent): ?><p>Vous n'avez envoyé aucune demande d'achat.</p><?php endif; ?>
-      <?php foreach ($ordersSent as $ord):
-        $badgeCls = match ($ord['statut']) { 'Acceptée' => 'btq-badge--accepted', 'Refusée', 'Annulée' => 'btq-badge--rejected', default => 'btq-badge--pending' };
-      ?>
-        <article class="btq-order-card">
-          <div class="btq-order-head"><strong><?= e((string) $ord['produit_nom']) ?></strong><span class="btq-badge <?= $badgeCls ?>"><?= e((string) $ord['statut']) ?></span></div>
-          <small>Vendeur : <?= e((string) $ord['vendeur']) ?> · Qté : <?= (int) $ord['quantite'] ?> · Total : <strong><?= e($money((float) $ord['montant_total'])) ?></strong></small>
-          <?php if (!empty($ord['vendeur_contact'])): ?><small>📞 Contact vendeur : <?= e((string) $ord['vendeur_contact']) ?></small><?php endif; ?>
-          <?php if ($ord['statut'] === 'En attente'): ?>
-            <form method="post" action="<?= e(route('boutique')) ?>" style="margin-top:6px"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="cancel_order"><input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>"><button class="outline-btn">Annuler la commande</button></form>
           <?php endif; ?>
         </article>
       <?php endforeach; ?>
