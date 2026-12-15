@@ -16,6 +16,8 @@ $categoryFallbacks = [
     'Sol' => 'public/img/05_feuille.png',
     'Agroécologie' => 'public/img/04_olivier.png',
     'Biodiversité' => 'public/img/13_feuille_verte.png',
+    'Santé animale' => 'public/stitch/assets/images/elevage-agrigreen.jpg',
+    'Santé des plantes' => 'public/stitch/assets/images/parcelles-cultures-agrigreen.jpg',
 ];
 
 $buildFrontUrl = static function (array $overrides = []) use ($filters): string {

@@ -747,6 +747,92 @@ $nbArticles = count($articlesPublies);
           </div>
         </div>
       </section>
+      <!-- SECTION SUSPENSE : FORUM D'ENTRAIDE AGRICOLE (BULLES Q&A VERROUILLÉES) -->
+      <?php
+        $forumCount = (int) ($context['data']['forum_count'] ?? 0);
+        $forumTeasers = $context['data']['forum_teasers'] ?? [];
+        $defaultForumTeasers = [
+          [
+            'categorie' => 'Élevage & Santé animale',
+            'titre' => 'Symptômes de langue bleue (Bluetongue) sur mes brebis : quelles mesures d’urgence ?',
+            'nb_reponses' => 4,
+          ],
+          [
+            'categorie' => 'Maladies & Traitements',
+            'titre' => 'Meilleur moment et dosage de bouillie bordelaise contre l’œil de paon sur olivier ?',
+            'nb_reponses' => 6,
+          ],
+          [
+            'categorie' => 'Irrigation & Eau',
+            'titre' => 'Comment éviter le colmatage calcaire des goutteurs sur eau de forage salée ?',
+            'nb_reponses' => 3,
+          ],
+        ];
+        foreach ($defaultForumTeasers as $df) {
+          if (count($forumTeasers) >= 3) break;
+          $forumTeasers[] = $df;
+        }
+      ?>
+      <section class="frm-home-section" id="forum-preview" aria-label="Aperçu du Forum d'entraide agricole">
+        <div class="max-w-7xl mx-auto px-gutter">
+          <div class="frm-home-head reveal">
+            <div class="frm-home-copy">
+              <div class="frm-home-kicker">
+                <span class="frm-home-pill">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">forum</span>
+                  <span>Forum d’Entraide · Accès Membres</span>
+                </span>
+                <span class="frm-home-live">
+                  <span class="btq-live-dot" aria-hidden="true"></span>
+                  <span><?= $forumCount > 0
+                    ? ($forumCount === 1 ? '1 discussion agricole en cours' : $forumCount . ' discussions agricoles en cours')
+                    : 'Questions & réponses d’agriculteurs modérées 100 % agriculture' ?></span>
+                </span>
+              </div>
+              <h2 class="frm-home-title">
+                Un problème au champ ou à l’étable ? <em>La communauté vous répond.</em>
+              </h2>
+              <p class="frm-home-lead">
+                Posez vos questions sur les maladies animales, la protection des cultures, l’irrigation ou le matériel. Les réponses détaillées et retours d’expérience des agriculteurs se débloquent dès votre connexion.
+              </p>
+            </div>
+            <div class="res-vault-actions">
+              <a class="res-vault-btn-primary" href="<?= route('inscription') ?>">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">forum</span>
+                <span>Rejoindre le Forum</span>
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_forward</span>
+              </a>
+              <a class="res-vault-btn-ghost" href="<?= route('connexion') ?>">
+                <span>Déjà membre ? Entrer</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="frm-home-grid reveal">
+            <?php foreach ($forumTeasers as $ft):
+              $fCat = (string) ($ft['categorie'] ?? 'Conseils généraux');
+              $fTitle = (string) ($ft['titre'] ?? 'Question agricole');
+              $fRep = max(1, (int) ($ft['nb_reponses'] ?? 2));
+            ?>
+              <a class="frm-home-bubble" href="<?= route('connexion') ?>">
+                <div class="frm-home-b-top">
+                  <span class="frm-home-cat"><?= e($fCat) ?></span>
+                  <span class="material-symbols-outlined text-[18px]" style="color:#b5892a" aria-hidden="true">lock</span>
+                </div>
+                <h3 class="frm-home-q">« <?= e($fTitle) ?> »</h3>
+                <div class="frm-home-locked-reply">
+                  <span class="frm-home-blur-lines">Dans notre exploitation nous avons appliqué le protocole préventif dès les premiers signes et les résultats ont été rapides…</span>
+                  <span class="frm-home-lock-pill">🔒 <?= $fRep ?> réponse(s) d’agriculteurs · Masquées</span>
+                </div>
+                <div class="frm-home-b-foot">
+                  <span>Lire les réponses &amp; participer</span>
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_forward</span>
+                </div>
+              </a>
+            <?php endforeach; ?>
+          </div>
+        </div>
+      </section>
       <!-- SECTION 4: POURQUOI PILOTER VOTRE DOMAINE AVEC AGRIGREEN ? (ATMOSPHERIC BACKGROUND ACCENTS) -->
       <section class="w-full bg-surface py-14 lg:py-16 relative overflow-hidden immersive"
         id="apropos">

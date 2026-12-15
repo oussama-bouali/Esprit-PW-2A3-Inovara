@@ -69,3 +69,38 @@
   </div>
 </section>
 <?php endif; ?>
+<?php if (!empty($forumSpotlight)): ?>
+<section class="forum-spotlight" aria-labelledby="forum-spotlight-title">
+  <div class="forum-spotlight-top">
+    <div class="forum-spotlight-copy">
+      <span class="forum-spotlight-badge"><span></span>Communauté AgriGreen · Entraide &amp; Conseils</span>
+      <h2 id="forum-spotlight-title">Forum d’entraide agricole</h2>
+      <p>Besoin d'un avis sur une maladie animale ou végétale, un réglage d'irrigation ou un traitement ? Posez votre question et échangez directement avec d'autres agriculteurs tunisiens.</p>
+    </div>
+    <div class="forum-spotlight-actions">
+      <a class="forum-spotlight-btn" href="<?= route('forum') ?>#poser-question">
+        <span>+ Poser une question</span>
+      </a>
+      <a class="forum-spotlight-ghost" href="<?= route('forum') ?>">
+        <span>Ouvrir le Forum (<?= (int) ($forumSpotlight['topics'] ?? 0) ?>)</span>
+      </a>
+    </div>
+  </div>
+  <div class="forum-spotlight-stats">
+    <span>💬 <strong><?= (int) ($forumSpotlight['topics'] ?? 0) ?></strong> question(s)</span>
+    <span>🤝 <strong><?= (int) ($forumSpotlight['replies'] ?? 0) ?></strong> réponse(s) partagée(s)</span>
+    <span>✓ <strong><?= (int) ($forumSpotlight['resolved'] ?? 0) ?></strong> résolue(s)</span>
+  </div>
+  <?php if (!empty($forumSpotlight['recent'])): ?>
+    <div class="forum-spotlight-bubbles">
+      <?php foreach ($forumSpotlight['recent'] as $ft): ?>
+        <a class="forum-bubble-link" href="<?= route('forum') ?>#sujet-<?= (int) $ft['id'] ?>">
+          <span class="forum-bubble-cat"><?= e((string) $ft['categorie']) ?></span>
+          <strong><?= e((string) $ft['titre']) ?></strong>
+          <small>👤 <?= e((string) $ft['auteur']) ?> · 💬 <?= (int) $ft['nb_reponses'] ?> réponse(s)</small>
+        </a>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
+</section>
+<?php endif; ?>

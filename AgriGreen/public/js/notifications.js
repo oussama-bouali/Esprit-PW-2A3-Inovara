@@ -16,7 +16,8 @@
     exceeded: 'Budget dépassé',
     boutique_pending: 'Commande reçue',
     boutique_accepted: 'Commande acceptée',
-    elevage_vet: 'Rappel vétérinaire'
+    elevage_vet: 'Rappel vétérinaire',
+    forum_reply: 'Réponse Forum'
   };
 
   const render = payload => {
@@ -50,20 +51,24 @@
       button.dataset.id = String(item.id);
       button.setAttribute('aria-label', (labels[item.type] || 'Notification') + ' : ' + item.title + (Number(item.is_read) ? '' : ' (non lue)'));
 
-      if (item.type === 'boutique_pending' || item.type === 'boutique_accepted' || item.type === 'elevage_vet') {
+      if (item.type === 'boutique_pending' || item.type === 'boutique_accepted' || item.type === 'elevage_vet' || item.type === 'forum_reply') {
         const head = document.createElement('span');
         head.className = 'notification-item-head';
         const tag = document.createElement('span');
         tag.className = 'notification-tag ' + (
           item.type === 'boutique_pending'
             ? 'notification-tag--pending'
-            : (item.type === 'elevage_vet' ? 'notification-tag--vet' : 'notification-tag--accepted')
+            : (item.type === 'elevage_vet'
+                ? 'notification-tag--vet'
+                : (item.type === 'forum_reply' ? 'notification-tag--forum' : 'notification-tag--accepted'))
         );
         tag.textContent = item.type === 'boutique_pending'
           ? (isEn() ? 'Action required · Market' : 'Action requise · Boutique')
           : (item.type === 'elevage_vet'
               ? (isEn() ? 'Vet care · Livestock' : 'Santé animale · Élevage')
-              : (isEn() ? 'Accepted ✓ · Market' : 'Acceptée ✓ · Boutique'));
+              : (item.type === 'forum_reply'
+                  ? (isEn() ? 'New reply · Forum' : 'Réponse · Forum')
+                  : (isEn() ? 'Accepted ✓ · Market' : 'Acceptée ✓ · Boutique')));
         head.append(tag);
         button.append(head);
       }

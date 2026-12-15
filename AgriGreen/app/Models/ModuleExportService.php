@@ -22,6 +22,7 @@ final class ModuleExportService
             'depenses' => self::exportDepenses($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'depenses_budget_' . $date),
             'boutique' => self::exportBoutique($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'boutique_' . $date),
             'elevage' => self::exportElevage($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'elevage_sante_' . $date),
+            'forum' => self::exportForum($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'forum_' . $date),
             'admin-global' => self::exportAdminGlobal($db, $fmt, 'agrigreen_rapport_global_' . $date),
             default => null,
         };
@@ -800,12 +801,15 @@ final class ModuleExportService
         $elvLots = (int) $db->query('SELECT COUNT(*) FROM animaux')->fetchColumn();
         $elvHeads = (int) $db->query('SELECT COALESCE(SUM(effectif),0) FROM animaux')->fetchColumn();
         $elvVet = (int) $db->query('SELECT COUNT(*) FROM suivis_veterinaires')->fetchColumn();
+        $frmTopics = (int) $db->query('SELECT COUNT(*) FROM forum_sujets')->fetchColumn();
+        $frmReplies = (int) $db->query('SELECT COUNT(*) FROM forum_reponses')->fetchColumn();
 
         $summaryHeaders = ['Module', 'Enregistrements', 'Indicateur principal', 'Indicateur secondaire'];
         $summaryRows = [
             ['Utilisateurs & Comptes', $usersCnt, $farmersCnt . ' agriculteur(s)', ($usersCnt - $farmersCnt) . ' administrateur(s)'],
             ['Parcelles & Cultures', $pActive + $cActive, number_format($pArea, 2, ',', ' ') . ' ha total', number_format($cArea, 2, ',', ' ') . ' ha cultivés (' . $cActive . ' cultures)'],
             ['Élevage & Santé Animale', $elvLots + $elvVet, $elvHeads . ' tête(s) / ruche(s)', $elvLots . ' lot(s) · ' . $elvVet . ' soin(s) vétérinaire(s)'],
+            ['Forum d’Entraide Agricole', $frmTopics + $frmReplies, $frmTopics . ' question(s)', $frmReplies . ' réponse(s) communautaire(s)'],
             ['Irrigation & Arrosages', $irrPlans + $irrCount, number_format($irrWater, 2, ',', ' ') . ' m³ eau', $irrPlans . ' plan(s) · ' . $irrCount . ' arrosage(s)'],
             ['Résidus Agricoles', $resTotal + $resDem, number_format($resQty, 2, ',', ' ') . ' kg stock', $resTotal . ' annonce(s) · ' . $resDem . ' demande(s)'],
             ['Conseils Écologiques', $artTotal, $artPub . ' publié(s)', $artViews . ' vue(s) cumulée(s)'],
@@ -1083,6 +1087,84 @@ final class ModuleExportService
                 'headers' => ['Espèce', 'Nombre de lots', 'Effectif (têtes / ruches)', 'Part du cheptel (%)', 'Ration journalière (kg/j)'],
                 'types' => ['text', 'int', 'int', 'pct', 'dec'],
                 'rows' => $spRows,
+            ],
+        ], $baseName . '.xlsx');
+    }
+
+    /** Module Forum d'Entraide Agricole (3 feuilles : Sujets, Réponses, Synthèse Catégories) */
+    public static function exportForum(PDO $db, ?int $ownerId, string $format, string $baseName): never
+    {
+        $isAdmin = $ownerId === null;
+        $model = new ForumModel($db);
+        $topics = $model->listTopics([], $isAdmin);
+        if (!$isAdmin) {
+            $topics = array_values(array_filter($topics, static fn(array $t): bool => (int) $t['user_id'] === $ownerId));
+        }
+        $kpis = $model->kpis($isAdmin ? null : $ownerId);
+
+        $tHeaders = $isAdmin
+            ? ['ID', 'Auteur', 'Titre', 'Catégorie', 'Statut', 'Réponses', 'Date']
+            : ['ID', 'Titre', 'Catégorie', 'Statut', 'Réponses', 'Date'];
+        $tTypes = $isAdmin
+            ? ['id', 'text', 'text', 'center', 'center', 'int', 'center']
+            : ['id', 'text', 'center', 'center', 'int', 'center'];
+
+        $tRows = [];
+        $rRows = [];
+        foreach ($topics as $t) {
+            $row = [(int) $t['id']];
+            if ($isAdmin) {
+                $row[] = (string) $t['auteur'];
+            }
+            array_push($row, (string) $t['titre'], (string) $t['categorie'], (string) $t['statut'], (int) $t['nb_reponses'], substr((string) $t['created_at'], 0, 16));
+            $tRows[] = $row;
+            foreach ($t['reponses'] as $rep) {
+                $rRows[] = [
+                    (int) $rep['id'],
+                    (string) $t['titre'],
+                    (string) $rep['auteur'],
+                    (string) $rep['contenu'],
+                    ((int) ($t['best_reply_id'] ?? 0) === (int) $rep['id']) ? 'Meilleure réponse' : 'Réponse',
+                    substr((string) $rep['created_at'], 0, 16),
+                ];
+            }
+        }
+
+        $cRows = [];
+        $totT = max(1, count($topics));
+        foreach ($kpis['by_category'] as $c) {
+            $cnt = (int) $c['cnt'];
+            $cRows[] = [(string) $c['categorie'], $cnt, round(($cnt / $totT) * 100, 1)];
+        }
+
+        AgriExcelExporter::sendXlsx([
+            [
+                'name' => 'Sujets Forum',
+                'title' => 'AgriGreen — Rapport Forum d’Entraide Agricole',
+                'subtitle' => ($isAdmin ? 'Modération Globale' : 'Mes questions publiées') . ' | Généré le ' . date('d/m/Y à H:i'),
+                'kpis' => [
+                    ['Questions suivies', count($topics)],
+                    ['Questions résolues', (int) $kpis['resolved_topics']],
+                    ['Questions ouvertes', (int) $kpis['open_topics']],
+                    ['Réponses échangées', count($rRows)],
+                ],
+                'headers' => $tHeaders,
+                'types' => $tTypes,
+                'rows' => $tRows,
+            ],
+            [
+                'name' => 'Réponses',
+                'title' => 'AgriGreen — Détail des Réponses du Forum',
+                'headers' => ['ID', 'Question', 'Répondeur', 'Réponse', 'Statut', 'Date'],
+                'types' => ['id', 'text', 'text', 'text', 'center', 'center'],
+                'rows' => $rRows,
+            ],
+            [
+                'name' => 'Catégories',
+                'title' => 'AgriGreen — Répartition par Catégorie',
+                'headers' => ['Catégorie', 'Nombre de sujets', 'Part (%)'],
+                'types' => ['text', 'int', 'pct'],
+                'rows' => $cRows,
             ],
         ], $baseName . '.xlsx');
     }

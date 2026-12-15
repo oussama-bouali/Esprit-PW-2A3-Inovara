@@ -17,6 +17,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
         <a href="<?= route($effectiveDashboard) ?>" <?= $page === $effectiveDashboard ? 'aria-current="page"' : '' ?>>Tableau de bord</a>
         <?php if (!$isLoggedAdmin): ?>
           <a href="<?= route('elevage') ?>" <?= $page === 'elevage' ? 'aria-current="page"' : '' ?>>Élevage</a>
+          <a href="<?= route('forum') ?>" <?= $page === 'forum' ? 'aria-current="page"' : '' ?>>Forum</a>
           <a class="space-btq-link" href="<?= route('boutique') ?>" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>Boutique<span class="nav-btq-badge" data-btq-nav-badge hidden>0</span></a>
         <?php else: ?>
           <a href="<?= route('admin-utilisateurs') ?>">Utilisateurs</a>
@@ -84,6 +85,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
       ['admin-elevage', 'pets', 'Élevage & Santé animale'],
       ['admin-irrigation', 'water_drop', 'Irrigation & Arrosages'],
       ['admin-boutique', 'storefront', 'Boutique agricole'],
+      ['admin-forum', 'forum', 'Modération Forum'],
       ['admin-articles', 'eco', 'Articles écologiques'],
       ['admin-utilisateurs', 'group', 'Utilisateurs'],
     ];
@@ -127,6 +129,10 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
       <a class="hm-dock-item <?= $page === 'elevage' ? 'is-current' : '' ?>" href="<?= route('elevage') ?>" title="Élevage & santé animale" <?= $page === 'elevage' ? 'aria-current="page"' : '' ?>>
         <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">pets</span></span>
         <span class="hm-dock-lbl">Élevage &amp; santé</span>
+      </a>
+      <a class="hm-dock-item <?= $page === 'forum' ? 'is-current' : '' ?>" href="<?= route('forum') ?>" title="Forum d'entraide agricole" <?= $page === 'forum' ? 'aria-current="page"' : '' ?>>
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">forum</span></span>
+        <span class="hm-dock-lbl">Forum agricole</span>
       </a>
       <a class="hm-dock-item <?= $page === 'boutique' ? 'is-current' : '' ?>" href="<?= route('boutique') ?>" title="Boutique agricole" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>
         <span class="hm-dock-ico hm-dock-ico--badge"><span class="material-symbols-outlined" aria-hidden="true">storefront</span><span class="dock-btq-badge" data-btq-nav-badge hidden>0</span></span>

@@ -1225,6 +1225,174 @@
   }
 }
 
+/* ============================================================================
+   SECTION 4 — FORUM D'ENTRAIDE AGRICOLE : Aperçu Suspense Conversations Q&A
+   (Design unique bulles de discussion ambre/sarcelle + réponses floutées)
+   ============================================================================ */
+.frm-home-section {
+  position: relative;
+  width: 100%;
+  padding: 64px 0;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(245, 196, 81, 0.14), transparent 46%),
+    linear-gradient(175deg, #fffdf7 0%, #f1f7f5 100%);
+  border-top: 1px solid rgba(19, 51, 32, 0.08);
+}
+.frm-home-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+.frm-home-copy {
+  max-width: 660px;
+}
+.frm-home-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.frm-home-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: #174133;
+  color: #fde68a;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.frm-home-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #854d0e;
+  font-size: 12px;
+  font-weight: 700;
+}
+.frm-home-title {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 3vw, 37px);
+  line-height: 1.15;
+  font-weight: 800;
+  color: #133320;
+}
+.frm-home-title em {
+  font-style: italic;
+  font-weight: 500;
+  color: #9a6d10;
+}
+.frm-home-lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.62;
+  color: #455c4f;
+}
+.frm-home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.frm-home-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 20px 21px;
+  border-radius: 22px 22px 22px 6px;
+  background: #ffffff;
+  border: 1.5px solid rgba(19, 51, 32, 0.10);
+  border-top: 4px solid #b5892a;
+  box-shadow: 0 12px 30px rgba(19, 51, 32, 0.06);
+  text-decoration: none;
+  color: #133320;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.22s ease;
+}
+.frm-home-bubble:hover {
+  transform: translateY(-4px);
+  border-color: rgba(181, 137, 42, 0.45);
+  box-shadow: 0 18px 38px rgba(19, 51, 32, 0.11);
+}
+.frm-home-b-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.frm-home-cat {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #edf6f1;
+  color: #006c49;
+  font-size: 11px;
+  font-weight: 800;
+}
+.frm-home-q {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #133320;
+}
+.frm-home-locked-reply {
+  position: relative;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: #f5f9f7;
+  border: 1px dashed rgba(0, 108, 73, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.frm-home-blur-lines {
+  font-size: 12.5px;
+  color: #536a5c;
+  filter: blur(3.2px);
+  user-select: none;
+  line-height: 1.4;
+  transition: filter 0.3s ease;
+}
+.frm-home-bubble:hover .frm-home-blur-lines {
+  filter: blur(1.8px);
+}
+.frm-home-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #174133;
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 800;
+}
+.frm-home-b-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #8a6412;
+}
+@media (max-width: 960px) {
+  .frm-home-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Lien discret Boutique dans la navbar publique */
 .hm-link-teaser {
   display: inline-flex;

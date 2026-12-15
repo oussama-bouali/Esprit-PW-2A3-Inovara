@@ -40,4 +40,11 @@ $livestockSpotlight = [
     'lots' => $totalLots,
     'vet' => (int) ($elevageKpis['total_vet'] ?? 0),
 ];
+$forumKpis = $data['forum_kpis'] ?? ['total_topics' => 0, 'total_replies' => 0, 'resolved_topics' => 0];
+$forumSpotlight = [
+    'topics' => (int) ($forumKpis['total_topics'] ?? 0),
+    'replies' => (int) ($forumKpis['total_replies'] ?? 0),
+    'resolved' => (int) ($forumKpis['resolved_topics'] ?? 0),
+    'recent' => $data['forum_recent'] ?? [],
+];
 require __DIR__ . '/../../workspace/overview.php';

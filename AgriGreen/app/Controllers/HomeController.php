@@ -21,11 +21,16 @@ class HomeController extends BaseController
             $data['annonces'] = $team->rows('residus', $owner);
             $data['irrigation_kpis'] = (new IrrigationModel($db))->kpis($owner);
             $data['elevage_kpis'] = (new ElevageModel($db))->kpis($owner);
+            $forumModel = new ForumModel($db);
+            $data['forum_kpis'] = $forumModel->kpis(null);
+            $data['forum_recent'] = $forumModel->recentHighlights(2);
         } elseif ($page === 'accueil') {
             $data['annonces_publiees'] = [];
             $data['articles_publies'] = [];
             $data['boutique_count'] = 0;
             $data['boutique_teasers'] = [];
+            $data['forum_count'] = 0;
+            $data['forum_teasers'] = [];
             try {
                 $db = database();
                 $stmt = $db->query(
@@ -58,6 +63,11 @@ class HomeController extends BaseController
                      LIMIT 3"
                 );
                 $data['boutique_teasers'] = $btqStmt ? $btqStmt->fetchAll() : [];
+
+                // Aperçu anonymisé du Forum d'entraide agricole
+                $forumModel = new ForumModel($db);
+                $data['forum_count'] = (int) ($forumModel->kpis(null)['total_topics'] ?? 0);
+                $data['forum_teasers'] = $forumModel->recentHighlights(3);
             } catch (Throwable) {
                 // La page d'accueil publique reste accessible avec des états vides si la base n'est pas prête.
             }

@@ -13,6 +13,7 @@ final class NotificationController extends BaseController
         $model = new NotificationModel($db);
         $boutique = new BoutiqueModel($db);
         $elevage = new ElevageModel($db);
+        $forum = new ForumModel($db);
         $isEn = function_exists('currentLang') && currentLang() === 'en';
         try {
             if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
@@ -27,12 +28,15 @@ final class NotificationController extends BaseController
                     $model->markAllRead($userId);
                     $boutique->markAllAcceptedNotificationsRead($userId);
                     $elevage->markAllVetRemindersRead($userId);
+                    $forum->markAllReplyNotificationsRead($userId);
                 } elseif ($action === 'mark_read') {
                     $rawId = trim(InputValidator::post('id'));
                     if (preg_match('/^btq-acc-(\d+)$/', $rawId, $m)) {
                         $boutique->markAcceptedNotificationRead($userId, (int)$m[1]);
                     } elseif (preg_match('/^elv-vet-(\d+)$/', $rawId, $m)) {
                         $elevage->markVetReminderRead($userId, (int)$m[1]);
+                    } elseif (preg_match('/^frm-rep-(\d+)$/', $rawId, $m)) {
+                        $forum->markReplyNotificationRead($userId, (int)$m[1]);
                     } elseif (preg_match('/^btq-rec-(\d+)$/', $rawId)) {
                         // Les commandes reçues en attente restent actives jusqu'à acceptation ou refus dans la Boutique.
                     } else {
@@ -50,10 +54,11 @@ final class NotificationController extends BaseController
 
             $btqNotifs = $boutique->orderNotifications($userId, $isEn);
             $elvNotifs = $elevage->vetNotifications($userId, $isEn);
+            $frmNotifs = $forum->replyNotifications($userId, $isEn);
             $budgetItems = $model->inbox($userId);
             $budgetUnread = $model->unreadCount($userId);
 
-            // Priorité : 1) Commandes reçues en attente, 2) Commandes acceptées & rappels vétérinaires non lus, 3) Autres notifications
+            // Priorité : 1) Commandes reçues en attente, 2) Commandes acceptées, rappels vétérinaires & réponses forum non lues, 3) Autres notifications
             $pendingItems = [];
             $acceptedUnreadItems = [];
             $acceptedReadItems = [];
@@ -66,17 +71,17 @@ final class NotificationController extends BaseController
                     $acceptedReadItems[] = $item;
                 }
             }
-            foreach ($elvNotifs['items'] as $vItem) {
-                if ((int)$vItem['is_read'] === 0) {
-                    $acceptedUnreadItems[] = $vItem;
+            foreach (array_merge($elvNotifs['items'], $frmNotifs['items']) as $xItem) {
+                if ((int)$xItem['is_read'] === 0) {
+                    $acceptedUnreadItems[] = $xItem;
                 } else {
-                    $acceptedReadItems[] = $vItem;
+                    $acceptedReadItems[] = $xItem;
                 }
             }
             $otherItems = array_merge($acceptedReadItems, $budgetItems);
             usort($otherItems, static fn(array $a, array $b): int => strcmp((string)($b['created_at'] ?? ''), (string)($a['created_at'] ?? '')));
             $mergedItems = array_slice(array_merge($pendingItems, $acceptedUnreadItems, $otherItems), 0, 20);
-            $totalUnread = $budgetUnread + (int)$btqNotifs['unread'] + (int)$elvNotifs['unread'];
+            $totalUnread = $budgetUnread + (int)$btqNotifs['unread'] + (int)$elvNotifs['unread'] + (int)$frmNotifs['unread'];
 
             echo json_encode([
                 'items' => $mergedItems,
@@ -84,6 +89,7 @@ final class NotificationController extends BaseController
                 'ring' => $totalUnread > 0,
                 'boutique_unread' => (int)$btqNotifs['unread'],
                 'elevage_unread' => (int)$elvNotifs['unread'],
+                'forum_unread' => (int)$frmNotifs['unread'],
                 'pending_received' => (int)$btqNotifs['pending_received'],
                 'unread_accepted' => (int)$btqNotifs['unread_accepted'],
             ], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);

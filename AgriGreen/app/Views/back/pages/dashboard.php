@@ -24,6 +24,9 @@ $ek = $data['elevage_kpis'] ?? [];
 $elevageLots = (int) ($ek['total_lots'] ?? 0);
 $elevageHeads = (int) ($ek['total_heads'] ?? 0);
 $elevageVet = (int) ($ek['total_vet'] ?? 0);
+$fk = $data['forum_kpis'] ?? [];
+$forumTopics = (int) ($fk['total_topics'] ?? 0);
+$forumReplies = (int) ($fk['total_replies'] ?? 0);
 $totalWater = (float) ($ik['total_water'] ?? 0);
 $totalArrosages = (int) ($ik['total_arrosages'] ?? 0);
 $activePlans = (int) ($ik['active_plans'] ?? 0);
@@ -365,6 +368,10 @@ $distTotal = array_sum(array_column($distribution, 1));
         <div><strong>Budget &amp; Dépenses</strong><small><?= number_format($expensesTotal, 2, ',', ' ') ?> DT · <?= $expensesCount ?> dépenses · <?= $categoriesCount ?> catégories</small></div>
         <span class="dk-quick-arrow">→</span>
       </a>
+      <a class="dk-quick-link" href="<?= route('admin-forum') ?>">
+        <div><strong>Forum d'Entraide</strong><small><?= $forumTopics ?> question(s) · <?= $forumReplies ?> réponse(s) · Modération</small></div>
+        <span class="dk-quick-arrow">→</span>
+      </a>
     </div>
     <div class="dk-export-strip" aria-label="Exports Excel rapides par module">
       <a class="dk-export-chip" href="<?= e(route('admin-exploitations') . '&export=xlsx') ?>">Excel Parcelles</a>
@@ -375,6 +382,7 @@ $distTotal = array_sum(array_column($distribution, 1));
       <a class="dk-export-chip" href="<?= e(route('admin-equipements') . '&export=xlsx') ?>">Excel Équipements</a>
       <a class="dk-export-chip" href="<?= e(route('admin-budget') . '&export=xlsx') ?>">Excel Dépenses</a>
       <a class="dk-export-chip" href="<?= e(route('admin-boutique') . '&export=xlsx') ?>">Excel Boutique</a>
+      <a class="dk-export-chip" href="<?= e(route('admin-forum') . '&export=xlsx') ?>">Excel Forum</a>
     </div>
   </section>
 </div>

@@ -19,6 +19,9 @@
 <?php if (($page ?? '') === 'elevage'): ?>
 <script src="public/js/elevage.js" defer></script>
 <?php endif; ?>
+<?php if (($page ?? '') === 'forum'): ?>
+<script src="public/js/forum.js" defer></script>
+<?php endif; ?>
 <?php if (function_exists('currentLang') && currentLang() === 'en'): ?>
 <script src="public/js/i18n-en.js" defer></script>
 <?php endif; ?>

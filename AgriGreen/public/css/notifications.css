@@ -202,6 +202,17 @@
   color: #075985;
   border: 1px solid #7dd3fc;
 }
+.notification-item--forum_reply {
+  border-left-color: #b5892a;
+}
+.notification-item--forum_reply.is-unread {
+  background: #fffdf4;
+}
+.notification-tag--forum {
+  background: #fef9c3;
+  color: #854d0e;
+  border: 1px solid #fde047;
+}
 .notification-item-head {
   display: flex;
   align-items: center;

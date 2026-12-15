@@ -41,6 +41,10 @@
           data-path="conseils-ecologiques" data-section="guides" href="#guides" title="Conseils écologiques">
           <span class="hm-link-text">Conseils écologiques</span>
         </a>
+        <a class="hm-link hm-link-teaser hover:bg-surface-container-low px-3 py-1.5 rounded-lg transition-colors font-label-md text-label-md"
+          data-path="forum-preview" data-section="forum-preview" href="#forum-preview" title="Forum privé">
+          <span class="hm-link-text">Forum 🔒</span>
+        </a>
         <a class="hm-link text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1.5 rounded-lg transition-colors font-label-md text-label-md"
           data-path="a-propos" data-section="apropos" href="#apropos" title="À propos">
           <span class="hm-link-text">À propos</span>
@@ -67,7 +71,7 @@
     <nav aria-label="Navigation mobile" class="mobilenav" hidden="" id="menu">
       <div style="display:flex;justify-content:flex-start;padding:4px 0 8px"><?= renderLangPill() ?></div>
       <a href="#accueil">Accueil</a><a href="#modules">Modules</a><a href="#boutique-preview">Boutique 🔒</a><a href="#bourse">Annonces agricoles</a><a href="#guides">Conseils
-        écologiques</a><a href="#apropos">À propos</a>
+        écologiques</a><a href="#forum-preview">Forum 🔒</a><a href="#apropos">À propos</a>
       <a href="<?= route('connexion') ?>">Se connecter</a><a class="mobilesignup" href="<?= route('inscription') ?>">S'inscrire</a>
     </nav>
   </header>
@@ -109,6 +113,10 @@
       <a class="hm-dock-item" data-section="guides" href="#guides" title="Conseils écologiques">
         <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">eco</span></span>
         <span class="hm-dock-lbl">Conseils écologiques</span>
+      </a>
+      <a class="hm-dock-item" data-section="forum-preview" href="#forum-preview" title="Forum privé">
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">forum</span></span>
+        <span class="hm-dock-lbl">Forum 🔒</span>
       </a>
       <a class="hm-dock-item" data-section="apropos" href="#apropos" title="À propos">
         <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">info</span></span>

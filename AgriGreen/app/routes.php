@@ -27,6 +27,7 @@ $routes = [
  'boutique-media'=>['front','boutique-media','Photo produit','BoutiqueController'],
  'elevage'=>['front','elevage','Élevage & santé animale','ElevageController'],
  'elevage-media'=>['front','elevage-media','Photo animal','ElevageController'],
+ 'forum'=>['front','forum','Forum d’entraide agricole','ForumController'],
  'notifications'=>['front','notifications','Notifications','NotificationController'],
  'archives'=>['front','archives','Archives','ParcelleController'],
  'statistiques'=>['front','statistiques','Statistiques','ParcelleController'],
@@ -44,5 +45,6 @@ $routes = [
  'admin-categories'=>['back','categories','Catégories de dépenses','AdminController'],
  'admin-boutique'=>['back','admin-boutique','Modération Boutique agricole','BoutiqueController'],
  'admin-elevage'=>['back','admin-elevage','Élevage & santé animale | Administration','ElevageController'],
+ 'admin-forum'=>['back','admin-forum','Modération Forum agricole | Administration','ForumController'],
  '404'=>['front','erreur','Page introuvable','HomeController'],
 ];

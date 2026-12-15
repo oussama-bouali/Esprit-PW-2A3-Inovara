@@ -47,7 +47,9 @@ final class Database
                 (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='boutique_commandes' AND column_name='buyer_notified_read') AS boutique_notif,
                 (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='animaux') AS animaux,
                 (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='suivis_veterinaires') AS suivis_vet,
-                (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='productions_animales') AS prod_anim")->fetch();
+                (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='productions_animales') AS prod_anim,
+                (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='forum_sujets') AS forum_sujets,
+                (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='forum_reponses') AS forum_reponses")->fetch();
             if (!(int) $flags['user_lang'] || !(int) $flags['user_avatar']) {
                 if (!function_exists('migrateUserProfile')) {
                     require_once dirname(__DIR__) . '/tools/migrate-profile.php';
@@ -65,6 +67,12 @@ final class Database
                     require_once dirname(__DIR__) . '/tools/migrate-elevage.php';
                 }
                 migrateElevage($db);
+            }
+            if (!(int) $flags['forum_sujets'] || !(int) $flags['forum_reponses']) {
+                if (!function_exists('migrateForum')) {
+                    require_once dirname(__DIR__) . '/tools/migrate-forum.php';
+                }
+                migrateForum($db);
             }
             if (!(int) $flags['depenses']) {
                 return; // base pas encore installée : tools/setup.php install s'en charge

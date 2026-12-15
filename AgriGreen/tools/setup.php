@@ -60,6 +60,10 @@ try {
         migrateBoutique($db);
         require_once __DIR__ . '/migrate-elevage.php';
         migrateElevage($db);
+        require_once __DIR__ . '/migrate-forum.php';
+        migrateForum($db);
+        require_once __DIR__ . '/seed-conseils-sante.php';
+        seedConseilsSante($db);
         $db->query('SELECT id, username, email, password, role, session_version FROM users LIMIT 0');
         $source = dirname(__DIR__, 2) . '/.agrigreen-local/validation.sqlite';
         if ($defaultDatabase && is_file($source)) {

@@ -5,6 +5,7 @@ $links = [
     'admin-elevage' => 'Élevage & Santé animale',
     'admin-irrigation' => 'Irrigation & Arrosages',
     'admin-boutique' => 'Boutique agricole',
+    'admin-forum' => 'Modération Forum',
     'admin-equipements' => 'Équipements agricoles',
     'admin-maintenance' => 'Maintenances équipements',
     'admin-annonces' => 'Modération des annonces',

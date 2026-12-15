@@ -3,6 +3,7 @@ declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require dirname(__DIR__) . '/config/database.php';
 $tables = ['users','parcelles','cultures','animaux','suivis_veterinaires','productions_animales',
+    'forum_sujets','forum_reponses',
     'depenses','irrigation_plans','arrosages','equipements',
     'maintenances','residu_annonces','residu_demandes','articles','depense_categories'];
 try {
