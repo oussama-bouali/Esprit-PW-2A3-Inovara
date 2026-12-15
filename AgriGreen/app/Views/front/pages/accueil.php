@@ -172,83 +172,6 @@ $nbArticles = count($articlesPublies);
           </div>
         </div>
       </section>
-      <!-- SECTION SUSPENSE : AGRIGREEN STORE (ACCÈS MEMBRES UNIQUEMENT) -->
-      <section class="btq-teaser-section" id="boutique-preview" aria-label="Aperçu de la Boutique agricole AgriGreen">
-        <div class="max-w-7xl mx-auto px-gutter">
-          <div class="btq-teaser-shell reveal">
-            <div class="btq-teaser-top">
-              <div class="btq-teaser-copy">
-                <div class="btq-teaser-badges">
-                  <span class="btq-teaser-eyebrow">
-                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">lock</span>
-                    <span>AgriGreen Store · Accès Membres</span>
-                  </span>
-                  <span class="btq-teaser-live">
-                    <span class="btq-live-dot" aria-hidden="true"></span>
-                    <span><?= $boutiqueCount > 0
-                      ? ($boutiqueCount === 1 ? '1 offre active derrière le rideau' : $boutiqueCount . ' offres actives derrière le rideau')
-                      : 'Offres directes publiées chaque semaine' ?></span>
-                  </span>
-                </div>
-                <h2 class="btq-teaser-title">
-                  Un marché agricole privé… <em>réservé à la communauté.</em>
-                </h2>
-                <p class="btq-teaser-lead">
-                  Animaux d’élevage, tracteurs, récoltes locales, semences et équipements s’échangent en direct entre agriculteurs tunisiens — sans intermédiaires. Les photos complètes, prix membres et numéros directs se dévoilent dès que vous entrez.
-                </p>
-              </div>
-              <div class="btq-teaser-cta-group">
-                <a class="btq-teaser-unlock-btn" href="<?= route('inscription') ?>">
-                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">lock_open</span>
-                  <span>Déverrouiller la Boutique</span>
-                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-                </a>
-                <a class="btq-teaser-login-btn" href="<?= route('connexion') ?>">
-                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
-                  <span>Déjà membre ? Entrer</span>
-                </a>
-              </div>
-            </div>
-
-            <div class="btq-teaser-grid">
-              <?php foreach ($boutiqueTeasers as $t):
-                $tType = (string) ($t['type'] ?? 'Autre agricole');
-                $tLoc = (string) ($t['localisation'] ?? 'Tunisie');
-                $tQty = isset($t['quantite']) && $t['quantite'] !== null ? (int) $t['quantite'] : null;
-                $tUnit = (string) ($t['unite'] ?? 'unité(s)');
-              ?>
-                <a class="btq-mystery-card" href="<?= route('connexion') ?>">
-                  <div class="btq-mystery-media">
-                    <img src="<?= e($btqTeaserImg($tType)) ?>" alt="" loading="lazy" />
-                    <span class="btq-mystery-cat"><?= e($tType) ?></span>
-                    <div class="btq-mystery-veil">
-                      <span class="btq-mystery-lock" aria-hidden="true">
-                        <span class="material-symbols-outlined text-[20px]">lock</span>
-                      </span>
-                      <span class="btq-mystery-price-blur">••• DT · Prix caché</span>
-                    </div>
-                  </div>
-                  <div class="btq-mystery-body">
-                    <span class="btq-mystery-loc">📍 <?= e($tLoc) ?><?= $tQty !== null && $tQty > 0 ? ' · Stock limité' : '' ?></span>
-                    <h3 class="btq-mystery-title"><?= e($btqTeaserHook($tType)) ?></h3>
-                    <p class="btq-mystery-hint">Photos détaillées, quantité exacte<?= $tQty !== null && $tQty > 0 ? ' (' . e($tUnit) . ')' : '' ?> et contact direct du vendeur visibles après connexion.</p>
-                    <div class="btq-mystery-foot">
-                      <span>Découvrir l’offre</span>
-                      <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_forward</span>
-                    </div>
-                  </div>
-                </a>
-              <?php endforeach; ?>
-            </div>
-
-            <div class="btq-teaser-perks">
-              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span> 100 % agricole &amp; modéré</span>
-              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">handshake</span> Achat &amp; vente directs sans commission</span>
-              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span> Alertes instantanées dès qu’une commande arrive</span>
-            </div>
-          </div>
-        </div>
-      </section>
       <!-- SECTION 1: LES SIX MODULES AGRICOLES DE LA PLATEFORME (STRICT 6 MODULES, NO TECH/AI JARGON) -->
       <section class="w-full bg-surface-container-low py-14 lg:py-16 relative overflow-hidden" id="modules">
         <!-- Subtle background texture overlay from Tunisian farmland image -->
@@ -475,6 +398,83 @@ $nbArticles = count($articlesPublies);
                 <span
                   class="material-symbols-outlined text-tertiary text-[20px] group-hover:translate-x-1 transition-transform">chevron_right</span>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- SECTION SUSPENSE : AGRIGREEN STORE (ACCÈS MEMBRES UNIQUEMENT) -->
+      <section class="btq-teaser-section" id="boutique-preview" aria-label="Aperçu de la Boutique agricole AgriGreen">
+        <div class="max-w-7xl mx-auto px-gutter">
+          <div class="btq-teaser-shell reveal">
+            <div class="btq-teaser-top">
+              <div class="btq-teaser-copy">
+                <div class="btq-teaser-badges">
+                  <span class="btq-teaser-eyebrow">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">lock</span>
+                    <span>AgriGreen Store · Accès Membres</span>
+                  </span>
+                  <span class="btq-teaser-live">
+                    <span class="btq-live-dot" aria-hidden="true"></span>
+                    <span><?= $boutiqueCount > 0
+                      ? ($boutiqueCount === 1 ? '1 offre active derrière le rideau' : $boutiqueCount . ' offres actives derrière le rideau')
+                      : 'Offres directes publiées chaque semaine' ?></span>
+                  </span>
+                </div>
+                <h2 class="btq-teaser-title">
+                  Un marché agricole privé… <em>réservé à la communauté.</em>
+                </h2>
+                <p class="btq-teaser-lead">
+                  Animaux d’élevage, tracteurs, récoltes locales, semences et équipements s’échangent en direct entre agriculteurs tunisiens — sans intermédiaires. Les photos complètes, prix membres et numéros directs se dévoilent dès que vous entrez.
+                </p>
+              </div>
+              <div class="btq-teaser-cta-group">
+                <a class="btq-teaser-unlock-btn" href="<?= route('inscription') ?>">
+                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">lock_open</span>
+                  <span>Déverrouiller la Boutique</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+                <a class="btq-teaser-login-btn" href="<?= route('connexion') ?>">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+                  <span>Déjà membre ? Entrer</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="btq-teaser-grid">
+              <?php foreach ($boutiqueTeasers as $t):
+                $tType = (string) ($t['type'] ?? 'Autre agricole');
+                $tLoc = (string) ($t['localisation'] ?? 'Tunisie');
+                $tQty = isset($t['quantite']) && $t['quantite'] !== null ? (int) $t['quantite'] : null;
+                $tUnit = (string) ($t['unite'] ?? 'unité(s)');
+              ?>
+                <a class="btq-mystery-card" href="<?= route('connexion') ?>">
+                  <div class="btq-mystery-media">
+                    <img src="<?= e($btqTeaserImg($tType)) ?>" alt="" loading="lazy" />
+                    <span class="btq-mystery-cat"><?= e($tType) ?></span>
+                    <div class="btq-mystery-veil">
+                      <span class="btq-mystery-lock" aria-hidden="true">
+                        <span class="material-symbols-outlined text-[20px]">lock</span>
+                      </span>
+                      <span class="btq-mystery-price-blur">••• DT · Prix caché</span>
+                    </div>
+                  </div>
+                  <div class="btq-mystery-body">
+                    <span class="btq-mystery-loc">📍 <?= e($tLoc) ?><?= $tQty !== null && $tQty > 0 ? ' · Stock limité' : '' ?></span>
+                    <h3 class="btq-mystery-title"><?= e($btqTeaserHook($tType)) ?></h3>
+                    <p class="btq-mystery-hint">Photos détaillées, quantité exacte<?= $tQty !== null && $tQty > 0 ? ' (' . e($tUnit) . ')' : '' ?> et contact direct du vendeur visibles après connexion.</p>
+                    <div class="btq-mystery-foot">
+                      <span>Découvrir l’offre</span>
+                      <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_forward</span>
+                    </div>
+                  </div>
+                </a>
+              <?php endforeach; ?>
+            </div>
+
+            <div class="btq-teaser-perks">
+              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span> 100 % agricole &amp; modéré</span>
+              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">handshake</span> Achat &amp; vente directs sans commission</span>
+              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span> Alertes instantanées dès qu’une commande arrive</span>
             </div>
           </div>
         </div>

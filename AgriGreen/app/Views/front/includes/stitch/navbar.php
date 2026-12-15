@@ -25,13 +25,13 @@
           data-path="accueil" data-section="accueil" href="#accueil" title="Accueil">
           <span class="hm-link-text">Accueil</span>
         </a>
-        <a class="hm-link hm-link-teaser hover:bg-surface-container-low px-3 py-1.5 rounded-lg transition-colors font-label-md text-label-md"
-          data-path="boutique-preview" data-section="boutique-preview" href="#boutique-preview" title="Boutique privée">
-          <span class="hm-link-text">Boutique 🔒</span>
-        </a>
         <a class="hm-link text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1.5 rounded-lg transition-colors font-label-md text-label-md"
           data-path="modules" data-section="modules" href="#modules" title="Modules">
           <span class="hm-link-text">Modules</span>
+        </a>
+        <a class="hm-link hm-link-teaser hover:bg-surface-container-low px-3 py-1.5 rounded-lg transition-colors font-label-md text-label-md"
+          data-path="boutique-preview" data-section="boutique-preview" href="#boutique-preview" title="Boutique privée">
+          <span class="hm-link-text">Boutique 🔒</span>
         </a>
         <a class="hm-link text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-3 py-1.5 rounded-lg transition-colors font-label-md text-label-md"
           data-path="annonces-agricoles" data-section="bourse" href="#bourse" title="Annonces agricoles">
@@ -66,7 +66,7 @@
     </div>
     <nav aria-label="Navigation mobile" class="mobilenav" hidden="" id="menu">
       <div style="display:flex;justify-content:flex-start;padding:4px 0 8px"><?= renderLangPill() ?></div>
-      <a href="#accueil">Accueil</a><a href="#boutique-preview">Boutique 🔒</a><a href="#modules">Modules</a><a href="#bourse">Annonces agricoles</a><a href="#guides">Conseils
+      <a href="#accueil">Accueil</a><a href="#modules">Modules</a><a href="#boutique-preview">Boutique 🔒</a><a href="#bourse">Annonces agricoles</a><a href="#guides">Conseils
         écologiques</a><a href="#apropos">À propos</a>
       <a href="<?= route('connexion') ?>">Se connecter</a><a class="mobilesignup" href="<?= route('inscription') ?>">S'inscrire</a>
     </nav>
@@ -94,13 +94,13 @@
         <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">home</span></span>
         <span class="hm-dock-lbl">Accueil</span>
       </a>
-      <a class="hm-dock-item" data-section="boutique-preview" href="#boutique-preview" title="Boutique privée">
-        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">storefront</span></span>
-        <span class="hm-dock-lbl">Boutique 🔒</span>
-      </a>
       <a class="hm-dock-item" data-section="modules" href="#modules" title="Modules">
         <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">apps</span></span>
         <span class="hm-dock-lbl">Modules</span>
+      </a>
+      <a class="hm-dock-item" data-section="boutique-preview" href="#boutique-preview" title="Boutique privée">
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">storefront</span></span>
+        <span class="hm-dock-lbl">Boutique 🔒</span>
       </a>
       <a class="hm-dock-item" data-section="bourse" href="#bourse" title="Annonces agricoles">
         <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">recycling</span></span>
