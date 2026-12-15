@@ -25,7 +25,7 @@
     btn.setAttribute('aria-pressed', 'false');
     btn.setAttribute('aria-label', showLabel());
     btn.title = showLabel();
-    btn.innerHTML = EYE_OPEN;
+    btn.innerHTML = EYE_OFF;
 
     btn.addEventListener('click', () => {
       const revealing = input.type === 'password';
@@ -34,7 +34,7 @@
       const lbl = revealing ? hideLabel() : showLabel();
       btn.setAttribute('aria-label', lbl);
       btn.title = lbl;
-      btn.innerHTML = revealing ? EYE_OFF : EYE_OPEN;
+      btn.innerHTML = revealing ? EYE_OPEN : EYE_OFF;
       input.focus({ preventScroll: true });
     });
 
