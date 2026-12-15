@@ -200,9 +200,10 @@ $processedReceived = array_values(array_filter(
       <p>Aucun article disponible ne correspond à vos critères pour le moment.</p>
     <?php else: ?>
       <div class="btq-grid">
+        <?php $mediaVer = (int) ($_SESSION['btq_media_v'] ?? 1); ?>
         <?php foreach ($products as $prod):
           $imgSrc = !empty($prod['has_photo'])
-            ? route('boutique-media') . '&id=' . (int) $prod['id']
+            ? route('boutique-media') . '&id=' . (int) $prod['id'] . '&v=' . $mediaVer
             : $fallbackByType((string) $prod['type']);
           $isMine = (int) $prod['user_id'] === $userId;
           $prodUnit = (string) ($prod['unite'] ?: BoutiqueModel::unitForType((string) $prod['type']));
@@ -328,8 +329,13 @@ $processedReceived = array_values(array_filter(
     <?php if (!$myActiveProducts): ?>
       <p>Vous n'avez aucune annonce active en vente pour le moment.</p>
     <?php else: ?>
+      <?php $mediaVer = (int) ($_SESSION['btq_media_v'] ?? 1); ?>
       <?php foreach ($myActiveProducts as $mp):
         $mpUnit = (string) ($mp['unite'] ?: BoutiqueModel::unitForType((string) $mp['type']));
+        $mpHasPhoto = !empty($mp['has_photo']);
+        $mpImgSrc = $mpHasPhoto
+          ? route('boutique-media') . '&id=' . (int) $mp['id'] . '&v=' . $mediaVer
+          : $fallbackByType((string) $mp['type']);
       ?>
         <details class="mini-item" style="margin-top:12px">
           <summary>
@@ -339,6 +345,23 @@ $processedReceived = array_values(array_filter(
             <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
             <input type="hidden" name="action" value="update">
             <input type="hidden" name="id" value="<?= (int) $mp['id'] ?>">
+            <div class="btq-photo-row">
+              <div class="btq-photo-preview" data-btq-photo-preview data-original-src="<?= e($mpImgSrc) ?>" data-original-alt="<?= e((string) $mp['nom']) ?>">
+                <img src="<?= e($mpImgSrc) ?>" alt="<?= e((string) $mp['nom']) ?>" loading="lazy">
+              </div>
+              <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px">
+                <label class="form-control">
+                  <span>Modifier la photo (JPG, PNG, WEBP)</span>
+                  <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" data-btq-photo-input>
+                </label>
+                <?php if ($mpHasPhoto): ?>
+                  <label class="btq-remove-photo">
+                    <input type="checkbox" name="remove_photo" value="1" data-btq-remove-photo>
+                    <span>Supprimer la photo actuelle</span>
+                  </label>
+                <?php endif; ?>
+              </div>
+            </div>
             <div class="form-grid">
               <label class="form-control"><span>Nom du produit</span><input name="nom" minlength="3" maxlength="120" required value="<?= e((string) $mp['nom']) ?>"></label>
               <label class="form-control"><span>Type agricole</span><select name="type" required data-btq-type-select><?php foreach ($types as $t): ?><option value="<?= e($t) ?>" <?= $mp['type'] === $t ? 'selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?></select></label>
@@ -349,7 +372,10 @@ $processedReceived = array_values(array_filter(
               <label class="form-control"><span>Statut</span><select name="statut" required><?php foreach (BoutiqueModel::STATUTS as $st): ?><option value="<?= e($st) ?>" <?= $mp['statut'] === $st ? 'selected' : '' ?>><?= e($st) ?></option><?php endforeach; ?></select></label>
             </div>
             <label class="form-control" style="margin-top:10px"><span>Description</span><textarea name="description" rows="2" maxlength="1500"><?= e((string) ($mp['description'] ?? '')) ?></textarea></label>
-            <div class="form-foot" style="margin-top:10px"><button type="submit" class="primary-btn">Enregistrer les modifications</button></div>
+            <div class="form-foot btq-edit-foot" style="margin-top:12px">
+              <button type="submit" class="primary-btn">Enregistrer les modifications</button>
+              <button type="button" class="outline-btn" data-btq-edit-cancel>Annuler</button>
+            </div>
           </form>
           <form method="post" action="<?= e(route('boutique')) ?>" data-confirm-delete style="margin-top:8px">
             <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
@@ -385,7 +411,10 @@ $processedReceived = array_values(array_filter(
             <div class="form-grid">
               <label class="form-control"><span>Remettre en vente avec un nouveau stock (<?= e($spUnit) ?>)</span><input type="number" name="quantite" min="1" max="1000000" step="1" placeholder="Ex. 5"></label>
             </div>
-            <div class="form-foot" style="margin-top:10px"><button type="submit" class="outline-btn">Remettre en vente</button></div>
+            <div class="form-foot btq-edit-foot" style="margin-top:10px">
+              <button type="submit" class="outline-btn">Remettre en vente</button>
+              <button type="button" class="outline-btn" data-btq-edit-cancel>Annuler</button>
+            </div>
           </form>
           <form method="post" action="<?= e(route('boutique')) ?>" data-confirm-delete style="margin-top:8px">
             <input type="hidden" name="csrf" value="<?= e($csrf) ?>">

@@ -1073,6 +1073,8 @@ return [
         'Quantité disponible (facultatif)' => 'Available quantity (optional)',
         'Quantité (facultatif)' => 'Quantity (optional)',
         'Mes annonces en vente' => 'My active listings',
+        'Modifier la photo (JPG, PNG, WEBP)' => 'Change photo (JPG, PNG, WEBP)',
+        'Supprimer la photo actuelle' => 'Remove current photo',
         "Vous n'avez aucune annonce active en vente pour le moment." => 'You have no active listings for sale right now.',
         'Articles vendus' => 'Sold items',
         'Ces articles ne sont plus affichés dans la Boutique publique.' => 'These items are no longer visible in the public Marketplace.',

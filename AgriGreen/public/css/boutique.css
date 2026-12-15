@@ -270,6 +270,31 @@
   object-fit: cover;
   display: block;
 }
+.btq-photo-preview.is-removing {
+  opacity: 0.42;
+  border-color: #dc2626;
+  filter: grayscale(0.75);
+}
+.btq-remove-photo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #991b1b;
+  cursor: pointer;
+}
+.btq-remove-photo input {
+  width: 16px;
+  height: 16px;
+  accent-color: #b91c1c;
+}
+.btq-edit-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 
 /* Modale d'avertissement obligatoire avant publication */
 .btq-modal-backdrop {

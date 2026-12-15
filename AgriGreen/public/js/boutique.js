@@ -58,12 +58,19 @@
     img.src = url;
   });
 
-  const photoInput = document.querySelector('[data-btq-photo-input]');
-  const photoPreview = document.querySelector('[data-btq-photo-preview]');
-  if (photoInput && photoPreview) {
+  document.querySelectorAll('[data-btq-photo-input]').forEach((photoInput) => {
+    const row = photoInput.closest('.btq-photo-row');
+    const photoPreview = row?.querySelector('[data-btq-photo-preview]');
+    const removeCheck = row?.querySelector('[data-btq-remove-photo]');
+    if (!photoPreview) return;
+
     photoInput.addEventListener('change', async () => {
       const file = photoInput.files && photoInput.files[0];
       if (!file) return;
+      if (removeCheck) {
+        removeCheck.checked = false;
+        photoPreview.classList.remove('is-removing');
+      }
       const reader = new FileReader();
       reader.onload = () => {
         photoPreview.innerHTML = '';
@@ -83,7 +90,52 @@
         }
       }
     });
-  }
+
+    removeCheck?.addEventListener('change', () => {
+      photoPreview.classList.toggle('is-removing', removeCheck.checked);
+      if (removeCheck.checked && photoInput.value) {
+        photoInput.value = '';
+        const origSrc = photoPreview.dataset.originalSrc;
+        if (origSrc) {
+          photoPreview.innerHTML = '';
+          const img = document.createElement('img');
+          img.src = origSrc;
+          img.alt = photoPreview.dataset.originalAlt || '';
+          photoPreview.appendChild(img);
+        }
+      }
+    });
+  });
+
+  // Bouton Annuler dans l'édition d'une annonce : réinitialise le formulaire, restaure la photo et referme le panneau
+  document.querySelectorAll('[data-btq-edit-cancel]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const form = btn.closest('form');
+      const details = btn.closest('details');
+      if (form) {
+        form.reset();
+        const typeSelect = form.querySelector('[data-btq-type-select]');
+        typeSelect?.dispatchEvent(new Event('change'));
+        const preview = form.querySelector('[data-btq-photo-preview]');
+        if (preview) {
+          preview.classList.remove('is-removing');
+          const origSrc = preview.dataset.originalSrc;
+          if (origSrc) {
+            preview.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = origSrc;
+            img.alt = preview.dataset.originalAlt || '';
+            preview.appendChild(img);
+          }
+        }
+        form.querySelectorAll('.validation-error').forEach((err) => err.remove());
+        form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
+      }
+      if (details) {
+        details.open = false;
+      }
+    });
+  });
 
   // 2. Calcul en direct du montant total + Modale polie de confirmation commande (Acheteur)
   const orderModal = document.querySelector('[data-btq-order-modal]');

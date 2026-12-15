@@ -23,7 +23,7 @@ final class BoutiqueController extends BaseController
             session_write_close();
             header('Content-Type: ' . $image['mime']);
             header('Content-Length: ' . strlen($image['bytes']));
-            header('Cache-Control: private, max-age=120');
+            header('Cache-Control: private, no-cache');
             echo $image['bytes'];
             exit;
         }
@@ -142,6 +142,9 @@ final class BoutiqueController extends BaseController
             $image = ParcelleImage::read($_FILES['photo'] ?? null, 'Photo du produit');
             $remove = InputValidator::post('remove_photo') === '1';
             $model->updateProduct($userId, $id, $data, $image, $remove);
+            if ($image !== null || $remove) {
+                $_SESSION['btq_media_v'] = ((int) ($_SESSION['btq_media_v'] ?? 1)) + 1;
+            }
             $_SESSION['boutique_notice'] = 'Annonce mise à jour.';
             return;
         }
