@@ -12,9 +12,23 @@ final class TeamModuleModel {
     private function config(string $module): array {
         return self::TABLES[$module] ?? throw new DomainException('Module inconnu');
     }
+    private function syncExpenseBudget(int $user, string $date): void {
+        if (!preg_match('/^(\d{4})-(\d{2})-\d{2}$/', $date, $matches)) {
+            throw new DomainException('Date de dépense invalide.');
+        }
+        (new NotificationModel($this->db))->syncBudgetStatus($user, (int)$matches[1], (int)$matches[2]);
+    }
     public function rows(string $module,int $user): array {
         $table=$this->config($module)['table'];
-        $stmt=$this->db->prepare("SELECT * FROM `$table` WHERE user_id=? ORDER BY id DESC");
+        if ($module === 'depenses') {
+            // Relation des entités Dépenses/Catégories par LEFT JOIN ; anciens noms conservés.
+            $stmt=$this->db->prepare('SELECT d.id,d.user_id,d.description,d.montant,d.date_depense,d.categorie_id,
+              COALESCE(c.nom,d.categorie) AS categorie, c.description AS categorie_description
+              FROM depenses d LEFT JOIN depense_categories c ON c.id=d.categorie_id
+              WHERE d.user_id=? ORDER BY d.id DESC');
+        } else {
+            $stmt=$this->db->prepare("SELECT * FROM `$table` WHERE user_id=? ORDER BY id DESC");
+        }
         $stmt->execute([$user]); return $stmt->fetchAll();
     }
     public function parcels(int $user): array {
@@ -22,22 +36,52 @@ final class TeamModuleModel {
         $stmt->execute([$user]); return $stmt->fetchAll();
     }
     public function save(string $module,int $user,string $action,int $id,array $values): void {
+        if ($module !== 'depenses') {
+            $this->saveMutation($module, $user, $action, $id, $values);
+            return;
+        }
+        $started = !$this->db->inTransaction();
+        if ($started) $this->db->beginTransaction();
+        try {
+            $this->saveMutation($module, $user, $action, $id, $values);
+            if ($started) $this->db->commit();
+        } catch (Throwable $error) {
+            if ($started && $this->db->inTransaction()) $this->db->rollBack();
+            throw $error;
+        }
+    }
+
+    private function saveMutation(string $module,int $user,string $action,int $id,array $values): void {
         $cfg=$this->config($module); $table=$cfg['table']; $fields=$cfg['fields'];
         if(!in_array($action,['create','update','delete'],true)) throw new DomainException('Action inconnue.');
         if($action!=='create') {
             if($id<1) throw new DomainException('Identifiant invalide.');
-            $check=$this->db->prepare("SELECT id FROM `$table` WHERE id=? AND user_id=?");
+            $check=$this->db->prepare($module === 'depenses'
+                ? "SELECT id,date_depense FROM `$table` WHERE id=? AND user_id=?"
+                : "SELECT id FROM `$table` WHERE id=? AND user_id=?");
             $check->execute([$id,$user]);
-            if(!$check->fetchColumn()) throw new DomainException('Élément introuvable ou non autorisé.');
+            $existing=$check->fetch();
+            if(!$existing) throw new DomainException('Élément introuvable ou non autorisé.');
+            if($module==='depenses') $affectedDates[]=(string)$existing['date_depense'];
         }
         if($action==='delete') {
             $stmt=$this->db->prepare("DELETE FROM `$table` WHERE id=? AND user_id=?");
-            $stmt->execute([$id,$user]); return;
+            $stmt->execute([$id,$user]);
+            foreach(array_unique($affectedDates ?? []) as $date) if($module==='depenses') $this->syncExpenseBudget($user,$date);
+            return;
         }
         if($module==='irrigation') {
             $parcels=array_column($this->parcels($user),'id');
             if(!in_array((int)($values['parcelle_id']??0),array_map('intval',$parcels),true))
                 throw new DomainException('Choisissez une parcelle active qui vous appartient.');
+        }
+        if ($module==='depenses') {
+            $category=$this->db->prepare('SELECT id FROM depense_categories WHERE nom=?');
+            $category->execute([$values['categorie']??'']);
+            $catId=(int)$category->fetchColumn();
+            if (!$catId) throw new DomainException('Choisissez une catégorie de dépenses définie dans le Back Office.');
+            $fields[]='categorie_id';
+            $values['categorie_id']=$catId;
         }
         $data=[];
         foreach($fields as $field){if(!array_key_exists($field,$values))throw new DomainException('Champ manquant.');$data[$field]=$values[$field];}
@@ -46,11 +90,14 @@ final class TeamModuleModel {
             $ph=implode(',',array_fill(0,count($fields),'?'));
             $stmt=$this->db->prepare("INSERT INTO `$table` (user_id,$columns) VALUES (?,$ph)");
             $stmt->execute(array_merge([$user],array_values($data)));
+            if($module==='depenses') $affectedDates[]=(string)$values['date_depense'];
         } else {
             $set=implode(',',array_map(fn($s)=>"`$s`=?",$fields));
             $stmt=$this->db->prepare("UPDATE `$table` SET $set WHERE id=? AND user_id=?");
             $stmt->execute(array_merge(array_values($data),[$id,$user]));
+            if($module==='depenses') $affectedDates[]=(string)$values['date_depense'];
         }
+        foreach(array_unique($affectedDates ?? []) as $date) if($module==='depenses') $this->syncExpenseBudget($user,$date);
     }
     public function children(string $type,int $user): array {
         if($type==='arrosages') {

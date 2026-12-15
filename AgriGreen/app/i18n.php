@@ -1,0 +1,251 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Moteur de langue et de traduction FR ↔ EN d'AgriGreen.
+ * - Persiste la langue en session ($_SESSION['lang']), cookie (agrigreen_lang) et base de données (users.preferred_lang).
+ * - Traduit uniquement les nœuds texte HTML visibles et les attributs d'affichage (placeholder, title, aria-label, data-confirm-message, alt).
+ * - Ne modifie jamais les valeurs techniques (<option value>, <input value>, CSRF, URLs, <script>, <style>, <code>, icônes Material Symbols).
+ */
+
+function currentLang(): string
+{
+    $lang = $_SESSION['lang'] ?? $_COOKIE['agrigreen_lang'] ?? 'fr';
+    return $lang === 'en' ? 'en' : 'fr';
+}
+
+function setAppLanguage(string $lang): void
+{
+    $normalized = $lang === 'en' ? 'en' : 'fr';
+    $_SESSION['lang'] = $normalized;
+    $_COOKIE['agrigreen_lang'] = $normalized;
+    if (!headers_sent()) {
+        setcookie('agrigreen_lang', $normalized, [
+            'expires' => time() + 31536000,
+            'path' => '/',
+            'samesite' => 'Lax',
+            'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'httponly' => false,
+        ]);
+    }
+}
+
+function langSwitchUrl(string $lang): string
+{
+    $target = $lang === 'en' ? 'en' : 'fr';
+    $qs = $_SERVER['QUERY_STRING'] ?? '';
+    $back = 'index.php' . ($qs !== '' ? '?' . $qs : '?page=accueil');
+    return 'index.php?page=langue&lang=' . $target . '&back=' . rawurlencode($back);
+}
+
+function renderLangPill(string $extraClass = ''): string
+{
+    $cur = currentLang();
+    $cls = trim('lang-pill ' . $extraClass);
+    return '<div class="' . e($cls) . '" role="group" aria-label="Language">'
+        . '<a href="' . e(langSwitchUrl('fr')) . '" class="' . ($cur === 'fr' ? 'is-active' : '') . '" hreflang="fr" title="Français">FR</a>'
+        . '<a href="' . e(langSwitchUrl('en')) . '" class="' . ($cur === 'en' ? 'is-active' : '') . '" hreflang="en" title="English">EN</a>'
+        . '</div>';
+}
+
+function ag_en_bundle(): array
+{
+    static $bundle = null;
+    if ($bundle === null) {
+        $raw = require __DIR__ . '/Translations/en.php';
+        $exact = [];
+        foreach (($raw['exact'] ?? []) as $fr => $en) {
+            $exact[ag_normalize_key((string) $fr)] = (string) $en;
+        }
+        $bundle = [
+            'exact' => $exact,
+            'patterns' => $raw['patterns'] ?? [],
+        ];
+    }
+    return $bundle;
+}
+
+function ag_normalize_key(string $text): string
+{
+    $text = str_replace(["\u{2019}", "\u{2018}", "\u{00A0}"], ["'", "'", ' '], $text);
+    return trim((string) preg_replace('/\s+/u', ' ', $text));
+}
+
+function ag_translate_text(string $text): string
+{
+    if (trim($text) === '') {
+        return $text;
+    }
+    preg_match('/^(\s*)(.*?)(\s*)$/su', $text, $ws);
+    $lead = $ws[1] ?? '';
+    $core = $ws[2] ?? $text;
+    $trail = $ws[3] ?? '';
+
+    $translated = ag_translate_core($core);
+    return $lead . $translated . $trail;
+}
+
+function ag_translate_core(string $core): string
+{
+    $bundle = ag_en_bundle();
+    $exact = $bundle['exact'];
+    $key = ag_normalize_key($core);
+
+    if ($key === '') {
+        return $core;
+    }
+    if (isset($exact[$key])) {
+        return $exact[$key];
+    }
+
+    // Trailing punctuation preservation (e.g. "Localisation :" or "Articles publiés :")
+    if (preg_match('/^(.+?)(\s*[:：?!…])$/u', $key, $pm)) {
+        $base = trim($pm[1]);
+        if (isset($exact[$base])) {
+            $punct = trim($pm[2]);
+            return $exact[$base] . ($punct === ':' ? ':' : $punct);
+        }
+    }
+
+    // Trailing count pattern: "Mes enregistrements (4)" / "Cultures (2)"
+    if (preg_match('/^(.+?)\s*\((\d+)\)$/u', $key, $cm)) {
+        $base = trim($cm[1]);
+        if (isset($exact[$base])) {
+            return $exact[$base] . ' (' . $cm[2] . ')';
+        }
+    }
+
+    // Composite separators (breadcrumbs, titles, metadata pills)
+    foreach ([' › ', ' · ', ' | ', ' — ', ' • '] as $sep) {
+        if (str_contains($key, $sep)) {
+            $parts = explode($sep, $key);
+            $changed = false;
+            $out = [];
+            foreach ($parts as $part) {
+                $tPart = ag_translate_core($part);
+                if ($tPart !== ag_normalize_key($part)) {
+                    $changed = true;
+                }
+                $out[] = $tPart;
+            }
+            if ($changed) {
+                return implode($sep, $out);
+            }
+        }
+    }
+
+    // Dynamic regex templates (counts, dates, alerts, error messages)
+    $result = $key;
+    foreach ($bundle['patterns'] as $pattern => $replacement) {
+        $next = preg_replace($pattern, $replacement, $result);
+        if (is_string($next) && $next !== $result) {
+            $result = $next;
+        }
+    }
+    if ($result !== $key) {
+        return $result;
+    }
+
+    // Check if stripping trailing open parenthesis (e.g. "Utilisateurs enregistrés (" before a <span>)
+    if (str_ends_with($key, ' (')) {
+        $base = substr($key, 0, -2);
+        if (isset($exact[$base])) {
+            return $exact[$base] . ' (';
+        }
+    }
+
+    return $core;
+}
+
+function ag_translate_tag_attributes(string $tag): string
+{
+    return (string) preg_replace_callback(
+        '/\b(placeholder|title|aria-label|data-confirm-message|alt)=(["\'])([^"\']*)\2/iu',
+        static function (array $m): string {
+            $attr = $m[1];
+            $quote = $m[2];
+            $val = html_entity_decode($m[3], ENT_QUOTES, 'UTF-8');
+            if ($val === '' || !preg_match('/[A-Za-zÀ-ÿ]{2,}/u', $val)) {
+                return $m[0];
+            }
+            $translated = ag_translate_text($val);
+            $encoded = htmlspecialchars($translated, ENT_QUOTES, 'UTF-8');
+            return $attr . '=' . $quote . $encoded . $quote;
+        },
+        $tag
+    );
+}
+
+function ag_translate_html(string $html): string
+{
+    $html = (string) preg_replace('/<html\b([^>]*)\blang=["\']fr["\']/i', '<html$1lang="en"', $html, 1);
+
+    $tokens = preg_split(
+        '/(<script\b[^>]*>.*?<\/script>|<style\b[^>]*>.*?<\/style>|<code\b[^>]*>.*?<\/code>|<[^>]+>)/is',
+        $html,
+        -1,
+        PREG_SPLIT_DELIM_CAPTURE
+    );
+    if (!is_array($tokens)) {
+        return $html;
+    }
+
+    $skipIconDepth = 0;
+    $out = [];
+    foreach ($tokens as $tok) {
+        if ($tok === '') {
+            continue;
+        }
+        if ($tok[0] === '<') {
+            $lower = strtolower(substr($tok, 0, 12));
+            if (str_starts_with($lower, '<script') || str_starts_with($lower, '<style') || str_starts_with($lower, '<code')) {
+                $out[] = $tok;
+                continue;
+            }
+            // Protect Material Symbols icon ligatures (e.g. water_drop, grid_view, eco)
+            if (preg_match('/^<span\b[^>]*material-symbols-outlined/i', $tok)) {
+                $skipIconDepth++;
+                $out[] = $tok;
+                continue;
+            }
+            if ($skipIconDepth > 0 && preg_match('/^<\/span\s*>/i', $tok)) {
+                $skipIconDepth--;
+                $out[] = $tok;
+                continue;
+            }
+            $out[] = ag_translate_tag_attributes($tok);
+            continue;
+        }
+
+        if ($skipIconDepth > 0) {
+            $out[] = $tok;
+            continue;
+        }
+
+        if (!preg_match('/[A-Za-zÀ-ÿ]/u', $tok)) {
+            $out[] = $tok;
+            continue;
+        }
+
+        $decoded = html_entity_decode($tok, ENT_QUOTES, 'UTF-8');
+        $translated = ag_translate_text($decoded);
+        $out[] = $translated === $decoded
+            ? $tok
+            : htmlspecialchars($translated, ENT_NOQUOTES, 'UTF-8');
+    }
+
+    return implode('', $out);
+}
+
+function ag_translate_output_buffer(string $buffer): string
+{
+    if ($buffer === '' || currentLang() !== 'en') {
+        return $buffer;
+    }
+    // Only translate HTML documents; leave binary/JSON/CSV/XML untouched
+    $sample = ltrim(substr($buffer, 0, 256));
+    if (!preg_match('/^(?:<!doctype\s+html|<html\b)/i', $sample)) {
+        return $buffer;
+    }
+    return ag_translate_html($buffer);
+}

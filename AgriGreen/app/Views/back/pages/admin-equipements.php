@@ -1,9 +1,33 @@
 <?php
-$equipements=$context['data']['equipements'];$owners=$context['data']['owners'];$csrf=$context['csrf'];
+$equipements=$context['data']['equipements'];$maintenances=$context['data']['maintenances']??[];$owners=$context['data']['owners'];$csrf=$context['csrf'];
+$equipmentSearchFilters=$context['data']['equipment_filters'];$equipmentSearchOptions=$context['data']['equipment_filter_options'];
+$equipmentSearchCount=$context['data']['equipment_result_count'];$equipmentSearchPage=$context['page'];
+$opCount=count(array_filter($equipements,static fn(array $r):bool=>($r['etat']??'')==='Opérationnel'));
+$opRate=count($equipements)>0?round(($opCount/count($equipements))*100,1):0.0;
+$totalMaintCost=array_sum(array_map(static fn(array $r):float=>(float)($r['cout']??0),$maintenances));
+$byState=[];
+foreach($equipements as $eq){$st=(string)($eq['etat']?:'Autre');$byState[$st]=($byState[$st]??0)+1;}
+$exportXlsxUrl=route('admin-equipements').'&export=xlsx';
+$exportCsvUrl=route('admin-equipements').'&export=csv';
 ?>
-<section class="hero"><div class="eyebrow">Administration › Équipements</div><h1>Gestion des équipements agricoles</h1><p>Supervisez tous les équipements et leurs propriétaires.</p></section>
+<section class="hero"><div class="eyebrow">Administration › Équipements</div><h1>Gestion des équipements agricoles</h1><p>Supervisez tous les équipements et leurs propriétaires.</p>
+<div class="ag-export-bar"><a class="outline-btn" href="<?=e(route('admin-maintenance'))?>">Maintenances (<?=count($maintenances)?>)</a><?php require __DIR__.'/../../partials/export-buttons.php'; ?></div></section>
+<section class="ag-kpi-strip" aria-label="Indicateurs parc équipements">
+  <article class="ag-kpi-card"><span class="ag-kpi-label">Équipements totaux</span><strong class="ag-kpi-val"><?=count($equipements)?></strong><span class="ag-kpi-sub">Machines enregistrées</span></article>
+  <article class="ag-kpi-card ag-kpi-card--forest"><span class="ag-kpi-label">Opérationnels</span><strong class="ag-kpi-val"><?=$opCount?> / <?=count($equipements)?></strong><span class="ag-kpi-sub">Taux opérationnel : <?=number_format($opRate,1,',',' ')?> %</span></article>
+  <article class="ag-kpi-card ag-kpi-card--teal"><span class="ag-kpi-label">Maintenances</span><strong class="ag-kpi-val"><?=count($maintenances)?></strong><span class="ag-kpi-sub">Interventions suivies</span></article>
+  <article class="ag-kpi-card ag-kpi-card--gold"><span class="ag-kpi-label">Coût total entretien</span><strong class="ag-kpi-val"><?=number_format($totalMaintCost,2,',',' ')?> DT</strong><span class="ag-kpi-sub">Cumul toutes exploitations</span></article>
+</section>
+<?php if($byState): ?>
+<section class="ag-breakdown-grid"><article class="ag-breakdown-card"><h3>Répartition par état</h3><div class="ag-bar-list">
+<?php foreach($byState as $stName=>$stCnt): $pct=count($equipements)>0?round(($stCnt/count($equipements))*100,1):0; ?>
+  <div class="ag-bar-row"><div class="ag-bar-meta"><span><?=e($stName)?></span><strong><?=$stCnt?> (<?=$pct?> %)</strong></div><div class="ag-bar-track"><div class="ag-bar-fill <?=$stName!=='Opérationnel'?'ag-bar-fill--gold':''?>" style="width:<?=$pct?>%"></div></div></div>
+<?php endforeach; ?>
+</div></article></section>
+<?php endif; ?>
 <?php if($context['error']):?><section class="sheet" role="alert"><?=e($context['error'])?></section><?php endif;?>
 <?php if($context['notice']):?><section class="sheet" role="status"><?=e($context['notice'])?></section><?php endif;?>
+<?php require __DIR__.'/../../partials/equipment-search-filters.php'; ?>
 <section class="sheet">
   <h2 class="section-title">Ajouter un équipement</h2>
   <form method="post" action="<?=e(route('admin-equipements'))?>" data-validation-kind="equipement" data-today="<?=e(date('Y-m-d'))?>">
@@ -18,8 +42,7 @@ $equipements=$context['data']['equipements'];$owners=$context['data']['owners'];
   </form>
 </section>
 <section class="sheet">
-  <h2 class="section-title">Tous les équipements (<?=count($equipements)?>)</h2>
-  <p>Jointure utilisée : <code>equipements.user_id = users.id</code>, maintenances liées par <code>equipements.id = maintenances.equipement_id</code>.</p>
+  <h2 class="section-title">Résultats des équipements (<?=count($equipements)?>)</h2>
   <?php if(!$equipements):?><p>Aucun équipement.</p><?php endif;?>
   <?php foreach($equipements as $equipement):?>
   <details class="mini-item" style="margin:12px 0">

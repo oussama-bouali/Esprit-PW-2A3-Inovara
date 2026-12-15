@@ -47,7 +47,7 @@ class Browser:
 
 
 def credentials(name):
-    return dict(name=name, email=name + "@example.test", password="Oliviers23")
+    return dict(name=name, email=name + "@example.test", password="Oliviers23", password_confirm="Oliviers23")
 
 
 @contextmanager

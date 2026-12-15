@@ -1,137 +1,100 @@
-<script src="public/js/module-c-validation.js" defer></script>
-<section class="hero" data-hero="residus">
-  <div class="eyebrow">Accueil › Résidus</div>
-  <h1>Valorisation des résidus agricoles</h1>
-  <p>Proposez des résidus disponibles et échangez avec d’autres agriculteurs.</p>
-</section>
 <?php
-$statuts = [
-    'publiee' => 'Publiée', 'fermee' => 'Fermée', 'masquee' => 'Masquée',
-    'en_attente' => 'En attente', 'acceptee' => 'Acceptée', 'refusee' => 'Refusée', 'annulee' => 'Annulée',
-];
-$formAction = e(route('residus'));
-$champsAnnonce = static function (?AnnonceResidu $annonce): void {
-    $champs = [
-        ['titre', 'Titre', 150, $annonce?->getTitre()],
-        ['type', 'Type de résidu', 100, $annonce?->getTypeResidu()],
-        ['localisation', 'Localisation', 150, $annonce?->getLocalisation()],
-        ['quantite', 'Quantité', 13, $annonce?->getQuantite()],
-    ];
-    if ($annonce === null) {
-        $champs[] = ['unite', 'Unité (ex. kg)', 20, null];
-    }
-    foreach ($champs as [$name, $label, $max, $value]): ?>
-      <label class="form-control"><?=e($label)?>
-        <input name="<?=e($name)?>" maxlength="<?=$max?>" value="<?=e($value)?>" required
-          <?php if ($name === 'quantite'): ?>inputmode="decimal" pattern="[0-9]{1,9}([.,][0-9]{1,3})?"<?php endif; ?>>
-      </label>
-    <?php endforeach;
-};
+require_once __DIR__ . '/../../residus/presentation.php';
+require __DIR__ . '/../../residus/forms.php';
 ?>
-<?php if ($data['flash']): ?>
-  <p class="sheet" role="<?=$data['flash']['ok'] ? 'status' : 'alert'?>"><?=e($data['flash']['message'])?></p>
-<?php endif; ?>
-
-<section class="sheet">
-  <div class="section-heading">
-    <div><h2 class="section-title">Annonces de résidus agricoles</h2><p class="subtitle">Publication, consultation et demandes.</p></div>
-    <a class="primary-btn" href="#publication-residu">＋ Publier une annonce</a>
-  </div>
-  <?php if (!$data['annonces']): ?><p>Aucune annonce disponible.</p><?php endif; ?>
-  <div class="three-grid">
-    <?php foreach (array_values($data['annonces']) as $i => ['annonce' => $a, 'nom' => $nom]): ?>
-      <?php $img = ['11_recyclage.png', '04_recyclage.png', '13_feuille_verte.png'][$i % 3]; ?>
-      <article class="mini-item">
-        <div class="card-thumb-wrap"><img class="card-thumb" src="public/img/<?=e($img)?>" alt=""></div>
-        <div class="mini-icon" aria-hidden="true">♻</div>
-        <h3><?=e($a->getTitre())?></h3>
-        <div class="card-tags"><span class="tag"><?=e($a->getTypeResidu())?></span><span class="tag"><?=e($a->getLocalisation())?></span></div>
-        <p><strong><?=e($a->getQuantite())?> <?=e($a->getUnite())?></strong> · <?=e($nom)?></p>
-        <form method="post" data-residu-form action="<?=$formAction?>" data-available="<?=e($a->getQuantite())?>">
-          <input type="hidden" name="csrf" value="<?=e($data['csrf'])?>">
-          <input type="hidden" name="id" value="<?=$a->getIdAnnonce()?>">
-          <label class="form-control">Quantité souhaitée (<?=e($a->getUnite())?>)
-            <input name="quantite" inputmode="decimal" maxlength="13" pattern="[0-9]{1,9}([.,][0-9]{1,3})?">
-          </label>
-          <label class="form-control">Message facultatif <textarea name="message" maxlength="2000" rows="2"></textarea></label>
-          <div class="form-foot"><button class="outline-btn" name="action" value="envoyer">Envoyer une demande</button></div>
-        </form>
-      </article>
-    <?php endforeach; ?>
-  </div>
+<div class="residu-ui" data-c-module>
+<?php require __DIR__ . '/../../residus/hero.php'; ?>
+<?php require __DIR__ . '/../../residus/feedback.php'; ?>
+<?php if (!$details):
+  $resMyTotal = count($mine);
+  $resMyQty = array_sum(array_map(static fn(array $r): float => (float) ($r['quantite'] ?? 0), $mine));
+  $resDemTotal = count($sent) + count($received);
+  $resAccQty = array_sum(array_map(static fn(array $r): float => ($r['statut'] ?? '') === DemandeResidu::ACCEPTED ? (float) ($r['quantite'] ?? 0) : 0.0, array_merge($sent, $received)));
+  $exportXlsxUrl = route('residus') . '&export=xlsx';
+  $exportCsvUrl = route('residus') . '&export=csv';
+?>
+<section class="ag-kpi-strip" aria-label="Indicateurs résidus agricoles">
+  <article class="ag-kpi-card"><span class="ag-kpi-label">Mes annonces</span><strong class="ag-kpi-val"><?= $resMyTotal ?></strong><span class="ag-kpi-sub">Annonces publiées &amp; suivies</span></article>
+  <article class="ag-kpi-card ag-kpi-card--forest"><span class="ag-kpi-label">Stock disponible</span><strong class="ag-kpi-val"><?= number_format($resMyQty, 1, ',', ' ') ?> kg</strong><span class="ag-kpi-sub">Sur vos annonces</span></article>
+  <article class="ag-kpi-card ag-kpi-card--teal"><span class="ag-kpi-label">Demandes échangées</span><strong class="ag-kpi-val"><?= $resDemTotal ?></strong><span class="ag-kpi-sub"><?= count($sent) ?> envoyée(s) · <?= count($received) ?> reçue(s)</span></article>
+  <article class="ag-kpi-card ag-kpi-card--gold"><span class="ag-kpi-label">Volume attribué</span><strong class="ag-kpi-val"><?= number_format($resAccQty, 1, ',', ' ') ?> kg</strong><span class="ag-kpi-sub">Demandes acceptées</span></article>
 </section>
-
-<section class="sheet" id="publication-residu">
-  <h2 class="section-title">Publier une annonce</h2>
-  <form method="post" data-residu-form action="<?=$formAction?>">
-    <input type="hidden" name="csrf" value="<?=e($data['csrf'])?>">
-    <div class="two-grid"><?php $champsAnnonce(null); ?></div>
-    <div class="form-foot"><button class="primary-btn" name="action" value="publier">Publier</button></div>
-  </form>
-</section>
-
-<section class="sheet">
-  <h2 class="section-title">Mes annonces</h2>
-  <?php if (!$data['mes_annonces']): ?><p>Vous n’avez encore publié aucune annonce.</p><?php endif; ?>
-  <div class="two-grid">
-    <?php foreach ($data['mes_annonces'] as ['annonce' => $a]): ?>
-      <article class="mini-item">
-        <h3><?=e($a->getTitre())?></h3>
-        <span class="status"><?=e($statuts[$a->getStatut()])?></span>
-        <p><?=e($a->getTypeResidu())?> · <?=e($a->getLocalisation())?> · <?=e($a->getQuantite())?> <?=e($a->getUnite())?></p>
-        <?php if ($a->getStatut() === 'publiee'): ?>
-          <details>
-            <summary>Modifier l’annonce</summary>
-            <form method="post" data-residu-form action="<?=$formAction?>">
-              <input type="hidden" name="csrf" value="<?=e($data['csrf'])?>">
-              <input type="hidden" name="id" value="<?=$a->getIdAnnonce()?>">
-              <div class="two-grid"><?php $champsAnnonce($a); ?></div>
-              <div class="form-foot"><button class="outline-btn" name="action" value="modifier">Enregistrer</button></div>
-            </form>
-          </details>
-          <form method="post" data-residu-form action="<?=$formAction?>" class="form-foot">
-            <input type="hidden" name="csrf" value="<?=e($data['csrf'])?>">
-            <input type="hidden" name="id" value="<?=$a->getIdAnnonce()?>">
-            <button class="danger-btn" name="action" value="fermer">Fermer l’annonce</button>
-          </form>
-        <?php endif; ?>
-      </article>
-    <?php endforeach; ?>
-  </div>
-</section>
-
-<div class="two-grid">
-  <?php foreach (['envoyees' => 'Demandes envoyées', 'recues' => 'Demandes reçues'] as $liste => $heading): ?>
-    <section class="sheet">
-      <h2 class="section-title"><?=e($heading)?></h2>
-      <?php if (!$data[$liste]): ?><p>Aucune demande.</p><?php endif; ?>
-      <?php foreach ($data[$liste] as $row): ?>
-        <?php $d = $row['demande']; $recue = $liste === 'recues'; ?>
-        <article class="mini-item">
-          <h3><?=e($row['titre'])?></h3>
-          <?php if ($recue): ?><p>Demandeur · <?=e($row['nom'])?></p><?php endif; ?>
-          <p><?=e($d->getQuantiteSouhaitee() === null ? 'Quantité non précisée' : $d->getQuantiteSouhaitee() . ' ' . $row['unite'])?></p>
-          <?php if ($d->getMessage() !== ''): ?><p><?=e($d->getMessage())?></p><?php endif; ?>
-          <span class="status <?=$d->getStatut() === 'en_attente' ? 'warning' : ''?>"><?=e($statuts[$d->getStatut()])?></span>
-          <p class="fine">Envoyée le <?=e($d->getDateEnvoi()->format('d/m/Y H:i'))?>
-            <?php if ($d->getDateReponse()): ?> · Traitée le <?=e($d->getDateReponse()->format('d/m/Y H:i'))?><?php endif; ?>
-          </p>
-          <?php if ($d->getStatut() === 'en_attente'): ?>
-            <form method="post" data-residu-form action="<?=$formAction?>" class="form-foot">
-              <input type="hidden" name="csrf" value="<?=e($data['csrf'])?>">
-              <input type="hidden" name="id" value="<?=$d->getIdDemande()?>">
-              <?php if ($recue): ?>
-                <?php if ($row['statut_annonce'] === 'publiee'): ?>
-                  <button class="outline-btn" name="action" value="accepter">Accepter</button>
-                <?php endif; ?>
-                <button class="danger-btn" name="action" value="refuser">Refuser</button>
-              <?php else: ?>
-                <button class="ghost-btn" name="action" value="annuler">Annuler ma demande</button>
-              <?php endif; ?>
-            </form>
-          <?php endif; ?>
-        </article>
-      <?php endforeach; ?>
-    </section>
-  <?php endforeach; ?>
+<div class="ag-export-bar" style="margin-bottom:14px">
+  <span></span>
+  <?php require __DIR__ . '/../../partials/export-buttons.php'; ?>
 </div>
+<?php endif; ?>
+<?php if ($details): ?>
+    <?php require __DIR__ . '/../../residus/detail.php'; ?>
+<?php else: ?>
+<?php require __DIR__ . '/../../residus/filters.php'; ?>
+<section class="residu-panel residu-publish" id="publier-residu" data-residu-reveal>
+<header class="residu-heading"><div><h2>Publier une annonce</h2><p>Indiquez le résidu, sa quantité et le lieu où il est disponible.</p></div></header>
+<?php $formStart('create'); $listingFields(); ?>
+<div class="residu-actions"><button class="primary-btn">Publier l’annonce</button></div></form>
+</section>
+<section class="residu-panel" id="mes-annonces" data-residu-reveal>
+<header class="residu-heading"><h2>Mes annonces</h2><span class="residu-count"><?= count($mine) ?></span></header>
+<?php if (!$mine): ?><div class="residu-empty"><span aria-hidden="true">+</span><h3>Vous n’avez publié aucune annonce.</h3><a class="outline-btn" href="#publier-residu">Publier ma première annonce</a></div><?php endif; ?>
+<div class="residu-stack">
+<?php foreach ($mine as $row): ?>
+<details class="residu-record"><summary>
+    <span class="residu-record__art residu-art residu-art--<?= e(residuArt($row['type'])) ?>" aria-hidden="true"></span>
+    <span><strong><?= e($row['titre']) ?></strong><small><?= (int) $row['demandes'] ?> demande(s) · <?= e($row['localisation']) ?></small></span>
+    <?php residuBadge($row['statut'], (bool) $row['masquee']); ?>
+</summary>
+<div class="residu-record__body">
+    <p><a href="<?= e(route($page) . '&id=' . (int) $row['id']) ?>">Voir le détail</a></p>
+    <?php if ($row['statut'] !== AnnonceResidu::CLOSED): ?>
+        <?php $formStart('update', (int) $row['id']); $listingFields($row); ?>
+        <div class="residu-actions"><button class="primary-btn">Enregistrer les modifications</button></div></form>
+    <?php endif; ?>
+    <div class="residu-actions residu-record__actions">
+        <?php if ($row['statut'] !== AnnonceResidu::CLOSED): ?>
+            <?php $formStart('close', (int) $row['id']); ?><button class="outline-btn">Fermer l’annonce</button></form>
+        <?php endif; ?>
+        <?php if (!(int) $row['demandes']): ?>
+            <?php $formStart('delete', (int) $row['id']); ?><button class="danger-btn">Supprimer définitivement</button></form>
+        <?php else: ?><p>La fermeture conserve les demandes liées.</p><?php endif; ?>
+    </div>
+</div></details>
+<?php endforeach; ?>
+</div>
+</section>
+<div class="residu-demandes" id="mes-demandes">
+<?php foreach (['demandes-envoyees' => ['Demandes envoyées', $sent], 'demandes-recues' => ['Demandes reçues', $received]] as $anchor => [$heading, $rows]): ?>
+<section class="residu-panel" id="<?= e($anchor) ?>" data-residu-reveal>
+<header class="residu-heading"><h2><?= e($heading) ?></h2><span class="residu-count"><?= count($rows) ?></span></header>
+<?php if (!$rows): ?><div class="residu-empty"><span aria-hidden="true">↔</span><h3>Aucune demande dans cette liste.</h3></div><?php endif; ?>
+<div class="residu-stack">
+<?php foreach ($rows as $row): ?>
+<article class="residu-request">
+    <header><h3><?= e($row['titre']) ?></h3><?php residuBadge($row['statut']); ?></header>
+    <p class="residu-request__meta"><?= e($row['quantite']) ?> <?= e($row['unite']) ?> · <?= e((int) $row['demandeur_id'] === $actor ? $row['auteur'] : $row['expediteur']) ?></p>
+    <p class="residu-request__message"><?= e($row['message'] ?? 'Message non renseigné') ?></p>
+    <?php if ($row['statut'] === DemandeResidu::PENDING): ?>
+        <?php $visible = $row['annonce_statut'] === AnnonceResidu::PUBLISHED && !(int) $row['masquee']; ?>
+        <?php if ((int) $row['demandeur_id'] === $actor): ?>
+            <?php if ($visible && (float) $row['stock'] > 0): ?>
+                <details class="residu-request__edit"><summary>Modifier la demande</summary>
+                <?php $formStart('edit-request', (int) $row['id']); $demandFields($row['unite'], $row['stock'], $row); ?>
+                <button class="primary-btn">Enregistrer la demande</button></form></details>
+            <?php endif; ?>
+            <?php $formStart('cancel', (int) $row['id']); ?><button class="outline-btn">Annuler la demande</button></form>
+        <?php else: ?>
+            <div class="residu-actions">
+            <?php if ($visible && (float) $row['stock'] >= (float) $row['quantite']): ?><?php $formStart('accept', (int) $row['id']); ?><button class="primary-btn">Accepter</button></form><?php endif; ?>
+            <?php $formStart('reject', (int) $row['id']); ?><button class="outline-btn">Refuser</button></form>
+            </div>
+        <?php endif; ?>
+    <?php endif; ?>
+</article>
+<?php endforeach; ?>
+</div>
+</section>
+<?php endforeach; ?>
+</div>
+<?php endif; ?>
+<?php require __DIR__ . '/../../residus/dialog.php'; ?>
+</div>
+<script src="public/js/residus.js" defer></script>

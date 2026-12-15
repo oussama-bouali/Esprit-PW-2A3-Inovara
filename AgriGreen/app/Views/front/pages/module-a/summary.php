@@ -1,6 +1,11 @@
 <header class="ma-heading">
     <div><p class="ma-kicker">Mon exploitation</p><h1><?= $icon($page === 'statistiques' ? 'bar_chart' : 'inventory_2') ?><?= e($title) ?></h1>
         <p><?= $page === 'statistiques' ? 'Consultez les superficies actives de votre exploitation.' : 'Retrouvez les parcelles et cultures que vous avez archivées.' ?></p></div>
+    <?php if ($page === 'statistiques'):
+      $exportXlsxUrl = route('statistiques') . '&export=xlsx';
+      $exportCsvUrl = route('statistiques') . '&export=csv';
+      require __DIR__ . '/../../../partials/export-buttons.php';
+    endif; ?>
 </header>
 <input type="hidden" name="csrf" value="<?= e($token) ?>">
 <?php if ($page === 'statistiques'): ?>

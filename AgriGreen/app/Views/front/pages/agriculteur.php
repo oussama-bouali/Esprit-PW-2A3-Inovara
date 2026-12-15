@@ -1,24 +1,37 @@
 <?php
+$parcelles = $data['parcelles'] ?? [];
+$cultures = $data['cultures'] ?? [];
+$plans = $data['plans'] ?? [];
+$depenses = $data['depenses'] ?? [];
+$equipements = $data['equipements'] ?? [];
+$equipmentTaskCount = (int) ($data['equipment_task_count'] ?? 0);
+$annonces = $data['annonces'] ?? [];
+$activePlans = count(array_filter($plans, static fn(array $plan): bool => ($plan['statut'] ?? '') === 'Actif'));
+$totalDepenses = array_sum(array_map(static fn(array $d): float => (float) ($d['montant'] ?? 0), $depenses));
+
 $spaceName = 'Espace agriculteur';
 $heading = 'Mon exploitation,';
 $accent = 'en un regard.';
-$intro = 'Retrouvez vos parcelles, vos plans d’irrigation et les activités de votre exploitation.';
-$actionRoute = 'parcelles';
-$actionLabel = 'Voir mes parcelles';
+$intro = 'Retrouvez en temps réel vos parcelles, vos plans d’irrigation, vos équipements et le suivi financier de votre exploitation.';
+$actionRoute = count($parcelles) > 0 ? 'parcelles' : 'ajouter-parcelle';
+$actionLabel = count($parcelles) > 0 ? 'Voir mes parcelles' : 'Ajouter ma première parcelle';
 $photo = 'Vallée agricole et oliveraie ensoleillée.png';
 $photoAlt = 'Vallée tunisienne bordée d’oliviers au soleil';
 $metrics = [
-    'Parcelles enregistrées' => count($data['parcelles']),
-    'Cultures suivies' => count($data['cultures']),
-    'Plans d’irrigation actifs' => count(array_filter($data['plans'], fn($plan) => $plan['statut'] === 'Actif')),
+    'Parcelles enregistrées' => count($parcelles),
+    'Cultures suivies' => count($cultures),
+    'Plans d’irrigation actifs' => $activePlans,
+    'Tâches d’équipement ouvertes' => $equipmentTaskCount,
 ];
 $toolsTitle = 'Mes modules agricoles';
 $cards = [
-    ['parcelles', 'Parcelles et cultures', 'Consulter les parcelles, les cultures et les surfaces.', 'Paysage agricole tunisien ensoleillé.png'],
-    ['irrigation', 'Irrigation', 'Suivre les plans d’irrigation de chaque parcelle.', 'Ferme méditerranéenne irriguée sous le soleil.png'],
-    ['residus', 'Résidus agricoles', 'Retrouver les annonces et les demandes de valorisation.', 'Gestion des résidus agricoles à l’oliveraie.png'],
-    ['conseils', 'Conseils écologiques', 'Parcourir les conseils sur les sols, l’eau et les cultures.', 'Conseils agricoles au cœur de l’oliveraie.png'],
-    ['equipements', 'Équipements agricoles', 'Consulter le matériel et son état de maintenance.', 'Atelier agricole sous l’olivier.png'],
-    ['depenses', 'Dépenses agricoles', 'Consulter les charges et leur répartition par catégorie.', 'Gestion des dépenses agricoles au champ.png'],
+    ['parcelles', 'Parcelles et cultures', count($parcelles) > 0 ? count($parcelles) . ' parcelle(s) et ' . count($cultures) . ' culture(s) actives.' : 'Enregistrez vos parcelles, cultures et superficies.', 'parcelles-cultures-agrigreen.jpg'],
+    ['irrigation', 'Irrigation', count($plans) > 0 ? $activePlans . ' plan(s) actif(s) sur ' . count($plans) . ' plan(s) suivi(s).' : 'Planifiez et suivez l’irrigation de vos parcelles.', 'irrigation-agrigreen.jpg'],
+    ['residus', 'Résidus agricoles', count($annonces) > 0 ? count($annonces) . ' annonce(s) enregistrée(s).' : 'Publiez vos résidus et gérez les demandes de valorisation.', 'residus-agricoles-agrigreen.jpg'],
+    ['conseils', 'Conseils écologiques', 'Parcourir les conseils publiés sur les sols, l’eau et les cultures.', 'conseils-ecologiques-agrigreen.jpg'],
+    ['equipements', 'Équipements agricoles', count($equipements) > 0 ? count($equipements) . ' équipement(s) suivi(s) dans votre parc.' : 'Enregistrez votre matériel et son calendrier de maintenance.', 'Atelier agricole sous l’olivier.png'],
+    ['taches-equipement', 'Tâches d’équipement', $equipmentTaskCount > 0 ? $equipmentTaskCount . ' tâche(s) à réaliser ou en cours.' : 'Planifiez et attribuez les interventions de votre matériel.', 'Atelier agricole sous l’olivier.png'],
+    ['depenses', 'Dépenses agricoles', count($depenses) > 0 ? number_format($totalDepenses, 2, ',', ' ') . ' DT sur ' . count($depenses) . ' dépense(s).' : 'Suivez vos charges agricoles et votre budget mensuel.', 'Gestion des dépenses agricoles au champ.png'],
 ];
+$storeSpotlight = true;
 require __DIR__ . '/../../workspace/overview.php';

@@ -9,6 +9,7 @@ $partials = $admin ? __DIR__ . '/../back/partials' : __DIR__ . '/../front/includ
 <html lang="fr">
 <head><?php require_once $partials . '/head.php'; ?></head>
 <body class="workspace" id="haut">
+<?php require __DIR__ . '/../front/includes/stitch/ambient.php'; ?>
 <a class="skip-content" href="#contenu">Aller au contenu</a>
 <?php require_once $partials . ($admin ? '/header.php' : '/navbar.php'); ?>
 <main class="space-main" id="contenu"><?php require_once $view; ?></main>

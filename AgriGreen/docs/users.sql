@@ -5,5 +5,8 @@ CREATE TABLE IF NOT EXISTS users (
     password VARCHAR(255) NOT NULL,
     role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    session_version INT NOT NULL DEFAULT 1
+    session_version INT NOT NULL DEFAULT 1,
+    avatar_type VARCHAR(16) NULL,
+    avatar MEDIUMBLOB NULL,
+    preferred_lang VARCHAR(5) NOT NULL DEFAULT 'fr'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

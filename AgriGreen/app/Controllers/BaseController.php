@@ -8,6 +8,6 @@ abstract class BaseController {
   }
 
   protected function data(string $page): array {
-    return DemoData::all();
+    return [];
   }
 }

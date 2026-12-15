@@ -11,22 +11,11 @@ final class AccountController extends BaseController
 
     private function details(bool $admin, bool $creating): UserModel
     {
-        $name = trim($this->field('name'));
-        $email = strtolower(trim($this->field('email')));
-        $password = $this->field('password');
+        $name = InputValidator::username($this->field('name'));
+        $email = InputValidator::email($this->field('email'));
+        $password = InputValidator::password($this->field('password'), $creating);
         $role = $admin ? $this->field('role') : 'user';
-        if (!preg_match('/\A[a-zA-Z0-9_-]{3,50}\z/', $name)) {
-            throw new DomainException('Choisissez un identifiant de 3 à 50 caractères (lettres, chiffres, tiret ou tiret bas).');
-        }
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
-            throw new DomainException('Saisissez une adresse e-mail valide.');
-        }
-        if (($creating || $password !== '') && (!preg_match('/\A.{8,}\z/us', $password) || strlen($password) > 72)) {
-            throw new DomainException('Utilisez au moins 8 caractères et au maximum 72 octets pour le mot de passe.');
-        }
-        if (!in_array($role, ['user', 'admin'], true)) {
-            throw new DomainException('Choisissez un rôle proposé.');
-        }
+        InputValidator::choice($role, ['user', 'admin'], 'Rôle');
         return new UserModel($name, $email, $role, $password);
     }
 
@@ -49,34 +38,58 @@ final class AccountController extends BaseController
                 }
                 $users = new UserController(database());
                 if ($page === 'connexion') {
-                    $user = $users->byEmail(strtolower(trim($this->field('email'))));
+                    $email = strtolower(trim($this->field('email')));
                     $password = $this->field('password');
+                    // Validation PHP indépendante de type=email du navigateur.
+                    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
+                        throw new DomainException('Adresse e-mail ou mot de passe incorrect.');
+                    }
+                    $user = $users->byEmail($email);
                     if (!$user || $password === '' || strlen($password) > 72 || !password_verify($password, $user['password_hash'])) {
                         throw new DomainException('Adresse e-mail ou mot de passe incorrect.');
+                    }
+                    if (!empty($user['is_banned'])) {
+                        $reason = trim((string) ($user['ban_reason'] ?? ''));
+                        throw new DomainException(
+                            'Votre compte a été banni par un administrateur.' . ($reason !== '' ? ' Motif : ' . $reason : '')
+                        );
                     }
                     clearIdentity();
                     $_SESSION['user_id'] = (int) $user['id'];
                     $_SESSION['session_version'] = (int) $user['session_version'];
                     $_SESSION['last_seen'] = time();
-                    redirectPage($user['role'] === 'admin' ? 'admin-utilisateurs' : 'parcelles');
+                    setAppLanguage((string) ($user['preferred_lang'] ?? 'fr'));
+                    if ($user['role'] !== 'admin') (new NotificationModel(database()))->syncBudgetStatus((int)$user['id']);
+                    redirectPage($user['role'] === 'admin' ? 'admin' : 'agriculteur');
                 }
                 if ($page === 'inscription') {
+                    if ($this->field('password_confirm') !== $this->field('password')) {
+                        throw new DomainException('Les deux mots de passe ne correspondent pas.');
+                    }
                     $users->create($this->details(false, true));
                     $_SESSION['notice'] = 'Votre compte agriculteur est créé. Connectez-vous.';
                     redirectPage('connexion');
                 }
                 if ($page === 'admin-utilisateurs') {
                     $action = $this->field('action');
-                    if (!in_array($action, ['create', 'update', 'delete'], true)) {
+                    if (!in_array($action, ['create', 'update', 'delete', 'ban', 'unban'], true)) {
                         throw new DomainException('Action inconnue.');
                     }
                     $target = filter_var($this->field('id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
                     if ($action !== 'create' && !$target) {
                         throw new DomainException('Compte introuvable.');
                     }
-                    $values = $action === 'delete' ? null : $this->details(true, $action === 'create');
-                    $users->manage((int) $account['id'], (int) $account['session_version'], $target ?: 0, $action, $values);
-                    $_SESSION['notice'] = 'Modification enregistrée.';
+                    if ($action === 'ban') {
+                        $users->banUser((int) $account['id'], (int) $target, $this->field('ban_reason'));
+                        $_SESSION['notice'] = 'Utilisateur banni avec succès.';
+                    } elseif ($action === 'unban') {
+                        $users->unbanUser((int) $target);
+                        $_SESSION['notice'] = 'Utilisateur réactivé avec succès.';
+                    } else {
+                        $values = $action === 'delete' ? null : $this->details(true, $action === 'create');
+                        $users->manage((int) $account['id'], (int) $account['session_version'], $target ?: 0, $action, $values);
+                        $_SESSION['notice'] = 'Modification enregistrée.';
+                    }
                     redirectPage('admin-utilisateurs');
                 }
                 stopPage(405, 'Méthode indisponible.');
@@ -98,6 +111,19 @@ final class AccountController extends BaseController
         }
         if ($page === 'admin-utilisateurs') {
             $accounts = (new UserController(database()))->all();
+            $context = [
+                'page' => $page,
+                'title' => $title,
+                'error' => $error,
+                'notice' => $notice,
+                'data' => [
+                    'accounts' => $accounts,
+                    'account' => $account,
+                ],
+            ];
+            $file = 'utilisateurs';
+            require __DIR__ . '/../Views/back/layout.php';
+            return;
         }
         require __DIR__ . '/../Views/account.php';
     }

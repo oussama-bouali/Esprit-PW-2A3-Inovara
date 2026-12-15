@@ -55,6 +55,9 @@
 .health-filters { display: grid; grid-template-columns: repeat(5, minmax(130px, 1fr)); gap: 12px; align-items: end; }
 .health-filters .form-control { margin: 0; }
 .health-filters .filter-actions { display: flex; gap: 8px; align-items: center; }
+.equipment-search { margin-top: 16px; }
+.equipment-search .filter-actions { grid-column: 1 / -1; }
+.equipment-search__count { margin: 14px 0 0; color: var(--muted); font-weight: 700; }
 .health-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .health-detail-score { display: flex; align-items: center; gap: 18px; }
 .health-breakdown { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }

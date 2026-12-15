@@ -1,0 +1,309 @@
+/* AgriGreen Home — Transition 60fps ultra-fluide Topbar <-> Floating Left Sidebar Dock (GPU composited) */
+
+/* 1. Barre horizontale supérieure : haute spécificité pour surclasser #header de agrigreen-premium.css */
+#header.home-morph-header,
+#ws-header.space-bar {
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  transition:
+    transform 0.50s cubic-bezier(0.22, 1, 0.36, 1) 0.10s,
+    opacity 0.40s cubic-bezier(0.22, 1, 0.36, 1) 0.10s,
+    background-color 0.32s ease 0s,
+    box-shadow 0.32s ease 0s;
+}
+
+#header.home-morph-header .hm-link {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+/* 2. Sidebar flottante dédiée : masquée sur mobile, purement GPU sur desktop */
+.hm-dock {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  #header.home-morph-header.is-hidden-top,
+  #ws-header.space-bar.is-hidden-top {
+    transform: translate3d(0, -108%, 0);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.40s cubic-bezier(0.4, 0, 0.2, 1) 0s,
+      opacity 0.30s ease 0s,
+      background-color 0.32s ease 0s,
+      box-shadow 0.32s ease 0s;
+  }
+
+  .hm-dock {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: fixed;
+    left: 18px;
+    top: 50%;
+    z-index: 60;
+    width: 68px;
+    padding: 12px 10px;
+    border-radius: 24px;
+    background: linear-gradient(175deg, rgba(19, 51, 32, 0.92), rgba(11, 33, 21, 0.96));
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid rgba(116, 224, 168, 0.22);
+    box-shadow:
+      0 18px 46px rgba(8, 28, 17, 0.28),
+      0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+    overflow: hidden;
+    will-change: transform, opacity, width;
+    /* État masqué à gauche : sortie douce immédiate (0s delay) avant le retour de la topbar */
+    transform: translate3d(-120%, -50%, 0) scale(0.95);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.40s cubic-bezier(0.4, 0, 0.2, 1) 0s,
+      opacity 0.30s ease 0s,
+      width 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+      box-shadow 0.32s ease 0s,
+      border-color 0.32s ease 0s;
+  }
+
+  .hm-dock.is-visible {
+    transform: translate3d(0, -50%, 0) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+    transition:
+      transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.09s,
+      opacity 0.40s cubic-bezier(0.22, 1, 0.36, 1) 0.09s,
+      width 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+      box-shadow 0.32s ease 0s,
+      border-color 0.32s ease 0s;
+  }
+
+  .hm-dock.is-visible:hover,
+  .hm-dock.is-visible:focus-within {
+    width: 234px;
+    border-color: rgba(116, 224, 168, 0.38);
+    box-shadow:
+      0 26px 64px rgba(8, 28, 17, 0.42),
+      0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+  }
+
+  /* Brand + anneau de progression du scroll */
+  .hm-dock-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 2px 1px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .hm-dock-emblem {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hm-dock-emblem img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    position: relative;
+    z-index: 1;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hm-dock-brand:hover .hm-dock-emblem img {
+    transform: scale(1.08) rotate(-4deg);
+  }
+
+  .hm-dock-ring {
+    position: absolute;
+    inset: 0;
+    width: 46px;
+    height: 46px;
+    transform: rotate(-90deg);
+  }
+  .hm-dock-ring-bg {
+    fill: rgba(255, 255, 255, 0.06);
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 2;
+  }
+  .hm-dock-ring-fg {
+    fill: none;
+    stroke: #4ade80;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-dasharray: 128.8;
+    stroke-dashoffset: 128.8;
+    transition: stroke-dashoffset 0.14s linear;
+  }
+
+  .hm-dock-brand-text {
+    display: flex;
+    flex-direction: column;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate3d(-8px, 0, 0);
+    transition: opacity 0.24s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hm-dock-brand-text strong {
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .hm-dock-brand-text small {
+    color: #9be2bc;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .hm-dock:hover .hm-dock-brand-text,
+  .hm-dock:focus-within .hm-dock-brand-text {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition-delay: 0.05s;
+  }
+
+  /* Navigation verticale — icônes verrouillées sur 46px pour zéro saut de mise en page */
+  .hm-dock-nav,
+  .hm-dock-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hm-dock-foot {
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .hm-dock-item {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    border-radius: 14px;
+    text-decoration: none;
+    color: rgba(232, 245, 237, 0.84);
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    transition:
+      background-color 0.24s ease,
+      color 0.24s ease,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.24s ease;
+  }
+  .hm-dock-item:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+  .hm-dock-item.is-current {
+    background: linear-gradient(135deg, #00875a, #006c49);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(0, 135, 90, 0.38);
+  }
+
+  .hm-dock-ico {
+    width: 48px;
+    height: 44px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hm-dock-ico .material-symbols-outlined {
+    font-size: 21px;
+    line-height: 1;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hm-dock-item:hover .hm-dock-ico .material-symbols-outlined {
+    transform: scale(1.1);
+  }
+
+  .hm-dock-lbl {
+    padding-right: 14px;
+    opacity: 0;
+    transform: translate3d(-8px, 0, 0);
+    transition:
+      opacity 0.22s ease,
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hm-dock:hover .hm-dock-lbl,
+  .hm-dock:focus-within .hm-dock-lbl {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition-delay: 0.05s;
+  }
+
+  /* Badge langue compact (FR/EN) qui ne change jamais de flex-direction */
+  .hm-dock-lang-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 24px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #e6f7ee;
+  }
+
+  .hm-dock-login {
+    background-color: rgba(255, 255, 255, 0.07);
+  }
+  .hm-dock-signup {
+    background: linear-gradient(135deg, #00875a, #00a870);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(0, 168, 112, 0.32);
+  }
+  .hm-dock-signup:hover {
+    background: linear-gradient(135deg, #009c68, #00bf7f);
+    box-shadow: 0 8px 22px rgba(0, 168, 112, 0.45);
+  }
+
+  /* Ajustement compact pour le dock connecté (8 modules + pied) */
+  .hm-dock--ws {
+    max-height: calc(100vh - 28px);
+    overflow-y: auto;
+    scrollbar-width: none;
+    gap: 8px;
+    padding: 10px 10px;
+  }
+  .hm-dock--ws::-webkit-scrollbar {
+    display: none;
+  }
+  .hm-dock--ws .hm-dock-item {
+    height: 38px;
+    font-size: 13px;
+  }
+  .hm-dock--ws .hm-dock-ico {
+    height: 38px;
+  }
+  .hm-dock--ws .hm-dock-nav {
+    gap: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-morph-header,
+  .hm-dock,
+  .hm-dock-brand-text,
+  .hm-dock-lbl,
+  .hm-dock-item,
+  .hm-dock-ring-fg {
+    transition: none !important;
+  }
+}

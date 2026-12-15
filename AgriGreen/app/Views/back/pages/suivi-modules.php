@@ -3,7 +3,7 @@ $labels=['depenses'=>'Dépenses / catégories','irrigation'=>'Irrigation / arros
 'equipements'=>'Équipements / maintenances','residus'=>'Résidus / demandes'];
 ?>
 <section class="hero"><div class="eyebrow">Administration › Suivi des modules</div><h1>Suivi de l'exploitation</h1>
-<p>Vue Back Office sur les enregistrements créés en Front Office. Les relations sont établies par les jointures PDO, sans données de démonstration.</p></section>
+<p>Vue Back Office consolidée en temps réel sur les enregistrements agricoles créés dans chaque module.</p></section>
 <?php foreach ($context['data']['modules'] as $module=>$rows): ?>
 <section class="sheet"><h2 class="section-title"><?=e($labels[$module]??$module)?> (<?=count($rows)?> affichés)</h2>
 <?php if ($module === 'irrigation' && isset($context['data']['irrigation_kpis'])):
@@ -17,8 +17,7 @@ $labels=['depenses'=>'Dépenses / catégories','irrigation'=>'Irrigation / arros
 </div>
 <div class="form-foot" style="margin-bottom:14px">
   <a class="primary-btn" href="<?= e(route('admin-irrigation')) ?>">Gérer l'irrigation &amp; statistiques</a>
-  <a class="outline-btn" href="index.php?page=admin-suivi-modules&amp;export=irrigation-xlsx">Exporter en Excel (.xlsx)</a>
-  <a class="ghost-btn" href="index.php?page=admin-suivi-modules&amp;export=irrigation-csv">Exporter en CSV</a>
+  <a class="ag-btn-excel" href="index.php?page=admin-suivi-modules&amp;export=irrigation-xlsx">Exporter en Excel (.xlsx)</a>
 </div>
 <?php endif; ?>
 <?php if (!$rows): ?><p>Aucun enregistrement.</p><?php endif; ?>

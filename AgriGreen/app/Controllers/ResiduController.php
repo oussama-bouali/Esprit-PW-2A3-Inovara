@@ -1,142 +1,117 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../Models/ResiduRepository.php';
+require_once __DIR__ . '/../Models/AnnonceResidu.php';
+require_once __DIR__ . '/../Models/DemandeResidu.php';
+require_once __DIR__ . '/../Models/ResidusRepository.php';
+require_once __DIR__ . '/../Validation/ResidusInput.php';
 
-class ResiduController extends BaseController
+final class ResiduController extends BaseController
 {
-    private ResiduRepository $repository;
-    private int $actor;
-    private bool $admin;
-
     public function render(string $zone, string $file, string $title, string $page): void
     {
-        $this->admin = $page === 'admin-annonces';
-        $account = currentAccount();
-        if (!$account) {
-            redirectPage('connexion');
+        $admin = $zone === 'back';
+        $actor = (int) $_SESSION['user_id'];
+        $_SESSION['residus_csrf'] ??= bin2hex(random_bytes(32));
+        $csrf = $_SESSION['residus_csrf'];
+        $repository = new ResidusRepository(database());
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+            ModuleExportService::handleExportIfRequested(database(), 'residus', $admin ? null : $actor, $admin);
         }
-        if (!in_array($account['role'], $this->admin ? ['admin'] : ['user', 'agriculteur'], true)) {
-            stopPage(403, 'Accès refusé.');
-        }
-        $this->actor = (int) $account['id'];
+        $context = ['page' => $page, 'title' => $title, 'data' => [], 'error' => '',
+            'notice' => $_SESSION['residus_notice'] ?? ''];
+        unset($_SESSION['residus_notice']);
 
-        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-            if (!hash_equals($_SESSION['csrf'], $this->field('csrf'))) {
-                stopPage(403, 'Jeton de sécurité invalide.');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $token = $_POST['csrf'] ?? null;
+            if (!is_string($token) || !hash_equals($csrf, $token)) {
+                stopPage(403, 'Formulaire expiré. Rechargez la page.');
             }
-            $this->repository = new ResiduRepository(database());
             try {
-                if (!$this->mutate()) {
-                    throw new InvalidArgumentException('Action indisponible. Vérifiez le statut, la quantité et vos droits.');
-                }
-                $_SESSION['residu_flash'][$page] = ['message' => 'Action enregistrée.', 'ok' => true];
-            } catch (InvalidArgumentException $error) {
-                $_SESSION['residu_flash'][$page] = ['message' => $error->getMessage(), 'ok' => false];
+                $this->write($repository, $admin, $actor);
+                $_SESSION['residus_notice'] = 'Modification enregistrée.';
+                redirectPage($page);
+            } catch (DomainException $error) {
+                http_response_code(422);
+                $context['error'] = $error->getMessage();
             }
-            redirectPage($page);
         }
 
-        $this->repository = new ResiduRepository(database());
-        parent::render($zone, $file, $title, $page);
+        $format = $_GET['format'] ?? '';
+        $details = null;
+        $associated = [];
+        $sent = $received = $mine = [];
+        $filters = $stats = [];
+        $catalogue = ['rows' => [], 'count' => 0, 'page' => 1, 'pages' => 1];
+        $from = $to = '';
+        try {
+            if ($page === 'admin-residus-statistiques') {
+                [$from, $to] = ResidusInput::dates();
+                $stats = $repository->statistics($from, $to);
+                if ($format === 'json') $this->json($stats);
+            } elseif (isset($_GET['id'])) {
+                $id = InputValidator::integer(ResidusInput::get('id'), 'Annonce');
+                $details = $repository->detail($id, $actor, $admin);
+                if (!$details) stopPage(404, 'Annonce introuvable.');
+                if ($admin) $associated = $repository->demands($actor, $id);
+            } else {
+                $filters = ResidusInput::filters($admin);
+                $catalogue = $repository->catalogue($filters, $admin);
+                if ($format === 'fragment') {
+                    header('Content-Type: text/html; charset=utf-8');
+                    require __DIR__ . '/../Views/residus/catalogue.php';
+                    return;
+                }
+            }
+        } catch (DomainException $error) {
+            http_response_code(422);
+            if ($format === 'json') $this->json(['error' => $error->getMessage()]);
+            if ($format === 'fragment') {
+                header('Content-Type: text/plain; charset=utf-8');
+                echo $error->getMessage();
+                return;
+            }
+            $context['error'] = $error->getMessage();
+        }
+        if (!$admin && !isset($_GET['id'])) {
+            $mine = $repository->mine($actor);
+            foreach ($repository->demands($actor) as $row) {
+                if ((int) $row['demandeur_id'] === $actor) {
+                    $sent[] = $row;
+                } else {
+                    $received[] = $row;
+                }
+            }
+        }
+        require __DIR__ . '/../Views/' . ($admin ? 'back' : 'front') . '/layout.php';
     }
 
-    protected function data(string $page): array
+    private function write(ResidusRepository $repository, bool $admin, int $actor): void
     {
-        $flash = $_SESSION['residu_flash'][$page] ?? null;
-        unset($_SESSION['residu_flash'][$page]);
-        $annonces = $this->repository->annonces($this->admin ? null : $this->actor);
-        $data = ['annonces' => $annonces, 'flash' => $flash, 'csrf' => $_SESSION['csrf']];
-        if (!$this->admin) {
-            $data['annonces'] = array_filter($annonces, fn ($row) =>
-                $row['annonce']->getProprietaireId() !== $this->actor);
-            $data['mes_annonces'] = array_filter($annonces, fn ($row) =>
-                $row['annonce']->getProprietaireId() === $this->actor);
-            $data['envoyees'] = $this->repository->demandes($this->actor, false);
-            $data['recues'] = $this->repository->demandes($this->actor, true);
+        $action = InputValidator::post('action');
+        if ($admin) {
+            $action = InputValidator::choice($action, ['hide', 'show'], 'Modération');
+            $repository->moderate(InputValidator::integer(InputValidator::post('id'), 'Annonce'), $action === 'hide');
+            return;
         }
-        return $data;
+        if ($action === 'create') {
+            $repository->publish($actor, ResidusInput::listing());
+            return;
+        }
+        $id = InputValidator::integer(InputValidator::post('id'), 'Identifiant');
+        if (in_array($action, ['update', 'close', 'delete'], true)) {
+            $repository->changeListing($actor, $id, $action, $action === 'update' ? ResidusInput::listing() : null);
+            return;
+        }
+        $action = InputValidator::choice($action, ['request', 'edit-request', 'cancel', 'accept', 'reject'], 'Action');
+        $demand = in_array($action, ['request', 'edit-request'], true) ? ResidusInput::demand() : null;
+        $repository->changeDemand($actor, $id, $action, $demand);
     }
 
-    private function mutate(): bool
+    private function json(array $data): never
     {
-        $action = $this->field('action');
-        if ($this->admin) {
-            return in_array($action, ['masquer', 'retablir'], true)
-                && $this->repository->moderer($this->id(), $action === 'masquer');
-        }
-        return match ($action) {
-            'publier' => $this->publier(),
-            'modifier' => $this->repository->modifier($this->actor, $this->id(), $this->annonceFields()),
-            'fermer' => $this->repository->fermer($this->actor, $this->id()),
-            'envoyer' => $this->repository->envoyer($this->actor, $this->id(),
-                $this->quantite(true), $this->validateText('message', 2000, 'Message', false)),
-            'accepter' => $this->repository->traiter($this->actor, $this->id(), 'acceptee'),
-            'refuser' => $this->repository->traiter($this->actor, $this->id(), 'refusee'),
-            'annuler' => $this->repository->traiter($this->actor, $this->id(), 'annulee'),
-            default => false,
-        };
-    }
-
-    private function publier(): bool
-    {
-        $this->repository->publier($this->actor, [...$this->annonceFields(), $this->validateText('unite', 20, 'Unité')]);
-        return true;
-    }
-
-    private function annonceFields(): array
-    {
-        return [
-            $this->validateText('titre', 150, 'Titre'),
-            $this->validateText('type', 100, 'Type de résidu'),
-            $this->validateText('localisation', 150, 'Localisation'),
-            $this->quantite(),
-        ];
-    }
-
-    private function field(string $name): string
-    {
-        $value = $_POST[$name] ?? '';
-        return is_string($value) ? trim($value) : '';
-    }
-
-    private function validateText(string $name, int $max, string $label, bool $required = true): string
-    {
-        $value = $this->field($name);
-        if ($required && $value === '') {
-            throw new InvalidArgumentException("Le champ « $label » est obligatoire.");
-        }
-        if ((isset($_POST[$name]) && !is_string($_POST[$name]))
-            || !preg_match('/\A.{0,' . $max . '}\z/us', $value)) {
-            throw new InvalidArgumentException("Le champ « $label » doit contenir au maximum $max caractères valides.");
-        }
-        return $value;
-    }
-
-    private function id(): int
-    {
-        $value = $this->field('id');
-        $id = preg_match('/\A[1-9][0-9]{0,9}\z/', $value)
-            ? filter_var($value, FILTER_VALIDATE_INT, ['options' => ['max_range' => 2147483647]])
-            : false;
-        if ($id === false) {
-            throw new InvalidArgumentException('Identifiant invalide.');
-        }
-        return $id;
-    }
-
-    private function quantite(bool $optional = false): ?string
-    {
-        $value = str_replace(',', '.', $this->field('quantite'));
-        if (isset($_POST['quantite']) && !is_string($_POST['quantite'])) {
-            throw new InvalidArgumentException('Quantité invalide.');
-        }
-        if ($optional && $value === '') {
-            return null;
-        }
-        if (!preg_match('/\A[0-9]{1,9}(?:\.[0-9]{1,3})?\z/', $value) || !preg_match('/[1-9]/', $value)) {
-            throw new InvalidArgumentException('Indiquez une quantité positive avec au plus trois décimales.');
-        }
-        return $value;
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($data, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE);
+        exit;
     }
 }

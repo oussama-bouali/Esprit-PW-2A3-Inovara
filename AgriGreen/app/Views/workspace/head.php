@@ -6,3 +6,34 @@
 <?php require __DIR__ . '/../front/includes/stitch/fonts.php'; ?>
 <link rel="stylesheet" href="public/css/agrigreen.css">
 <link rel="stylesheet" href="public/css/espace-stitch.css">
+<link rel="stylesheet" href="public/css/custom-select.css">
+<?php if (in_array($page ?? '', ['irrigation', 'admin-irrigation'], true)): ?>
+<link rel="stylesheet" href="public/css/irrigation.css">
+<?php endif; ?>
+<?php if (in_array(($page ?? ''), ['admin-budget', 'budget-depenses'], true)): ?>
+<link rel="stylesheet" href="public/css/budget.css">
+<?php endif; ?>
+<?php if (in_array(($page ?? ''), ['taches-equipement', 'admin-taches-equipement'], true)): ?>
+<link rel="stylesheet" href="public/css/equipment-tasks.css">
+<?php endif; ?>
+<?php if (($page ?? '') === 'admin-categories'): ?>
+<link rel="stylesheet" href="public/css/category-dashboard.css">
+<?php endif; ?>
+<link rel="stylesheet" href="public/css/conseils.css">
+<link rel="stylesheet" href="public/css/form-validation.css">
+<link rel="stylesheet" href="public/css/password-toggle.css">
+<link rel="stylesheet" href="public/css/notifications.css">
+<?php if (in_array($page ?? '', ['residus', 'admin-annonces', 'admin-residus-statistiques', 'admin-residus-impact', 'residus-recommandations'], true)): ?>
+<link rel="stylesheet" href="public/css/module-c.css">
+<link rel="stylesheet" href="public/css/residus-stock.css">
+<?php endif; ?>
+<?php if (in_array($page ?? '', ['equipements', 'admin-equipements', 'admin-maintenance'], true)): ?>
+<link rel="stylesheet" href="public/css/equipment-health.css">
+<?php endif; ?>
+<?php if (in_array($page ?? '', ['boutique', 'admin-boutique'], true)): ?>
+<link rel="stylesheet" href="public/css/boutique.css">
+<?php endif; ?>
+<link rel="stylesheet" href="public/css/settings.css">
+<link rel="stylesheet" href="public/css/module-analytics.css">
+<link rel="stylesheet" href="public/stitch/assets/css/home-morph-nav.css">
+<link rel="stylesheet" href="public/css/site-animations.css">

@@ -95,7 +95,7 @@
         const image=$('img',card)?.getAttribute('src')||'';
         const text=card.innerText.replace(title,'').replace(/\s+/g,' ').trim();
         const isAd=kind==='annonces';
-        openPanel(`<img class="overlay-photo" src="${escapeHtml(image)}" alt="Photo agricole de ${escapeHtml(title)}"/><span class="overlay-eyebrow">${isAd?'Annonce agricole • Exemple':'Conseil écologique • Aperçu'}</span><h2 id="overlay-title">${escapeHtml(title)}</h2><p class="overlay-subtitle">${escapeHtml(text.slice(0,240))}</p><p>${isAd?'Les annonces sont consultables librement. Pour envoyer une demande, un compte agriculteur sera nécessaire.':'Les conseils écologiques sont consultables publiquement. Cette fiche constitue un aperçu de démonstration.'}</p><div class="overlay-actions">${isAd?'<button class="overlay-primary" data-request-signup>S’inscrire pour envoyer une demande</button>':''}<button class="overlay-secondary" data-close-overlay>Fermer</button></div>`);
+        openPanel(`<img class="overlay-photo" src="${escapeHtml(image)}" alt="Photo agricole de ${escapeHtml(title)}"/><span class="overlay-eyebrow">${isAd?'Annonce agricole':'Conseil écologique'}</span><h2 id="overlay-title">${escapeHtml(title)}</h2><p class="overlay-subtitle">${escapeHtml(text.slice(0,240))}</p><p>${isAd?'Les annonces sont consultables librement. Pour envoyer une demande, un compte agriculteur sera nécessaire.':'Les conseils écologiques sont consultables publiquement sur AgriGreen.'}</p><div class="overlay-actions">${isAd?'<button class="overlay-primary" data-request-signup>S’inscrire pour envoyer une demande</button>':''}<button class="overlay-secondary" data-close-overlay>Fermer</button></div>`);
         $('[data-close-overlay]',overlayBody)?.addEventListener('click',closePanel);
       };
       card.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault();open()});
@@ -208,8 +208,9 @@
    });
  });
 
- // Hero photography carousel, accessible dots, manual switching and optional slow auto cycling.
+ // Hero photography carousel, accessible dots, manual switching, hold-and-drag sliding, and slow auto cycling.
  const dotButtons=$$('.slidebtn');
+ const heroVisual=$('.herovisual');
  function setSlide(index){if(!photo)return;currentSlide=(index+slides.length)%slides.length;photo.classList.add('is-switching');
    const update=()=>{photo.src=photoRoot+slides[currentSlide];photo.alt=['Vallée agricole et oliveraie ensoleillée en Tunisie','Ferme méditerranéenne irriguée sous le soleil en Tunisie','Gestion des résidus agricoles à l’oliveraie en Tunisie'][currentSlide];
     dotButtons.forEach((dot,i)=>{dot.classList.toggle('is-active',i===currentSlide);dot.setAttribute('aria-pressed',String(i===currentSlide))});photo.classList.remove('is-switching')};
@@ -217,13 +218,113 @@
  }
  dotButtons.forEach(dot=>dot.addEventListener('click',()=>{setSlide(Number(dot.dataset.slide));restartSlides()}));
  function restartSlides(){clearInterval(slideTimer);if(!reducedMotion){slideTimer=setInterval(()=>{if(!document.hidden)setSlide(currentSlide+1)},8500)}}
+ if (heroVisual && photo) {
+   photo.draggable = false;
+   heroVisual.addEventListener('dragstart', e => e.preventDefault());
+   let dragActive = false, dragStartX = 0, dragDeltaX = 0, dragPointerId = null;
+   const finishDrag = (commit) => {
+     if (!dragActive) return;
+     dragActive = false;
+     heroVisual.classList.remove('is-dragging');
+     photo.style.transform = '';
+     if (commit && Math.abs(dragDeltaX) >= 45) {
+       setSlide(dragDeltaX < 0 ? currentSlide + 1 : currentSlide - 1);
+     }
+     dragDeltaX = 0;
+     dragPointerId = null;
+     restartSlides();
+   };
+   heroVisual.addEventListener('pointerdown', (e) => {
+     if (e.button !== 0 && e.pointerType === 'mouse') return;
+     if (e.target.closest('.switcher, button, a')) return;
+     dragActive = true;
+     dragStartX = e.clientX;
+     dragDeltaX = 0;
+     dragPointerId = e.pointerId;
+     clearInterval(slideTimer);
+     heroVisual.classList.add('is-dragging');
+     if (heroVisual.setPointerCapture) {
+       try { heroVisual.setPointerCapture(e.pointerId); } catch (_) {}
+     }
+   });
+   heroVisual.addEventListener('pointermove', (e) => {
+     if (!dragActive || (dragPointerId !== null && e.pointerId !== dragPointerId)) return;
+     dragDeltaX = e.clientX - dragStartX;
+     const clamped = Math.max(-140, Math.min(140, dragDeltaX * 0.35));
+     photo.style.transform = `translate3d(${clamped}px, 0, 0) scale(1.03)`;
+   });
+   heroVisual.addEventListener('pointerup', () => finishDrag(true));
+   heroVisual.addEventListener('pointercancel', () => finishDrag(false));
+ }
  restartSlides();
  // Reveal choreography, reduced motion compliant.
  const revealElements=$$('.reveal');
  if('IntersectionObserver' in window&&!reducedMotion){const io=new IntersectionObserver((entries)=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');io.unobserve(entry.target)}})},{threshold:.08,rootMargin:'0px 0px -22px 0px'});revealElements.forEach((el,i)=>{el.style.transitionDelay=((i%3)*65)+'ms';io.observe(el)})}else revealElements.forEach(el=>el.classList.add('is-visible'));
- const topButton=$('#totop'),header=$('#header');
- const onScroll=()=>{header.classList.toggle('scrolled',window.scrollY>40);topButton.classList.toggle('visible',window.scrollY>650)};
- window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ const topButton=$('#totop'),header=$('#header'),dock=$('#home-sidebar'),ring=$('[data-scroll-ring]');
+ const ringCirc = 128.8;
+ let sidebarActive = false, ticking = false;
+ const updateNav = () => {
+   ticking = false;
+   const y = window.scrollY;
+   header?.classList.toggle('scrolled', y > 40);
+   topButton?.classList.toggle('visible', y > 650);
+   // Smooth scroll-progress ring on the floating dock emblem
+   if (ring) {
+     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+     const ratio = Math.min(1, Math.max(0, y / maxScroll));
+     ring.style.strokeDashoffset = String((ringCirc * (1 - ratio)).toFixed(2));
+   }
+   // Silky choreographed handoff between topbar and floating left dock on desktop
+   if (header && dock && window.innerWidth >= 1024) {
+     if (!sidebarActive && y > 150) {
+       sidebarActive = true;
+       header.classList.add('is-hidden-top');
+       dock.classList.add('is-visible');
+       dock.setAttribute('aria-hidden', 'false');
+     } else if (sidebarActive && y < 90) {
+       sidebarActive = false;
+       dock.classList.remove('is-visible');
+       dock.setAttribute('aria-hidden', 'true');
+       header.classList.remove('is-hidden-top');
+     }
+   } else if (sidebarActive) {
+     sidebarActive = false;
+     dock?.classList.remove('is-visible');
+     dock?.setAttribute('aria-hidden', 'true');
+     header?.classList.remove('is-hidden-top');
+   }
+ };
+ const onScroll = () => {
+   if (!ticking) {
+     ticking = true;
+     window.requestAnimationFrame(updateNav);
+   }
+ };
+ window.addEventListener('scroll', onScroll, {passive: true});
+ window.addEventListener('resize', onScroll, {passive: true});
+ updateNav();
+
+ // Sync active section highlight across BOTH topbar and floating sidebar dock
+ const allSectionLinks = $$('[data-section]');
+ const sectionsById = new Map();
+ allSectionLinks.forEach(link => {
+   const id = link.dataset.section;
+   const sec = document.getElementById(id);
+   if (sec) sectionsById.set(sec, id);
+ });
+ if ('IntersectionObserver' in window && sectionsById.size > 0) {
+   const secObserver = new IntersectionObserver((entries) => {
+     entries.forEach(entry => {
+       if (entry.isIntersecting) {
+         const activeId = sectionsById.get(entry.target);
+         if (activeId) {
+           allSectionLinks.forEach(l => l.classList.toggle('is-current', l.dataset.section === activeId));
+         }
+       }
+     });
+   }, { rootMargin: '-28% 0px -56% 0px', threshold: 0.05 });
+   sectionsById.forEach((_, sec) => secObserver.observe(sec));
+ }
  topButton?.addEventListener('click',()=>window.scrollTo({top:0,behavior:reducedMotion?'auto':'smooth'}));
  // View-only public prototype. No network requests, no storing user credentials.
 })();

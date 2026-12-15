@@ -3,26 +3,27 @@ declare(strict_types=1);
 
 final class AnnonceResidu
 {
+    public const UNITS = ['kg', 't', 'L', 'm³'];
+    public const PUBLISHED = 'Publiée';
+    public const CLOSED = 'Fermée';
+    public const SUSPENDED = 'Suspendue';
+
     public function __construct(
-        private int $idAnnonce,
-        private int $proprietaireId,
-        private string $titre,
-        private string $typeResidu,
-        private string $localisation,
-        private string $quantite,
-        private string $unite,
-        private string $statut,
-        private DateTimeImmutable $datePublication
-    ) {
+        public readonly string $titre,
+        public readonly string $type,
+        public readonly string $quantite,
+        public readonly string $unite,
+        public readonly string $localisation,
+        public readonly string $description = ''
+    ) {}
+
+    public function fields(): array
+    {
+        return [$this->titre, $this->type, $this->quantite, $this->unite, $this->localisation, $this->description];
     }
 
-    public function getIdAnnonce(): int { return $this->idAnnonce; }
-    public function getProprietaireId(): int { return $this->proprietaireId; }
-    public function getTitre(): string { return $this->titre; }
-    public function getTypeResidu(): string { return $this->typeResidu; }
-    public function getLocalisation(): string { return $this->localisation; }
-    public function getQuantite(): string { return $this->quantite; }
-    public function getUnite(): string { return $this->unite; }
-    public function getStatut(): string { return $this->statut; }
-    public function getDatePublication(): DateTimeImmutable { return $this->datePublication; }
+    public static function isPublic(array $row): bool
+    {
+        return $row['statut'] === self::PUBLISHED && !(int) $row['masquee'];
+    }
 }

@@ -17,12 +17,12 @@
 }
 .workspace .hero.irr-hero::before {
   inset: 0 0 0 auto;
-  width: 42%;
+  width: 44%;
   height: 100%;
   background:
-    linear-gradient(to right, #f4f4f0 0%, rgba(244, 244, 240, .82) 32%, rgba(244, 244, 240, .15) 75%, transparent 100%),
-    url('../stitch/assets/images/Irrigation%20goutte-%C3%A0-goutte%20dans%20un%20verger%20tunisien.png') center/cover no-repeat;
-  opacity: .92;
+    linear-gradient(to right, #f4f4f0 0%, rgba(244, 244, 240, .82) 30%, rgba(244, 244, 240, .15) 75%, transparent 100%),
+    url('../stitch/assets/images/irrigation-agrigreen.jpg') center/cover no-repeat;
+  opacity: .95;
 }
 .workspace .hero.irr-hero > * {
   position: relative;
@@ -253,7 +253,10 @@
   max-width: 34px;
   border-radius: 7px 7px 2px 2px;
   background: linear-gradient(180deg, #00875b, var(--forest));
-  transition: opacity .2s ease;
+  transition: opacity .2s ease, filter .2s ease;
+}
+.irr-bar-col:hover .irr-bar-fill:not(.irr-bar-fill--empty) {
+  filter: brightness(1.1);
 }
 .irr-bar-fill--empty {
   background: #e9ece6;
@@ -380,14 +383,14 @@
 .irr-sheet .form-control input,
 .irr-sheet .form-control select {
   width: 100%;
-  min-height: 40px;
-  padding: 8px 11px;
+  min-height: 41px;
+  padding: 8px 12px;
   border: 1px solid #cfd6cc;
-  border-radius: 9px;
+  border-radius: 10px;
   background: #fcfcfa;
   color: var(--ink);
   font-size: 13.5px;
-  transition: border-color .15s ease, box-shadow .15s ease;
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
 }
 .irr-sheet .form-control input:focus,
 .irr-sheet .form-control select:focus {
@@ -532,13 +535,19 @@
 }
 .irr-history-item {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: #fff;
   padding: 14px 18px;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.irr-history-item:hover {
+  border-color: #b7c8bc;
+  box-shadow: 0 6px 18px rgba(19, 51, 32, .05);
 }
 .irr-history-item[open] {
-  border-color: #9eb9a8;
+  border-color: #8eb39e;
   background: #fcfcfa;
+  box-shadow: 0 10px 24px rgba(19, 51, 32, .07);
 }
 .irr-history-summary {
   display: flex;

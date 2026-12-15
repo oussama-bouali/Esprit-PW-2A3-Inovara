@@ -6,6 +6,8 @@
 
   <title><?= e($title) ?></title>
 
+  <link rel="icon" type="image/png" href="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png" />
+
   <?php require_once __DIR__ . '/fonts.php'; ?>
 
 
@@ -191,3 +193,9 @@
   <link href="public/stitch/assets/css/stitch-utilities.css" rel="stylesheet" />
 
   <link href="public/stitch/assets/css/agrigreen-premium.css" rel="stylesheet" />
+
+  <link href="public/css/module-analytics.css" rel="stylesheet" />
+
+  <link href="public/stitch/assets/css/home-morph-nav.css" rel="stylesheet" />
+
+  <link href="public/css/boutique-teaser.css" rel="stylesheet" />

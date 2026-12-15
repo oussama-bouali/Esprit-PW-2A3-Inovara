@@ -3,25 +3,23 @@ declare(strict_types=1);
 
 final class DemandeResidu
 {
-    public function __construct(
-        private int $idDemande,
-        private int $annonceId,
-        private int $demandeurId,
-        private ?string $quantiteSouhaitee,
-        private string $message,
-        private string $statut,
-        private DateTimeImmutable $dateEnvoi,
-        private ?DateTimeImmutable $dateReponse
-    ) {
-    }
+    public const PENDING = 'En attente';
+    public const ACCEPTED = 'Acceptée';
+    public const REJECTED = 'Refusée';
+    public const CANCELLED = 'Annulée';
 
-    public function getIdDemande(): int { return $this->idDemande; }
-    public function getAnnonceId(): int { return $this->annonceId; }
-    public function getIdAnnonce(): int { return $this->getAnnonceId(); }
-    public function getDemandeurId(): int { return $this->demandeurId; }
-    public function getQuantiteSouhaitee(): ?string { return $this->quantiteSouhaitee; }
-    public function getMessage(): string { return $this->message; }
-    public function getStatut(): string { return $this->statut; }
-    public function getDateEnvoi(): DateTimeImmutable { return $this->dateEnvoi; }
-    public function getDateReponse(): ?DateTimeImmutable { return $this->dateReponse; }
+    public function __construct(
+        public readonly string $quantite,
+        public readonly string $message
+    ) {}
+
+    public static function nextStatus(string $action): string
+    {
+        return match ($action) {
+            'accept' => self::ACCEPTED,
+            'reject' => self::REJECTED,
+            'cancel' => self::CANCELLED,
+            default => throw new DomainException('Action inconnue.')
+        };
+    }
 }

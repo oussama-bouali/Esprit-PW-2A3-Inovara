@@ -34,6 +34,9 @@ abstract class TeamModuleController extends BaseController {
 
     public function render(string $zone,string $file,string $title,string $page): void {
         $owner=(int)$_SESSION['user_id'];$m=new TeamModuleModel(database());
+        if(($_SERVER['REQUEST_METHOD']??'GET')==='GET'){
+            ModuleExportService::handleExportIfRequested(database(),$this->module,$owner,false);
+        }
         $_SESSION['team_csrf']??=bin2hex(random_bytes(32));
         $context=['page'=>$page,'title'=>$title,'data'=>[],'error'=>'','notice'=>$_SESSION['team_notice']??'','csrf'=>$_SESSION['team_csrf']];
         unset($_SESSION['team_notice']);
@@ -73,7 +76,24 @@ abstract class TeamModuleController extends BaseController {
           }catch(DomainException $ex){http_response_code(422);$context['error']=$ex->getMessage();}
             catch(PDOException $ex){error_log('Module '.$this->module.': PDOException ['.$ex->getCode().']');http_response_code(422);$context['error']='Suppression impossible: éléments liés ou base non prête.';}
         }
-        $context['data']['records']=$m->rows($this->module,$owner);
+        if ($this->module === 'equipements') {
+            $equipmentModel = new EquipementModel(database());
+            $filterOptions = $equipmentModel->equipmentFilterOptions($owner);
+            $filters = ['q' => '', 'type' => '', 'etat' => '', 'date_from' => '', 'date_to' => ''];
+            try {
+                $filters = EquipementRules::filters($_GET, $filterOptions);
+            } catch (DomainException $error) {
+                http_response_code(422);
+                $context['error'] = $error->getMessage();
+            }
+            $context['data']['records'] = $equipmentModel->forUser($owner, $filters);
+            $context['data']['equipment_options'] = $m->rows('equipements', $owner);
+            $context['data']['equipment_filters'] = $filters;
+            $context['data']['equipment_filter_options'] = $filterOptions;
+            $context['data']['equipment_result_count'] = count($context['data']['records']);
+        } else {
+            $context['data']['records']=$m->rows($this->module,$owner);
+        }
         $context['data']['parcels']=$this->module==='irrigation'?$m->parcels($owner):[];
         $context['data']['categories']=$this->module==='depenses'?(new AdminModuleModel(database()))->categories():[];
         $context['data']['children']=in_array($this->module,['irrigation','equipements'],true)?$m->children($this->module==='irrigation'?'arrosages':'maintenances',$owner):[];

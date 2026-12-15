@@ -11,15 +11,56 @@ final class EquipementModel
             ->fetchAll();
     }
 
-    public function forUser(int $userId): array
+    public function forUser(int $userId, array $filters = []): array
     {
+        [$conditions, $values] = $this->filterConditions($filters);
+        $conditions[] = 'e.user_id=?';
         $statement = $this->db->prepare(
-            'SELECT DISTINCT e.* FROM equipements e
-             LEFT JOIN maintenances m ON m.equipement_id=e.id
-             WHERE e.user_id=? ORDER BY e.id DESC'
+            'SELECT e.* FROM equipements e WHERE ' . implode(' AND ', $conditions) . ' ORDER BY e.id DESC'
         );
-        $statement->execute([$userId]);
+        $statement->execute(array_merge($values, [$userId]));
         return $statement->fetchAll();
+    }
+
+    public function equipmentFilterOptions(?int $userId = null): array
+    {
+        $scope = $userId === null ? '' : ' WHERE user_id=?';
+        $types = $this->db->prepare('SELECT DISTINCT type FROM equipements' . $scope . ' ORDER BY type');
+        $states = $this->db->prepare('SELECT DISTINCT etat FROM equipements' . $scope . ' ORDER BY etat');
+        $params = $userId === null ? [] : [$userId];
+        $types->execute($params);
+        $states->execute($params);
+        return [
+            'types' => array_values(array_filter($types->fetchAll(PDO::FETCH_COLUMN), 'is_string')),
+            'states' => array_values(array_filter($states->fetchAll(PDO::FETCH_COLUMN), 'is_string')),
+        ];
+    }
+
+    private function filterConditions(array $filters): array
+    {
+        $conditions = [];
+        $values = [];
+        $query = trim((string) ($filters['q'] ?? ''));
+        if ($query !== '') {
+            $conditions[] = '(e.nom LIKE ? OR e.type LIKE ? OR e.etat LIKE ? OR CAST(e.id AS CHAR) LIKE ?)';
+            $pattern = '%' . $query . '%';
+            array_push($values, $pattern, $pattern, $pattern, $pattern);
+        }
+        foreach (['type' => 'type', 'etat' => 'etat'] as $filter => $column) {
+            if (($filters[$filter] ?? '') !== '') {
+                $conditions[] = 'e.' . $column . '=?';
+                $values[] = $filters[$filter];
+            }
+        }
+        if (($filters['date_from'] ?? '') !== '') {
+            $conditions[] = 'e.date_acquisition>=?';
+            $values[] = $filters['date_from'];
+        }
+        if (($filters['date_to'] ?? '') !== '') {
+            $conditions[] = 'e.date_acquisition<=?';
+            $values[] = $filters['date_to'];
+        }
+        return [$conditions, $values];
     }
 
     public function maintenancesForUser(int $userId): array
@@ -124,14 +165,18 @@ final class EquipementModel
         $statement->execute([$id]);
     }
 
-    public function allForAdmin(): array
+    public function allForAdmin(array $filters = []): array
     {
-        return $this->db->query(
+        [$conditions, $values] = $this->filterConditions($filters);
+        $where = $conditions ? ' WHERE ' . implode(' AND ', $conditions) : '';
+        $statement = $this->db->prepare(
             'SELECT e.*,u.username AS proprietaire,u.email AS email_proprietaire,
              (SELECT COUNT(*) FROM maintenances m WHERE m.equipement_id=e.id) AS nb_maintenances
-             FROM equipements e JOIN users u ON u.id=e.user_id
+             FROM equipements e JOIN users u ON u.id=e.user_id' . $where . '
              ORDER BY e.id DESC'
-        )->fetchAll();
+        );
+        $statement->execute($values);
+        return $statement->fetchAll();
     }
 
     public function allMaintenancesForAdmin(): array

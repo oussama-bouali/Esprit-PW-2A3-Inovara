@@ -88,7 +88,7 @@
   min-width: 180px;
   z-index: 70;
   background: #fff;
-  border: 1px solid #cdd7cc;
+  border: 1px solid var(--line, #d9ddd5);
   border-radius: 12px;
   box-shadow: 0 14px 32px rgba(19, 51, 32, .14), 0 2px 6px rgba(19, 51, 32, .06);
   padding: 6px;
@@ -96,6 +96,25 @@
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #b7c8bc transparent;
+  transform-origin: top center;
+}
+.ag-select.is-open .ag-select-menu {
+  animation: agSelectPop .18s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes agSelectPop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ag-select.is-open .ag-select-menu {
+    animation: none;
+  }
 }
 .ag-select-option {
   width: 100%;

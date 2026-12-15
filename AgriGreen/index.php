@@ -7,16 +7,19 @@ if (!isset($routes[$page])) { http_response_code(404); $page = '404'; }
 [$zone, $file, $title, $controllerClass] = $routes[$page];
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
-header("Content-Security-Policy: script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+$chartSource = $page === 'admin-residus-statistiques' ? ' https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js' : '';
+header("Content-Security-Policy: script-src 'self'$chartSource; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
 header('Referrer-Policy: strict-origin-when-cross-origin');
-beginSession();
 try {
-    $public = in_array($page, ['accueil', '404', 'connexion', 'inscription'], true);
+    beginSession();
+    $public = in_array($page, ['accueil', '404', 'connexion', 'inscription', 'conseils', 'conseil', 'langue'], true);
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $allowed = match (true) {
-        $page === 'deconnexion' || $page === 'depense-delete' => ['POST'],
+        $page === 'deconnexion' => ['POST'],
+        $page === 'avatar' || $page === 'boutique-media' => ['GET'],
         in_array($page, ['residus', 'admin-annonces'], true) => ['GET', 'POST'],
-        $controllerClass === 'AccountController' || $controllerClass === 'DepenseController' || ($controllerClass === 'ParcelleController' && $page !== 'statistiques') => ['GET', 'POST'],
+        $controllerClass === 'SettingsController' || $controllerClass === 'BoutiqueController' || $controllerClass === 'AdminParcelleController' || $controllerClass === 'AdminIrrigationController' || $controllerClass === 'AdminEquipementController' || $controllerClass === 'AdminBudgetController' || $controllerClass === 'UserBudgetController' || $controllerClass === 'NotificationController' || $controllerClass === 'IrrigationController' || $controllerClass === 'AdminPlatformController' || $controllerClass === 'EquipmentTaskController' => ['GET', 'POST'],
+        ($controllerClass === 'AdminController' && in_array($page, ['admin-articles','admin-categories'], true)) || $controllerClass === 'AccountController' || $controllerClass === 'TeamModuleController' || is_subclass_of($controllerClass, 'TeamModuleController') || ($controllerClass === 'ParcelleController' && !in_array($page, ['statistiques', 'fiche-media'], true)) => ['GET', 'POST'],
         default => ['GET'],
     };
     if (!in_array($method, $allowed, true)) {
@@ -28,19 +31,29 @@ try {
         if (!$account) {
             redirectPage('connexion');
         }
-        if ($page !== 'deconnexion') {
-            $roles = match (true) {
-                $zone === 'back' => ['admin'],
-                $page === 'depenses' || str_starts_with($page, 'depense-') => ['agriculteur', 'user', 'admin'],
-                default => ['agriculteur', 'user'],
-            };
+        if (empty($_SESSION['lang']) && !empty($account['preferred_lang'])) {
+            setAppLanguage((string) $account['preferred_lang']);
+        }
+        if ($page !== 'deconnexion' && $page !== 'avatar' && $page !== 'boutique-media') {
+            $roles = $zone === 'back' ? ['admin'] : ['agriculteur', 'user'];
             if (!in_array($account['role'], $roles, true)) {
+                if ($method === 'GET' && !isset($_GET['format'])
+                    && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'text/html')
+                    && in_array($page, ['residus','residus-recommandations','admin-annonces','admin-residus-statistiques','admin-residus-impact'], true)) {
+                    redirectPage($account['role'] === 'admin' ? 'admin-annonces' : 'residus');
+                }
                 stopPage(403, 'Votre rôle ne permet pas d’ouvrir cette page.');
             }
         }
     }
+    $isBinaryOrData = in_array($page, ['avatar', 'boutique-media', 'fiche-media', 'notifications', 'langue'], true)
+        || !empty($_GET['export'])
+        || (($_GET['format'] ?? '') === 'json');
+    if (currentLang() === 'en' && !$isBinaryOrData) {
+        ob_start('ag_translate_output_buffer');
+    }
     (new $controllerClass())->render($zone, $file, $title, $page);
 } catch (RuntimeException $error) {
-    error_log('AgriGreen: ' . get_class($error) . ' [' . $error->getCode() . ']');
+    error_log('AgriGreen: ' . get_class($error) . ' [' . $error->getCode() . '] ' . $error->getMessage());
     stopPage(503, 'Service indisponible. Vérifiez la connexion à la base et les migrations.');
 }

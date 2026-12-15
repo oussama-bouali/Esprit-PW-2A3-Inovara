@@ -1,0 +1,3 @@
+<?php $logs=$data['logs'];?>
+<section class="hero"><div class="eyebrow">Administration › Sécurité</div><h1>Journal d’activité</h1><p>Actions administratives et opérations sensibles.</p></section>
+<section class="sheet"><div class="table-scroll"><table class="data-table"><thead><tr><th>Date</th><th>Auteur</th><th>Action</th><th>Description</th><th>Adresse IP</th></tr></thead><tbody><?php foreach($logs as $log):?><tr><td><?=e($log['created_at'])?></td><td><?=e($log['actor_name'] ?? 'Système')?></td><td><?=e($log['action'])?></td><td><?=e($log['description'])?></td><td><?=e($log['ip_address'] ?? '-')?></td></tr><?php endforeach;?></tbody></table></div></section>
