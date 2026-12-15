@@ -381,16 +381,708 @@
   color: #6ee7b7;
 }
 
-.btq-teaser-shell--residus {
-  background:
-    linear-gradient(125deg, rgba(14, 38, 22, 0.94) 0%, rgba(22, 56, 33, 0.87) 52%, rgba(12, 34, 19, 0.92) 100%),
-    url("../stitch/assets/images/residus-agricoles-agrigreen.jpg") center 35% / cover no-repeat;
+/* ============================================================================
+   SECTION 2 — BOURSE DES RÉSIDUS : Split Éditorial Sauge & Lots Scellés
+   (Design clair & asymétrique, distinct du coffre sombre de la Boutique)
+   ============================================================================ */
+.res-vault-section {
+  position: relative;
+  width: 100%;
+  padding: 64px 0;
+  background: linear-gradient(180deg, #f8fbf8 0%, #eef5f0 100%);
+  border-top: 1px solid rgba(19, 51, 32, 0.08);
+  border-bottom: 1px solid rgba(19, 51, 32, 0.08);
+  overflow: hidden;
 }
 
-.btq-teaser-shell--guides {
+.res-vault-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.12fr);
+  gap: 36px;
+  align-items: center;
+}
+
+.res-vault-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.res-vault-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.res-vault-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #854d0e;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.res-vault-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #e6f6ee;
+  border: 1px solid rgba(0, 108, 73, 0.25);
+  color: #006c49;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.res-vault-title {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 37px);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #133320;
+}
+
+.res-vault-title em {
+  font-style: italic;
+  font-weight: 500;
+  color: #8a5a00;
+}
+
+.res-vault-lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #445a4c;
+}
+
+.res-vault-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.res-metric-tile {
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(19, 51, 32, 0.10);
+  box-shadow: 0 6px 18px rgba(19, 51, 32, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.res-metric-tile strong {
+  font-size: 18px;
+  font-weight: 800;
+  color: #133320;
+}
+
+.res-metric-tile span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #556c5e;
+}
+
+.res-vault-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.res-vault-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 21px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #133320, #006c49);
+  color: #ffffff !important;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 8px 22px rgba(19, 51, 32, 0.22);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.res-vault-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 108, 73, 0.30);
+}
+
+.res-vault-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 17px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1.5px solid rgba(19, 51, 32, 0.18);
+  color: #133320 !important;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.res-vault-btn-ghost:hover {
+  border-color: #006c49;
+  background: #f0f9f4;
+  transform: translateY(-1px);
+}
+
+/* Pile verticale de 3 lots scellés horizontaux */
+.res-sealed-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 26px;
   background:
-    linear-gradient(125deg, rgba(10, 36, 26, 0.94) 0%, rgba(16, 54, 38, 0.87) 52%, rgba(9, 31, 22, 0.92) 100%),
-    url("../stitch/assets/images/conseils-ecologiques-agrigreen.jpg") center 30% / cover no-repeat;
+    radial-gradient(circle at top right, rgba(245, 158, 11, 0.10), transparent 55%),
+    #ffffff;
+  border: 1px solid rgba(19, 51, 32, 0.11);
+  box-shadow: 0 18px 46px rgba(19, 51, 32, 0.08);
+}
+
+.res-stack-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(19, 51, 32, 0.14);
+  font-size: 12px;
+  font-weight: 700;
+  color: #51685a;
+}
+
+.res-stack-header span:last-child {
+  color: #8a5a00;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.res-sealed-row {
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+  border-radius: 18px;
+  background: #f8fbf9;
+  border: 1px solid rgba(19, 51, 32, 0.09);
+  border-left: 4px solid #006c49;
+  text-decoration: none;
+  color: #133320;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.22s ease, background 0.22s ease;
+}
+
+.res-sealed-row:hover {
+  transform: translateX(4px);
+  background: #ffffff;
+  border-color: rgba(217, 119, 6, 0.35);
+  border-left-color: #d97706;
+  box-shadow: 0 10px 26px rgba(19, 51, 32, 0.09);
+}
+
+.res-sealed-thumb {
+  position: relative;
+  width: 94px;
+  height: 82px;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #dcebe2;
+  flex-shrink: 0;
+}
+
+.res-sealed-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(4.5px) brightness(0.84);
+  transform: scale(1.08);
+  transition: filter 0.35s ease, transform 0.35s ease;
+}
+
+.res-sealed-row:hover .res-sealed-thumb img {
+  filter: blur(1.8px) brightness(0.95);
+  transform: scale(1.03);
+}
+
+.res-sealed-seal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(19, 51, 32, 0.32);
+}
+
+.res-sealed-seal span {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #133320;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+.res-sealed-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.res-sealed-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.res-sealed-type {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e6f4ec;
+  color: #006c49;
+}
+
+.res-sealed-loc {
+  color: #556c5e;
+}
+
+.res-sealed-info h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #133320;
+  line-height: 1.3;
+}
+
+.res-sealed-redacted {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8a5a00;
+}
+
+.res-sealed-arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ebf4ef;
+  color: #006c49;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.res-sealed-row:hover .res-sealed-arrow {
+  background: #006c49;
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+/* ============================================================================
+   SECTION 3 — CONSEILS ÉCOLOGIQUES : Bibliothèque & Magazine Agroécologique
+   (Design éditorial papier botanique : Une à gauche + Chapitres & Pass à droite)
+   ============================================================================ */
+.guide-mag-section {
+  position: relative;
+  width: 100%;
+  padding: 68px 0;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(0, 135, 90, 0.08), transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(180, 130, 12, 0.08), transparent 45%),
+    linear-gradient(165deg, #f3f9f5 0%, #fafaf6 100%);
+  overflow: hidden;
+}
+
+.guide-mag-masthead {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 36px;
+}
+
+.guide-mag-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.guide-mag-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 8px;
+  background: #133320;
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.guide-mag-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(19, 51, 32, 0.15);
+  color: #006c49;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.guide-mag-title {
+  margin: 0 0 10px;
+  font-size: clamp(27px, 3.2vw, 40px);
+  line-height: 1.15;
+  font-weight: 800;
+  color: #133320;
+  letter-spacing: -0.02em;
+}
+
+.guide-mag-title em {
+  font-style: italic;
+  font-weight: 500;
+  color: #006c49;
+}
+
+.guide-mag-lead {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: #465c4f;
+}
+
+.guide-mag-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+/* Grande Carte "À la Une" verrouillée (gauche) */
+.guide-mag-feature {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  background: #ffffff;
+  border: 1.5px solid rgba(19, 51, 32, 0.12);
+  box-shadow: 0 20px 48px rgba(19, 51, 32, 0.09);
+  overflow: hidden;
+  text-decoration: none;
+  color: #133320;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+}
+
+.guide-mag-feature:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 108, 73, 0.35);
+  box-shadow: 0 26px 56px rgba(19, 51, 32, 0.14);
+}
+
+.guide-mag-cover {
+  position: relative;
+  height: 255px;
+  overflow: hidden;
+  background: #133320;
+}
+
+.guide-mag-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(4px) brightness(0.84) saturate(1.06);
+  transform: scale(1.06);
+  transition: filter 0.45s ease, transform 0.45s ease;
+}
+
+.guide-mag-feature:hover .guide-mag-cover img {
+  filter: blur(1.6px) brightness(0.94) saturate(1.12);
+  transform: scale(1.02);
+}
+
+.guide-mag-bookmark {
+  position: absolute;
+  top: 0;
+  right: 22px;
+  z-index: 3;
+  padding: 10px 14px 13px;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(180deg, #f59e0b, #d97706);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 8px 20px rgba(217, 119, 6, 0.35);
+}
+
+.guide-mag-issue {
+  position: absolute;
+  bottom: 14px;
+  left: 18px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guide-mag-issue-num {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(19, 51, 32, 0.9);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.guide-mag-issue-cat {
+  padding: 4px 11px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #133320;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.guide-mag-feature-body {
+  padding: 24px 26px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.guide-mag-feature-body h3 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.28;
+  font-weight: 800;
+  color: #133320;
+}
+
+.guide-mag-fade-excerpt {
+  position: relative;
+  margin: 2px 0 6px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #465c4f;
+  padding-bottom: 16px;
+}
+
+.guide-mag-fade-excerpt::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 92%);
+  pointer-events: none;
+}
+
+.guide-mag-feature-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(19, 51, 32, 0.10);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #006c49;
+}
+
+/* Colonne droite : 2 chapitres indexés + Pass Bibliothèque */
+.guide-mag-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.guide-mag-chapter {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 15px 16px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(19, 51, 32, 0.11);
+  box-shadow: 0 8px 22px rgba(19, 51, 32, 0.05);
+  text-decoration: none;
+  color: #133320;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.guide-mag-chapter:hover {
+  transform: translateY(-3px);
+  border-color: rgba(0, 108, 73, 0.35);
+  box-shadow: 0 14px 30px rgba(19, 51, 32, 0.10);
+}
+
+.guide-mag-ch-thumb {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #dcebe2;
+}
+
+.guide-mag-ch-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(4px) brightness(0.84);
+  transform: scale(1.08);
+  transition: filter 0.35s ease;
+}
+
+.guide-mag-chapter:hover .guide-mag-ch-thumb img {
+  filter: blur(1.5px) brightness(0.96);
+}
+
+.guide-mag-ch-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(19, 51, 32, 0.42);
+  color: #fde68a;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.guide-mag-ch-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.guide-mag-ch-cat {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #006c49;
+}
+
+.guide-mag-ch-body h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.32;
+  color: #133320;
+}
+
+.guide-mag-ch-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8a5a00;
+  margin-top: 2px;
+}
+
+.guide-mag-pass {
+  margin-top: auto;
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #133320 0%, #1c4a30 100%);
+  color: #ffffff;
+  border: 1px solid rgba(116, 224, 168, 0.25);
+  box-shadow: 0 14px 34px rgba(19, 51, 32, 0.20);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guide-mag-pass-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.guide-mag-pass-head strong {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.guide-mag-pass-head small {
+  display: block;
+  font-size: 12.5px;
+  color: #a7f3d0;
+}
+
+.guide-mag-pass-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guide-mag-pass-perks span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #e6f7ee;
+}
+
+.guide-mag-pass-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
 }
 
 /* Carrousel Hero glissable à la souris (maintenir et glisser) et au doigt */
@@ -405,6 +1097,21 @@
 }
 .herovisual.is-dragging #photo {
   transition: none !important;
+}
+
+@media (max-width: 960px) {
+  .res-vault-grid,
+  .guide-mag-layout {
+    grid-template-columns: 1fr;
+  }
+  .res-sealed-row {
+    grid-template-columns: 76px minmax(0, 1fr) 34px;
+    gap: 11px;
+  }
+  .res-sealed-thumb {
+    width: 76px;
+    height: 70px;
+  }
 }
 
 /* Lien discret Boutique dans la navbar publique */

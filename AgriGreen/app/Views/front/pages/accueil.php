@@ -479,7 +479,7 @@ $nbArticles = count($articlesPublies);
           </div>
         </div>
       </section>
-      <!-- SECTION 2: BOURSE DES RÉSIDUS & BIOMASSE (APERÇU SUSPENSE ACCÈS MEMBRES) -->
+      <!-- SECTION 2: BOURSE DES RÉSIDUS — SPLIT ÉDITORIAL SAUGE & PILE DE LOTS SCELLÉS -->
       <?php
         $residuTeasers = array_slice($annoncesPubliees, 0, 3);
         $defaultResiduTeasers = [
@@ -499,166 +499,219 @@ $nbArticles = count($articlesPublies);
           return 'Gisement de résidus agricoles disponible entre fermes';
         };
       ?>
-      <section class="btq-teaser-section" id="bourse" aria-label="Aperçu des résidus agricoles disponibles">
+      <section class="res-vault-section" id="bourse" aria-label="Aperçu des résidus agricoles disponibles">
         <div class="max-w-7xl mx-auto px-gutter">
-          <div class="btq-teaser-shell btq-teaser-shell--residus reveal">
-            <div class="btq-teaser-top">
-              <div class="btq-teaser-copy">
-                <div class="btq-teaser-badges">
-                  <span class="btq-teaser-eyebrow">
-                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">lock</span>
-                    <span>Bourse des Résidus · Accès Membres</span>
-                  </span>
-                  <span class="btq-teaser-live">
-                    <span class="btq-live-dot" aria-hidden="true"></span>
-                    <span><?= $nbAnnonces > 0
-                      ? ($nbAnnonces === 1 ? '1 gisement actif derrière le rideau' : $nbAnnonces . ' gisements actifs derrière le rideau')
-                      : 'Nouveaux gisements publiés chaque semaine' ?></span>
-                  </span>
-                </div>
-                <h2 class="btq-teaser-title">
-                  Découvrez les résidus agricoles disponibles… <em>en circuit direct.</em>
-                </h2>
-                <p class="btq-teaser-lead">
-                  Grignons d’olive, tailles d’olivier, pailles et matières organiques s’échangent directement entre exploitations tunisiennes. Les tonnages exacts, points de collecte et contacts directs se dévoilent dès votre connexion.
-                </p>
+          <div class="res-vault-grid reveal">
+            <!-- Colonne gauche : éditorial & indicateurs -->
+            <div class="res-vault-copy">
+              <div class="res-vault-kicker">
+                <span class="res-vault-pill">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">recycling</span>
+                  <span>Bourse des Résidus · Accès Membres</span>
+                </span>
+                <span class="res-vault-live">
+                  <span class="btq-live-dot" aria-hidden="true"></span>
+                  <span><?= $nbAnnonces > 0
+                    ? ($nbAnnonces === 1 ? '1 gisement actif' : $nbAnnonces . ' gisements actifs')
+                    : 'Mises à jour chaque semaine' ?></span>
+                </span>
               </div>
-              <div class="btq-teaser-cta-group">
-                <a class="btq-teaser-unlock-btn" href="<?= route('inscription') ?>">
-                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">lock_open</span>
+              <h2 class="res-vault-title">
+                Découvrez les résidus agricoles disponibles… <em>en circuit direct.</em>
+              </h2>
+              <p class="res-vault-lead">
+                Grignons d’olive, tailles d’olivier, pailles et matières organiques circulent directement entre exploitations tunisiennes. Les tonnages exacts, lieux de collecte et coordonnées des producteurs restent scellés jusqu’à votre connexion.
+              </p>
+              <div class="res-vault-metrics">
+                <div class="res-metric-tile">
+                  <strong><?= $nbAnnonces > 0 ? $nbAnnonces : '3+' ?></strong>
+                  <span>Lots agricoles scellés</span>
+                </div>
+                <div class="res-metric-tile">
+                  <strong>0 %</strong>
+                  <span>Commission d’échange</span>
+                </div>
+              </div>
+              <div class="res-vault-actions">
+                <a class="res-vault-btn-primary" href="<?= route('inscription') ?>">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock_open</span>
                   <span>Déverrouiller les résidus</span>
-                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_forward</span>
                 </a>
-                <a class="btq-teaser-login-btn" href="<?= route('connexion') ?>">
-                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+                <a class="res-vault-btn-ghost" href="<?= route('connexion') ?>">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">login</span>
                   <span>Déjà membre ? Entrer</span>
                 </a>
               </div>
             </div>
 
-            <div class="btq-teaser-grid">
+            <!-- Colonne droite : pile verticale de 3 lots scellés horizontaux -->
+            <div class="res-sealed-stack">
+              <div class="res-stack-header">
+                <span>Flux en direct · Gisements récents</span>
+                <span><span class="material-symbols-outlined text-[15px]" aria-hidden="true">lock</span> Tonnages &amp; contacts masqués</span>
+              </div>
               <?php foreach ($residuTeasers as $rIdx => $res):
                 $rType = (string) ($res['type'] ?? 'Résidu agricole');
                 $rLoc = (string) ($res['localisation'] ?? 'Tunisie');
                 $rUnit = (string) ($res['unite'] ?? 'kg');
                 $rImg = $residuImages[$rIdx % count($residuImages)];
               ?>
-                <a class="btq-mystery-card" href="<?= route('connexion') ?>">
-                  <div class="btq-mystery-media">
+                <a class="res-sealed-row" href="<?= route('connexion') ?>">
+                  <div class="res-sealed-thumb">
                     <img src="<?= e($rImg) ?>" alt="" loading="lazy" />
-                    <span class="btq-mystery-cat"><?= e($rType) ?></span>
-                    <div class="btq-mystery-veil">
-                      <span class="btq-mystery-lock" aria-hidden="true">
-                        <span class="material-symbols-outlined text-[20px]">lock</span>
-                      </span>
-                      <span class="btq-mystery-price-blur">••• <?= e($rUnit) ?> · Tonnage caché</span>
+                    <div class="res-sealed-seal" aria-hidden="true">
+                      <span class="material-symbols-outlined">lock</span>
                     </div>
                   </div>
-                  <div class="btq-mystery-body">
-                    <span class="btq-mystery-loc">📍 <?= e($rLoc) ?> · Échange direct</span>
-                    <h3 class="btq-mystery-title"><?= e($residuHook($rType)) ?></h3>
-                    <p class="btq-mystery-hint">Quantité exacte disponible, détails du lot et demande directe à l’agriculteur visibles après connexion.</p>
-                    <div class="btq-mystery-foot">
-                      <span>Découvrir l’annonce</span>
-                      <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_forward</span>
+                  <div class="res-sealed-info">
+                    <div class="res-sealed-meta">
+                      <span class="res-sealed-type"><?= e($rType) ?></span>
+                      <span class="res-sealed-loc">📍 <?= e($rLoc) ?></span>
                     </div>
+                    <h3><?= e($residuHook($rType)) ?></h3>
+                    <span class="res-sealed-redacted">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility_off</span>
+                      <span>••• <?= e($rUnit) ?> · Débloquer après connexion</span>
+                    </span>
                   </div>
+                  <span class="res-sealed-arrow" aria-hidden="true">
+                    <span class="material-symbols-outlined text-[19px]">arrow_forward</span>
+                  </span>
                 </a>
               <?php endforeach; ?>
-            </div>
-
-            <div class="btq-teaser-perks">
-              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">recycling</span> Économie circulaire &amp; zéro gaspillage</span>
-              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">handshake</span> Demandes directes entre agriculteurs</span>
-              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">eco</span> Compost, paillage &amp; valorisation locale</span>
             </div>
           </div>
         </div>
       </section>
-      <!-- SECTION 3: CONSEILS ÉCOLOGIQUES & FICHES PRATIQUES (APERÇU SUSPENSE ACCÈS MEMBRES) -->
+      <!-- SECTION 3: CONSEILS ÉCOLOGIQUES — BIBLIOTHÈQUE & MAGAZINE AGROÉCOLOGIQUE -->
       <?php
         $guideTeasers = array_slice($articlesPublies, 0, 3);
         $defaultGuideTeasers = [
-          ['categorie_nom' => 'Irrigation', 'titre' => 'Optimiser l’irrigation goutte-à-goutte pour l’olivier en climat semi-aride'],
-          ['categorie_nom' => 'Compostage', 'titre' => 'Transformer les grignons d’olive et tailles en compost agricole fertile'],
-          ['categorie_nom' => 'Sol', 'titre' => 'Couvert végétal et non-labour : protéger la fertilité des sols méditerranéens'],
+          [
+            'categorie_nom' => 'Irrigation',
+            'titre' => 'Optimiser l’irrigation goutte-à-goutte pour l’olivier en climat semi-aride',
+            'contenu' => 'Réduisez jusqu’à 40 % votre consommation d’eau tout en stabilisant le rendement de vos oliviers grâce au pilotage par tranches horaires et à la couverture organique du pied…',
+          ],
+          [
+            'categorie_nom' => 'Compostage',
+            'titre' => 'Transformer les grignons d’olive et tailles en compost agricole fertile',
+            'contenu' => 'Méthode complète de broyage, équilibre carbone/azote et maturation thermique pour enrichir durablement vos sols.',
+          ],
+          [
+            'categorie_nom' => 'Sol',
+            'titre' => 'Couvert végétal et non-labour : protéger la fertilité des sols méditerranéens',
+            'contenu' => 'Préservez l’humidité estivale et la vie microbienne grâce aux couverts légumineux adaptés aux parcelles tunisiennes.',
+          ],
         ];
         foreach ($defaultGuideTeasers as $defG) {
           if (count($guideTeasers) >= 3) break;
           $guideTeasers[] = $defG;
         }
+        $leadGuide = $guideTeasers[0];
+        $leadCat = (string) ($leadGuide['categorie_nom'] ?? $leadGuide['categorie'] ?? 'Agroécologie');
+        $leadTitle = (string) ($leadGuide['titre'] ?? 'Guide agroécologique');
+        $leadRaw = trim(preg_replace('/\s+/', ' ', (string) ($leadGuide['contenu'] ?? '')) ?? '');
+        $leadExcerpt = $leadRaw !== ''
+          ? (mb_strlen($leadRaw, 'UTF-8') > 175 ? mb_substr($leadRaw, 0, 172, 'UTF-8') . '…' : $leadRaw)
+          : 'Étapes détaillées, dosages terrain et recommandations pratiques conçues pour les exploitations tunisiennes…';
+        $leadImg = (isset($leadGuide['image_path']) ? ArticleImage::resolveExistingWebPath($leadGuide['image_path']) : null) ?? $conseilImages[0];
+        $sideGuides = array_slice($guideTeasers, 1, 2);
       ?>
-      <section class="btq-teaser-section" id="guides" aria-label="Aperçu des conseils et bonnes pratiques agricoles">
+      <section class="guide-mag-section" id="guides" aria-label="Aperçu des conseils et bonnes pratiques agricoles">
         <div class="max-w-7xl mx-auto px-gutter">
-          <div class="btq-teaser-shell btq-teaser-shell--guides reveal">
-            <div class="btq-teaser-top">
-              <div class="btq-teaser-copy">
-                <div class="btq-teaser-badges">
-                  <span class="btq-teaser-eyebrow">
-                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">lock</span>
-                    <span>Conseils Écologiques · Savoirs Membres</span>
-                  </span>
-                  <span class="btq-teaser-live">
-                    <span class="btq-live-dot" aria-hidden="true"></span>
-                    <span><?= $nbArticles > 0
-                      ? ($nbArticles === 1 ? '1 guide agroécologique derrière le rideau' : $nbArticles . ' guides agroécologiques derrière le rideau')
-                      : 'Nouvelles fiches pratiques publiées régulièrement' ?></span>
-                  </span>
-                </div>
-                <h2 class="btq-teaser-title">
-                  Conseils et bonnes pratiques agricoles… <em>adaptés à nos terroirs.</em>
-                </h2>
-                <p class="btq-teaser-lead">
-                  Économie d’eau, régénération des sols, compostage des grignons et protection naturelle des cultures. Connectez-vous pour débloquer l’intégralité de nos guides techniques et méthodes vérifiées pour la Tunisie.
-                </p>
-              </div>
-              <div class="btq-teaser-cta-group">
-                <a class="btq-teaser-unlock-btn" href="<?= route('inscription') ?>">
-                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">lock_open</span>
-                  <span>Déverrouiller les conseils</span>
-                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-                </a>
-                <a class="btq-teaser-login-btn" href="<?= route('connexion') ?>">
-                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
-                  <span>Déjà membre ? Entrer</span>
-                </a>
-              </div>
+          <div class="guide-mag-masthead reveal">
+            <div class="guide-mag-ribbon">
+              <span class="guide-mag-tag">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">auto_stories</span>
+                <span>Bibliothèque Agroécologique · Membres</span>
+              </span>
+              <span class="guide-mag-count">
+                <span class="btq-live-dot" aria-hidden="true"></span>
+                <span><?= $nbArticles > 0
+                  ? ($nbArticles === 1 ? '1 fiche vérifiée à débloquer' : $nbArticles . ' fiches vérifiées à débloquer')
+                  : 'Nouveaux guides publiés régulièrement' ?></span>
+              </span>
             </div>
+            <h2 class="guide-mag-title">
+              Conseils et bonnes pratiques agricoles… <em>adaptés à nos terroirs.</em>
+            </h2>
+            <p class="guide-mag-lead">
+              Des cahiers techniques concrets sur l’eau, les sols vivants et le compostage — réservés aux membres AgriGreen. Entrez pour lire les guides complets.
+            </p>
+          </div>
 
-            <div class="btq-teaser-grid">
-              <?php foreach ($guideTeasers as $gIdx => $art):
+          <div class="guide-mag-layout reveal">
+            <!-- Grande fiche "À la Une" verrouillée -->
+            <a class="guide-mag-feature" href="<?= route('connexion') ?>">
+              <div class="guide-mag-cover">
+                <img src="<?= e($leadImg) ?>" alt="" loading="lazy" />
+                <span class="guide-mag-bookmark">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">lock</span>
+                  <span>Guide complet · Membres</span>
+                </span>
+                <div class="guide-mag-issue">
+                  <span class="guide-mag-issue-num">N° 01 · À LA UNE</span>
+                  <span class="guide-mag-issue-cat"><?= e($leadCat) ?></span>
+                </div>
+              </div>
+              <div class="guide-mag-feature-body">
+                <h3><?= e($leadTitle) ?></h3>
+                <p class="guide-mag-fade-excerpt"><?= e($leadExcerpt) ?></p>
+                <div class="guide-mag-feature-foot">
+                  <span>Connectez-vous pour lire la suite du guide</span>
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+                </div>
+              </div>
+            </a>
+
+            <!-- Colonne droite : 2 chapitres indexés + Pass Bibliothèque -->
+            <div class="guide-mag-side">
+              <?php foreach ($sideGuides as $sIdx => $art):
                 $gCat = (string) ($art['categorie_nom'] ?? $art['categorie'] ?? 'Agroécologie');
                 $gTitle = (string) ($art['titre'] ?? 'Guide agroécologique');
-                $gImg = (isset($art['image_path']) ? ArticleImage::resolveExistingWebPath($art['image_path']) : null) ?? $conseilImages[$gIdx % count($conseilImages)];
+                $gImg = (isset($art['image_path']) ? ArticleImage::resolveExistingWebPath($art['image_path']) : null) ?? $conseilImages[($sIdx + 1) % count($conseilImages)];
+                $numStr = sprintf('%02d', $sIdx + 2);
               ?>
-                <a class="btq-mystery-card" href="<?= route('connexion') ?>">
-                  <div class="btq-mystery-media">
+                <a class="guide-mag-chapter" href="<?= route('connexion') ?>">
+                  <div class="guide-mag-ch-thumb">
                     <img src="<?= e($gImg) ?>" alt="" loading="lazy" />
-                    <span class="btq-mystery-cat"><?= e($gCat) ?></span>
-                    <div class="btq-mystery-veil">
-                      <span class="btq-mystery-lock" aria-hidden="true">
-                        <span class="material-symbols-outlined text-[20px]">menu_book</span>
-                      </span>
-                      <span class="btq-mystery-price-blur">Guide complet · Réservé</span>
-                    </div>
+                    <span class="guide-mag-ch-num" aria-hidden="true"><?= $numStr ?></span>
                   </div>
-                  <div class="btq-mystery-body">
-                    <span class="btq-mystery-loc">🌿 Fiche pratique · Tunisie</span>
-                    <h3 class="btq-mystery-title"><?= e($gTitle) ?></h3>
-                    <p class="btq-mystery-hint">Étapes détaillées, dosages recommandés et conseils terrain accessibles dès votre connexion.</p>
-                    <div class="btq-mystery-foot">
-                      <span>Dévoiler le guide</span>
-                      <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_forward</span>
-                    </div>
+                  <div class="guide-mag-ch-body">
+                    <span class="guide-mag-ch-cat"><?= e($gCat) ?></span>
+                    <h3><?= e($gTitle) ?></h3>
+                    <span class="guide-mag-ch-lock">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lock</span>
+                      <span>Dévoiler le guide complet →</span>
+                    </span>
                   </div>
                 </a>
               <?php endforeach; ?>
-            </div>
 
-            <div class="btq-teaser-perks">
-              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">water_drop</span> Techniques d’économie d’eau éprouvées</span>
-              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">psychiatry</span> Sols vivants, compostage &amp; biodiversité</span>
-              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">verified</span> Fiches validées pour le climat tunisien</span>
+              <div class="guide-mag-pass">
+                <div class="guide-mag-pass-head">
+                  <span class="material-symbols-outlined text-[28px]" style="color:#fde68a" aria-hidden="true">menu_book</span>
+                  <div>
+                    <strong>Ouvrir toute la bibliothèque</strong>
+                    <small>Accès gratuit dès la création de votre compte</small>
+                  </div>
+                </div>
+                <div class="guide-mag-pass-perks">
+                  <span>💧 Économie d’eau</span>
+                  <span>🌱 Sols vivants</span>
+                  <span>♻️ Compostage</span>
+                </div>
+                <div class="guide-mag-pass-btns">
+                  <a class="btq-teaser-unlock-btn" style="padding:10px 16px;font-size:13.5px" href="<?= route('inscription') ?>">
+                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">lock_open</span>
+                    <span>Déverrouiller les conseils</span>
+                  </a>
+                  <a class="btq-teaser-login-btn" style="padding:10px 14px;font-size:13px" href="<?= route('connexion') ?>">
+                    <span>Entrer</span>
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
