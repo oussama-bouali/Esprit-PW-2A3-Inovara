@@ -6,8 +6,8 @@
   if (typeof document === 'undefined' || !window.AgriGreenValidation) return;
   const rules = window.AgriGreenValidation;
   const formSelector = 'form[method="post"], form[method="POST"]';
-  const decimalFields = new Set(['superficie', 'montant', 'quantite', 'quantite_eau', 'cout']);
-  const integerFields = new Set(['frequence', 'duree_minutes', 'parcelle_id', 'plan_id', 'equipement_id', 'proprietaire_id', 'categorie_id']);
+  const decimalFields = new Set(['superficie', 'montant', 'quantite', 'quantite_eau', 'cout', 'poids_moyen_kg', 'ration_jour_kg']);
+  const integerFields = new Set(['frequence', 'duree_minutes', 'parcelle_id', 'plan_id', 'equipement_id', 'proprietaire_id', 'categorie_id', 'effectif', 'animal_id', 'owner_id']);
 
   const formKind = form => form.dataset.validationKind || '';
   const fieldLabel = field => field.closest('label')?.querySelector('span')?.textContent?.trim()
@@ -15,7 +15,7 @@
     || field.closest('.form-control')?.querySelector('label span')?.textContent?.trim()
     || field.name;
   const messageNode = field => {
-    const anchor = field.closest('[data-ce-dropzone], .pw-field-wrap, .btq-qty-wrap') || field;
+    const anchor = field.closest('[data-ce-dropzone], .pw-field-wrap, .btq-qty-wrap, .elv-qty-wrap') || field;
     let message = anchor.nextElementSibling;
     if (!message || !message.classList.contains('validation-error')) {
       message = document.createElement('small');

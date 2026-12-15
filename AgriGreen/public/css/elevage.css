@@ -1,0 +1,426 @@
+/* AgriGreen — Module Élevage & Santé Animale (Front Office & Back Office) */
+
+.elv-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.workspace .hero[data-hero="elevage"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 224px;
+  padding: 36px 38px;
+  background:
+    linear-gradient(96deg, rgba(13, 38, 23, 0.90) 0%, rgba(19, 51, 32, 0.72) 50%, rgba(19, 51, 32, 0.24) 100%),
+    url("../stitch/assets/images/elevage-agrigreen.jpg") center 34% / cover no-repeat;
+  color: #ffffff;
+  border-color: rgba(19, 51, 32, 0.25);
+}
+.workspace .hero[data-hero="elevage"]::before,
+.workspace .hero[data-hero="elevage"]::after {
+  display: none !important;
+  content: none !important;
+}
+.workspace .hero[data-hero="elevage"] > p {
+  max-width: 60ch;
+}
+.workspace .hero[data-hero="elevage"] .eyebrow {
+  color: #a9ecc7;
+}
+.workspace .hero[data-hero="elevage"] h1,
+.workspace .hero[data-hero="elevage"] p {
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(8, 25, 15, 0.42);
+}
+.workspace .hero[data-hero="elevage"] .outline-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(8px);
+}
+.workspace .hero[data-hero="elevage"] .outline-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Bannière prioritaire : Rappels sanitaires & vaccinations à venir / en retard */
+.elv-alert-sheet {
+  background: linear-gradient(135deg, #f0f9ff 0%, #f4fbf7 100%) !important;
+  border: 1.5px solid rgba(2, 132, 199, 0.36) !important;
+  border-left: 5px solid #0284c7 !important;
+  box-shadow: 0 12px 30px rgba(2, 132, 199, 0.10) !important;
+}
+.elv-alert-sheet--overdue {
+  background: linear-gradient(135deg, #fffdf4 0%, #fef2f2 100%) !important;
+  border-color: rgba(217, 119, 6, 0.42) !important;
+  border-left-color: #d97706 !important;
+}
+.elv-alert-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.elv-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.elv-alert-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #e0f2fe;
+  color: #0369a1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  flex-shrink: 0;
+}
+.elv-alert-sheet--overdue .elv-alert-ico {
+  background: #fef3c7;
+  color: #b45309;
+}
+.elv-alert-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.elv-reminder-card {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(19, 51, 32, 0.10);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Répartition visuelle par espèce */
+.elv-species-bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.elv-sp-card {
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #f6faf7;
+  border: 1px solid rgba(19, 51, 32, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.elv-sp-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #133320;
+}
+.elv-sp-track {
+  height: 7px;
+  border-radius: 999px;
+  background: #dfece4;
+  overflow: hidden;
+}
+.elv-sp-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00875a, #133320);
+}
+.elv-sp-sub {
+  font-size: 12px;
+  color: #52675a;
+}
+
+/* Filtres */
+.elv-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+/* Grille de cartes Cheptel / Troupeaux */
+.elv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+.elv-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid rgba(19, 51, 32, 0.11);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(19, 51, 32, 0.05);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.22s ease;
+}
+.elv-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(19, 51, 32, 0.11);
+  border-color: rgba(0, 108, 73, 0.32);
+}
+.elv-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: linear-gradient(135deg, #e7f3ec, #d3e8dc);
+  overflow: hidden;
+}
+.elv-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.elv-card:hover .elv-card-media img {
+  transform: scale(1.04);
+}
+.elv-card-species {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(19, 51, 32, 0.88);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+}
+.elv-card-heads {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 800;
+  background: #006c49;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 108, 73, 0.35);
+}
+.elv-health-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.elv-card-media .elv-health-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.elv-health--ok { background: #dcfce7; color: #166534; }
+.elv-health--watch { background: #fef3c7; color: #92400e; }
+.elv-health--treat { background: #fee2e2; color: #991b1b; }
+.elv-health--gest { background: #e0f2fe; color: #075985; }
+
+.elv-card-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.elv-card-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.elv-card-body h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #133320;
+  line-height: 1.25;
+}
+.elv-code-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #eef4f0;
+  color: #355241;
+  white-space: nowrap;
+}
+.elv-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12.5px;
+  color: #52675a;
+}
+.elv-card-notes {
+  margin: 2px 0 4px;
+  font-size: 13px;
+  color: #364b3e;
+  line-height: 1.45;
+}
+.elv-card-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(19, 51, 32, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.elv-sell-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  background: #f0f9f4;
+  border: 1px solid rgba(0, 108, 73, 0.22);
+  color: #006c49;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.elv-sell-link:hover {
+  background: #006c49;
+  color: #ffffff;
+}
+
+/* Zone photo aperçu & modification */
+.elv-photo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.elv-photo-preview {
+  width: 136px;
+  height: 94px;
+  border-radius: 14px;
+  background: #eef5f0;
+  border: 2px dashed rgba(0, 108, 73, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #516a5c;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  padding: 4px;
+  flex-shrink: 0;
+}
+.elv-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 10px;
+}
+.elv-photo-preview.is-removing {
+  opacity: 0.42;
+  border-color: #dc2626;
+  filter: grayscale(0.75);
+}
+.elv-remove-photo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #991b1b;
+  cursor: pointer;
+}
+
+/* Champ quantité + badge unité auto */
+.elv-qty-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.elv-qty-wrap > input {
+  width: 100%;
+  padding-right: 84px !important;
+  box-sizing: border-box;
+}
+.elv-unit-pill {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #e6f4ec;
+  color: #006c49;
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* Deux colonnes opérationnelles : Carnet Vétérinaire & Journal de Production */
+.elv-ops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.elv-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+.elv-log-card {
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #f9fbf9;
+  border: 1px solid rgba(19, 51, 32, 0.10);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.elv-log-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.elv-birth-sync {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #eef9f2;
+  border: 1px solid rgba(0, 108, 73, 0.22);
+  font-size: 13px;
+  font-weight: 600;
+  color: #133320;
+  margin-top: 10px;
+}
+.elv-birth-sync[hidden] {
+  display: none !important;
+}
+.elv-edit-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}

@@ -25,6 +25,8 @@ $routes = [
  'budget-depenses'=>['front','budget-depenses','Mon budget & mes dépenses','UserBudgetController'],
  'boutique'=>['front','boutique','Boutique agricole','BoutiqueController'],
  'boutique-media'=>['front','boutique-media','Photo produit','BoutiqueController'],
+ 'elevage'=>['front','elevage','Élevage & santé animale','ElevageController'],
+ 'elevage-media'=>['front','elevage-media','Photo animal','ElevageController'],
  'notifications'=>['front','notifications','Notifications','NotificationController'],
  'archives'=>['front','archives','Archives','ParcelleController'],
  'statistiques'=>['front','statistiques','Statistiques','ParcelleController'],
@@ -41,5 +43,6 @@ $routes = [
  'admin-budget'=>['back','budget','Budget & statistiques des dépenses','AdminBudgetController'],
  'admin-categories'=>['back','categories','Catégories de dépenses','AdminController'],
  'admin-boutique'=>['back','admin-boutique','Modération Boutique agricole','BoutiqueController'],
+ 'admin-elevage'=>['back','admin-elevage','Élevage & santé animale | Administration','ElevageController'],
  '404'=>['front','erreur','Page introuvable','HomeController'],
 ];

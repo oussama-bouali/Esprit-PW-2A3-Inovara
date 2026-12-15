@@ -164,6 +164,7 @@ final class AdminController extends BaseController
             $context['data']['irrigation_kpis'] = $irrigationModel->kpis(null);
             $context['data']['equipement_records'] = $equipementModel->allForAdmin();
             $context['data']['maintenance_records'] = $equipementModel->allMaintenancesForAdmin();
+            $context['data']['elevage_kpis'] = (new ElevageModel($db))->kpis(null);
             $context['data']['users_count'] = (int) $db->query('SELECT COUNT(*) FROM users')->fetchColumn();
             $context['data']['farmers_count'] = (int) $db->query("SELECT COUNT(*) FROM users WHERE role <> 'admin'")->fetchColumn();
             $expenseSummary = $db->query('SELECT COUNT(*) AS cnt, COALESCE(SUM(montant), 0) AS total FROM depenses')->fetch() ?: ['cnt' => 0, 'total' => 0];

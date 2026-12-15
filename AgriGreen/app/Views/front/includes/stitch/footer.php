@@ -42,6 +42,10 @@
 
           <span
 
+            class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-[10px] bg-surface-container text-secondary font-semibold border border-outline-variant/20">ÉLEVAGE</span>
+
+          <span
+
             class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-[10px] bg-surface-container text-secondary font-semibold border border-outline-variant/20">IRRIGATION</span>
 
           <span
@@ -95,6 +99,8 @@
         <ul class="flex flex-col gap-2 font-body-sm text-[13px] text-on-surface-variant">
 
           <li>Parcelles et cultures</li>
+
+          <li>Élevage et santé animale</li>
 
           <li>Gestion de l'irrigation</li>
 

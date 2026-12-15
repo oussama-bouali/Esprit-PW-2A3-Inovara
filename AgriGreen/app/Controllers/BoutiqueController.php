@@ -103,6 +103,11 @@ final class BoutiqueController extends BaseController
         }
 
         $orders = $model->ordersForUser($userId);
+        $prefillAnimal = null;
+        $prefillId = filter_input(INPUT_GET, 'prefill_animal', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+        if ($prefillId > 0) {
+            $prefillAnimal = (new ElevageModel($db))->findAnimal($prefillId, $userId);
+        }
         $context['data'] = [
             'products' => $products,
             'my_products' => $model->myProducts($userId),
@@ -113,6 +118,7 @@ final class BoutiqueController extends BaseController
             'filters' => $filters,
             'types' => BoutiqueModel::TYPES,
             'user_id' => $userId,
+            'prefill_animal' => $prefillAnimal,
         ];
         require __DIR__ . '/../Views/front/layout.php';
     }

@@ -60,22 +60,24 @@
     }
     if (name === 'superficie' && !decimal(text, { digits: 6, max: 999999.99 }))
       return 'Veuillez saisir un nombre positif.';
-    if (['montant', 'quantite', 'quantite_eau', 'cout'].includes(name)) {
-      const allowZero = name === 'montant' || name === 'cout';
+    if (['montant', 'quantite', 'quantite_eau', 'cout', 'poids_moyen_kg', 'ration_jour_kg'].includes(name)) {
+      const allowZero = name === 'montant' || name === 'cout' || name === 'ration_jour_kg';
       if (!decimal(text, { allowZero, max: options.max == null ? undefined : options.max }))
-        return label + ' : ' + (allowZero ? 'nombre positif ou nul' : 'nombre positif') + ', 2 décimales maximum.';
+        return 'Veuillez saisir un nombre positif.';
     }
+    if (name === 'effectif' && (!isPositiveId(text) || Number(text) > 100000))
+      return 'Veuillez saisir un nombre entier positif.';
     if (name === 'frequence' && (!isPositiveId(text) || Number(text) > 365))
       return 'Fréquence : entre 1 et 365 jours.';
     if (name === 'duree_minutes' && (!isPositiveId(text) || Number(text) > 100000))
       return 'Durée : entre 1 et 100000 minutes.';
-    if (['parcelle_id', 'plan_id', 'equipement_id', 'annonce_id', 'categorie_id', 'id'].includes(name) && !isPositiveId(text))
+    if (['parcelle_id', 'plan_id', 'equipement_id', 'annonce_id', 'categorie_id', 'animal_id', 'owner_id', 'id'].includes(name) && !isPositiveId(text))
       return label + ' : identifiant invalide.';
     if (name === 'titre' && options.kind === 'article' && [...text].length < 3)
       return 'Titre : saisissez au moins 3 caractères.';
     if (name === 'contenu' && options.kind === 'article' && [...text].length < 10)
       return 'Contenu : saisissez au moins 10 caractères.';
-    if (options.type === 'date' || ['plantation', 'date_depense', 'date_acquisition', 'date_arrosage', 'date_maintenance'].includes(name)) {
+    if (options.type === 'date' || ['plantation', 'date_depense', 'date_acquisition', 'date_arrosage', 'date_maintenance', 'date_naissance', 'date_intervention', 'date_production', 'prochain_rappel'].includes(name)) {
       if (!realDate(text)) return label + ' : date invalide.';
       if (name === 'date_arrosage' && options.today && !isDateNotFuture(text, options.today)) {
         return 'Règle métier : la date d’arrosage ne peut pas être dans le futur.';

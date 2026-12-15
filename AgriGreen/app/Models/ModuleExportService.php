@@ -21,6 +21,7 @@ final class ModuleExportService
             'equipements' => self::exportEquipements($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'equipements_maintenances_' . $date),
             'depenses' => self::exportDepenses($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'depenses_budget_' . $date),
             'boutique' => self::exportBoutique($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'boutique_' . $date),
+            'elevage' => self::exportElevage($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'elevage_sante_' . $date),
             'admin-global' => self::exportAdminGlobal($db, $fmt, 'agrigreen_rapport_global_' . $date),
             default => null,
         };
@@ -796,11 +797,15 @@ final class ModuleExportService
         $btqTotal = (int) $db->query('SELECT COUNT(*) FROM boutique_produits')->fetchColumn();
         $btqVal = (float) $db->query('SELECT COALESCE(SUM(prix),0) FROM boutique_produits')->fetchColumn();
         $btqOrd = (int) $db->query('SELECT COUNT(*) FROM boutique_commandes')->fetchColumn();
+        $elvLots = (int) $db->query('SELECT COUNT(*) FROM animaux')->fetchColumn();
+        $elvHeads = (int) $db->query('SELECT COALESCE(SUM(effectif),0) FROM animaux')->fetchColumn();
+        $elvVet = (int) $db->query('SELECT COUNT(*) FROM suivis_veterinaires')->fetchColumn();
 
         $summaryHeaders = ['Module', 'Enregistrements', 'Indicateur principal', 'Indicateur secondaire'];
         $summaryRows = [
             ['Utilisateurs & Comptes', $usersCnt, $farmersCnt . ' agriculteur(s)', ($usersCnt - $farmersCnt) . ' administrateur(s)'],
             ['Parcelles & Cultures', $pActive + $cActive, number_format($pArea, 2, ',', ' ') . ' ha total', number_format($cArea, 2, ',', ' ') . ' ha cultivés (' . $cActive . ' cultures)'],
+            ['Élevage & Santé Animale', $elvLots + $elvVet, $elvHeads . ' tête(s) / ruche(s)', $elvLots . ' lot(s) · ' . $elvVet . ' soin(s) vétérinaire(s)'],
             ['Irrigation & Arrosages', $irrPlans + $irrCount, number_format($irrWater, 2, ',', ' ') . ' m³ eau', $irrPlans . ' plan(s) · ' . $irrCount . ' arrosage(s)'],
             ['Résidus Agricoles', $resTotal + $resDem, number_format($resQty, 2, ',', ' ') . ' kg stock', $resTotal . ' annonce(s) · ' . $resDem . ' demande(s)'],
             ['Conseils Écologiques', $artTotal, $artPub . ' publié(s)', $artViews . ' vue(s) cumulée(s)'],
@@ -845,6 +850,10 @@ final class ModuleExportService
         $bRows = $db->query(
             'SELECT p.id, u.username, p.nom, p.type, p.prix, p.localisation, p.contact, p.statut
              FROM boutique_produits p INNER JOIN users u ON u.id=p.user_id ORDER BY p.id DESC'
+        )->fetchAll(PDO::FETCH_NUM);
+        $elvRows = $db->query(
+            'SELECT a.id, u.username, a.nom, a.espece, a.race, a.effectif, a.destination, a.etat_sante, COALESCE(p.nom, "—")
+             FROM animaux a INNER JOIN users u ON u.id=a.user_id LEFT JOIN parcelles p ON p.id=a.parcelle_id ORDER BY a.id DESC'
         )->fetchAll(PDO::FETCH_NUM);
 
         AgriExcelExporter::sendXlsx([
@@ -907,11 +916,173 @@ final class ModuleExportService
                 'rows' => $dRows,
             ],
             [
+                'name' => 'Élevage',
+                'title' => 'Élevage & Santé Animale — Cheptel Global',
+                'headers' => ['ID', 'Agriculteur', 'Nom / Lot', 'Espèce', 'Race', 'Effectif', 'Destination', 'Santé', 'Parcelle'],
+                'types' => ['id', 'text', 'text', 'text', 'text', 'int', 'center', 'center', 'text'],
+                'rows' => $elvRows,
+            ],
+            [
                 'name' => 'Boutique',
                 'title' => 'Module G — Boutique Agricole',
                 'headers' => ['ID', 'Vendeur', 'Produit', 'Type', 'Prix (DT)', 'Localisation', 'Téléphone', 'Statut'],
                 'types' => ['id', 'text', 'text', 'text', 'dec', 'text', 'center', 'center'],
                 'rows' => $bRows,
+            ],
+        ], $baseName . '.xlsx');
+    }
+
+    /** Module Élevage & Santé Animale (4 feuilles : Cheptel, Carnet Vétérinaire, Productions, Synthèse par Espèce) */
+    public static function exportElevage(PDO $db, ?int $ownerId, string $format, string $baseName): never
+    {
+        $isAdmin = $ownerId === null;
+        $model = new ElevageModel($db);
+        $animals = $model->listAnimals($ownerId, []);
+        $vets = $model->listVetRecords($ownerId);
+        $prods = $model->listProductions($ownerId);
+        $kpis = $model->kpis($ownerId);
+
+        $aHeaders = $isAdmin
+            ? ['ID', 'Agriculteur', 'Code / Boucle', 'Nom / Troupeau', 'Espèce', 'Race', 'Effectif', 'Sexe', 'Destination', 'État santé', 'Poids moy. (kg)', 'Ration (kg/j)', 'Parcelle / Pâturage']
+            : ['ID', 'Code / Boucle', 'Nom / Troupeau', 'Espèce', 'Race', 'Effectif', 'Sexe', 'Destination', 'État santé', 'Poids moy. (kg)', 'Ration (kg/j)', 'Parcelle / Pâturage'];
+        $aTypes = $isAdmin
+            ? ['id', 'text', 'center', 'text', 'text', 'text', 'int', 'center', 'center', 'center', 'dec', 'dec', 'text']
+            : ['id', 'center', 'text', 'text', 'text', 'int', 'center', 'center', 'center', 'dec', 'dec', 'text'];
+
+        $aRows = [];
+        foreach ($animals as $a) {
+            $row = [(int) $a['id']];
+            if ($isAdmin) {
+                $row[] = (string) $a['proprietaire'];
+            }
+            array_push(
+                $row,
+                (string) ($a['code_identification'] ?: '—'),
+                (string) $a['nom'],
+                (string) $a['espece'],
+                (string) ($a['race'] ?: '—'),
+                (int) $a['effectif'],
+                (string) $a['sexe'],
+                (string) $a['destination'],
+                (string) $a['etat_sante'],
+                $a['poids_moyen_kg'] !== null ? (float) $a['poids_moyen_kg'] : 0.0,
+                $a['ration_jour_kg'] !== null ? (float) $a['ration_jour_kg'] : 0.0,
+                (string) ($a['parcelle_nom'] ?: 'Non affecté')
+            );
+            $aRows[] = $row;
+        }
+
+        $aTotals = $isAdmin
+            ? ['', 'TOTAL CHEPTEL', '', count($animals) . ' lot(s)', '', '', (int) $kpis['total_heads'], '', '', $kpis['healthy_rate'] . ' % sains', '', (float) $kpis['daily_feed_kg'], '']
+            : ['', 'TOTAL CHEPTEL', count($animals) . ' lot(s)', '', '', (int) $kpis['total_heads'], '', '', $kpis['healthy_rate'] . ' % sains', '', (float) $kpis['daily_feed_kg'], ''];
+
+        $vHeaders = $isAdmin
+            ? ['ID', 'Agriculteur', 'Animal / Troupeau', 'Espèce', 'Intervention', 'Date soin', 'Prochain rappel', 'Vétérinaire', 'Coût (DT)', 'Observations']
+            : ['ID', 'Animal / Troupeau', 'Espèce', 'Intervention', 'Date soin', 'Prochain rappel', 'Vétérinaire', 'Coût (DT)', 'Observations'];
+        $vTypes = $isAdmin
+            ? ['id', 'text', 'text', 'text', 'text', 'center', 'center', 'text', 'dec', 'text']
+            : ['id', 'text', 'text', 'text', 'center', 'center', 'text', 'dec', 'text'];
+        $vRows = [];
+        foreach ($vets as $v) {
+            $row = [(int) $v['id']];
+            if ($isAdmin) {
+                $row[] = (string) $v['proprietaire'];
+            }
+            array_push(
+                $row,
+                (string) $v['animal_nom'],
+                (string) $v['animal_espece'],
+                (string) $v['type_intervention'],
+                (string) $v['date_intervention'],
+                (string) ($v['prochain_rappel'] ?: '—'),
+                (string) ($v['veterinaire'] ?: '—'),
+                (float) $v['cout'],
+                (string) ($v['observations'] ?: '')
+            );
+            $vRows[] = $row;
+        }
+        $vTotals = $isAdmin
+            ? ['', 'TOTAL SOINS', count($vets) . ' acte(s)', '', '', '', '', '', (float) $kpis['total_vet_cost'], '']
+            : ['', 'TOTAL SOINS', count($vets) . ' acte(s)', '', '', '', '', (float) $kpis['total_vet_cost'], ''];
+
+        $pHeaders = $isAdmin
+            ? ['ID', 'Agriculteur', 'Animal / Troupeau', 'Type production', 'Quantité', 'Unité', 'Date', 'Notes qualité']
+            : ['ID', 'Animal / Troupeau', 'Type production', 'Quantité', 'Unité', 'Date', 'Notes qualité'];
+        $pTypes = $isAdmin
+            ? ['id', 'text', 'text', 'center', 'dec', 'center', 'center', 'text']
+            : ['id', 'text', 'center', 'dec', 'center', 'center', 'text'];
+        $pRows = [];
+        foreach ($prods as $pr) {
+            $row = [(int) $pr['id']];
+            if ($isAdmin) {
+                $row[] = (string) $pr['proprietaire'];
+            }
+            array_push(
+                $row,
+                (string) $pr['animal_nom'],
+                (string) $pr['type_production'],
+                (float) $pr['quantite'],
+                (string) $pr['unite'],
+                (string) $pr['date_production'],
+                (string) ($pr['qualite_notes'] ?: '')
+            );
+            $pRows[] = $row;
+        }
+
+        $spRows = [];
+        $totH = max(1, (int) $kpis['total_heads']);
+        foreach ($kpis['by_species'] as $sp) {
+            $heads = (int) $sp['nb_tetes'];
+            $spRows[] = [
+                (string) $sp['espece'],
+                (int) $sp['nb_lots'],
+                $heads,
+                round(($heads / $totH) * 100, 1),
+                (float) $sp['ration_kg'],
+            ];
+        }
+
+        AgriExcelExporter::sendXlsx([
+            [
+                'name' => 'Cheptel & Troupeaux',
+                'title' => 'AgriGreen — Rapport Élevage & Santé Animale',
+                'subtitle' => ($isAdmin ? 'Supervision Globale Administration' : 'Registre Privé Agriculteur') . ' | Généré le ' . date('d/m/Y à H:i'),
+                'kpis' => [
+                    ['Effectif total (têtes/ruches)', (int) $kpis['total_heads']],
+                    ['Lots / Fiches suivies', (int) $kpis['total_lots']],
+                    ['Taux sanitaire sain', $kpis['healthy_rate'] . ' %'],
+                    ['Ration globale (kg/jour)', round((float) $kpis['daily_feed_kg'], 2)],
+                    ['Coût vétérinaire (DT)', round((float) $kpis['total_vet_cost'], 2)],
+                    ['Production lait (L)', round((float) $kpis['milk_liters'], 2)],
+                ],
+                'headers' => $aHeaders,
+                'types' => $aTypes,
+                'rows' => $aRows,
+                'totals' => $aTotals,
+            ],
+            [
+                'name' => 'Carnet Vétérinaire',
+                'title' => 'AgriGreen — Carnet Sanitaire & Interventions Vétérinaires',
+                'subtitle' => count($vets) . ' intervention(s) enregistrée(s) · ' . (int) $kpis['overdue_vet'] . ' rappel(s) échu(s)',
+                'headers' => $vHeaders,
+                'types' => $vTypes,
+                'rows' => $vRows,
+                'totals' => $vTotals,
+            ],
+            [
+                'name' => 'Productions Animales',
+                'title' => 'AgriGreen — Journal de Production (Lait, Œufs, Miel, Laine, Naissances)',
+                'subtitle' => 'Lait : ' . number_format((float) $kpis['milk_liters'], 1, ',', ' ') . ' L · Œufs : ' . (int) $kpis['eggs_count'] . ' · Miel : ' . number_format((float) $kpis['honey_kg'], 1, ',', ' ') . ' kg · Naissances : ' . (int) $kpis['births_count'],
+                'headers' => $pHeaders,
+                'types' => $pTypes,
+                'rows' => $pRows,
+            ],
+            [
+                'name' => 'Synthèse Espèces',
+                'title' => 'AgriGreen — Répartition du Cheptel par Espèce',
+                'headers' => ['Espèce', 'Nombre de lots', 'Effectif (têtes / ruches)', 'Part du cheptel (%)', 'Ration journalière (kg/j)'],
+                'types' => ['text', 'int', 'int', 'pct', 'dec'],
+                'rows' => $spRows,
             ],
         ], $baseName . '.xlsx');
     }

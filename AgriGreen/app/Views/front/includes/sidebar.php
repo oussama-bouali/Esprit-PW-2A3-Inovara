@@ -1,6 +1,7 @@
 <?php
 $links = [
     'parcelles' => 'Parcelles et cultures', 'cultures' => 'Mes cultures',
+    'elevage' => 'Élevage & santé animale',
     'irrigation' => 'Irrigation', 'residus' => 'Résidus agricoles',
     'residus-recommandations' => 'Recommandations résidus',
     'conseils' => 'Conseils écologiques',

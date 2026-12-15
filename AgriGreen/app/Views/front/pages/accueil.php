@@ -234,6 +234,37 @@ $nbArticles = count($articlesPublies);
                   class="material-symbols-outlined text-primary text-[20px] group-hover:translate-x-1 transition-transform">chevron_right</span>
               </div>
             </div>
+            <!-- Module Élevage & santé animale -->
+            <div
+              class="p-7 rounded-2xl bg-surface shadow-sm border border-outline-variant/30 lift flex flex-col justify-between group modcard reveal"
+              data-module="Élevage &amp; santé animale" role="link" tabindex="0">
+              <div aria-hidden="true" class="modthumb"><img
+                  alt="Élevage et troupeaux en pâturage tunisien - Élevage &amp; santé animale" loading="lazy"
+                  src="public/stitch/assets/images/elevage-agrigreen.jpg" /><span class="glow"></span>
+              </div>
+              <div>
+                <div class="flex items-center justify-between gap-4 mb-5">
+                  <div
+                    class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
+                    <span class="material-symbols-outlined text-[24px]">pets</span>
+                  </div>
+                  <span
+                    class="px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-primary font-medium">
+                    Cheptel &amp; Soins vétérinaires
+                  </span>
+                </div>
+                <h3 class="font-headline-sm text-headline-sm text-primary mb-2.5">Élevage &amp; santé animale</h3>
+                <p class="font-body-md text-[14px] text-on-surface-variant leading-relaxed mb-6">
+                  Gérez vos troupeaux et animaux, suivez les vaccinations et rappels vétérinaires, rattachez les pâturages à vos parcelles et enregistrez les productions de lait, œufs, miel et naissances.
+                </p>
+              </div>
+              <div
+                class="pt-3 bg-surface-container-low/70 -mx-7 -mb-7 px-7 py-3.5 rounded-b-2xl flex items-center justify-between border-t border-outline-variant/20">
+                <span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Cheptel, carnet sanitaire &amp; production</span>
+                <span
+                  class="material-symbols-outlined text-primary text-[20px] group-hover:translate-x-1 transition-transform">chevron_right</span>
+              </div>
+            </div>
             <!-- Module 2: Irrigation -->
             <div
               class="p-7 rounded-2xl bg-surface shadow-sm border border-outline-variant/30 lift flex flex-col justify-between group modcard reveal"

@@ -2,7 +2,9 @@
 $links = [
     'admin-suivi-modules' => 'Suivi des autres modules',
     'admin-exploitations' => 'Parcelles & Cultures',
+    'admin-elevage' => 'Élevage & Santé animale',
     'admin-irrigation' => 'Irrigation & Arrosages',
+    'admin-boutique' => 'Boutique agricole',
     'admin-equipements' => 'Équipements agricoles',
     'admin-maintenance' => 'Maintenances équipements',
     'admin-annonces' => 'Modération des annonces',

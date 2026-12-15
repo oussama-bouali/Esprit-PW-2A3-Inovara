@@ -20,6 +20,7 @@ class HomeController extends BaseController
             $data['equipements'] = $team->rows('equipements', $owner);
             $data['annonces'] = $team->rows('residus', $owner);
             $data['irrigation_kpis'] = (new IrrigationModel($db))->kpis($owner);
+            $data['elevage_kpis'] = (new ElevageModel($db))->kpis($owner);
         } elseif ($page === 'accueil') {
             $data['annonces_publiees'] = [];
             $data['articles_publies'] = [];

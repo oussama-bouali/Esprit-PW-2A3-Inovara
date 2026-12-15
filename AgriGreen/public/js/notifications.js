@@ -15,7 +15,8 @@
     critical: 'Critique',
     exceeded: 'Budget dépassé',
     boutique_pending: 'Commande reçue',
-    boutique_accepted: 'Commande acceptée'
+    boutique_accepted: 'Commande acceptée',
+    elevage_vet: 'Rappel vétérinaire'
   };
 
   const render = payload => {
@@ -49,14 +50,20 @@
       button.dataset.id = String(item.id);
       button.setAttribute('aria-label', (labels[item.type] || 'Notification') + ' : ' + item.title + (Number(item.is_read) ? '' : ' (non lue)'));
 
-      if (item.type === 'boutique_pending' || item.type === 'boutique_accepted') {
+      if (item.type === 'boutique_pending' || item.type === 'boutique_accepted' || item.type === 'elevage_vet') {
         const head = document.createElement('span');
         head.className = 'notification-item-head';
         const tag = document.createElement('span');
-        tag.className = 'notification-tag ' + (item.type === 'boutique_pending' ? 'notification-tag--pending' : 'notification-tag--accepted');
+        tag.className = 'notification-tag ' + (
+          item.type === 'boutique_pending'
+            ? 'notification-tag--pending'
+            : (item.type === 'elevage_vet' ? 'notification-tag--vet' : 'notification-tag--accepted')
+        );
         tag.textContent = item.type === 'boutique_pending'
           ? (isEn() ? 'Action required · Market' : 'Action requise · Boutique')
-          : (isEn() ? 'Accepted ✓ · Market' : 'Acceptée ✓ · Boutique');
+          : (item.type === 'elevage_vet'
+              ? (isEn() ? 'Vet care · Livestock' : 'Santé animale · Élevage')
+              : (isEn() ? 'Accepted ✓ · Market' : 'Acceptée ✓ · Boutique'));
         head.append(tag);
         button.append(head);
       }

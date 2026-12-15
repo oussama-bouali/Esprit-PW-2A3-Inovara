@@ -20,6 +20,10 @@ $expensesTotal = (float) ($data['expenses_total'] ?? 0);
 $expensesMonthly = array_reverse($data['expenses_monthly'] ?? []);
 
 $ik = $data['irrigation_kpis'] ?? [];
+$ek = $data['elevage_kpis'] ?? [];
+$elevageLots = (int) ($ek['total_lots'] ?? 0);
+$elevageHeads = (int) ($ek['total_heads'] ?? 0);
+$elevageVet = (int) ($ek['total_vet'] ?? 0);
 $totalWater = (float) ($ik['total_water'] ?? 0);
 $totalArrosages = (int) ($ik['total_arrosages'] ?? 0);
 $activePlans = (int) ($ik['active_plans'] ?? 0);
@@ -42,6 +46,7 @@ foreach ($expensesMonthly as $em) {
 $distribution = [
     ['Parcelles actives', $activeParcels, '#006c49'],
     ['Cultures actives', $activeCrops, '#133320'],
+    ['Lots d’élevage', $elevageLots, '#0e7490'],
     ['Plans irrigation', $totalPlans, '#2b8a9e'],
     ['Équipements', $equipementsCount, '#735c00'],
     ['Annonces résidus', $totalListings, '#3da370'],
@@ -336,6 +341,10 @@ $distTotal = array_sum(array_column($distribution, 1));
         <div><strong>Parcelles &amp; Cultures</strong><small><?= $activeParcels ?> parcelles · <?= number_format($totalParcelsHa, 1, ',', ' ') ?> ha · <?= $activeCrops ?> cultures</small></div>
         <span class="dk-quick-arrow">→</span>
       </a>
+      <a class="dk-quick-link" href="<?= route('admin-elevage') ?>">
+        <div><strong>Élevage &amp; Santé animale</strong><small><?= $elevageHeads ?> tête(s) · <?= $elevageLots ?> lot(s) · <?= $elevageVet ?> soin(s)</small></div>
+        <span class="dk-quick-arrow">→</span>
+      </a>
       <a class="dk-quick-link" href="<?= route('admin-irrigation') ?>">
         <div><strong>Irrigation &amp; Arrosages</strong><small><?= number_format($totalWater, 1, ',', ' ') ?> m³ · <?= $totalArrosages ?> arrosages · <?= $activePlans ?> actifs</small></div>
         <span class="dk-quick-arrow">→</span>
@@ -359,6 +368,7 @@ $distTotal = array_sum(array_column($distribution, 1));
     </div>
     <div class="dk-export-strip" aria-label="Exports Excel rapides par module">
       <a class="dk-export-chip" href="<?= e(route('admin-exploitations') . '&export=xlsx') ?>">Excel Parcelles</a>
+      <a class="dk-export-chip" href="<?= e(route('admin-elevage') . '&export=xlsx') ?>">Excel Élevage</a>
       <a class="dk-export-chip" href="<?= e(route('admin-irrigation') . '&export=xlsx') ?>">Excel Irrigation</a>
       <a class="dk-export-chip" href="<?= e(route('admin-annonces') . '&export=xlsx') ?>">Excel Résidus</a>
       <a class="dk-export-chip" href="<?= e(route('admin-articles') . '&export=xlsx') ?>">Excel Conseils</a>

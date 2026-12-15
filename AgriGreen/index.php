@@ -16,9 +16,9 @@ try {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $allowed = match (true) {
         $page === 'deconnexion' => ['POST'],
-        $page === 'avatar' || $page === 'boutique-media' => ['GET'],
+        $page === 'avatar' || $page === 'boutique-media' || $page === 'elevage-media' => ['GET'],
         in_array($page, ['residus', 'admin-annonces'], true) => ['GET', 'POST'],
-        $controllerClass === 'SettingsController' || $controllerClass === 'BoutiqueController' || $controllerClass === 'AdminParcelleController' || $controllerClass === 'AdminIrrigationController' || $controllerClass === 'AdminEquipementController' || $controllerClass === 'AdminBudgetController' || $controllerClass === 'UserBudgetController' || $controllerClass === 'NotificationController' || $controllerClass === 'IrrigationController' => ['GET', 'POST'],
+        $controllerClass === 'SettingsController' || $controllerClass === 'BoutiqueController' || $controllerClass === 'ElevageController' || $controllerClass === 'AdminParcelleController' || $controllerClass === 'AdminIrrigationController' || $controllerClass === 'AdminEquipementController' || $controllerClass === 'AdminBudgetController' || $controllerClass === 'UserBudgetController' || $controllerClass === 'NotificationController' || $controllerClass === 'IrrigationController' => ['GET', 'POST'],
         ($controllerClass === 'AdminController' && in_array($page, ['admin-articles','admin-categories'], true)) || $controllerClass === 'AccountController' || $controllerClass === 'TeamModuleController' || is_subclass_of($controllerClass, 'TeamModuleController') || ($controllerClass === 'ParcelleController' && !in_array($page, ['statistiques', 'fiche-media'], true)) => ['GET', 'POST'],
         default => ['GET'],
     };
@@ -34,7 +34,7 @@ try {
         if (empty($_SESSION['lang']) && !empty($account['preferred_lang'])) {
             setAppLanguage((string) $account['preferred_lang']);
         }
-        if ($page !== 'deconnexion' && $page !== 'avatar' && $page !== 'boutique-media') {
+        if ($page !== 'deconnexion' && $page !== 'avatar' && $page !== 'boutique-media' && $page !== 'elevage-media') {
             $roles = $zone === 'back' ? ['admin'] : ['agriculteur', 'user'];
             if (!in_array($account['role'], $roles, true)) {
                 if ($method === 'GET' && !isset($_GET['format'])
@@ -46,7 +46,7 @@ try {
             }
         }
     }
-    $isBinaryOrData = in_array($page, ['avatar', 'boutique-media', 'fiche-media', 'notifications', 'langue'], true)
+    $isBinaryOrData = in_array($page, ['avatar', 'boutique-media', 'elevage-media', 'fiche-media', 'notifications', 'langue'], true)
         || !empty($_GET['export'])
         || (($_GET['format'] ?? '') === 'json');
     if (currentLang() === 'en' && !$isBinaryOrData) {

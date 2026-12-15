@@ -191,6 +191,17 @@
 .notification-item--boutique_accepted.is-unread {
   background: #ecfdf3;
 }
+.notification-item--elevage_vet {
+  border-left-color: #0284c7;
+}
+.notification-item--elevage_vet.is-unread {
+  background: #f0f9ff;
+}
+.notification-tag--vet {
+  background: #e0f2fe;
+  color: #075985;
+  border: 1px solid #7dd3fc;
+}
 .notification-item-head {
   display: flex;
   align-items: center;

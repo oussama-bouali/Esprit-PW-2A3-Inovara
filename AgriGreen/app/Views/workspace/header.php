@@ -68,6 +68,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
     $dockItems = [
       ['agriculteur', 'dashboard', 'Tableau de bord'],
       ['parcelles', 'landscape', 'Parcelles et cultures'],
+      ['elevage', 'pets', 'Élevage & santé animale'],
       ['irrigation', 'water_drop', 'Irrigation'],
       ['residus', 'recycling', 'Résidus agricoles'],
       ['conseils', 'eco', 'Conseils écologiques'],
@@ -80,6 +81,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
     $dockItems = [
       ['admin', 'dashboard', 'Tableau de bord'],
       ['admin-exploitations', 'landscape', 'Parcelles & Cultures'],
+      ['admin-elevage', 'pets', 'Élevage & Santé animale'],
       ['admin-irrigation', 'water_drop', 'Irrigation & Arrosages'],
       ['admin-boutique', 'storefront', 'Boutique agricole'],
       ['admin-articles', 'eco', 'Articles écologiques'],

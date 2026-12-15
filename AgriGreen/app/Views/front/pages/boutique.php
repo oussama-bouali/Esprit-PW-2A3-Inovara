@@ -10,6 +10,12 @@ $myKpis = $d['my_kpis'] ?? [];
 $filters = $d['filters'] ?? ['q' => '', 'type' => '', 'localisation' => '', 'prix_min' => '', 'prix_max' => '', 'sort' => 'newest'];
 $types = $d['types'] ?? BoutiqueModel::TYPES;
 $userId = (int) ($d['user_id'] ?? 0);
+$prefillAnimal = $d['prefill_animal'] ?? null;
+$pfNom = $prefillAnimal ? trim($prefillAnimal['nom'] . (!empty($prefillAnimal['race']) ? ' (' . $prefillAnimal['race'] . ')' : '')) : '';
+$pfType = $prefillAnimal ? 'Animal / Élevage' : '';
+$pfQty = $prefillAnimal ? (string) max(1, (int) ($prefillAnimal['effectif'] ?? 1)) : '';
+$pfLoc = $prefillAnimal ? (string) ($prefillAnimal['parcelle_localisation'] ?? '') : '';
+$pfDesc = $prefillAnimal ? trim((string) ($prefillAnimal['espece'] ?? '') . ' · État sanitaire : ' . (string) ($prefillAnimal['etat_sante'] ?? 'Sain')) : '';
 $csrf = $context['csrf'] ?? '';
 $money = static fn(float $v): string => number_format($v, 2, ',', ' ') . ' DT';
 $fallbackByType = static fn(string $t): string => match ($t) {
@@ -278,14 +284,14 @@ $processedReceived = array_values(array_filter(
       <div class="form-grid">
         <label class="form-control">
           <span>Nom du produit</span>
-          <input name="nom" minlength="3" maxlength="120" required placeholder="Ex. Tracteur Massey Ferguson, Brebis Barbarine, Huile d'olive…">
+          <input name="nom" minlength="3" maxlength="120" required value="<?= e($pfNom) ?>" placeholder="Ex. Tracteur Massey Ferguson, Brebis Barbarine, Huile d'olive…">
         </label>
         <label class="form-control">
           <span>Type agricole</span>
           <select name="type" required data-btq-type-select>
             <option value="">Choisir un type</option>
             <?php foreach ($types as $t): ?>
-              <option value="<?= e($t) ?>"><?= e($t) ?></option>
+              <option value="<?= e($t) ?>" <?= $pfType === $t ? 'selected' : '' ?>><?= e($t) ?></option>
             <?php endforeach; ?>
           </select>
         </label>
@@ -296,13 +302,13 @@ $processedReceived = array_values(array_filter(
         <label class="form-control">
           <span>Quantité disponible (facultatif)</span>
           <span class="btq-qty-wrap">
-            <input type="number" name="quantite" min="1" max="1000000" step="1" placeholder="Ex. 10">
+            <input type="number" name="quantite" min="1" max="1000000" step="1" value="<?= e($pfQty) ?>" placeholder="Ex. 10">
             <span class="btq-unit-pill" data-btq-unit-badge>unité(s)</span>
           </span>
         </label>
         <label class="form-control">
           <span>Localisation</span>
-          <input name="localisation" maxlength="120" required placeholder="Ex. Béja, Kairouan, Sfax…">
+          <input name="localisation" maxlength="120" required value="<?= e($pfLoc) ?>" placeholder="Ex. Béja, Kairouan, Sfax…">
         </label>
         <label class="form-control">
           <span>Téléphone / Contact *</span>
@@ -311,7 +317,7 @@ $processedReceived = array_values(array_filter(
       </div>
       <label class="form-control" style="margin-top:12px">
         <span>Description détaillée (facultatif)</span>
-        <textarea name="description" rows="3" maxlength="1500" placeholder="État, race, année, quantité, conditions de vente…"></textarea>
+        <textarea name="description" rows="3" maxlength="1500" placeholder="État, race, année, quantité, conditions de vente…"><?= e($pfDesc) ?></textarea>
       </label>
       <div class="form-foot" style="margin-top:14px">
         <button type="submit" class="primary-btn">Publier l'annonce</button>

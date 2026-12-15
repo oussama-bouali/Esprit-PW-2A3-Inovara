@@ -44,7 +44,10 @@ final class Database
                 (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='boutique_produits') AS boutique_produits,
                 (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='boutique_commandes') AS boutique_commandes,
                 (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='boutique_produits' AND column_name='quantite') AS boutique_qty,
-                (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='boutique_commandes' AND column_name='buyer_notified_read') AS boutique_notif")->fetch();
+                (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='boutique_commandes' AND column_name='buyer_notified_read') AS boutique_notif,
+                (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='animaux') AS animaux,
+                (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='suivis_veterinaires') AS suivis_vet,
+                (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='productions_animales') AS prod_anim")->fetch();
             if (!(int) $flags['user_lang'] || !(int) $flags['user_avatar']) {
                 if (!function_exists('migrateUserProfile')) {
                     require_once dirname(__DIR__) . '/tools/migrate-profile.php';
@@ -56,6 +59,12 @@ final class Database
                     require_once dirname(__DIR__) . '/tools/migrate-boutique.php';
                 }
                 migrateBoutique($db);
+            }
+            if (!(int) $flags['animaux'] || !(int) $flags['suivis_vet'] || !(int) $flags['prod_anim']) {
+                if (!function_exists('migrateElevage')) {
+                    require_once dirname(__DIR__) . '/tools/migrate-elevage.php';
+                }
+                migrateElevage($db);
             }
             if (!(int) $flags['depenses']) {
                 return; // base pas encore installée : tools/setup.php install s'en charge

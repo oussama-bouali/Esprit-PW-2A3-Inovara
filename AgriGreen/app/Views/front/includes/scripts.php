@@ -16,6 +16,9 @@
 <?php if (($page ?? '') === 'boutique'): ?>
 <script src="public/js/boutique.js" defer></script>
 <?php endif; ?>
+<?php if (($page ?? '') === 'elevage'): ?>
+<script src="public/js/elevage.js" defer></script>
+<?php endif; ?>
 <?php if (function_exists('currentLang') && currentLang() === 'en'): ?>
 <script src="public/js/i18n-en.js" defer></script>
 <?php endif; ?>
