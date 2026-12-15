@@ -18,6 +18,7 @@
 <?php endif; ?>
 <link rel="stylesheet" href="public/css/conseils.css">
 <link rel="stylesheet" href="public/css/form-validation.css">
+<link rel="stylesheet" href="public/css/password-toggle.css">
 <link rel="stylesheet" href="public/css/notifications.css">
 <?php if (in_array($page ?? '', ['residus', 'admin-annonces', 'admin-residus-statistiques', 'admin-residus-impact', 'residus-recommandations'], true)): ?>
 <link rel="stylesheet" href="public/css/module-c.css">
