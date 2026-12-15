@@ -14,7 +14,7 @@ $byType = $kpis['by_type'] ?? [];
 $totalProds = max(1, (int) ($kpis['total_products'] ?? 0));
 $fallbackByType = static fn(string $t): string => match ($t) {
     'Véhicule & Matériel' => 'public/stitch/assets/images/Atelier agricole sous l’olivier.png',
-    'Irrigation & Eau' => 'public/stitch/assets/images/Ferme méditerranéenne irriguée sous le soleil.png',
+    'Irrigation & Eau' => 'public/stitch/assets/images/irrigation-agrigreen.jpg',
     'Engrais & Compost' => 'public/stitch/assets/images/Gestion des résidus agricoles à l’oliveraie.png',
     'Culture & Récolte', 'Semences & Plants' => 'public/stitch/assets/images/Paysage agricole tunisien ensoleillé.png',
     default => 'public/stitch/assets/images/boutique-agrigreen.jpg',

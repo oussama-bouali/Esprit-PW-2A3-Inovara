@@ -213,7 +213,7 @@ $nbArticles = count($articlesPublies);
               data-module="Irrigation" role="link" tabindex="0">
               <div aria-hidden="true" class="modthumb"><img
                   alt="Irrigation goutte-à-goutte dans un verger tunisien - Irrigation" loading="lazy"
-                  src="public/stitch/assets/images/Irrigation goutte-à-goutte dans un verger tunisien.png" /><span
+                  src="public/stitch/assets/images/irrigation-agrigreen.jpg" /><span
                   class="glow"></span></div>
               <div>
                 <div class="flex items-center justify-between gap-4 mb-5">
