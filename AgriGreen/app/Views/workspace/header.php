@@ -16,6 +16,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
       <?php if ($loggedIn && $loggedAccount): ?>
         <a href="<?= route($effectiveDashboard) ?>" <?= $page === $effectiveDashboard ? 'aria-current="page"' : '' ?>>Tableau de bord</a>
         <?php if (!$isLoggedAdmin): ?>
+          <a href="<?= route('elevage') ?>" <?= $page === 'elevage' ? 'aria-current="page"' : '' ?>>Élevage</a>
           <a class="space-btq-link" href="<?= route('boutique') ?>" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>Boutique<span class="nav-btq-badge" data-btq-nav-badge hidden>0</span></a>
         <?php else: ?>
           <a href="<?= route('admin-utilisateurs') ?>">Utilisateurs</a>
@@ -68,7 +69,6 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
     $dockItems = [
       ['agriculteur', 'dashboard', 'Tableau de bord'],
       ['parcelles', 'landscape', 'Parcelles et cultures'],
-      ['elevage', 'pets', 'Élevage & santé animale'],
       ['irrigation', 'water_drop', 'Irrigation'],
       ['residus', 'recycling', 'Résidus agricoles'],
       ['conseils', 'eco', 'Conseils écologiques'],
@@ -124,6 +124,10 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
 
   <div class="hm-dock-foot">
     <?php if ($loggedIn && $loggedAccount && !$isLoggedAdmin): ?>
+      <a class="hm-dock-item <?= $page === 'elevage' ? 'is-current' : '' ?>" href="<?= route('elevage') ?>" title="Élevage & santé animale" <?= $page === 'elevage' ? 'aria-current="page"' : '' ?>>
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">pets</span></span>
+        <span class="hm-dock-lbl">Élevage &amp; santé</span>
+      </a>
       <a class="hm-dock-item <?= $page === 'boutique' ? 'is-current' : '' ?>" href="<?= route('boutique') ?>" title="Boutique agricole" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>
         <span class="hm-dock-ico hm-dock-ico--badge"><span class="material-symbols-outlined" aria-hidden="true">storefront</span><span class="dock-btq-badge" data-btq-nav-badge hidden>0</span></span>
         <span class="hm-dock-lbl">Boutique agricole</span>

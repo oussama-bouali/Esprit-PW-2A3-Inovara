@@ -48,3 +48,24 @@
   <?php endforeach; ?>
   </div>
 </section>
+<?php if (!empty($livestockSpotlight)): ?>
+<section class="livestock-spotlight" aria-labelledby="livestock-spotlight-title">
+  <figure class="livestock-spotlight-media">
+    <img src="public/stitch/assets/images/elevage-agrigreen.jpg" alt="Élevage & santé animale — AgriGreen" loading="lazy">
+  </figure>
+  <div class="livestock-spotlight-copy">
+    <span class="livestock-spotlight-badge"><span></span>Pôle Élevage · Espace Indépendant</span>
+    <h2 id="livestock-spotlight-title">Élevage &amp; santé animale</h2>
+    <p>Un espace dédié et séparé de vos cultures pour gérer simplement votre cheptel, vos soins vétérinaires, vos rappels de vaccination et vos productions (lait, œufs, miel, naissances).</p>
+    <div class="livestock-spotlight-tags">
+      <span><?= (int) ($livestockSpotlight['heads'] ?? 0) ?> tête(s) suivie(s)</span>
+      <span><?= (int) ($livestockSpotlight['lots'] ?? 0) ?> lot(s)</span>
+      <span><?= (int) ($livestockSpotlight['vet'] ?? 0) ?> soin(s) vétérinaire(s)</span>
+    </div>
+    <a class="livestock-spotlight-cta" href="<?= route('elevage') ?>">
+      <span>Accéder à mon élevage</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+    </a>
+  </div>
+</section>
+<?php endif; ?>

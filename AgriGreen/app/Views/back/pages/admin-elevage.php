@@ -154,7 +154,6 @@ $healthClass = static fn(string $s): string => match ($s) {
             · 👤 <?= e((string) $an['proprietaire']) ?>
             · <?= e((string) $an['espece']) ?> (<?= (int) $an['effectif'] ?>)
             · <span class="elv-health-badge <?= $healthClass((string) $an['etat_sante']) ?>"><?= e((string) $an['etat_sante']) ?></span>
-            <?php if (!empty($an['parcelle_nom'])): ?> · 🌿 <?= e((string) $an['parcelle_nom']) ?><?php endif; ?>
           </summary>
           <form method="post" action="<?= e(route('admin-elevage')) ?>" enctype="multipart/form-data" style="margin-top:12px">
             <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
@@ -221,7 +220,7 @@ $healthClass = static fn(string $s): string => match ($s) {
         <label class="form-control"><span>Espèce *</span><select name="espece" required><?php foreach (ElevageModel::ESPECES as $esp): ?><option value="<?= e($esp) ?>"><?= e($esp) ?></option><?php endforeach; ?></select></label>
         <label class="form-control"><span>Race</span><input name="race" maxlength="80" placeholder="Ex. Barbarine"></label>
         <label class="form-control"><span>Effectif *</span><input type="number" name="effectif" min="1" max="100000" value="1" required></label>
-        <label class="form-control"><span>Sexe *</span><select name="sexe" required><?php foreach (ElevageModel::SEXES as $sx): ?><option value="<?= e($sx) ?>"><?= e($sx) ?></option><?php endforeach; ?></select></label>
+        <label class="form-control"><span>Sexe *</span><select name="sexe" required><?php foreach (ElevageModel::SEXES as $sx): ?><option value="<?= e($sx) ?>" <?= $sx === 'Mixte (Lot)' ? 'selected' : '' ?>><?= e($sx) ?></option><?php endforeach; ?></select></label>
         <label class="form-control"><span>Destination *</span><select name="destination" required><?php foreach (ElevageModel::DESTINATIONS as $dst): ?><option value="<?= e($dst) ?>"><?= e($dst) ?></option><?php endforeach; ?></select></label>
         <label class="form-control"><span>État sanitaire *</span><select name="etat_sante" required><?php foreach (ElevageModel::ETATS_SANTE as $st): ?><option value="<?= e($st) ?>"><?= e($st) ?></option><?php endforeach; ?></select></label>
         <label class="form-control"><span>Ration (kg/jour)</span><input type="number" name="ration_jour_kg" min="0" step="0.01" placeholder="Ex. 25.00"></label>

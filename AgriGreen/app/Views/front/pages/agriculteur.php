@@ -28,7 +28,6 @@ $metrics = [
 $toolsTitle = 'Mes modules agricoles';
 $cards = [
     ['parcelles', 'Parcelles et cultures', count($parcelles) > 0 ? count($parcelles) . ' parcelle(s) et ' . count($cultures) . ' culture(s) actives.' : 'Enregistrez vos parcelles, cultures et superficies.', 'parcelles-cultures-agrigreen.jpg'],
-    ['elevage', 'Élevage & santé animale', $totalLots > 0 ? $totalHeads . ' tête(s) / ruche(s) sur ' . $totalLots . ' lot(s) suivi(s).' : 'Suivez vos troupeaux, le carnet vétérinaire et les productions animales.', 'elevage-agrigreen.jpg'],
     ['irrigation', 'Irrigation', count($plans) > 0 ? $activePlans . ' plan(s) actif(s) sur ' . count($plans) . ' plan(s) suivi(s).' : 'Planifiez et suivez l’irrigation de vos parcelles.', 'irrigation-agrigreen.jpg'],
     ['residus', 'Résidus agricoles', count($annonces) > 0 ? count($annonces) . ' annonce(s) enregistrée(s).' : 'Publiez vos résidus et gérez les demandes de valorisation.', 'residus-agricoles-agrigreen.jpg'],
     ['conseils', 'Conseils écologiques', 'Parcourir les conseils publiés sur les sols, l’eau et les cultures.', 'conseils-ecologiques-agrigreen.jpg'],
@@ -36,4 +35,9 @@ $cards = [
     ['depenses', 'Dépenses agricoles', count($depenses) > 0 ? number_format($totalDepenses, 2, ',', ' ') . ' DT sur ' . count($depenses) . ' dépense(s).' : 'Suivez vos charges agricoles et votre budget mensuel.', 'Gestion des dépenses agricoles au champ.png'],
 ];
 $storeSpotlight = true;
+$livestockSpotlight = [
+    'heads' => $totalHeads,
+    'lots' => $totalLots,
+    'vet' => (int) ($elevageKpis['total_vet'] ?? 0),
+];
 require __DIR__ . '/../../workspace/overview.php';

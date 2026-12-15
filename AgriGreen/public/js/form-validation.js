@@ -54,10 +54,11 @@
       label: fieldLabel(field), type: field.type, kind,
       today: form.dataset.today || undefined
     });
-    if (!error && integerFields.has(name) && !rules.isPositiveId(field.value.trim())) {
+    const trimmedVal = field.value.trim();
+    if (!error && trimmedVal !== '' && integerFields.has(name) && !rules.isPositiveId(trimmedVal)) {
       error = fieldLabel(field) + ' : entier positif requis.';
     }
-    if (!error && decimalFields.has(name) && field.hasAttribute('min') && Number(field.value.replace(',', '.')) < Number(field.min)) {
+    if (!error && trimmedVal !== '' && decimalFields.has(name) && field.hasAttribute('min') && Number(trimmedVal.replace(',', '.')) < Number(field.min)) {
       error = fieldLabel(field) + ' : valeur trop petite.';
     }
     if (!error && name === 'superficie' && kind === 'parcelle') {

@@ -8,12 +8,12 @@ $productions = $d['productions'] ?? [];
 $reminders = $d['reminders'] ?? [];
 $parcelles = $d['parcelles'] ?? [];
 $kpis = $d['kpis'] ?? [];
-$filters = $d['filters'] ?? ['q' => '', 'espece' => '', 'etat_sante' => '', 'parcelle_id' => 0];
+$filters = $d['filters'] ?? ['q' => '', 'espece' => '', 'etat_sante' => ''];
 $today = (string) ($d['today'] ?? date('Y-m-d'));
 $csrf = $context['csrf'] ?? '';
 $mediaVer = (int) ($_SESSION['elv_media_v'] ?? 1);
 $money = static fn(float $v): string => number_format($v, 2, ',', ' ') . ' DT';
-$hasFilters = ($filters['q'] !== '' || $filters['espece'] !== '' || $filters['etat_sante'] !== '' || (int) $filters['parcelle_id'] > 0);
+$hasFilters = ($filters['q'] !== '' || $filters['espece'] !== '' || $filters['etat_sante'] !== '');
 $hasOverdue = (bool) array_filter($reminders, static fn(array $r): bool => (int) ($r['jours_restants'] ?? 1) <= 0);
 $healthClass = static fn(string $s): string => match ($s) {
     'Sain' => 'elv-health--ok',
@@ -25,9 +25,9 @@ $unitLabel = static fn(string $espece): string => $espece === 'Apiculture (Ruche
 ?>
 <div class="elv-page">
   <section class="hero" data-hero="elevage">
-    <div class="eyebrow">Espace agriculteur › Élevage &amp; santé animale</div>
+    <div class="eyebrow">Espace dédié › Élevage &amp; santé animale</div>
     <h1>Élevage &amp; santé animale</h1>
-    <p>Pilotez votre cheptel et vos troupeaux, rattachez-les à vos parcelles de pâturage, tenez votre carnet sanitaire vétérinaire et suivez vos productions de lait, œufs, miel et naissances.</p>
+    <p>Suivez facilement vos animaux et troupeaux, votre carnet sanitaire vétérinaire et vos productions de lait, œufs, miel et naissances.</p>
     <div class="ag-export-bar">
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <a class="primary-btn" href="#ajouter-animal">+ Ajouter un animal / troupeau</a>
@@ -155,15 +155,6 @@ $unitLabel = static fn(string $espece): string => $espece === 'Apiculture (Ruche
           <?php endforeach; ?>
         </select>
       </label>
-      <label class="form-control">
-        <span>Parcelle / Pâturage</span>
-        <select name="parcelle_id">
-          <option value="">Toutes les parcelles</option>
-          <?php foreach ($parcelles as $parc): ?>
-            <option value="<?= (int) $parc['id'] ?>" <?= (int) $filters['parcelle_id'] === (int) $parc['id'] ? 'selected' : '' ?>><?= e((string) $parc['nom']) ?></option>
-          <?php endforeach; ?>
-        </select>
-      </label>
       <div style="display:flex;gap:8px;align-items:center">
         <button type="submit" class="primary-btn">Filtrer</button>
         <?php if ($hasFilters): ?>
@@ -205,7 +196,6 @@ $unitLabel = static fn(string $espece): string => $espece === 'Apiculture (Ruche
               <?php if (!empty($an['race'])): ?><span>🏷️ <?= e((string) $an['race']) ?></span><?php endif; ?>
               <span>🎯 <?= e((string) $an['destination']) ?></span>
               <span>⚥ <?= e((string) $an['sexe']) ?></span>
-              <?php if (!empty($an['parcelle_nom'])): ?><span>🌿 <?= e((string) $an['parcelle_nom']) ?></span><?php endif; ?>
               <?php if ($an['poids_moyen_kg'] !== null): ?><span>⚖️ <?= number_format((float) $an['poids_moyen_kg'], 1, ',', ' ') ?> kg</span><?php endif; ?>
               <?php if ($an['ration_jour_kg'] !== null): ?><span>🌾 <?= number_format((float) $an['ration_jour_kg'], 1, ',', ' ') ?> kg/j</span><?php endif; ?>
             </div>
@@ -251,19 +241,23 @@ $unitLabel = static fn(string $espece): string => $espece === 'Apiculture (Ruche
 
                 <div class="form-grid">
                   <label class="form-control"><span>Nom / Lot *</span><input name="nom" minlength="2" maxlength="120" required value="<?= e((string) $an['nom']) ?>"></label>
-                  <label class="form-control"><span>Code / Boucle</span><input name="code_identification" maxlength="60" value="<?= e((string) $an['code_identification']) ?>"></label>
                   <label class="form-control"><span>Espèce *</span><select name="espece" required><?php foreach (ElevageModel::ESPECES as $esp): ?><option value="<?= e($esp) ?>" <?= $an['espece'] === $esp ? 'selected' : '' ?>><?= e($esp) ?></option><?php endforeach; ?></select></label>
-                  <label class="form-control"><span>Race</span><input name="race" maxlength="80" value="<?= e((string) $an['race']) ?>"></label>
                   <label class="form-control"><span>Effectif *</span><input type="number" name="effectif" min="1" max="100000" required value="<?= (int) $an['effectif'] ?>"></label>
                   <label class="form-control"><span>Sexe / Lot *</span><select name="sexe" required><?php foreach (ElevageModel::SEXES as $sx): ?><option value="<?= e($sx) ?>" <?= $an['sexe'] === $sx ? 'selected' : '' ?>><?= e($sx) ?></option><?php endforeach; ?></select></label>
                   <label class="form-control"><span>Destination *</span><select name="destination" required><?php foreach (ElevageModel::DESTINATIONS as $dst): ?><option value="<?= e($dst) ?>" <?= $an['destination'] === $dst ? 'selected' : '' ?>><?= e($dst) ?></option><?php endforeach; ?></select></label>
                   <label class="form-control"><span>État de santé *</span><select name="etat_sante" required><?php foreach (ElevageModel::ETATS_SANTE as $st): ?><option value="<?= e($st) ?>" <?= $an['etat_sante'] === $st ? 'selected' : '' ?>><?= e($st) ?></option><?php endforeach; ?></select></label>
-                  <label class="form-control"><span>Parcelle / Pâturage</span><select name="parcelle_id"><option value="">Aucune parcelle</option><?php foreach ($parcelles as $parc): ?><option value="<?= (int) $parc['id'] ?>" <?= (int) ($an['parcelle_id'] ?? 0) === (int) $parc['id'] ? 'selected' : '' ?>><?= e((string) $parc['nom']) ?></option><?php endforeach; ?></select></label>
-                  <label class="form-control"><span>Naissance / Acquisition</span><input type="date" name="date_naissance" max="<?= e($today) ?>" value="<?= e((string) ($an['date_naissance'] ?? '')) ?>"></label>
-                  <label class="form-control"><span>Poids moyen (kg)</span><input type="number" name="poids_moyen_kg" min="0.01" max="9999.99" step="0.01" value="<?= e((string) ($an['poids_moyen_kg'] ?? '')) ?>"></label>
-                  <label class="form-control"><span>Ration (kg/jour)</span><input type="number" name="ration_jour_kg" min="0" max="99999.99" step="0.01" value="<?= e((string) ($an['ration_jour_kg'] ?? '')) ?>"></label>
                 </div>
-                <label class="form-control" style="margin-top:10px"><span>Notes d'élevage</span><textarea name="notes" rows="2" maxlength="1500"><?= e((string) ($an['notes'] ?? '')) ?></textarea></label>
+                <details class="elv-more-fields">
+                  <summary>+ Détails facultatifs (race, poids, ration, boucle, notes)</summary>
+                  <div class="form-grid">
+                    <label class="form-control"><span>Race</span><input name="race" maxlength="80" value="<?= e((string) $an['race']) ?>"></label>
+                    <label class="form-control"><span>Code / Boucle</span><input name="code_identification" maxlength="60" value="<?= e((string) $an['code_identification']) ?>"></label>
+                    <label class="form-control"><span>Naissance / Acquisition</span><input type="date" name="date_naissance" max="<?= e($today) ?>" value="<?= e((string) ($an['date_naissance'] ?? '')) ?>"></label>
+                    <label class="form-control"><span>Poids moyen (kg)</span><input type="number" name="poids_moyen_kg" min="0.01" max="9999.99" step="0.01" value="<?= e((string) ($an['poids_moyen_kg'] ?? '')) ?>"></label>
+                    <label class="form-control"><span>Ration (kg/jour)</span><input type="number" name="ration_jour_kg" min="0" max="99999.99" step="0.01" value="<?= e((string) ($an['ration_jour_kg'] ?? '')) ?>"></label>
+                  </div>
+                  <label class="form-control" style="margin-top:10px"><span>Notes d'élevage</span><textarea name="notes" rows="2" maxlength="1500"><?= e((string) ($an['notes'] ?? '')) ?></textarea></label>
+                </details>
                 <div class="form-foot elv-edit-foot" style="margin-top:12px">
                   <button type="submit" class="primary-btn">Enregistrer</button>
                   <button type="button" class="outline-btn" data-elv-edit-cancel>Annuler</button>
@@ -283,10 +277,10 @@ $unitLabel = static fn(string $espece): string => $espece === 'Apiculture (Ruche
     <?php endif; ?>
   </section>
 
-  <!-- Ajouter un nouvel animal / troupeau -->
+  <!-- Ajouter un nouvel animal / troupeau (formulaire épuré en 6 champs essentiels + détails facultatifs) -->
   <section class="sheet" id="ajouter-animal">
     <h2 class="section-title">Ajouter un animal ou un troupeau</h2>
-    <p>Créez une fiche individuelle (vache, reproducteur, cheval) ou un lot groupé (troupeau ovin, poulailler, rucher) et rattachez-le à une parcelle.</p>
+    <p>Renseignez l'essentiel en quelques secondes. Les informations complémentaires (race, poids, ration, boucle) sont facultatives.</p>
     <form method="post" action="<?= e(route('elevage')) ?>" enctype="multipart/form-data" data-elv-create-form>
       <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
       <input type="hidden" name="action" value="create_animal">
@@ -302,11 +296,7 @@ $unitLabel = static fn(string $espece): string => $espece === 'Apiculture (Ruche
       <div class="form-grid">
         <label class="form-control">
           <span>Nom de l'animal ou du troupeau *</span>
-          <input name="nom" minlength="2" maxlength="120" required placeholder="Ex. Troupeau Brebis Barbarines Nord, Vache Yasmina…">
-        </label>
-        <label class="form-control">
-          <span>Code / Boucle d'identification</span>
-          <input name="code_identification" maxlength="60" placeholder="Ex. TN-OV-2026-04">
+          <input name="nom" minlength="2" maxlength="120" required placeholder="Ex. Brebis Barbarines, Vache Yasmina…">
         </label>
         <label class="form-control">
           <span>Espèce *</span>
@@ -318,10 +308,6 @@ $unitLabel = static fn(string $espece): string => $espece === 'Apiculture (Ruche
           </select>
         </label>
         <label class="form-control">
-          <span>Race / Souche</span>
-          <input name="race" maxlength="80" placeholder="Ex. Barbarine, Holstein, Noire de Thibar, Locale…">
-        </label>
-        <label class="form-control">
           <span>Effectif (têtes / ruches) *</span>
           <input type="number" name="effectif" min="1" max="100000" value="1" required>
         </label>
@@ -329,7 +315,7 @@ $unitLabel = static fn(string $espece): string => $espece === 'Apiculture (Ruche
           <span>Sexe / Composition *</span>
           <select name="sexe" required>
             <?php foreach (ElevageModel::SEXES as $sx): ?>
-              <option value="<?= e($sx) ?>"><?= e($sx) ?></option>
+              <option value="<?= e($sx) ?>" <?= $sx === 'Mixte (Lot)' ? 'selected' : '' ?>><?= e($sx) ?></option>
             <?php endforeach; ?>
           </select>
         </label>
@@ -349,32 +335,38 @@ $unitLabel = static fn(string $espece): string => $espece === 'Apiculture (Ruche
             <?php endforeach; ?>
           </select>
         </label>
-        <label class="form-control">
-          <span>Parcelle de pâturage / Abri</span>
-          <select name="parcelle_id">
-            <option value="">Aucune parcelle associée</option>
-            <?php foreach ($parcelles as $parc): ?>
-              <option value="<?= (int) $parc['id'] ?>"><?= e((string) $parc['nom']) ?> (<?= e((string) $parc['localisation']) ?>)</option>
-            <?php endforeach; ?>
-          </select>
-        </label>
-        <label class="form-control">
-          <span>Date de naissance / d'acquisition</span>
-          <input type="date" name="date_naissance" max="<?= e($today) ?>">
-        </label>
-        <label class="form-control">
-          <span>Poids moyen (kg — facultatif)</span>
-          <input type="number" name="poids_moyen_kg" min="0.01" max="9999.99" step="0.01" placeholder="Ex. 55.00">
-        </label>
-        <label class="form-control">
-          <span>Ration alimentaire globale (kg/jour)</span>
-          <input type="number" name="ration_jour_kg" min="0" max="99999.99" step="0.01" placeholder="Ex. 35.00">
-        </label>
       </div>
-      <label class="form-control" style="margin-top:12px">
-        <span>Notes &amp; alimentation (facultatif)</span>
-        <textarea name="notes" rows="2" maxlength="1500" placeholder="Origine, régime fourrager, abri, particularités sanitaires…"></textarea>
-      </label>
+
+      <details class="elv-more-fields">
+        <summary>+ Détails facultatifs (race, poids moyen, ration, boucle, notes)</summary>
+        <div class="form-grid">
+          <label class="form-control">
+            <span>Race / Souche</span>
+            <input name="race" maxlength="80" placeholder="Ex. Barbarine, Holstein, Locale…">
+          </label>
+          <label class="form-control">
+            <span>Code / Boucle d'identification</span>
+            <input name="code_identification" maxlength="60" placeholder="Ex. TN-OV-2026-04">
+          </label>
+          <label class="form-control">
+            <span>Date de naissance / d'acquisition</span>
+            <input type="date" name="date_naissance" max="<?= e($today) ?>">
+          </label>
+          <label class="form-control">
+            <span>Poids moyen (kg — facultatif)</span>
+            <input type="number" name="poids_moyen_kg" min="0.01" max="9999.99" step="0.01" placeholder="Ex. 55.00">
+          </label>
+          <label class="form-control">
+            <span>Ration alimentaire (kg/jour)</span>
+            <input type="number" name="ration_jour_kg" min="0" max="99999.99" step="0.01" placeholder="Ex. 35.00">
+          </label>
+        </div>
+        <label class="form-control" style="margin-top:10px">
+          <span>Notes &amp; alimentation (facultatif)</span>
+          <textarea name="notes" rows="2" maxlength="1500" placeholder="Origine, alimentation, remarques…"></textarea>
+        </label>
+      </details>
+
       <div class="form-foot" style="margin-top:14px">
         <button type="submit" class="primary-btn">Enregistrer la fiche d'élevage</button>
       </div>

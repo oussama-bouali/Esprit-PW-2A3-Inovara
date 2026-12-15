@@ -234,37 +234,6 @@ $nbArticles = count($articlesPublies);
                   class="material-symbols-outlined text-primary text-[20px] group-hover:translate-x-1 transition-transform">chevron_right</span>
               </div>
             </div>
-            <!-- Module Élevage & santé animale -->
-            <div
-              class="p-7 rounded-2xl bg-surface shadow-sm border border-outline-variant/30 lift flex flex-col justify-between group modcard reveal"
-              data-module="Élevage &amp; santé animale" role="link" tabindex="0">
-              <div aria-hidden="true" class="modthumb"><img
-                  alt="Élevage et troupeaux en pâturage tunisien - Élevage &amp; santé animale" loading="lazy"
-                  src="public/stitch/assets/images/elevage-agrigreen.jpg" /><span class="glow"></span>
-              </div>
-              <div>
-                <div class="flex items-center justify-between gap-4 mb-5">
-                  <div
-                    class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
-                    <span class="material-symbols-outlined text-[24px]">pets</span>
-                  </div>
-                  <span
-                    class="px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-primary font-medium">
-                    Cheptel &amp; Soins vétérinaires
-                  </span>
-                </div>
-                <h3 class="font-headline-sm text-headline-sm text-primary mb-2.5">Élevage &amp; santé animale</h3>
-                <p class="font-body-md text-[14px] text-on-surface-variant leading-relaxed mb-6">
-                  Gérez vos troupeaux et animaux, suivez les vaccinations et rappels vétérinaires, rattachez les pâturages à vos parcelles et enregistrez les productions de lait, œufs, miel et naissances.
-                </p>
-              </div>
-              <div
-                class="pt-3 bg-surface-container-low/70 -mx-7 -mb-7 px-7 py-3.5 rounded-b-2xl flex items-center justify-between border-t border-outline-variant/20">
-                <span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Cheptel, carnet sanitaire &amp; production</span>
-                <span
-                  class="material-symbols-outlined text-primary text-[20px] group-hover:translate-x-1 transition-transform">chevron_right</span>
-              </div>
-            </div>
             <!-- Module 2: Irrigation -->
             <div
               class="p-7 rounded-2xl bg-surface shadow-sm border border-outline-variant/30 lift flex flex-col justify-between group modcard reveal"
@@ -428,6 +397,37 @@ $nbArticles = count($articlesPublies);
                   statistiques</span>
                 <span
                   class="material-symbols-outlined text-tertiary text-[20px] group-hover:translate-x-1 transition-transform">chevron_right</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- SECTION AUTONOME : PÔLE ÉLEVAGE & SANTÉ ANIMALE (SÉPARÉ DES 6 MODULES CULTURES) -->
+      <section class="elv-home-section" id="elevage-preview" aria-label="Pôle Élevage et santé animale">
+        <div class="max-w-7xl mx-auto px-gutter">
+          <div class="elv-home-card reveal">
+            <figure class="elv-home-media">
+              <img src="public/stitch/assets/images/elevage-agrigreen.jpg" alt="Élevage et santé animale en Tunisie" loading="lazy" />
+              <span class="elv-home-chip"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">pets</span> Pôle Élevage</span>
+            </figure>
+            <div class="elv-home-copy">
+              <span class="elv-home-badge">Pôle Élevage · Espace Dédié</span>
+              <h2 class="elv-home-title">Un espace complet dédié à votre élevage… <em>en parallèle de vos cultures.</em></h2>
+              <p class="elv-home-lead">Suivez vos troupeaux et animaux, recevez vos rappels vétérinaires sur la cloche et enregistrez vos productions de lait, œufs, miel et naissances dans un espace clair et séparé.</p>
+              <div class="elv-home-pills">
+                <span>🐑 Cheptel &amp; troupeaux</span>
+                <span>🩺 Carnet vétérinaire &amp; rappels</span>
+                <span>🥛 Lait, œufs, miel &amp; naissances</span>
+              </div>
+              <div class="elv-home-actions">
+                <a class="res-vault-btn-primary" href="<?= route('inscription') ?>">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">pets</span>
+                  <span>Découvrir l’espace élevage</span>
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_forward</span>
+                </a>
+                <a class="res-vault-btn-ghost" href="<?= route('connexion') ?>">
+                  <span>Déjà membre ? Entrer</span>
+                </a>
               </div>
             </div>
           </div>

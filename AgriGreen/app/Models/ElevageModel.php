@@ -21,9 +21,9 @@ final class ElevageModel
     ];
 
     public const SEXES = [
+        'Mixte (Lot)',
         'Femelle',
         'Mâle',
-        'Mixte (Lot)',
     ];
 
     public const DESTINATIONS = [
