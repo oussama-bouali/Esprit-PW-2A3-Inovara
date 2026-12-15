@@ -208,8 +208,9 @@
    });
  });
 
- // Hero photography carousel, accessible dots, manual switching and optional slow auto cycling.
+ // Hero photography carousel, accessible dots, manual switching, hold-and-drag sliding, and slow auto cycling.
  const dotButtons=$$('.slidebtn');
+ const heroVisual=$('.herovisual');
  function setSlide(index){if(!photo)return;currentSlide=(index+slides.length)%slides.length;photo.classList.add('is-switching');
    const update=()=>{photo.src=photoRoot+slides[currentSlide];photo.alt=['Vallée agricole et oliveraie ensoleillée en Tunisie','Ferme méditerranéenne irriguée sous le soleil en Tunisie','Gestion des résidus agricoles à l’oliveraie en Tunisie'][currentSlide];
     dotButtons.forEach((dot,i)=>{dot.classList.toggle('is-active',i===currentSlide);dot.setAttribute('aria-pressed',String(i===currentSlide))});photo.classList.remove('is-switching')};
@@ -217,6 +218,44 @@
  }
  dotButtons.forEach(dot=>dot.addEventListener('click',()=>{setSlide(Number(dot.dataset.slide));restartSlides()}));
  function restartSlides(){clearInterval(slideTimer);if(!reducedMotion){slideTimer=setInterval(()=>{if(!document.hidden)setSlide(currentSlide+1)},8500)}}
+ if (heroVisual && photo) {
+   photo.draggable = false;
+   heroVisual.addEventListener('dragstart', e => e.preventDefault());
+   let dragActive = false, dragStartX = 0, dragDeltaX = 0, dragPointerId = null;
+   const finishDrag = (commit) => {
+     if (!dragActive) return;
+     dragActive = false;
+     heroVisual.classList.remove('is-dragging');
+     photo.style.transform = '';
+     if (commit && Math.abs(dragDeltaX) >= 45) {
+       setSlide(dragDeltaX < 0 ? currentSlide + 1 : currentSlide - 1);
+     }
+     dragDeltaX = 0;
+     dragPointerId = null;
+     restartSlides();
+   };
+   heroVisual.addEventListener('pointerdown', (e) => {
+     if (e.button !== 0 && e.pointerType === 'mouse') return;
+     if (e.target.closest('.switcher, button, a')) return;
+     dragActive = true;
+     dragStartX = e.clientX;
+     dragDeltaX = 0;
+     dragPointerId = e.pointerId;
+     clearInterval(slideTimer);
+     heroVisual.classList.add('is-dragging');
+     if (heroVisual.setPointerCapture) {
+       try { heroVisual.setPointerCapture(e.pointerId); } catch (_) {}
+     }
+   });
+   heroVisual.addEventListener('pointermove', (e) => {
+     if (!dragActive || (dragPointerId !== null && e.pointerId !== dragPointerId)) return;
+     dragDeltaX = e.clientX - dragStartX;
+     const clamped = Math.max(-140, Math.min(140, dragDeltaX * 0.35));
+     photo.style.transform = `translate3d(${clamped}px, 0, 0) scale(1.03)`;
+   });
+   heroVisual.addEventListener('pointerup', () => finishDrag(true));
+   heroVisual.addEventListener('pointercancel', () => finishDrag(false));
+ }
  restartSlides();
  // Reveal choreography, reduced motion compliant.
  const revealElements=$$('.reveal');

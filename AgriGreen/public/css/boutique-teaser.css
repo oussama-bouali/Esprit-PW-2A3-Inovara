@@ -381,6 +381,32 @@
   color: #6ee7b7;
 }
 
+.btq-teaser-shell--residus {
+  background:
+    linear-gradient(125deg, rgba(14, 38, 22, 0.94) 0%, rgba(22, 56, 33, 0.87) 52%, rgba(12, 34, 19, 0.92) 100%),
+    url("../stitch/assets/images/residus-agricoles-agrigreen.jpg") center 35% / cover no-repeat;
+}
+
+.btq-teaser-shell--guides {
+  background:
+    linear-gradient(125deg, rgba(10, 36, 26, 0.94) 0%, rgba(16, 54, 38, 0.87) 52%, rgba(9, 31, 22, 0.92) 100%),
+    url("../stitch/assets/images/conseils-ecologiques-agrigreen.jpg") center 30% / cover no-repeat;
+}
+
+/* Carrousel Hero glissable à la souris (maintenir et glisser) et au doigt */
+.herovisual {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.herovisual.is-dragging {
+  cursor: grabbing;
+}
+.herovisual.is-dragging #photo {
+  transition: none !important;
+}
+
 /* Lien discret Boutique dans la navbar publique */
 .hm-link-teaser {
   display: inline-flex;

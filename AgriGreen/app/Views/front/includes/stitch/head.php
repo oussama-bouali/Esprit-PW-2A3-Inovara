@@ -6,6 +6,8 @@
 
   <title><?= e($title) ?></title>
 
+  <link rel="icon" type="image/png" href="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png" />
+
   <?php require_once __DIR__ . '/fonts.php'; ?>
 
 

@@ -479,281 +479,188 @@ $nbArticles = count($articlesPublies);
           </div>
         </div>
       </section>
-      <!-- SECTION 2: BOURSE DES RÉSIDUS & BIOMASSE (USING IMAGE_5 & REALISTIC BIOMASS LISTINGS) -->
-      <section class="w-full bg-surface py-14 lg:py-16 relative" id="bourse">
+      <!-- SECTION 2: BOURSE DES RÉSIDUS & BIOMASSE (APERÇU SUSPENSE ACCÈS MEMBRES) -->
+      <?php
+        $residuTeasers = array_slice($annoncesPubliees, 0, 3);
+        $defaultResiduTeasers = [
+          ['type' => 'Grignons d’olive', 'localisation' => 'Sfax', 'unite' => 'kg'],
+          ['type' => 'Taille d’olivier', 'localisation' => 'Kairouan', 'unite' => 'kg'],
+          ['type' => 'Paille & fourrage', 'localisation' => 'Béja', 'unite' => 'kg'],
+        ];
+        foreach ($defaultResiduTeasers as $defR) {
+          if (count($residuTeasers) >= 3) break;
+          $residuTeasers[] = $defR;
+        }
+        $residuHook = static function (string $t): string {
+          $low = mb_strtolower($t, 'UTF-8');
+          if (str_contains($low, 'grignon')) return 'Lot de grignons d’olive prêt pour compost ou énergie';
+          if (str_contains($low, 'paille') || str_contains($low, 'fourrage')) return 'Stock de paille & biomasse en circuit court';
+          if (str_contains($low, 'olivier') || str_contains($low, 'taille')) return 'Branches & tailles d’olivier à valoriser localement';
+          return 'Gisement de résidus agricoles disponible entre fermes';
+        };
+      ?>
+      <section class="btq-teaser-section" id="bourse" aria-label="Aperçu des résidus agricoles disponibles">
         <div class="max-w-7xl mx-auto px-gutter">
-          <!-- Section Header -->
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-            <div class="max-w-2xl">
-              <div
-                class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-secondary-container/30 text-on-secondary-container font-label-sm text-label-sm uppercase tracking-widest font-semibold mb-2.5">
-                Annonces agricoles • Accès libre
-              </div>
-              <h2 class="font-headline-lg text-[28px] sm:text-headline-lg text-primary tracking-tight mb-2">
-                Découvrez les résidus agricoles disponibles
-              </h2>
-              <p class="font-body-md text-body-md text-on-surface-variant">
-                Consultez les annonces de résidus agricoles publiées par des agriculteurs en Tunisie. Créez un compte
-                pour envoyer des demandes et échanger avec les propriétaires des annonces.
-              </p>
-            </div>
-            <div class="flex-shrink-0">
-              <a class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-surface-container text-primary hover:bg-surface-container-high font-label-md text-label-md transition-all border border-outline-variant/30 font-semibold"
-                data-path="annonces-agricoles" href="#bourse">
-                <span>Parcourir toutes les annonces</span>
-                <svg aria-hidden="true" class="inlineicon text-[18px]" viewbox="0 0 24 24">
-                  <use href="public/stitch/assets/icons.svg#arrow-right"></use>
-                </svg>
-              </a>
-            </div>
-          </div>
-          <!-- Annonces Cards (3 Items with authentic photography) -->
-          <div aria-label="Rechercher dans les annonces" class="toolbar">
-            <div class="barwrap">
-              <div class="searchbox">
-                <span class="material-symbols-outlined text-[20px] text-primary">search</span>
-                <input aria-label="Rechercher annonces" data-search="annonces"
-                  placeholder="Rechercher par mot-clé, région, résidu…" type="search" />
-              </div>
-              <div class="selectinput">
-                <span class="material-symbols-outlined text-[18px] text-secondary">tune</span>
-                <span>Filtre :</span>
-                <select aria-label="Filtrer annonces" data-category="annonces">
-                  <option value="">Tous les résidus</option>
-                  <option value="grignon">Grignons d’olive</option>
-                  <option value="olivier">Taille d’olivier</option>
-                  <option value="paille">Paille &amp; fourrage</option>
-                </select>
-              </div>
-              <div class="resultcount" data-count="annonces">
-                <span class="dot"></span>
-                <span class="countval"><?= $nbAnnonces === 1 ? '1 annonce active' : ($nbAnnonces . ' annonces actives') ?></span>
-              </div>
-            </div>
-          </div>
-          <?php if ($nbAnnonces > 0): ?>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6" data-filter-grid="annonces">
-            <?php foreach ($annoncesPubliees as $idx => $annonce):
-              $img = $residuImages[$idx % count($residuImages)];
-              $titre = (string) ($annonce['titre'] ?? 'Résidu agricole');
-              $lieu = (string) ($annonce['localisation'] ?? 'Tunisie');
-              $type = (string) ($annonce['type'] ?? 'Résidu');
-              $qte = number_format((float) ($annonce['quantite'] ?? 0), 2, ',', ' ') . ' ' . (string) ($annonce['unite'] ?? 'kg');
-              $desc = (string) ($annonce['description'] ?? '');
-              $auteur = (string) ($annonce['auteur'] ?? '');
-              $searchTitle = trim("$lieu $titre $type $qte $desc");
-            ?>
-            <div
-              class="rounded-2xl bg-surface-container-low overflow-hidden shadow-sm border border-outline-variant/30 lift flex flex-col group listcard reveal"
-              data-index="<?= (int) $idx ?>" data-kind="annonces"
-              data-title="<?= e($searchTitle) ?>"
-              tabindex="0">
-              <div class="relative h-52 w-full overflow-hidden bg-surface-container">
-                <img alt="<?= e($titre) ?>"
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  decoding="async" loading="lazy" src="<?= e($img) ?>" />
-                <span
-                  class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-secondary text-on-secondary font-label-sm text-[11px] font-semibold shadow-sm">
-                  <?= e($type) ?>
-                </span>
-              </div>
-              <div class="p-6 flex-1 flex flex-col justify-between bg-surface">
-                <div>
-                  <div class="flex items-center gap-1.5 text-on-surface-variant font-body-sm text-body-sm mb-2">
-                    <svg aria-hidden="true" class="inlineicon text-[16px] text-tertiary" viewbox="0 0 24 24">
-                      <use href="public/stitch/assets/icons.svg#map-pin"></use>
-                    </svg>
-                    <span><?= e($lieu) ?></span>
-                  </div>
-                  <h3 class="font-headline-sm text-[18px] text-primary leading-snug mb-3 font-semibold">
-                    <?= e($titre) ?>
-                  </h3>
-                  <div class="space-y-2 mb-5 text-[13px]">
-                    <div class="flex items-center justify-between text-on-surface-variant">
-                      <span>Quantité disponible :</span>
-                      <span class="font-semibold text-primary"><?= e($qte) ?></span>
-                    </div>
-                    <?php if ($auteur !== ''): ?>
-                    <div class="flex items-center justify-between text-on-surface-variant">
-                      <span>Publié par :</span>
-                      <span class="font-medium text-primary"><?= e($auteur) ?></span>
-                    </div>
-                    <?php endif; ?>
-                  </div>
+          <div class="btq-teaser-shell btq-teaser-shell--residus reveal">
+            <div class="btq-teaser-top">
+              <div class="btq-teaser-copy">
+                <div class="btq-teaser-badges">
+                  <span class="btq-teaser-eyebrow">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">lock</span>
+                    <span>Bourse des Résidus · Accès Membres</span>
+                  </span>
+                  <span class="btq-teaser-live">
+                    <span class="btq-live-dot" aria-hidden="true"></span>
+                    <span><?= $nbAnnonces > 0
+                      ? ($nbAnnonces === 1 ? '1 gisement actif derrière le rideau' : $nbAnnonces . ' gisements actifs derrière le rideau')
+                      : 'Nouveaux gisements publiés chaque semaine' ?></span>
+                  </span>
                 </div>
-                <div class="pt-3 border-t border-outline-variant/20 flex items-center justify-between">
-                  <a class="inline-flex items-center gap-1.5 font-label-md text-label-md text-primary font-semibold hover:text-secondary transition-colors" href="<?= route('residus') ?>">
-                    <span>Voir dans l'espace résidus</span>
-                    <svg aria-hidden="true" class="inlineicon text-[16px]" viewbox="0 0 24 24">
-                      <use href="public/stitch/assets/icons.svg#arrow-right"></use>
-                    </svg>
-                  </a>
-                </div>
+                <h2 class="btq-teaser-title">
+                  Découvrez les résidus agricoles disponibles… <em>en circuit direct.</em>
+                </h2>
+                <p class="btq-teaser-lead">
+                  Grignons d’olive, tailles d’olivier, pailles et matières organiques s’échangent directement entre exploitations tunisiennes. Les tonnages exacts, points de collecte et contacts directs se dévoilent dès votre connexion.
+                </p>
               </div>
-            </div>
-            <?php endforeach; ?>
-          </div>
-          <div class="emptywrap" data-empty="annonces" hidden="">
-            <div class="emptyicon">
-              <span class="material-symbols-outlined text-[36px] text-primary">eco</span>
-            </div>
-            <h4 class="font-headline-sm text-[19px] text-primary font-bold mb-1">Aucune annonce trouvée</h4>
-            <p class="font-body-md text-[13px] text-on-surface-variant max-w-md mx-auto mb-4">
-              Aucun résidu ou sous-produit agricole ne correspond à votre recherche actuelle. Essayez d'autres mots-clés
-              ou réinitialisez le filtre.
-            </p>
-            <button type="button" class="resetbtn" data-reset-search="annonces">
-              <span class="material-symbols-outlined text-[16px]">restart_alt</span>
-              <span>Réinitialiser les filtres</span>
-            </button>
-          </div>
-          <?php else: ?>
-          <div class="emptywrap" data-empty="annonces">
-            <div class="emptyicon">
-              <span class="material-symbols-outlined text-[36px] text-primary">eco</span>
-            </div>
-            <h4 class="font-headline-sm text-[19px] text-primary font-bold mb-1">Aucune annonce publiée pour le moment</h4>
-            <p class="font-body-md text-[13px] text-on-surface-variant max-w-md mx-auto mb-4">
-              Les annonces de résidus agricoles publiées par les agriculteurs apparaîtront automatiquement ici dès leur mise en ligne.
-            </p>
-            <a class="resetbtn" href="<?= route('inscription') ?>">
-              <span class="material-symbols-outlined text-[16px]">add_circle</span>
-              <span>Publier une annonce</span>
-            </a>
-          </div>
-          <?php endif; ?>
-        </div>
-      </section>
-      <!-- SECTION 3: CONSEILS ÉCOLOGIQUES & FICHES PRATIQUES (USING IMAGE_6 FOR OLIVE FERTILIZATION) -->
-      <section class="w-full bg-surface-container-low py-14 lg:py-16" id="guides">
-        <div class="max-w-7xl mx-auto px-gutter">
-          <!-- Section Header -->
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-            <div class="max-w-2xl">
-              <div
-                class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-surface text-secondary font-label-sm text-label-sm uppercase tracking-widest font-semibold mb-2.5 border border-outline-variant/30">
-                Conseils écologiques • Accès libre
-              </div>
-              <h2 class="font-headline-lg text-[28px] sm:text-headline-lg text-primary tracking-tight mb-2">
-                Conseils et bonnes pratiques agricoles
-              </h2>
-              <p class="font-body-md text-body-md text-on-surface-variant">
-                Découvrez des articles et des conseils pratiques pour adopter des méthodes agricoles plus respectueuses
-                de l'environnement et mieux gérer vos ressources naturelles.
-              </p>
-            </div>
-            <div class="flex-shrink-0">
-              <a class="inline-flex items-center gap-2 font-label-md text-label-md text-primary hover:text-secondary transition-colors font-semibold"
-                data-path="conseils-ecologiques" href="<?= route('conseils') ?>">
-                <span>Explorer l’ensemble des fiches</span>
-                <svg aria-hidden="true" class="inlineicon text-[18px]" viewbox="0 0 24 24">
-                  <use href="public/stitch/assets/icons.svg#arrow-right"></use>
-                </svg>
-              </a>
-            </div>
-          </div>
-          <!-- Articles Preview Cards (3 Items with authentic photography) -->
-          <div aria-label="Rechercher dans les conseils" class="toolbar">
-            <div class="barwrap">
-              <div class="searchbox">
-                <span class="material-symbols-outlined text-[20px] text-primary">search</span>
-                <input aria-label="Rechercher conseils" data-search="conseils"
-                  placeholder="Rechercher par thématique, méthode, culture…" type="search" />
-              </div>
-              <div class="selectinput">
-                <span class="material-symbols-outlined text-[18px] text-secondary">tune</span>
-                <span>Filtre :</span>
-                <select aria-label="Filtrer conseils" data-category="conseils">
-                  <option value="">Tous les sujets</option>
-                  <option value="sol">Sols vivants &amp; compost</option>
-                  <option value="irrigation">Micro-irrigation &amp; eau</option>
-                  <option value="couverture">Couverture &amp; non-labour</option>
-                </select>
-              </div>
-              <div class="resultcount" data-count="conseils">
-                <span class="dot"></span>
-                <span class="countval"><?= $nbArticles === 1 ? '1 fiche disponible' : ($nbArticles . ' fiches disponibles') ?></span>
-              </div>
-            </div>
-          </div>
-          <?php if ($nbArticles > 0): ?>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6" data-filter-grid="conseils">
-            <?php foreach ($articlesPublies as $idx => $article):
-              $img = ArticleImage::resolveExistingWebPath($article['image_path'] ?? null) ?? $conseilImages[$idx % count($conseilImages)];
-              $cat = (string) ($article['categorie_nom'] ?? $article['categorie'] ?? 'Conseil écologique');
-              $titre = (string) ($article['titre'] ?? 'Article écologique');
-              $contenu = trim(preg_replace('/\s+/', ' ', (string) ($article['contenu'] ?? '')) ?? '');
-              $excerpt = mb_strlen($contenu, 'UTF-8') > 160 ? (mb_substr($contenu, 0, 157, 'UTF-8') . '…') : $contenu;
-              $auteur = (string) ($article['auteur'] ?? 'AgriGreen');
-              $detailUrl = route('conseil') . '&id=' . (int) ($article['id'] ?? 0);
-              $searchTitle = trim("$cat $titre $excerpt $auteur");
-            ?>
-            <article
-              class="bg-surface rounded-2xl overflow-hidden shadow-sm border border-outline-variant/30 lift flex flex-col group listcard reveal"
-              data-index="<?= (int) $idx ?>" data-kind="conseils"
-              data-title="<?= e($searchTitle) ?>"
-              tabindex="0">
-              <div class="relative h-48 w-full overflow-hidden bg-surface-container">
-                <img alt="<?= e($titre) ?>"
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  decoding="async" loading="lazy" src="<?= e($img) ?>" />
-                <span
-                  class="absolute top-3.5 left-3.5 px-3 py-1 rounded-md bg-surface/90 backdrop-blur-sm text-primary font-label-sm text-[11px] font-semibold border border-outline-variant/20">
-                  <?= e($cat) ?>
-                </span>
-              </div>
-              <div class="p-6 flex-1 flex flex-col justify-between">
-                <div>
-                  <div class="flex items-center gap-3 text-body-sm text-[12px] text-on-surface-variant mb-2.5">
-                    <span class="text-tertiary font-semibold"><?= e($auteur) ?></span>
-                  </div>
-                  <h3
-                    class="font-headline-sm text-[18px] text-primary leading-snug mb-2.5 group-hover:text-secondary transition-colors font-bold">
-                    <?= e($titre) ?>
-                  </h3>
-                  <p class="font-body-sm text-[13px] text-on-surface-variant line-clamp-3 mb-5 leading-relaxed">
-                    <?= e($excerpt) ?>
-                  </p>
-                </div>
-                <a class="inline-flex items-center gap-1.5 font-label-md text-label-md text-primary font-semibold group-hover:text-secondary group-hover:gap-2.5 transition-all"
-                  href="<?= e($detailUrl) ?>">
-                  <span>Lire l'article complet</span>
-                  <svg aria-hidden="true" class="inlineicon text-[18px]" viewbox="0 0 24 24">
-                    <use href="public/stitch/assets/icons.svg#arrow-right"></use>
-                  </svg>
+              <div class="btq-teaser-cta-group">
+                <a class="btq-teaser-unlock-btn" href="<?= route('inscription') ?>">
+                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">lock_open</span>
+                  <span>Déverrouiller les résidus</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+                <a class="btq-teaser-login-btn" href="<?= route('connexion') ?>">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+                  <span>Déjà membre ? Entrer</span>
                 </a>
               </div>
-            </article>
-            <?php endforeach; ?>
-          </div>
-          <div class="emptywrap" data-empty="conseils" hidden="">
-            <div class="emptyicon">
-              <span class="material-symbols-outlined text-[36px] text-primary">menu_book</span>
             </div>
-            <h4 class="font-headline-sm text-[19px] text-primary font-bold mb-1">Aucune fiche agroécologique trouvée</h4>
-            <p class="font-body-md text-[13px] text-on-surface-variant max-w-md mx-auto mb-4">
-              Aucun guide technique ne correspond aux critères saisis. Vous pouvez explorer d'autres thématiques ou réinitialiser.
-            </p>
-            <button type="button" class="resetbtn" data-reset-search="conseils">
-              <span class="material-symbols-outlined text-[16px]">restart_alt</span>
-              <span>Réinitialiser les filtres</span>
-            </button>
-          </div>
-          <?php else: ?>
-          <div class="emptywrap" data-empty="conseils">
-            <div class="emptyicon">
-              <span class="material-symbols-outlined text-[36px] text-primary">menu_book</span>
+
+            <div class="btq-teaser-grid">
+              <?php foreach ($residuTeasers as $rIdx => $res):
+                $rType = (string) ($res['type'] ?? 'Résidu agricole');
+                $rLoc = (string) ($res['localisation'] ?? 'Tunisie');
+                $rUnit = (string) ($res['unite'] ?? 'kg');
+                $rImg = $residuImages[$rIdx % count($residuImages)];
+              ?>
+                <a class="btq-mystery-card" href="<?= route('connexion') ?>">
+                  <div class="btq-mystery-media">
+                    <img src="<?= e($rImg) ?>" alt="" loading="lazy" />
+                    <span class="btq-mystery-cat"><?= e($rType) ?></span>
+                    <div class="btq-mystery-veil">
+                      <span class="btq-mystery-lock" aria-hidden="true">
+                        <span class="material-symbols-outlined text-[20px]">lock</span>
+                      </span>
+                      <span class="btq-mystery-price-blur">••• <?= e($rUnit) ?> · Tonnage caché</span>
+                    </div>
+                  </div>
+                  <div class="btq-mystery-body">
+                    <span class="btq-mystery-loc">📍 <?= e($rLoc) ?> · Échange direct</span>
+                    <h3 class="btq-mystery-title"><?= e($residuHook($rType)) ?></h3>
+                    <p class="btq-mystery-hint">Quantité exacte disponible, détails du lot et demande directe à l’agriculteur visibles après connexion.</p>
+                    <div class="btq-mystery-foot">
+                      <span>Découvrir l’annonce</span>
+                      <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_forward</span>
+                    </div>
+                  </div>
+                </a>
+              <?php endforeach; ?>
             </div>
-            <h4 class="font-headline-sm text-[19px] text-primary font-bold mb-1">Aucun conseil publié pour le moment</h4>
-            <p class="font-body-md text-[13px] text-on-surface-variant max-w-md mx-auto mb-4">
-              Les articles et guides agroécologiques publiés par l'équipe AgriGreen s'afficheront automatiquement ici.
-            </p>
-            <a class="resetbtn" href="<?= route('conseils') ?>">
-              <span class="material-symbols-outlined text-[16px]">menu_book</span>
-              <span>Accéder à l'espace conseils</span>
-            </a>
+
+            <div class="btq-teaser-perks">
+              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">recycling</span> Économie circulaire &amp; zéro gaspillage</span>
+              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">handshake</span> Demandes directes entre agriculteurs</span>
+              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">eco</span> Compost, paillage &amp; valorisation locale</span>
+            </div>
           </div>
-          <?php endif; ?>
+        </div>
+      </section>
+      <!-- SECTION 3: CONSEILS ÉCOLOGIQUES & FICHES PRATIQUES (APERÇU SUSPENSE ACCÈS MEMBRES) -->
+      <?php
+        $guideTeasers = array_slice($articlesPublies, 0, 3);
+        $defaultGuideTeasers = [
+          ['categorie_nom' => 'Irrigation', 'titre' => 'Optimiser l’irrigation goutte-à-goutte pour l’olivier en climat semi-aride'],
+          ['categorie_nom' => 'Compostage', 'titre' => 'Transformer les grignons d’olive et tailles en compost agricole fertile'],
+          ['categorie_nom' => 'Sol', 'titre' => 'Couvert végétal et non-labour : protéger la fertilité des sols méditerranéens'],
+        ];
+        foreach ($defaultGuideTeasers as $defG) {
+          if (count($guideTeasers) >= 3) break;
+          $guideTeasers[] = $defG;
+        }
+      ?>
+      <section class="btq-teaser-section" id="guides" aria-label="Aperçu des conseils et bonnes pratiques agricoles">
+        <div class="max-w-7xl mx-auto px-gutter">
+          <div class="btq-teaser-shell btq-teaser-shell--guides reveal">
+            <div class="btq-teaser-top">
+              <div class="btq-teaser-copy">
+                <div class="btq-teaser-badges">
+                  <span class="btq-teaser-eyebrow">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">lock</span>
+                    <span>Conseils Écologiques · Savoirs Membres</span>
+                  </span>
+                  <span class="btq-teaser-live">
+                    <span class="btq-live-dot" aria-hidden="true"></span>
+                    <span><?= $nbArticles > 0
+                      ? ($nbArticles === 1 ? '1 guide agroécologique derrière le rideau' : $nbArticles . ' guides agroécologiques derrière le rideau')
+                      : 'Nouvelles fiches pratiques publiées régulièrement' ?></span>
+                  </span>
+                </div>
+                <h2 class="btq-teaser-title">
+                  Conseils et bonnes pratiques agricoles… <em>adaptés à nos terroirs.</em>
+                </h2>
+                <p class="btq-teaser-lead">
+                  Économie d’eau, régénération des sols, compostage des grignons et protection naturelle des cultures. Connectez-vous pour débloquer l’intégralité de nos guides techniques et méthodes vérifiées pour la Tunisie.
+                </p>
+              </div>
+              <div class="btq-teaser-cta-group">
+                <a class="btq-teaser-unlock-btn" href="<?= route('inscription') ?>">
+                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">lock_open</span>
+                  <span>Déverrouiller les conseils</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+                <a class="btq-teaser-login-btn" href="<?= route('connexion') ?>">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+                  <span>Déjà membre ? Entrer</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="btq-teaser-grid">
+              <?php foreach ($guideTeasers as $gIdx => $art):
+                $gCat = (string) ($art['categorie_nom'] ?? $art['categorie'] ?? 'Agroécologie');
+                $gTitle = (string) ($art['titre'] ?? 'Guide agroécologique');
+                $gImg = (isset($art['image_path']) ? ArticleImage::resolveExistingWebPath($art['image_path']) : null) ?? $conseilImages[$gIdx % count($conseilImages)];
+              ?>
+                <a class="btq-mystery-card" href="<?= route('connexion') ?>">
+                  <div class="btq-mystery-media">
+                    <img src="<?= e($gImg) ?>" alt="" loading="lazy" />
+                    <span class="btq-mystery-cat"><?= e($gCat) ?></span>
+                    <div class="btq-mystery-veil">
+                      <span class="btq-mystery-lock" aria-hidden="true">
+                        <span class="material-symbols-outlined text-[20px]">menu_book</span>
+                      </span>
+                      <span class="btq-mystery-price-blur">Guide complet · Réservé</span>
+                    </div>
+                  </div>
+                  <div class="btq-mystery-body">
+                    <span class="btq-mystery-loc">🌿 Fiche pratique · Tunisie</span>
+                    <h3 class="btq-mystery-title"><?= e($gTitle) ?></h3>
+                    <p class="btq-mystery-hint">Étapes détaillées, dosages recommandés et conseils terrain accessibles dès votre connexion.</p>
+                    <div class="btq-mystery-foot">
+                      <span>Dévoiler le guide</span>
+                      <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_forward</span>
+                    </div>
+                  </div>
+                </a>
+              <?php endforeach; ?>
+            </div>
+
+            <div class="btq-teaser-perks">
+              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">water_drop</span> Techniques d’économie d’eau éprouvées</span>
+              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">psychiatry</span> Sols vivants, compostage &amp; biodiversité</span>
+              <span class="btq-teaser-perk"><span class="material-symbols-outlined" aria-hidden="true">verified</span> Fiches validées pour le climat tunisien</span>
+            </div>
+          </div>
         </div>
       </section>
       <!-- SECTION 4: POURQUOI PILOTER VOTRE DOMAINE AVEC AGRIGREEN ? (ATMOSPHERIC BACKGROUND ACCENTS) -->
