@@ -16,6 +16,38 @@
   border: 0;
 }
 
+/* --- Hero Conseils Écologiques (avant & après connexion) --- */
+.workspace .hero[data-hero="conseils"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 210px;
+  padding: 34px 36px;
+  background:
+    linear-gradient(96deg, rgba(14, 39, 24, 0.90) 0%, rgba(19, 51, 32, 0.72) 48%, rgba(19, 51, 32, 0.24) 100%),
+    url("../stitch/assets/images/conseils-ecologiques-agrigreen.jpg") center 28% / cover no-repeat;
+  color: #ffffff;
+  border-color: rgba(19, 51, 32, 0.25);
+}
+.workspace .hero[data-hero="conseils"]::before,
+.workspace .hero[data-hero="conseils"]::after {
+  display: none !important;
+  content: none !important;
+}
+.workspace .hero[data-hero="conseils"] > * {
+  max-width: 100%;
+}
+.workspace .hero[data-hero="conseils"] > p {
+  max-width: 58ch;
+}
+.workspace .hero[data-hero="conseils"] .eyebrow {
+  color: #a9ecc7;
+}
+.workspace .hero[data-hero="conseils"] h1,
+.workspace .hero[data-hero="conseils"] p {
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(8, 25, 15, 0.42);
+}
+
 /* --- Alertes / Notifications --- */
 .ce-alert {
   display: flex;

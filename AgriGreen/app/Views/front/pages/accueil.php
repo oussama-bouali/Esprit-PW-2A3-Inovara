@@ -280,7 +280,7 @@ $nbArticles = count($articlesPublies);
               data-module="Conseils écologiques" role="link" tabindex="0">
               <div aria-hidden="true" class="modthumb"><img
                   alt="Conseils agricoles au cœur de l’oliveraie - Conseils écologiques" loading="lazy"
-                  src="public/stitch/assets/images/Conseils agricoles au cœur de l’oliveraie.png" /><span
+                  src="public/stitch/assets/images/conseils-ecologiques-agrigreen.jpg" /><span
                   class="glow"></span></div>
               <div>
                 <div class="flex items-center justify-between gap-4 mb-5">
