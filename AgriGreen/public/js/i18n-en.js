@@ -12,7 +12,7 @@
     'Numéro de téléphone invalide (au moins 8 chiffres requis).': 'Invalid phone number (at least 8 digits required).',
     'Mot de passe : 72 octets maximum.': 'Password: 72 bytes maximum.',
     'Mot de passe : au moins 8 caractères.': 'Password: at least 8 characters.',
-    'Superficie : nombre positif, 2 décimales maximum, 999999,99 ha maximum.': 'Area: positive number, up to 2 decimals, max 999,999.99 ha.',
+    'Veuillez saisir un nombre positif.': 'Please enter a positive number.',
     'Fréquence : entre 1 et 365 jours.': 'Frequency: between 1 and 365 days.',
     'Durée : entre 1 et 100000 minutes.': 'Duration: between 1 and 100,000 minutes.',
     'Titre : saisissez au moins 3 caractères.': 'Title: enter at least 3 characters.',

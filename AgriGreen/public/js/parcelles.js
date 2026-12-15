@@ -120,7 +120,7 @@
         if (name === 'superficie') {
           const norm = val.replace(',', '.');
           if (!/^\d{1,6}(?:\.\d{1,2})?$/.test(norm) || Number(norm) <= 0 || Number(norm) > 999999.99) {
-            err = msg('Superficie : nombre positif, 2 décimales max (999 999,99 ha max).', 'Area: positive number, up to 2 decimals (max 999,999.99 ha).');
+            err = msg('Veuillez saisir un nombre positif.', 'Please enter a positive number.');
           } else {
             const num = Number(norm);
             if (entity === 'parcelles') {

@@ -59,7 +59,7 @@
       if (options.kind !== 'login' && [...raw].length < 8) return 'Mot de passe : au moins 8 caractères.';
     }
     if (name === 'superficie' && !decimal(text, { digits: 6, max: 999999.99 }))
-      return 'Superficie : nombre positif, 2 décimales maximum, 999999,99 ha maximum.';
+      return 'Veuillez saisir un nombre positif.';
     if (['montant', 'quantite', 'quantite_eau', 'cout'].includes(name)) {
       const allowZero = name === 'montant' || name === 'cout';
       if (!decimal(text, { allowZero, max: options.max == null ? undefined : options.max }))
