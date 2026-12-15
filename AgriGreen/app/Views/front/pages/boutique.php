@@ -20,6 +20,14 @@ $fallbackByType = static fn(string $t): string => match ($t) {
     default => 'public/stitch/assets/images/boutique-agrigreen.jpg',
 };
 $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['localisation'] !== '' || $filters['prix_min'] !== '' || $filters['prix_max'] !== '' || $filters['sort'] !== 'newest');
+$pendingReceived = array_values(array_filter(
+    $ordersReceived,
+    static fn(array $o): bool => ($o['statut'] ?? '') === 'En attente'
+));
+$processedReceived = array_values(array_filter(
+    $ordersReceived,
+    static fn(array $o): bool => ($o['statut'] ?? '') !== 'En attente'
+));
 ?>
 <div class="btq-page">
   <section class="hero" data-hero="boutique">
@@ -29,6 +37,9 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
     <div class="ag-export-bar">
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <a class="primary-btn" href="#publier-produit">+ Publier un article</a>
+        <?php if ($pendingReceived): ?>
+          <a class="btq-priority-cta" href="#commandes-en-attente"><span class="btq-bell-mini" aria-hidden="true">🔔</span> Commandes reçues (<?= count($pendingReceived) ?>)</a>
+        <?php endif; ?>
         <a class="outline-btn" href="#mes-commandes">Mes commandes (<?= count($ordersSent) + count($ordersReceived) ?>)</a>
       </div>
       <?php
@@ -44,6 +55,65 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
   <?php endif; ?>
   <?php if (!empty($context['notice'])): ?>
     <section class="sheet" role="status" style="border-left:4px solid #006c49;color:#133320;font-weight:600"><?= e($context['notice']) ?></section>
+  <?php endif; ?>
+
+  <?php if ($pendingReceived): ?>
+  <!-- PRIORITÉ HAUTE : Commandes reçues en attente (uniquement En attente) -->
+  <section class="sheet btq-priority-sheet" id="commandes-en-attente" aria-label="Commandes reçues en attente">
+    <div class="btq-priority-head">
+      <div class="btq-priority-title-wrap">
+        <span class="btq-priority-bell" aria-hidden="true">🔔</span>
+        <div>
+          <h2 class="section-title" style="margin:0">Commandes reçues (<?= count($pendingReceived) ?>)</h2>
+          <p class="btq-priority-sub">Demandes en attente de votre validation — contactez l'acheteur avant d'accepter.</p>
+        </div>
+      </div>
+      <span class="btq-priority-pill">Priorité · En attente</span>
+    </div>
+    <div class="btq-priority-grid">
+      <?php foreach ($pendingReceived as $ord):
+        $ordUnit = (string) ($ord['produit_unite'] ?: BoutiqueModel::unitForType((string) ($ord['produit_type'] ?? '')));
+        $cleanPhone = preg_replace('/\s+/', '', (string) ($ord['telephone'] ?? ''));
+      ?>
+        <article class="btq-order-card btq-order-card--priority">
+          <div class="btq-order-head">
+            <strong><?= e((string) $ord['produit_nom']) ?></strong>
+            <span class="btq-badge btq-badge--pending">En attente</span>
+          </div>
+          <small>Acheteur : <strong><?= e((string) $ord['acheteur']) ?></strong> · Qté : <?= (int) $ord['quantite'] ?> <?= e($ordUnit) ?> · Total : <strong class="btq-price-highlight"><?= e($money((float) $ord['montant_total'])) ?></strong></small>
+          <?php if (!empty($ord['telephone'])): ?>
+            <small>📞 <a class="btq-inline-phone" href="tel:<?= e((string) $cleanPhone) ?>"><?= e((string) $ord['telephone']) ?></a></small>
+          <?php endif; ?>
+          <?php if (!empty($ord['message'])): ?>
+            <small>💬 <?= e((string) $ord['message']) ?></small>
+          <?php endif; ?>
+          <div class="btq-priority-actions">
+            <form method="post" action="<?= e(route('boutique')) ?>" data-btq-accept-form
+                  data-product-name="<?= e((string) $ord['produit_nom']) ?>"
+                  data-buyer-name="<?= e((string) $ord['acheteur']) ?>"
+                  data-buyer-email="<?= e((string) ($ord['acheteur_email'] ?? '')) ?>"
+                  data-buyer-phone="<?= e((string) ($ord['telephone'] ?? '')) ?>"
+                  data-buyer-msg="<?= e((string) ($ord['message'] ?? '')) ?>"
+                  data-order-qty="<?= (int) $ord['quantite'] ?>"
+                  data-unit="<?= e($ordUnit) ?>"
+                  data-total="<?= e($money((float) $ord['montant_total'])) ?>"
+                  data-stock-remaining="<?= $ord['stock_restant'] !== null ? (int) $ord['stock_restant'] : '' ?>">
+              <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+              <input type="hidden" name="action" value="accept_order">
+              <input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>">
+              <button type="submit" class="primary-btn">Accepter</button>
+            </form>
+            <form method="post" action="<?= e(route('boutique')) ?>">
+              <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+              <input type="hidden" name="action" value="reject_order">
+              <input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>">
+              <button class="danger-btn">Refuser</button>
+            </form>
+          </div>
+        </article>
+      <?php endforeach; ?>
+    </div>
+  </section>
   <?php endif; ?>
 
   <!-- KPIs Boutique -->
@@ -328,17 +398,19 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
     <?php endif; ?>
   </section>
 
-  <!-- Mes achats (gauche) & Commandes reçues (droite) -->
+  <!-- Mes achats (gauche) & Historique des commandes reçues traitées (droite) -->
   <div class="btq-orders-grid" id="mes-commandes">
     <section class="sheet">
       <h2 class="section-title">Mes achats &amp; commandes envoyées (<?= count($ordersSent) ?>)</h2>
       <?php if (!$ordersSent): ?><p>Vous n'avez envoyé aucune demande d'achat.</p><?php endif; ?>
       <?php foreach ($ordersSent as $ord):
         $badgeCls = match ($ord['statut']) { 'Acceptée' => 'btq-badge--accepted', 'Refusée', 'Annulée' => 'btq-badge--rejected', default => 'btq-badge--pending' };
+        $isAccepted = ($ord['statut'] ?? '') === 'Acceptée';
+        $sentUnit = (string) ($ord['produit_unite'] ?: BoutiqueModel::unitForType((string) ($ord['produit_type'] ?? '')));
       ?>
-        <article class="btq-order-card">
+        <article class="btq-order-card <?= $isAccepted ? 'btq-order-card--accepted' : '' ?>">
           <div class="btq-order-head"><strong><?= e((string) $ord['produit_nom']) ?></strong><span class="btq-badge <?= $badgeCls ?>"><?= e((string) $ord['statut']) ?></span></div>
-          <small>Vendeur : <?= e((string) $ord['vendeur']) ?> · Qté : <?= (int) $ord['quantite'] ?> · Total : <strong><?= e($money((float) $ord['montant_total'])) ?></strong></small>
+          <small>Vendeur : <?= e((string) $ord['vendeur']) ?> · Qté : <?= (int) $ord['quantite'] ?> <?= e($sentUnit) ?> · Total : <strong><?= e($money((float) $ord['montant_total'])) ?></strong></small>
           <?php if (!empty($ord['vendeur_contact'])): ?><small>📞 Contact vendeur : <?= e((string) $ord['vendeur_contact']) ?></small><?php endif; ?>
           <?php if ($ord['statut'] === 'En attente'): ?>
             <form method="post" action="<?= e(route('boutique')) ?>" style="margin-top:6px"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="cancel_order"><input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>"><button class="outline-btn">Annuler la commande</button></form>
@@ -348,37 +420,20 @@ $hasFilters = ($filters['q'] !== '' || $filters['type'] !== '' || $filters['loca
     </section>
 
     <section class="sheet">
-      <h2 class="section-title">Commandes reçues (<?= count($ordersReceived) ?>)</h2>
-      <?php if (!$ordersReceived): ?><p>Aucune commande reçue pour le moment.</p><?php endif; ?>
-      <?php foreach ($ordersReceived as $ord):
+      <h2 class="section-title">Commandes reçues — Traités (<?= count($processedReceived) ?>)</h2>
+      <?php if ($pendingReceived): ?>
+        <p class="btq-pending-hint"><a href="#commandes-en-attente">🔔 <?= count($pendingReceived) ?> commande(s) en attente affichée(s) en priorité en haut ↑</a></p>
+      <?php endif; ?>
+      <?php if (!$processedReceived): ?><p>Aucune commande acceptée ou refusée pour le moment.</p><?php endif; ?>
+      <?php foreach ($processedReceived as $ord):
         $badgeCls = match ($ord['statut']) { 'Acceptée' => 'btq-badge--accepted', 'Refusée', 'Annulée' => 'btq-badge--rejected', default => 'btq-badge--pending' };
         $ordUnit = (string) ($ord['produit_unite'] ?: BoutiqueModel::unitForType((string) ($ord['produit_type'] ?? '')));
       ?>
-        <article class="btq-order-card">
+        <article class="btq-order-card <?= ($ord['statut'] ?? '') === 'Acceptée' ? 'btq-order-card--accepted' : '' ?>">
           <div class="btq-order-head"><strong><?= e((string) $ord['produit_nom']) ?></strong><span class="btq-badge <?= $badgeCls ?>"><?= e((string) $ord['statut']) ?></span></div>
           <small>Acheteur : <?= e((string) $ord['acheteur']) ?> · Qté : <?= (int) $ord['quantite'] ?> <?= e($ordUnit) ?> · Total : <strong><?= e($money((float) $ord['montant_total'])) ?></strong></small>
           <?php if (!empty($ord['telephone'])): ?><small>📞 <?= e((string) $ord['telephone']) ?></small><?php endif; ?>
           <?php if (!empty($ord['message'])): ?><small>💬 <?= e((string) $ord['message']) ?></small><?php endif; ?>
-          <?php if ($ord['statut'] === 'En attente'): ?>
-            <div style="display:flex;gap:8px;margin-top:6px">
-              <form method="post" action="<?= e(route('boutique')) ?>" data-btq-accept-form
-                    data-product-name="<?= e((string) $ord['produit_nom']) ?>"
-                    data-buyer-name="<?= e((string) $ord['acheteur']) ?>"
-                    data-buyer-email="<?= e((string) ($ord['acheteur_email'] ?? '')) ?>"
-                    data-buyer-phone="<?= e((string) ($ord['telephone'] ?? '')) ?>"
-                    data-buyer-msg="<?= e((string) ($ord['message'] ?? '')) ?>"
-                    data-order-qty="<?= (int) $ord['quantite'] ?>"
-                    data-unit="<?= e($ordUnit) ?>"
-                    data-total="<?= e($money((float) $ord['montant_total'])) ?>"
-                    data-stock-remaining="<?= $ord['stock_restant'] !== null ? (int) $ord['stock_restant'] : '' ?>">
-                <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-                <input type="hidden" name="action" value="accept_order">
-                <input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>">
-                <button type="submit" class="primary-btn">Accepter</button>
-              </form>
-              <form method="post" action="<?= e(route('boutique')) ?>"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="reject_order"><input type="hidden" name="order_id" value="<?= (int) $ord['id'] ?>"><button class="danger-btn">Refuser</button></form>
-            </div>
-          <?php endif; ?>
         </article>
       <?php endforeach; ?>
     </section>

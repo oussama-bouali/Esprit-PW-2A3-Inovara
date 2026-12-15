@@ -60,4 +60,9 @@ function migrateBoutique(PDO $db): void
     if (!in_array('unite', $bpCols, true)) {
         $db->exec("ALTER TABLE boutique_produits ADD COLUMN unite VARCHAR(30) NOT NULL DEFAULT 'unité(s)' AFTER quantite");
     }
+
+    $bcCols = array_column($db->query('SHOW COLUMNS FROM boutique_commandes')->fetchAll(), 'Field');
+    if (!in_array('buyer_notified_read', $bcCols, true)) {
+        $db->exec('ALTER TABLE boutique_commandes ADD COLUMN buyer_notified_read TINYINT(1) NOT NULL DEFAULT 0 AFTER statut');
+    }
 }

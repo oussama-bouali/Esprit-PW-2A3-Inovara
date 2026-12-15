@@ -374,7 +374,7 @@ final class BoutiqueModel
                         ->execute([(int) $row['produit_id']]);
                 }
 
-                $this->db->prepare("UPDATE boutique_commandes SET statut = 'Acceptée' WHERE id = ?")->execute([$orderId]);
+                $this->db->prepare("UPDATE boutique_commandes SET statut = 'Acceptée', buyer_notified_read = 0 WHERE id = ?")->execute([$orderId]);
                 $this->db->commit();
                 return ['sold_out' => $soldOut, 'remaining' => $remaining];
             }
@@ -385,6 +385,122 @@ final class BoutiqueModel
             }
             throw $e;
         }
+    }
+
+    /**
+     * Notifications Boutique pour la cloche :
+     * - Vendeur : toutes les commandes reçues en attente (statut = 'En attente')
+     * - Acheteur : commandes acceptées par le vendeur (statut = 'Acceptée')
+     */
+    public function orderNotifications(int $userId, bool $isEn = false): array
+    {
+        $items = [];
+        $pendingReceived = 0;
+        $unreadAccepted = 0;
+
+        $unitEnMap = [
+            'tête(s)' => 'head(s)',
+            'unité(s)' => 'unit(s)',
+            'kg' => 'kg',
+        ];
+        $fmtMoney = static fn(float $v): string => number_format($v, 2, ',', ' ') . ' DT';
+
+        // 1. Commandes reçues EN ATTENTE (vendeur — priorité haute, toujours actives tant qu'elles sont en attente)
+        $recStmt = $this->db->prepare(
+            "SELECT c.id, c.quantite, c.montant_total, c.telephone, c.created_at,
+                    p.nom AS produit_nom, p.type AS produit_type, p.unite AS produit_unite,
+                    u.username AS acheteur
+             FROM boutique_commandes c
+             INNER JOIN boutique_produits p ON p.id = c.produit_id
+             INNER JOIN users u ON u.id = c.acheteur_id
+             WHERE p.user_id = ? AND c.statut = 'En attente'
+             ORDER BY c.created_at DESC, c.id DESC
+             LIMIT 15"
+        );
+        $recStmt->execute([$userId]);
+        foreach ($recStmt->fetchAll() as $row) {
+            $pendingReceived++;
+            $unitFr = (string) ($row['produit_unite'] ?: self::unitForType((string) ($row['produit_type'] ?? '')));
+            $unit = $isEn ? ($unitEnMap[$unitFr] ?? $unitFr) : $unitFr;
+            $qty = (int) $row['quantite'];
+            $total = $fmtMoney((float) $row['montant_total']);
+            $phone = trim((string) ($row['telephone'] ?? ''));
+            $items[] = [
+                'id' => 'btq-rec-' . (int) $row['id'],
+                'source' => 'boutique_received',
+                'order_id' => (int) $row['id'],
+                'type' => 'boutique_pending',
+                'title' => ($isEn ? 'Pending order received: ' : 'Commande reçue en attente : ') . $row['produit_nom'],
+                'message' => $isEn
+                    ? ($row['acheteur'] . ' ordered ' . $qty . ' ' . $unit . ' (' . $total . ')' . ($phone !== '' ? ' · 📞 ' . $phone : ''))
+                    : ($row['acheteur'] . ' souhaite acheter ' . $qty . ' ' . $unit . ' (' . $total . ')' . ($phone !== '' ? ' · 📞 ' . $phone : '')),
+                'is_read' => 0,
+                'url' => route('boutique') . '#commandes-en-attente',
+                'created_at' => (string) $row['created_at'],
+            ];
+        }
+
+        // 2. Commandes ACCEPTÉES (acheteur — fait sonner la cloche jusqu'à lecture)
+        $accStmt = $this->db->prepare(
+            "SELECT c.id, c.quantite, c.montant_total, c.buyer_notified_read, c.created_at,
+                    p.nom AS produit_nom, p.type AS produit_type, p.unite AS produit_unite, p.contact AS vendeur_contact,
+                    u.username AS vendeur
+             FROM boutique_commandes c
+             INNER JOIN boutique_produits p ON p.id = c.produit_id
+             INNER JOIN users u ON u.id = p.user_id
+             WHERE c.acheteur_id = ? AND c.statut = 'Acceptée'
+             ORDER BY c.buyer_notified_read ASC, c.created_at DESC, c.id DESC
+             LIMIT 10"
+        );
+        $accStmt->execute([$userId]);
+        foreach ($accStmt->fetchAll() as $row) {
+            $isRead = (int) ($row['buyer_notified_read'] ?? 0);
+            if ($isRead === 0) {
+                $unreadAccepted++;
+            }
+            $unitFr = (string) ($row['produit_unite'] ?: self::unitForType((string) ($row['produit_type'] ?? '')));
+            $unit = $isEn ? ($unitEnMap[$unitFr] ?? $unitFr) : $unitFr;
+            $qty = (int) $row['quantite'];
+            $total = $fmtMoney((float) $row['montant_total']);
+            $sellerPhone = trim((string) ($row['vendeur_contact'] ?? ''));
+            $items[] = [
+                'id' => 'btq-acc-' . (int) $row['id'],
+                'source' => 'boutique_accepted',
+                'order_id' => (int) $row['id'],
+                'type' => 'boutique_accepted',
+                'title' => ($isEn ? 'Order accepted: ' : 'Commande acceptée : ') . $row['produit_nom'],
+                'message' => $isEn
+                    ? ($row['vendeur'] . ' accepted your order (' . $qty . ' ' . $unit . ' · ' . $total . ')' . ($sellerPhone !== '' ? ' · 📞 ' . $sellerPhone : ''))
+                    : ($row['vendeur'] . ' a accepté votre commande (' . $qty . ' ' . $unit . ' · ' . $total . ')' . ($sellerPhone !== '' ? ' · 📞 ' . $sellerPhone : '')),
+                'is_read' => $isRead,
+                'url' => route('boutique') . '#mes-commandes',
+                'created_at' => (string) $row['created_at'],
+            ];
+        }
+
+        return [
+            'items' => $items,
+            'pending_received' => $pendingReceived,
+            'unread_accepted' => $unreadAccepted,
+            'unread' => $pendingReceived + $unreadAccepted,
+        ];
+    }
+
+    public function markAcceptedNotificationRead(int $buyerId, int $orderId): bool
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE boutique_commandes SET buyer_notified_read = 1 WHERE id = ? AND acheteur_id = ? AND statut = 'Acceptée'"
+        );
+        $stmt->execute([$orderId, $buyerId]);
+        return $stmt->rowCount() > 0;
+    }
+
+    public function markAllAcceptedNotificationsRead(int $buyerId): void
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE boutique_commandes SET buyer_notified_read = 1 WHERE acheteur_id = ? AND statut = 'Acceptée' AND buyer_notified_read = 0"
+        );
+        $stmt->execute([$buyerId]);
     }
 
     public function kpis(?int $userId = null): array

@@ -21,6 +21,84 @@
   border-color: var(--green, #006c49);
   box-shadow: 0 4px 12px rgba(19, 51, 32, .08);
 }
+.notification-bell-icon {
+  display: inline-block;
+  transform-origin: 50% 15%;
+  line-height: 1;
+}
+.notification-bell.is-ringing .notification-trigger {
+  background: linear-gradient(135deg, #fffbeb 0%, #eefaf3 100%);
+  border-color: #d97706;
+  box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.38);
+  animation: agBellPulse 2.1s ease-out infinite;
+}
+.notification-bell.is-ringing .notification-bell-icon {
+  animation: agBellRing 1.9s ease-in-out infinite;
+}
+.notification-bell.is-ringing .notification-count {
+  background: #c81e1e;
+  box-shadow: 0 2px 8px rgba(200, 30, 30, 0.42);
+}
+@keyframes agBellRing {
+  0%, 56%, 100% { transform: rotate(0deg); }
+  6%  { transform: rotate(18deg); }
+  13% { transform: rotate(-16deg); }
+  20% { transform: rotate(14deg); }
+  27% { transform: rotate(-12deg); }
+  34% { transform: rotate(8deg); }
+  41% { transform: rotate(-5deg); }
+  48% { transform: rotate(2deg); }
+}
+@keyframes agBellPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.42); }
+  70%  { box-shadow: 0 0 0 9px rgba(217, 119, 6, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+}
+
+/* Badge live sur le lien Boutique (barre haute & dock latéral) */
+.space-btq-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-btq-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #d97706;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35);
+}
+.nav-btq-badge[hidden],
+.dock-btq-badge[hidden] {
+  display: none !important;
+}
+.hm-dock-ico--badge {
+  position: relative;
+}
+.dock-btq-badge {
+  position: absolute;
+  top: 4px;
+  right: 7px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #133320;
+  font-size: 10px;
+  font-weight: 900;
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+}
 .notification-count {
   display: inline-grid;
   place-items: center;
@@ -99,6 +177,51 @@
 }
 .notification-item--exceeded {
   border-left-color: #a91b1b;
+}
+.notification-item--boutique_pending {
+  border-left-color: #d97706;
+  background: #fffbeb;
+}
+.notification-item--boutique_pending:hover {
+  background: #fef3c7;
+}
+.notification-item--boutique_accepted {
+  border-left-color: #00875a;
+}
+.notification-item--boutique_accepted.is-unread {
+  background: #ecfdf3;
+}
+.notification-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.notification-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.notification-tag--pending {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+.notification-tag--accepted {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+@media (prefers-reduced-motion: reduce) {
+  .notification-bell.is-ringing .notification-trigger,
+  .notification-bell.is-ringing .notification-bell-icon {
+    animation: none !important;
+  }
 }
 .notification-title {
   display: block;

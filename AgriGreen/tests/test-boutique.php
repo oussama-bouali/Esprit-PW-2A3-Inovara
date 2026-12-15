@@ -79,11 +79,24 @@ try {
     ok($ordId > 0, 'Création commande acheteur');
     $sellerOrders = $model->ordersForUser($sellerId);
     ok(count($sellerOrders['received']) === 1 && (float) $sellerOrders['received'][0]['montant_total'] === 1300.0, 'Total commande calculé (2 x 650 = 1300 DT)');
+
+    // Vérifier notifications vendeur (commande en attente fait sonner la cloche)
+    $sellerNotifsPending = $model->orderNotifications($sellerId, false);
+    ok($sellerNotifsPending['pending_received'] === 1 && $sellerNotifsPending['unread'] === 1 && ($sellerNotifsPending['items'][0]['type'] ?? '') === 'boutique_pending', 'Notification vendeur : commande en attente déclenche la cloche');
+
     $res1 = $model->updateOrderStatus($sellerId, $ordId, 'accept');
     $afterAcc = $model->ordersForUser($buyerId);
     ok(($afterAcc['sent'][0]['statut'] ?? '') === 'Acceptée', 'Commande acceptée par le vendeur');
     $p1After1 = $model->findById($p1);
     ok((int) $p1After1['quantite'] === 3 && $p1After1['statut'] === 'Disponible' && !$res1['sold_out'], 'Stock déduit automatiquement (5 -> 3) et encore Disponible');
+
+    // Vérifier notifications après acceptation : vendeur = 0 en attente, acheteur = 1 acceptée non lue (cloche sonne)
+    $sellerNotifsAfter = $model->orderNotifications($sellerId, false);
+    $buyerNotifsAcc = $model->orderNotifications($buyerId, false);
+    ok($sellerNotifsAfter['pending_received'] === 0, 'Notification vendeur effacée après acceptation');
+    ok($buyerNotifsAcc['unread_accepted'] === 1 && ($buyerNotifsAcc['items'][0]['type'] ?? '') === 'boutique_accepted', 'Notification acheteur : commande acceptée déclenche la cloche');
+    ok($model->markAcceptedNotificationRead($buyerId, $ordId), 'Marquage lu notification acheteur');
+    ok($model->orderNotifications($buyerId, false)['unread_accepted'] === 0, 'Compteur non lu acheteur remis à 0 après lecture');
 
     // Commander les 3 restantes et accepter -> stock = 0, statut = Vendu, masqué du marché public!
     $ordId2 = $model->createOrder($buyerId, $p1, 3, '99888777', 'Je prends les 3 restantes');
@@ -149,8 +162,25 @@ try {
     preg_match('/name="csrf" value="([^"]+)"/', $bL, $m);
     $cgiCall('page=connexion', 'POST', ['csrf' => html_entity_decode($m[1], ENT_QUOTES, 'UTF-8'), 'email' => $sellerEmail, 'password' => 'BoutiquePass1'], $cSell);
 
+    // Créer un 3e produit avec 1 commande EN ATTENTE pour tester la section prioritaire en haut + endpoint ?page=notifications
+    $p3 = $model->createProduct($sellerId, [
+        'nom' => 'Olives Chemlali ' . $sfx, 'type' => 'Culture & Récolte',
+        'prix' => '12.50', 'quantite' => 50, 'localisation' => 'Sfax', 'contact' => '22111222',
+        'description' => 'Récolte fraîche',
+    ], null);
+    $model->createOrder($buyerId, $p3, 10, '99888777', 'Livraison Sfax');
+
+    [$stNotif, , $bNotif] = $cgiCall('page=notifications', 'GET', [], $cSell);
+    $notifJson = json_decode($bNotif, true);
+    ok($stNotif === 200 && is_array($notifJson) && !empty($notifJson['ring']) && (int) ($notifJson['pending_received'] ?? 0) === 1, 'Endpoint ?page=notifications sonne la cloche pour commande reçue en attente');
+
     [$stFo, , $bFo, $eFo] = $cgiCall('page=boutique', 'GET', [], $cSell);
     ok($stFo === 200 && str_contains($bFo, 'data-btq-rules-modal') && str_contains($bFo, 'data-btq-order-modal') && str_contains($bFo, 'data-btq-accept-modal') && !preg_match('/Warning|Fatal/i', $bFo . $eFo), 'Rendu FO Boutique FR + 3 modales (règlement, achat, acceptation)');
+    $posPriority = strpos($bFo, 'id="commandes-en-attente"');
+    $posCatalog = strpos($bFo, 'Annonces en vente');
+    $posProcessed = strpos($bFo, 'Commandes reçues — Traités');
+    ok($posPriority !== false && $posCatalog !== false && $posPriority < $posCatalog, 'Commandes reçues en attente affichées en priorité EN HAUT du marché');
+    ok($posProcessed !== false && $posProcessed > $posCatalog, 'Commandes reçues traitées (acceptées/refusées) conservées en bas');
 
     $cgiCall('page=langue&lang=en&back=index.php%3Fpage%3Dboutique', 'GET', [], $cSell);
     [$stFoEn, , $bFoEn] = $cgiCall('page=boutique', 'GET', [], $cSell);

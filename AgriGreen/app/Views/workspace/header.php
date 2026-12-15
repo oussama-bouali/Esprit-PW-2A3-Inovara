@@ -16,14 +16,14 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
       <?php if ($loggedIn && $loggedAccount): ?>
         <a href="<?= route($effectiveDashboard) ?>" <?= $page === $effectiveDashboard ? 'aria-current="page"' : '' ?>>Tableau de bord</a>
         <?php if (!$isLoggedAdmin): ?>
-          <a href="<?= route('boutique') ?>" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>Boutique</a>
+          <a class="space-btq-link" href="<?= route('boutique') ?>" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>Boutique<span class="nav-btq-badge" data-btq-nav-badge hidden>0</span></a>
         <?php else: ?>
           <a href="<?= route('admin-utilisateurs') ?>">Utilisateurs</a>
         <?php endif; ?>
         <?php if (!$isLoggedAdmin): ?>
         <div class="notification-bell" data-notification-root data-url="<?= e(route('notifications')) ?>" data-csrf="<?= e($_SESSION['csrf']) ?>">
           <button class="notification-trigger" type="button" aria-expanded="false" aria-controls="notification-panel" title="Notifications">
-            <span aria-hidden="true">🔔</span><span class="notification-count" data-notification-count hidden>0</span>
+            <span class="notification-bell-icon" aria-hidden="true">🔔</span><span class="notification-count" data-notification-count hidden>0</span>
           </button>
           <section class="notification-panel" id="notification-panel" data-notification-panel hidden aria-label="Mes notifications">
             <div class="notification-panel-head"><strong>Mes notifications</strong><button type="button" class="notification-mark-all" data-mark-all>Tout marquer comme lu</button></div>
@@ -123,7 +123,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
   <div class="hm-dock-foot">
     <?php if ($loggedIn && $loggedAccount && !$isLoggedAdmin): ?>
       <a class="hm-dock-item <?= $page === 'boutique' ? 'is-current' : '' ?>" href="<?= route('boutique') ?>" title="Boutique agricole" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>
-        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">storefront</span></span>
+        <span class="hm-dock-ico hm-dock-ico--badge"><span class="material-symbols-outlined" aria-hidden="true">storefront</span><span class="dock-btq-badge" data-btq-nav-badge hidden>0</span></span>
         <span class="hm-dock-lbl">Boutique agricole</span>
       </a>
       <a class="hm-dock-item <?= $page === 'parametres' ? 'is-current' : '' ?>" href="<?= route('parametres') ?>" title="Paramètres du compte">
