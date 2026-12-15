@@ -67,7 +67,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
     $dockBrandSub = 'Mon espace';
     $dockItems = [
       ['agriculteur', 'dashboard', 'Tableau de bord'],
-      ['parcelles', 'grid_view', 'Parcelles et cultures'],
+      ['parcelles', 'landscape', 'Parcelles et cultures'],
       ['irrigation', 'water_drop', 'Irrigation'],
       ['residus', 'recycling', 'Résidus agricoles'],
       ['conseils', 'eco', 'Conseils écologiques'],
@@ -79,7 +79,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
     $dockBrandSub = 'Admin';
     $dockItems = [
       ['admin', 'dashboard', 'Tableau de bord'],
-      ['admin-exploitations', 'grid_view', 'Parcelles & Cultures'],
+      ['admin-exploitations', 'landscape', 'Parcelles & Cultures'],
       ['admin-irrigation', 'water_drop', 'Irrigation & Arrosages'],
       ['admin-boutique', 'storefront', 'Boutique agricole'],
       ['admin-articles', 'eco', 'Articles écologiques'],
