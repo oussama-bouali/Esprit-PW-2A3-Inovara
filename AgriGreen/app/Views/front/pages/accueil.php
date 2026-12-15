@@ -105,12 +105,20 @@ $nbArticles = count($articlesPublies);
           <div
             class="relative w-full rounded-2xl overflow-hidden shadow-[0_20px_45px_rgba(19,51,32,0.1)] bg-surface-container-low p-2 sm:p-3 border border-outline-variant/40">
             <div class="relative w-full h-[360px] sm:h-[440px] lg:h-[500px] rounded-xl overflow-hidden herovisual">
-              <img alt="Vallée agricole et oliveraie ensoleillée en Tunisie"
-                class="w-full h-full object-cover transform scale-100 hover:scale-[1.01] transition-transform duration-700 ease-out"
-                data-alt="Vallée agricole et oliveraie ensoleillée en Tunisie" decoding="async" fetchpriority="high"
-                id="photo" loading="eager" src="public/stitch/assets/images/Vallée agricole et oliveraie ensoleillée.png" />
+              <div class="hero-track" data-hero-track>
+                <img alt="Vallée agricole et oliveraie ensoleillée en Tunisie"
+                  class="hero-slide-img"
+                  data-alt="Vallée agricole et oliveraie ensoleillée en Tunisie" decoding="async" fetchpriority="high"
+                  id="photo" loading="eager" src="public/stitch/assets/images/hero-slide-1-valley.jpg" />
+                <img alt="Irrigation raisonnée au lever du soleil en Tunisie"
+                  class="hero-slide-img" decoding="async" loading="eager"
+                  src="public/stitch/assets/images/hero-slide-2-irrigation.jpg" />
+                <img alt="Économie circulaire, oliveraie et élevage en Tunisie"
+                  class="hero-slide-img" decoding="async" loading="eager"
+                  src="public/stitch/assets/images/hero-slide-3-circular.jpg" />
+              </div>
               <!-- Subtle Mediterranean amber and forest gradient overlays -->
-              <div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/25 to-transparent"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/25 to-transparent pointer-events-none"></div>
               <div
                 class="absolute inset-0 bg-gradient-to-r from-primary/30 via-transparent to-primary/20 pointer-events-none">
               </div>

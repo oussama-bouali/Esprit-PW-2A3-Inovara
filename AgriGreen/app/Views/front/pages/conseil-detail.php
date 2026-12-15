@@ -25,8 +25,7 @@ $categoryFallbacks = [
 <?php else:
   $aid = (int) $article['id'];
   $catName = (string) ($article['categorie_nom'] ?? $article['categorie'] ?? 'Écologie');
-  $imgSrc = ArticleImage::resolveExistingWebPath($article['image_path'] ?? null)
-      ?? ($categoryFallbacks[$catName] ?? 'public/img/10_conseils_ecologiques.png');
+  $imgSrc = ArticleImage::coverForArticle($article);
   $dateFormatted = !empty($article['created_at']) ? date('d/m/Y à H:i', strtotime((string) $article['created_at'])) : '—';
   $views = (int) ($article['views'] ?? 0);
   $wordCount = str_word_count(strip_tags((string) $article['contenu']));
@@ -98,8 +97,7 @@ $categoryFallbacks = [
         <?php foreach ($related as $rel):
           $relId = (int) $rel['id'];
           $relCat = (string) ($rel['categorie_nom'] ?? $rel['categorie'] ?? $catName);
-          $relImg = ArticleImage::resolveExistingWebPath($rel['image_path'] ?? null)
-              ?? ($categoryFallbacks[$relCat] ?? 'public/img/10_conseils_ecologiques.png');
+          $relImg = ArticleImage::coverForArticle($rel);
           $relContent = trim((string) ($rel['contenu'] ?? ''));
           $relExcerpt = mb_strlen($relContent, 'UTF-8') > 100
               ? mb_substr($relContent, 0, 100, 'UTF-8') . '…'

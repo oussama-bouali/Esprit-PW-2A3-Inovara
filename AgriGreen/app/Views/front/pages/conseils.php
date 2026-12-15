@@ -127,8 +127,7 @@ $ceViewsSum = array_sum(array_map(static fn(array $a): int => (int) ($a['views']
       <?php foreach ($articles as $a):
         $aid = (int) ($a['id'] ?? 0);
         $catName = (string) ($a['categorie_nom'] ?? $a['categorie'] ?? 'Écologie');
-        $imgSrc = ArticleImage::resolveExistingWebPath($a['image_path'] ?? null)
-            ?? ($categoryFallbacks[$catName] ?? 'public/img/10_conseils_ecologiques.png');
+        $imgSrc = ArticleImage::coverForArticle($a);
         $rawContent = trim((string) ($a['contenu'] ?? ''));
         $excerpt = mb_strlen($rawContent, 'UTF-8') > 140
             ? mb_substr($rawContent, 0, 140, 'UTF-8') . '…'

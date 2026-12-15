@@ -17,9 +17,9 @@
  let lastFocus = null, currentSlide = 0, slideTimer = null;
  const photoRoot = new URL('../images/', document.currentScript.src).href;
  const slides = [
-   'Vallée agricole et oliveraie ensoleillée.png',
-   'Ferme méditerranéenne irriguée sous le soleil.png',
-   'Gestion des résidus agricoles à l’oliveraie.png'
+   'hero-slide-1-valley.jpg',
+   'hero-slide-2-irrigation.jpg',
+   'hero-slide-3-circular.jpg'
  ];
  const photo = $('#photo');
 
@@ -208,54 +208,70 @@
    });
  });
 
- // Hero photography carousel, accessible dots, manual switching, hold-and-drag sliding, and slow auto cycling.
+ // Hero photography horizontal carousel: true real-time mouse hold-and-slide + touch swipe + dots + auto cycling.
  const dotButtons=$$('.slidebtn');
  const heroVisual=$('.herovisual');
- function setSlide(index){if(!photo)return;currentSlide=(index+slides.length)%slides.length;photo.classList.add('is-switching');
-   const update=()=>{photo.src=photoRoot+slides[currentSlide];photo.alt=['Vallée agricole et oliveraie ensoleillée en Tunisie','Ferme méditerranéenne irriguée sous le soleil en Tunisie','Gestion des résidus agricoles à l’oliveraie en Tunisie'][currentSlide];
-    dotButtons.forEach((dot,i)=>{dot.classList.toggle('is-active',i===currentSlide);dot.setAttribute('aria-pressed',String(i===currentSlide))});photo.classList.remove('is-switching')};
-   clearTimeout(setSlide.timeout);setSlide.timeout=setTimeout(update,reducedMotion?0:250);
+ const heroTrack=$('[data-hero-track]');
+ function setSlide(index){
+   currentSlide=(index+slides.length)%slides.length;
+   if(heroTrack){
+     heroTrack.style.transform=`translate3d(-${currentSlide*100}%, 0, 0)`;
+   } else if(photo){
+     photo.src=photoRoot+slides[currentSlide];
+   }
+   dotButtons.forEach((dot,i)=>{
+     dot.classList.toggle('is-active',i===currentSlide);
+     dot.setAttribute('aria-pressed',String(i===currentSlide));
+   });
  }
  dotButtons.forEach(dot=>dot.addEventListener('click',()=>{setSlide(Number(dot.dataset.slide));restartSlides()}));
  function restartSlides(){clearInterval(slideTimer);if(!reducedMotion){slideTimer=setInterval(()=>{if(!document.hidden)setSlide(currentSlide+1)},8500)}}
- if (heroVisual && photo) {
-   photo.draggable = false;
+ if (heroVisual && heroTrack) {
    heroVisual.addEventListener('dragstart', e => e.preventDefault());
-   let dragActive = false, dragStartX = 0, dragDeltaX = 0, dragPointerId = null;
+   let dragActive = false, dragStartX = 0, dragDeltaX = 0;
+
+   const onMove = (clientX) => {
+     if (!dragActive) return;
+     dragDeltaX = clientX - dragStartX;
+     const width = Math.max(1, heroVisual.clientWidth);
+     let pctOffset = (dragDeltaX / width) * 100;
+      const atEdge = (currentSlide === 0 && pctOffset > 0) || (currentSlide === slides.length - 1 && pctOffset < 0);
+      if (atEdge) pctOffset *= 0.35;
+     // Légère résistance élastique sur les bords avant le bouclage au relâchement
+     heroTrack.style.transform = `translate3d(calc(-${currentSlide * 100}% + ${pctOffset.toFixed(2)}%), 0, 0)`;
+   };
+
    const finishDrag = (commit) => {
      if (!dragActive) return;
      dragActive = false;
      heroVisual.classList.remove('is-dragging');
-     photo.style.transform = '';
-     if (commit && Math.abs(dragDeltaX) >= 45) {
+     if (commit && Math.abs(dragDeltaX) >= 38) {
        setSlide(dragDeltaX < 0 ? currentSlide + 1 : currentSlide - 1);
+     } else {
+       setSlide(currentSlide);
      }
      dragDeltaX = 0;
-     dragPointerId = null;
      restartSlides();
    };
+
    heroVisual.addEventListener('pointerdown', (e) => {
-     if (e.button !== 0 && e.pointerType === 'mouse') return;
+     if (e.pointerType === 'mouse' && e.button !== 0) return;
      if (e.target.closest('.switcher, button, a')) return;
+     e.preventDefault();
      dragActive = true;
      dragStartX = e.clientX;
      dragDeltaX = 0;
-     dragPointerId = e.pointerId;
      clearInterval(slideTimer);
      heroVisual.classList.add('is-dragging');
-     if (heroVisual.setPointerCapture) {
-       try { heroVisual.setPointerCapture(e.pointerId); } catch (_) {}
-     }
    });
-   heroVisual.addEventListener('pointermove', (e) => {
-     if (!dragActive || (dragPointerId !== null && e.pointerId !== dragPointerId)) return;
-     dragDeltaX = e.clientX - dragStartX;
-     const clamped = Math.max(-140, Math.min(140, dragDeltaX * 0.35));
-     photo.style.transform = `translate3d(${clamped}px, 0, 0) scale(1.03)`;
+
+   window.addEventListener('pointermove', (e) => {
+     if (dragActive) onMove(e.clientX);
    });
-   heroVisual.addEventListener('pointerup', () => finishDrag(true));
-   heroVisual.addEventListener('pointercancel', () => finishDrag(false));
+   window.addEventListener('pointerup', () => finishDrag(true));
+   window.addEventListener('pointercancel', () => finishDrag(false));
  }
+ setSlide(0);
  restartSlides();
  // Reveal choreography, reduced motion compliant.
  const revealElements=$$('.reveal');

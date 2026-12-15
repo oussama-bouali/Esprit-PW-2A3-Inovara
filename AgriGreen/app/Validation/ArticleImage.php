@@ -191,4 +191,53 @@ final class ArticleImage
             @unlink($fullPath);
         }
     }
+
+    /**
+     * Retourne une photo de couverture haute définition adaptée au sujet précis de l'article
+     * (ou l'image téléversée si l'article en possède une).
+     */
+    public static function coverForArticle(array $article): string
+    {
+        $uploaded = self::resolveExistingWebPath($article['image_path'] ?? null);
+        if ($uploaded !== null) {
+            return $uploaded;
+        }
+
+        $title = mb_strtolower((string) ($article['titre'] ?? ''), 'UTF-8');
+        $cat = (string) ($article['categorie_nom'] ?? $article['categorie'] ?? '');
+
+        $subjectMap = [
+            [['langue bleue', 'bluetongue', 'catarrhale'], 'public/stitch/assets/images/elevage-agrigreen.jpg'],
+            [['entérotoxémie', 'enterotoxemie', 'clostridi', 'agneau'], 'public/stitch/assets/images/guide-sheep-care.jpg'],
+            [['parasit', 'vermifug', 'tique', 'strongle', 'douve'], 'public/stitch/assets/images/hero-slide-3-circular.jpg'],
+            [['mammite', 'vache', 'hygiène de traite', 'laitier', 'laitière'], 'public/stitch/assets/images/guide-dairy-cow.jpg'],
+            [['œil de paon', 'oeil de paon', 'mouche de l’olive', "mouche de l'olive"], 'public/stitch/assets/images/Branche d’olivier aux olives fraîches.png'],
+            [['mildiou', 'oïdium', 'oidium', 'tomate', 'vigne'], 'public/stitch/assets/images/guide-tomato-crops.jpg'],
+            [['puceron', 'cochenille', 'tuta', 'lutte biologique'], 'public/stitch/assets/images/conseils-ecologiques-agrigreen.jpg'],
+            [['goutte-à-goutte', 'goutte a goutte'], 'public/stitch/assets/images/Irrigation goutte-à-goutte dans un verger tunisien.png'],
+            [['pluviale', 'bassin', 'stockage'], 'public/stitch/assets/images/irrigation-agrigreen.jpg'],
+            [['grignon', 'compost'], 'public/stitch/assets/images/residus-agricoles-agrigreen.jpg'],
+            [['couvert', 'non-labour'], 'public/stitch/assets/images/conseil-couvert.webp'],
+            [['rotation', 'céréal', 'légumineuse'], 'public/stitch/assets/images/parcelles-cultures-agrigreen.jpg'],
+            [['haie', 'pollinisateur', 'brise-vent', 'biodiversité'], 'public/stitch/assets/images/Paysage agricole tunisien ensoleillé.png'],
+        ];
+        foreach ($subjectMap as [$keywords, $imgPath]) {
+            foreach ($keywords as $kw) {
+                if (str_contains($title, $kw)) {
+                    return $imgPath;
+                }
+            }
+        }
+
+        $categoryFallbacks = [
+            'Santé animale' => 'public/stitch/assets/images/guide-sheep-care.jpg',
+            'Santé des plantes' => 'public/stitch/assets/images/guide-tomato-crops.jpg',
+            'Irrigation' => 'public/stitch/assets/images/irrigation-agrigreen.jpg',
+            'Compostage' => 'public/stitch/assets/images/residus-agricoles-agrigreen.jpg',
+            'Sol' => 'public/stitch/assets/images/conseil-couvert.webp',
+            'Agroécologie' => 'public/stitch/assets/images/parcelles-cultures-agrigreen.jpg',
+            'Biodiversité' => 'public/stitch/assets/images/Paysage agricole tunisien ensoleillé.png',
+        ];
+        return $categoryFallbacks[$cat] ?? 'public/stitch/assets/images/conseils-ecologiques-agrigreen.jpg';
+    }
 }
