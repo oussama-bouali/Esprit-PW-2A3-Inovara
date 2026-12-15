@@ -1,7 +1,8 @@
 /* AgriGreen Home — Transition 60fps ultra-fluide Topbar <-> Floating Left Sidebar Dock (GPU composited) */
 
 /* 1. Barre horizontale supérieure : haute spécificité pour surclasser #header de agrigreen-premium.css */
-#header.home-morph-header {
+#header.home-morph-header,
+#ws-header.space-bar {
   will-change: transform, opacity;
   transform: translate3d(0, 0, 0);
   opacity: 1;
@@ -24,7 +25,8 @@
 }
 
 @media (min-width: 1024px) {
-  #header.home-morph-header.is-hidden-top {
+  #header.home-morph-header.is-hidden-top,
+  #ws-header.space-bar.is-hidden-top {
     transform: translate3d(0, -108%, 0);
     opacity: 0;
     pointer-events: none;

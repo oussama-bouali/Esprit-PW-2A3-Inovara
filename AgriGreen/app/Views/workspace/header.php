@@ -61,19 +61,41 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
   </div>
 </header>
 
-<?php if ($loggedIn && $loggedAccount && !$isLoggedAdmin):
-  $dockItems = [
-    ['agriculteur', 'dashboard', 'Tableau de bord'],
-    ['parcelles', 'grid_view', 'Parcelles et cultures'],
-    ['irrigation', 'water_drop', 'Irrigation'],
-    ['residus', 'recycling', 'Résidus agricoles'],
-    ['conseils', 'eco', 'Conseils écologiques'],
-    ['equipements', 'construction', 'Équipements agricoles'],
-    ['depenses', 'account_balance_wallet', 'Dépenses agricoles'],
-  ];
+<?php
+  if ($loggedIn && $loggedAccount && !$isLoggedAdmin) {
+    $dockBrandRoute = 'agriculteur';
+    $dockBrandSub = 'Mon espace';
+    $dockItems = [
+      ['agriculteur', 'dashboard', 'Tableau de bord'],
+      ['parcelles', 'grid_view', 'Parcelles et cultures'],
+      ['irrigation', 'water_drop', 'Irrigation'],
+      ['residus', 'recycling', 'Résidus agricoles'],
+      ['conseils', 'eco', 'Conseils écologiques'],
+      ['equipements', 'construction', 'Équipements agricoles'],
+      ['depenses', 'account_balance_wallet', 'Dépenses agricoles'],
+    ];
+  } elseif ($loggedIn && $loggedAccount && $isLoggedAdmin) {
+    $dockBrandRoute = 'admin';
+    $dockBrandSub = 'Admin';
+    $dockItems = [
+      ['admin', 'dashboard', 'Tableau de bord'],
+      ['admin-exploitations', 'grid_view', 'Parcelles & Cultures'],
+      ['admin-irrigation', 'water_drop', 'Irrigation & Arrosages'],
+      ['admin-boutique', 'storefront', 'Boutique agricole'],
+      ['admin-articles', 'eco', 'Articles écologiques'],
+      ['admin-utilisateurs', 'group', 'Utilisateurs'],
+    ];
+  } else {
+    $dockBrandRoute = 'accueil';
+    $dockBrandSub = 'Tunisie';
+    $dockItems = [
+      ['accueil', 'home', 'Accueil public'],
+      ['conseils', 'eco', 'Conseils écologiques'],
+    ];
+  }
 ?>
 <aside class="hm-dock hm-dock--ws" id="ws-sidebar" aria-label="Navigation rapide" aria-hidden="true">
-  <a class="hm-dock-brand" href="<?= route('agriculteur') ?>" title="Tableau de bord">
+  <a class="hm-dock-brand" href="<?= route($dockBrandRoute) ?>" title="AgriGreen">
     <span class="hm-dock-emblem">
       <svg class="hm-dock-ring" viewBox="0 0 46 46" aria-hidden="true">
         <circle class="hm-dock-ring-bg" cx="23" cy="23" r="20.5"/>
@@ -83,7 +105,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
     </span>
     <span class="hm-dock-brand-text">
       <strong>AgriGreen</strong>
-      <small>Mon espace</small>
+      <small><?= e($dockBrandSub) ?></small>
     </span>
   </a>
 
@@ -99,22 +121,45 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
   </nav>
 
   <div class="hm-dock-foot">
-    <a class="hm-dock-item <?= $page === 'boutique' ? 'is-current' : 'hm-dock-signup' ?>" href="<?= route('boutique') ?>" title="Boutique agricole" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>
-      <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">storefront</span></span>
-      <span class="hm-dock-lbl">Boutique agricole</span>
-    </a>
-    <a class="hm-dock-item <?= $page === 'parametres' ? 'is-current' : '' ?>" href="<?= route('parametres') ?>" title="Paramètres du compte">
-      <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">settings</span></span>
-      <span class="hm-dock-lbl">Paramètres</span>
-    </a>
-    <a class="hm-dock-item hm-dock-lang" href="<?= e(langSwitchUrl($nextLang)) ?>" title="<?= $nextLang === 'en' ? 'Switch to English' : 'Passer en français' ?>">
-      <span class="hm-dock-ico"><span class="hm-dock-lang-badge"><?= strtoupper(currentLang()) ?></span></span>
-      <span class="hm-dock-lbl"><?= $nextLang === 'en' ? 'English (EN)' : 'Français (FR)' ?></span>
-    </a>
-    <a class="hm-dock-item hm-dock-login" href="<?= route('accueil') ?>" title="Accueil public">
-      <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">home</span></span>
-      <span class="hm-dock-lbl">Accueil public</span>
-    </a>
+    <?php if ($loggedIn && $loggedAccount && !$isLoggedAdmin): ?>
+      <a class="hm-dock-item <?= $page === 'boutique' ? 'is-current' : 'hm-dock-signup' ?>" href="<?= route('boutique') ?>" title="Boutique agricole" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">storefront</span></span>
+        <span class="hm-dock-lbl">Boutique agricole</span>
+      </a>
+      <a class="hm-dock-item <?= $page === 'parametres' ? 'is-current' : '' ?>" href="<?= route('parametres') ?>" title="Paramètres du compte">
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">settings</span></span>
+        <span class="hm-dock-lbl">Paramètres</span>
+      </a>
+      <a class="hm-dock-item hm-dock-lang" href="<?= e(langSwitchUrl($nextLang)) ?>" title="<?= $nextLang === 'en' ? 'Switch to English' : 'Passer en français' ?>">
+        <span class="hm-dock-ico"><span class="hm-dock-lang-badge"><?= strtoupper(currentLang()) ?></span></span>
+        <span class="hm-dock-lbl"><?= $nextLang === 'en' ? 'English (EN)' : 'Français (FR)' ?></span>
+      </a>
+      <a class="hm-dock-item hm-dock-login" href="<?= route('accueil') ?>" title="Accueil public">
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">home</span></span>
+        <span class="hm-dock-lbl">Accueil public</span>
+      </a>
+    <?php elseif ($loggedIn && $loggedAccount && $isLoggedAdmin): ?>
+      <a class="hm-dock-item" href="<?= route('admin-parametres') ?>" title="Paramètres du compte">
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">settings</span></span>
+        <span class="hm-dock-lbl">Paramètres</span>
+      </a>
+      <a class="hm-dock-item hm-dock-lang" href="<?= e(langSwitchUrl($nextLang)) ?>" title="<?= $nextLang === 'en' ? 'Switch to English' : 'Passer en français' ?>">
+        <span class="hm-dock-ico"><span class="hm-dock-lang-badge"><?= strtoupper(currentLang()) ?></span></span>
+        <span class="hm-dock-lbl"><?= $nextLang === 'en' ? 'English (EN)' : 'Français (FR)' ?></span>
+      </a>
+    <?php else: ?>
+      <a class="hm-dock-item hm-dock-lang" href="<?= e(langSwitchUrl($nextLang)) ?>" title="<?= $nextLang === 'en' ? 'Switch to English' : 'Passer en français' ?>">
+        <span class="hm-dock-ico"><span class="hm-dock-lang-badge"><?= strtoupper(currentLang()) ?></span></span>
+        <span class="hm-dock-lbl"><?= $nextLang === 'en' ? 'English (EN)' : 'Français (FR)' ?></span>
+      </a>
+      <a class="hm-dock-item hm-dock-login" href="<?= route('connexion') ?>" title="Se connecter">
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">login</span></span>
+        <span class="hm-dock-lbl">Se connecter</span>
+      </a>
+      <a class="hm-dock-item hm-dock-signup" href="<?= route('inscription') ?>" title="S'inscrire">
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">person_add</span></span>
+        <span class="hm-dock-lbl">S'inscrire</span>
+      </a>
+    <?php endif; ?>
   </div>
 </aside>
-<?php endif; ?>

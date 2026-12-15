@@ -192,7 +192,24 @@ html.ag-anim-ready .ag-reveal.is-visible {
    BARRE DE NAVIGATION & ÉTAT DÉFILÉ
    ============================================================ */
 .space-bar {
-  transition: box-shadow 0.25s var(--ag-ease-smooth), background-color 0.25s var(--ag-ease-smooth), border-color 0.25s var(--ag-ease-smooth);
+  transition:
+    transform 0.50s cubic-bezier(0.22, 1, 0.36, 1) 0.10s,
+    opacity 0.40s cubic-bezier(0.22, 1, 0.36, 1) 0.10s,
+    box-shadow 0.25s var(--ag-ease-smooth) 0s,
+    background-color 0.25s var(--ag-ease-smooth) 0s,
+    border-color 0.25s var(--ag-ease-smooth) 0s;
+}
+@media (min-width: 1024px) {
+  .space-bar.is-hidden-top {
+    transform: translate3d(0, -108%, 0);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.40s cubic-bezier(0.4, 0, 0.2, 1) 0s,
+      opacity 0.30s ease 0s,
+      box-shadow 0.25s var(--ag-ease-smooth) 0s,
+      background-color 0.25s var(--ag-ease-smooth) 0s;
+  }
 }
 
 body.ag-scrolled .space-bar {
