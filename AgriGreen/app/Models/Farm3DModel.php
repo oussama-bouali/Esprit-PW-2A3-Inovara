@@ -106,6 +106,9 @@ final class Farm3DModel
                     ? ($counts['equipements'] . ' ' . ($isEn ? 'machines' : 'équipements'))
                     : ($isEn ? 'Tractor & Fleet' : 'Tracteur & Parc'),
                 'route' => route('equipements'),
+                'photo' => 'public/stitch/assets/images/Atelier agricole sous l’olivier.png',
+                'hotspot' => [0.73, 0.48],
+                'hotspotLabel' => $isEn ? 'Inspect tractor & machinery' : 'Cliquer sur le tracteur',
                 'alertCount' => 0,
             ],
             [
@@ -120,6 +123,9 @@ final class Farm3DModel
                     ? ($counts['animaux_tetes'] . ' ' . ($isEn ? 'heads' : 'têtes'))
                     : ($isEn ? 'Herds & Vet care' : 'Troupeaux & Soins'),
                 'route' => route('elevage'),
+                'photo' => 'public/stitch/assets/images/elevage-agrigreen.jpg',
+                'hotspot' => [0.30, 0.68],
+                'hotspotLabel' => $isEn ? 'Inspect Barbarine sheep & herd' : 'Cliquer sur les moutons & le troupeau',
                 'alertCount' => $counts['vet_alertes'],
             ],
             [
@@ -134,6 +140,9 @@ final class Farm3DModel
                     ? ($counts['parcelles'] . ' ' . ($isEn ? 'plots' : 'parcelles') . ' · ' . $counts['cultures'] . ' ' . ($isEn ? 'crops' : 'cultures'))
                     : ($isEn ? 'Fields & Olive groves' : 'Champs & Oliveraies'),
                 'route' => route('parcelles'),
+                'photo' => 'public/stitch/assets/images/parcelles-cultures-agrigreen.jpg',
+                'hotspot' => [0.64, 0.64],
+                'hotspotLabel' => $isEn ? 'Explore plots & crops' : 'Cliquer sur les parcelles & cultures',
                 'alertCount' => 0,
             ],
             [
@@ -148,6 +157,9 @@ final class Farm3DModel
                     ? ($counts['irrigation_plans'] . ' ' . ($isEn ? 'plans' : 'plans') . ' · ' . $fmtNum($counts['irrigation_volume']) . ' L')
                     : ($isEn ? 'Water saving' : 'Économie d’eau'),
                 'route' => route('irrigation'),
+                'photo' => 'public/stitch/assets/images/irrigation-agrigreen.jpg',
+                'hotspot' => [0.46, 0.56],
+                'hotspotLabel' => $isEn ? 'Manage irrigation & sprinklers' : 'Cliquer sur l’irrigation & asperseurs',
                 'alertCount' => 0,
             ],
             [
@@ -160,6 +172,9 @@ final class Farm3DModel
                     : 'Achetez et vendez animaux, matériel, récoltes et semences en direct entre agriculteurs tunisiens.',
                 'badge' => $counts['boutique_actifs'] . ' ' . ($isEn ? 'listings' : 'annonces'),
                 'route' => route('boutique'),
+                'photo' => 'public/stitch/assets/images/boutique-agrigreen.jpg',
+                'hotspot' => [0.44, 0.54],
+                'hotspotLabel' => $isEn ? 'Enter AgriGreen Store' : 'Entrer dans la Boutique agricole',
                 'alertCount' => $counts['boutique_commandes_attente'],
             ],
             [
@@ -172,6 +187,9 @@ final class Farm3DModel
                     : 'Valorisez vos grignons, pailles et tailles d’olivier grâce à l’économie circulaire locale.',
                 'badge' => $counts['residus'] . ' ' . ($isEn ? 'offers' : 'offres'),
                 'route' => route('residus'),
+                'photo' => 'public/stitch/assets/images/residus-agricoles-agrigreen.jpg',
+                'hotspot' => [0.56, 0.68],
+                'hotspotLabel' => $isEn ? 'Explore compost & residues' : 'Cliquer sur le compost & résidus',
                 'alertCount' => 0,
             ],
             [
@@ -184,6 +202,9 @@ final class Farm3DModel
                     : 'Fiches pratiques sur les maladies animales et végétales, l’eau et la fertilité des sols tunisiens.',
                 'badge' => $counts['articles'] . ' ' . ($isEn ? 'guides' : 'fiches'),
                 'route' => route('conseils'),
+                'photo' => 'public/stitch/assets/images/Conseils agricoles au cœur de l’oliveraie.png',
+                'hotspot' => [0.50, 0.50],
+                'hotspotLabel' => $isEn ? 'Read ecological guides' : 'Consulter les conseils écologiques',
                 'alertCount' => 0,
             ],
             [
@@ -196,6 +217,9 @@ final class Farm3DModel
                     : 'Posez vos questions terrain, partagez vos remèdes et échangez avec la communauté agricole.',
                 'badge' => $counts['forum_sujets'] . ' ' . ($isEn ? 'topics' : 'discussions'),
                 'route' => route('forum'),
+                'photo' => 'public/stitch/assets/images/conseils-ecologiques-agrigreen.jpg',
+                'hotspot' => [0.48, 0.44],
+                'hotspotLabel' => $isEn ? 'Join farmers discussion' : 'Rejoindre les agriculteurs (Forum)',
                 'alertCount' => 0,
             ],
             [
@@ -210,6 +234,9 @@ final class Farm3DModel
                     ? ($fmtNum($counts['depenses_total'], 0) . ' DT')
                     : ($isEn ? 'Farm Ledger' : 'Gestion financière'),
                 'route' => route('depenses'),
+                'photo' => 'public/stitch/assets/images/Gestion des dépenses agricoles au champ.png',
+                'hotspot' => [0.36, 0.62],
+                'hotspotLabel' => $isEn ? 'Open farm budget & ledger' : 'Ouvrir le carnet des dépenses',
                 'alertCount' => 0,
             ],
         ];
@@ -248,8 +275,8 @@ final class Farm3DModel
                     : 'Explorez une exploitation agricole tunisienne vivante en 3D. Cliquez sur le tracteur, les moutons, l’oliveraie, l’irrigation, la boutique ou les agriculteurs pour ouvrir chaque module.',
                 'exploreBtn' => $isEn ? 'Explore the 3D Farm' : 'Explorer la ferme 3D',
                 'hintIdle' => $isEn
-                    ? 'Drag to orbit · Scroll to zoom · Click any glowing point to open a module'
-                    : 'Glissez pour tourner · Molette pour zoomer · Cliquez sur un point lumineux pour ouvrir un module',
+                    ? 'Drag left/right or scroll to tour the farm at eye level · Click any scene to enter'
+                    : 'Glissez gauche/droite ou molette pour parcourir la ferme à hauteur d’yeux · Cliquez sur la scène pour entrer',
                 'openingModule' => $isEn ? 'Opening module' : 'Ouverture du module',
                 'authRequiredEyebrow' => $isEn ? 'Farmer Space Required' : 'Espace agriculteur requis',
                 'authRequiredText' => $isEn

@@ -147,14 +147,13 @@ $jsonPayload = json_encode($farm3d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLAS
     <?php endforeach; ?>
   </aside>
 
-  <!-- Tooltip flottant au survol d'un objet 3D -->
-  <div class="f3d-tooltip" id="f3d-tooltip" hidden role="status">
-    <div class="f3d-tooltip-row">
-      <strong id="f3d-tooltip-title"></strong>
-      <span class="f3d-tooltip-badge" id="f3d-tooltip-badge"></span>
-    </div>
-    <small id="f3d-tooltip-sub"></small>
-  </div>
+  <!-- Flèches latérales de glissement 3D à hauteur d'yeux -->
+  <button class="f3d-nav-arrow f3d-nav-arrow--prev" type="button" id="f3d-prev-btn" aria-label="<?= e($lang === 'en' ? 'Previous farm zone' : 'Zone précédente') ?>">
+    <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+  </button>
+  <button class="f3d-nav-arrow f3d-nav-arrow--next" type="button" id="f3d-next-btn" aria-label="<?= e($lang === 'en' ? 'Next farm zone' : 'Zone suivante') ?>">
+    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+  </button>
 
   <!-- Toast de zoom vers un module (agriculteur connecté) -->
   <div class="f3d-opening-toast" id="f3d-opening-toast" hidden role="status">
@@ -162,10 +161,32 @@ $jsonPayload = json_encode($farm3d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLAS
     <span id="f3d-opening-label"></span>
   </div>
 
-  <!-- Légende contextuelle inférieure -->
-  <div class="f3d-bottom-bar" id="f3d-caption">
-    <?= e($i18n['hintIdle'] ?? 'Glissez pour tourner · Molette pour zoomer · Cliquez sur un objet 3D') ?>
-  </div>
+  <!-- Panneau inférieur : fiche active + dock des 9 zones de la ferme -->
+  <footer class="f3d-bottom-hud">
+    <div class="f3d-stage-card">
+      <div class="f3d-stage-info">
+        <span class="f3d-stage-badge" id="f3d-stage-badge"></span>
+        <strong id="f3d-stage-title"></strong>
+        <small id="f3d-stage-sub"></small>
+      </div>
+      <button class="f3d-btn f3d-btn--primary" type="button" id="f3d-stage-enter">
+        <span><?= e($isLogged ? ($i18n['openNow'] ?? 'Ouvrir le module') : ($lang === 'en' ? 'Explore' : 'Explorer')) ?></span>
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+      </button>
+    </div>
+
+    <nav class="f3d-dock" aria-label="<?= e($lang === 'en' ? 'Farm stations' : 'Stations de la ferme') ?>">
+      <?php foreach ($modules as $idx => $mod): ?>
+        <button class="f3d-dock-btn <?= $idx === 0 ? 'is-active' : '' ?>" type="button" data-f3d-dock="<?= $idx ?>" title="<?= e($mod['title']) ?>">
+          <span class="material-symbols-outlined" aria-hidden="true"><?= e($mod['icon']) ?></span>
+          <span class="f3d-dock-lbl"><?= e($mod['title']) ?></span>
+          <?php if (!empty($mod['alertCount'])): ?>
+            <span class="f3d-dock-dot" aria-label="<?= (int) $mod['alertCount'] ?>"><?= (int) $mod['alertCount'] ?></span>
+          <?php endif; ?>
+        </button>
+      <?php endforeach; ?>
+    </nav>
+  </footer>
 
   <!-- Modal d'accueil rapide (première visite avant connexion) -->
   <div class="f3d-overlay" id="f3d-intro" hidden role="dialog" aria-modal="true" aria-labelledby="f3d-intro-title">
