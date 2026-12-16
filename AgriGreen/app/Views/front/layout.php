@@ -2,6 +2,12 @@
 $page = $context['page'];
 $title = $context['title'];
 $view = __DIR__ . '/pages/' . $file . '.php';
+if (in_array($page, ['accueil', 'agriculteur'], true)
+    && ($context['data']['view_mode'] ?? 'classic') === '3d'
+    && !empty($context['data']['farm3d'])) {
+    require __DIR__ . '/pages/farm-3d.php';
+    return;
+}
 if ($page !== 'accueil') {
     $admin = false;
     require __DIR__ . '/../workspace/layout.php';

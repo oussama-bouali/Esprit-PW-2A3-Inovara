@@ -14,12 +14,13 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
     </a>
     <nav class="space-links" aria-label="Navigation principale">
       <?php if ($loggedIn && $loggedAccount): ?>
-        <a href="<?= route($effectiveDashboard) ?>" <?= $page === $effectiveDashboard ? 'aria-current="page"' : '' ?>>Tableau de bord</a>
         <?php if (!$isLoggedAdmin): ?>
+          <a href="<?= route('agriculteur') ?>" <?= $page === 'agriculteur' ? 'aria-current="page"' : '' ?> title="Retour à la ferme 3D">Ferme 3D</a>
           <a href="<?= route('elevage') ?>" <?= $page === 'elevage' ? 'aria-current="page"' : '' ?>>Élevage</a>
           <a href="<?= route('forum') ?>" <?= $page === 'forum' ? 'aria-current="page"' : '' ?>>Forum</a>
           <a class="space-btq-link" href="<?= route('boutique') ?>" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>Boutique<span class="nav-btq-badge" data-btq-nav-badge hidden>0</span></a>
         <?php else: ?>
+          <a href="<?= route($effectiveDashboard) ?>" <?= $page === $effectiveDashboard ? 'aria-current="page"' : '' ?>>Tableau de bord</a>
           <a href="<?= route('admin-utilisateurs') ?>">Utilisateurs</a>
         <?php endif; ?>
         <?php if (!$isLoggedAdmin): ?>

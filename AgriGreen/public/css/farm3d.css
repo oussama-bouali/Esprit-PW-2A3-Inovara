@@ -1,0 +1,693 @@
+/* AgriGreen 3D — Interface HUD vitrée, épingles hotspots et modals */
+:root {
+  --f3d-bg: #0b2417;
+  --f3d-glass: rgba(11, 34, 22, 0.72);
+  --f3d-glass-strong: rgba(10, 30, 19, 0.88);
+  --f3d-border: rgba(255, 255, 255, 0.16);
+  --f3d-emerald: #10b981;
+  --f3d-gold: #f4d26a;
+  --f3d-text: #f7faf7;
+  --f3d-muted: #c6d8cb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body.f3d-body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--f3d-bg);
+  color: var(--f3d-text);
+  font-family: 'Plus Jakarta Sans', 'Manrope', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#farm3d-app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#farm3d-canvas-host {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+#farm3d-canvas-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: grab;
+}
+
+/* --- ÉCRAN DE CHARGEMENT --- */
+.f3d-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: radial-gradient(circle at 50% 35%, #16482d 0%, #091d12 100%);
+  transition: opacity 0.42s ease;
+}
+.f3d-loader.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+.f3d-loader-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 8px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+}
+.f3d-loader-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.f3d-loader-title {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.f3d-loader-sub {
+  font-size: 13px;
+  color: var(--f3d-muted);
+}
+.f3d-loader-track {
+  width: 220px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.f3d-loader-bar {
+  width: 12%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--f3d-emerald), var(--f3d-gold));
+  transition: width 0.3s ease;
+}
+
+/* --- BARRE HUD SUPÉRIEURE --- */
+.f3d-topbar {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+.f3d-topbar > * {
+  pointer-events: auto;
+}
+
+.f3d-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 15px 7px 8px;
+  border-radius: 999px;
+  background: var(--f3d-glass);
+  border: 1px solid var(--f3d-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--f3d-text);
+  text-decoration: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+}
+.f3d-brand img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 2px;
+}
+.f3d-brand-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.f3d-brand-copy strong {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.f3d-brand-copy strong em {
+  font-style: normal;
+  color: var(--f3d-gold);
+  font-size: 12px;
+  margin-left: 4px;
+}
+.f3d-brand-copy small {
+  font-size: 11px;
+  color: var(--f3d-muted);
+}
+
+.f3d-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.f3d-pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--f3d-glass);
+  border: 1px solid var(--f3d-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+
+.f3d-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--f3d-text);
+  font: 600 12.5px/1 'Plus Jakarta Sans', system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.16s ease, border-color 0.18s ease;
+  white-space: nowrap;
+}
+.f3d-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.f3d-btn.is-active {
+  background: rgba(16, 185, 129, 0.28);
+  border-color: rgba(110, 231, 183, 0.45);
+  color: #ecfdf5;
+}
+.f3d-btn--icon {
+  width: 34px;
+  padding: 0;
+}
+.f3d-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.f3d-btn--glass {
+  height: 42px;
+  padding: 0 14px;
+  background: var(--f3d-glass);
+  border: 1px solid var(--f3d-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+.f3d-btn--glass:hover {
+  background: rgba(16, 52, 33, 0.88);
+  border-color: rgba(244, 210, 106, 0.45);
+}
+.f3d-btn--primary {
+  height: 42px;
+  padding: 0 16px;
+  background: linear-gradient(135deg, #0d8a5a, #10b981);
+  border: 1px solid rgba(167, 243, 208, 0.4);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.34);
+}
+.f3d-btn--primary:hover {
+  background: linear-gradient(135deg, #0b784e, #0ea572);
+  transform: translateY(-1px);
+}
+
+.f3d-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10b981, #065f46);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.f3d-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.f3d-logout-form {
+  margin: 0;
+  display: inline-flex;
+}
+
+/* --- TIROIR MENU MODULES --- */
+.f3d-menu-drawer {
+  position: fixed;
+  top: 70px;
+  right: 16px;
+  z-index: 30;
+  width: min(340px, calc(100vw - 32px));
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--f3d-glass-strong);
+  border: 1px solid var(--f3d-border);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.f3d-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 8px;
+}
+.f3d-menu-head strong {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--f3d-gold);
+}
+.f3d-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--f3d-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+.f3d-menu-item:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+.f3d-menu-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(110, 231, 183, 0.28);
+  color: #6ee7b7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.f3d-menu-copy {
+  min-width: 0;
+  flex: 1;
+}
+.f3d-menu-copy strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.f3d-menu-copy small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--f3d-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.f3d-menu-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(244, 210, 106, 0.16);
+  color: var(--f3d-gold);
+  flex-shrink: 0;
+}
+
+/* --- ÉPINGLES HOTSPOTS PROJETÉES SUR LES OBJETS 3D --- */
+#f3d-pins {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.f3d-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+  will-change: transform;
+}
+
+.f3d-pin-dot {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(11, 36, 23, 0.78);
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42), 0 0 0 4px rgba(16, 185, 129, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease;
+}
+.f3d-pin-dot::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  animation: f3dPulse 2.6s ease-out infinite;
+}
+.f3d-pin-ico {
+  font-size: 16px;
+  color: #a7f3d0;
+}
+
+.f3d-pin-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(9, 28, 18, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  line-height: 1.15;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, padding 0.2s ease, border-radius 0.2s ease;
+}
+.f3d-pin-pill strong {
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.f3d-pin-pill small {
+  display: none;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--f3d-gold);
+  white-space: nowrap;
+}
+
+.f3d-pin:hover .f3d-pin-dot,
+.f3d-pin.is-hovered .f3d-pin-dot {
+  transform: scale(1.18);
+  background: #10b981;
+  border-color: var(--f3d-gold);
+}
+.f3d-pin:hover .f3d-pin-ico,
+.f3d-pin.is-hovered .f3d-pin-ico {
+  color: #ffffff;
+}
+.f3d-pin:hover .f3d-pin-pill,
+.f3d-pin.is-hovered .f3d-pin-pill {
+  padding: 5px 11px;
+  border-radius: 12px;
+  background: rgba(11, 42, 26, 0.95);
+  border-color: var(--f3d-gold);
+  transform: translateY(-2px);
+}
+.f3d-pin:hover .f3d-pin-pill small,
+.f3d-pin.is-hovered .f3d-pin-pill small {
+  display: block;
+}
+
+.f3d-pin.has-alert .f3d-pin-dot {
+  border-color: #fbbf24;
+  box-shadow: 0 4px 18px rgba(245, 158, 11, 0.45), 0 0 0 5px rgba(245, 158, 11, 0.28);
+}
+.f3d-pin-alert {
+  position: absolute;
+  top: -6px;
+  left: 22px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes f3dPulse {
+  0% { transform: scale(0.95); opacity: 0.7; }
+  70% { transform: scale(1.45); opacity: 0; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+/* --- TOOLTIP CURSEUR --- */
+.f3d-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 25;
+  pointer-events: none;
+  max-width: 245px;
+  padding: 9px 13px;
+  border-radius: 13px;
+  background: rgba(9, 28, 18, 0.92);
+  border: 1px solid rgba(244, 210, 106, 0.45);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+.f3d-tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.f3d-tooltip strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+}
+.f3d-tooltip-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--f3d-gold);
+  background: rgba(244, 210, 106, 0.14);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.f3d-tooltip small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--f3d-muted);
+}
+
+/* --- LÉGENDE INFÉRIEURE --- */
+.f3d-bottom-bar {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  max-width: calc(100vw - 32px);
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--f3d-glass);
+  border: 1px solid var(--f3d-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #edf7f0;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* --- TOAST TRANSITION MODULE --- */
+.f3d-opening-toast {
+  position: fixed;
+  bottom: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(11, 56, 33, 0.94), rgba(16, 98, 59, 0.94));
+  border: 1px solid rgba(110, 231, 183, 0.55);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.f3d-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.3);
+  border-top-color: var(--f3d-gold);
+  animation: f3dSpin 0.75s linear infinite;
+}
+@keyframes f3dSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* --- OVERLAYS (BIENVENUE + CONNEXION REQUISE) --- */
+.f3d-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(6, 20, 12, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.f3d-overlay[hidden] {
+  display: none !important;
+}
+.f3d-card {
+  width: min(470px, 100%);
+  padding: 28px 28px 24px;
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(14, 44, 28, 0.96), rgba(9, 27, 17, 0.96));
+  border: 1px solid rgba(167, 243, 208, 0.25);
+  box-shadow: 0 30px 75px rgba(0, 0, 0, 0.52);
+  text-align: center;
+}
+.f3d-card-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 14px;
+  border-radius: 18px;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(110, 231, 183, 0.35);
+  color: #6ee7b7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.f3d-card-icon .material-symbols-outlined {
+  font-size: 30px;
+}
+.f3d-card-eyebrow {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(244, 210, 106, 0.15);
+  border: 1px solid rgba(244, 210, 106, 0.38);
+  color: var(--f3d-gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.f3d-card h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+.f3d-card-badge {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #a7f3d0;
+}
+.f3d-card p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d6e6db;
+}
+.f3d-card-note {
+  font-size: 13px !important;
+  color: #f4e2a8 !important;
+  background: rgba(244, 210, 106, 0.1);
+  border: 1px solid rgba(244, 210, 106, 0.22);
+  border-radius: 12px;
+  padding: 10px 13px;
+  margin-bottom: 18px !important;
+}
+.f3d-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* Responsive mobile / tablettes */
+@media (max-width: 900px) {
+  .f3d-brand-copy small,
+  .f3d-hide-sm {
+    display: none;
+  }
+  .f3d-pin-pill small {
+    display: none;
+  }
+  .f3d-pin-pill {
+    padding: 4px 8px;
+  }
+  .f3d-pin-pill strong {
+    font-size: 11px;
+  }
+  .f3d-topbar {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+  }
+}

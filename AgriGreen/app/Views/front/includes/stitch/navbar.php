@@ -52,6 +52,10 @@
       </nav>
       <!-- Navigation Actions (Public Language Switcher + Auth CTA) -->
       <div class="hm-actions flex items-center gap-3">
+        <a class="hm-auth-login text-secondary hover:text-primary px-3 py-2 rounded-lg font-label-md text-label-md font-bold transition-colors"
+          href="<?= route('accueil') ?>" title="Explorer la ferme interactive 3D">
+          <span class="hm-link-text">Ferme 3D</span>
+        </a>
         <?= renderLangPill('hm-lang-pill') ?>
         <a class="hm-auth-login text-primary hover:text-secondary px-3.5 py-2 rounded-lg font-label-md text-label-md transition-colors"
           data-path="connexion" href="<?= route('connexion') ?>" title="Se connecter">
