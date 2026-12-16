@@ -1,14 +1,24 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import { OrbitControls } from '../../vendor/three/addons/controls/OrbitControls.js';
-import { buildTunisianWorld } from './world.js';
-import { buildInteractiveZones } from './zones.js';
+import { EffectComposer } from '../../vendor/three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from '../../vendor/three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from '../../vendor/three/addons/postprocessing/UnrealBloomPass.js';
+import { SMAAPass } from '../../vendor/three/addons/postprocessing/SMAAPass.js';
+import { OutputPass } from '../../vendor/three/addons/postprocessing/OutputPass.js';
+
+import { AssetRegistry } from './assets.js';
+import { buildRealisticWorld } from './world.js';
+import { buildRealisticZones } from './zones.js';
 import { FarmAudio } from './audio.js';
 
 /**
- * Moteur principal de la ferme tunisienne interactive 3D AgriGreen.
- * Strictement compatible CSP 'self' (zéro JS inline, zéro CDN externe).
+ * Moteur principal photoréaliste de la ferme tunisienne 3D AgriGreen :
+ * - Vrais modèles 3D (.glb + Poly Haven .gltf photoscannés)
+ * - Ciel & éclairage HDRI réel (.hdr) + textures PBR 1K (Diffuse, NormalGL, AO/Roughness)
+ * - Post-processing cinématique (EffectComposer + UnrealBloomPass + SMAAPass + OutputPass)
+ * - 100 % compatible CSP strict 'self' et architecture MVC AgriGreen.
  */
-(() => {
+(async () => {
   'use strict';
 
   const appEl = document.getElementById('farm3d-app');
@@ -45,7 +55,6 @@ import { FarmAudio } from './audio.js';
   const resetBtn = document.getElementById('f3d-reset-btn');
   const atmoBtns = [...document.querySelectorAll('[data-atmo]')];
 
-  // Modal Auth (avant connexion)
   const authModal = document.getElementById('f3d-auth-modal');
   const authIcon = document.getElementById('f3d-auth-icon');
   const authTitle = document.getElementById('f3d-auth-title');
@@ -55,7 +64,7 @@ import { FarmAudio } from './audio.js';
 
   const audio = new FarmAudio();
 
-  // --- VÉRIFICATION WEBGL + INITIALISATION RENDERER ---
+  // --- INITIALISATION RENDERER WEBGL HAUTE FIDÉLITÉ ---
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
@@ -63,56 +72,96 @@ import { FarmAudio } from './audio.js';
       powerPreference: 'high-performance',
     });
   } catch {
-    showWebGLFallback();
+    if (loaderEl) loaderEl.hidden = true;
+    const fb = document.getElementById('f3d-webgl-fallback');
+    if (fb) fb.hidden = false;
     return;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(dpr);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1.04;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   canvasHost.appendChild(renderer.domElement);
 
-  if (loaderBar) loaderBar.style.width = '35%';
-
-  // --- SCÈNE & CAMÉRA CINÉMATIQUE ---
+  // --- SCÈNE, CAMÉRA CINÉMATIQUE ADAPTATIVE & ORBITCONTROLS ---
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.3, 420);
+  const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.3, 450);
 
-  const HOME_CAM_POS = new THREE.Vector3(1.0, 12.6, 32.5);
-  const HOME_CAM_TARGET = new THREE.Vector3(0.5, 2.2, -1.8);
+  function computeHomeCameraPos() {
+    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    // Cadrage adaptatif garantissant que les 9 zones tiennent dès l'ouverture (16:9 comme écrans divisés)
+    const pullBack = aspect < 1.55 ? (1.55 - aspect) * 23.0 : 2.2;
+    return new THREE.Vector3(0.6, 11.2 + pullBack * 0.34, 28.6 + pullBack);
+  }
+
+  const HOME_CAM_POS = computeHomeCameraPos();
+  const HOME_CAM_TARGET = new THREE.Vector3(0.4, 1.8, -1.6);
   camera.position.copy(HOME_CAM_POS);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.065;
   controls.target.copy(HOME_CAM_TARGET);
-  controls.minDistance = 12;
-  controls.maxDistance = 54;
-  controls.minPolarAngle = 0.24;
-  controls.maxPolarAngle = Math.PI / 2.22; // Empêche de passer sous le sol
+  controls.minDistance = 8.5;
+  controls.maxDistance = 46;
+  controls.minPolarAngle = 0.22;
+  controls.maxPolarAngle = Math.PI / 2.16;
   controls.panSpeed = 0.65;
-  controls.rotateSpeed = 0.72;
+  controls.rotateSpeed = 0.7;
   controls.update();
 
-  // --- CONSTRUCTION DU MONDE TUNISIEN & DES 9 ZONES INTERACTIVES ---
-  const { animatables, setAtmosphere } = buildTunisianWorld(scene, renderer);
-  if (loaderBar) loaderBar.style.width = '72%';
+  // --- PIPELINE POST-PROCESSING CINÉMATIQUE (BLOOM + SMAA + OUTPUT) ---
+  const composer = new EffectComposer(renderer);
+  composer.setPixelRatio(dpr);
+  composer.setSize(window.innerWidth, window.innerHeight);
 
-  const { zones, clickables, dynamicUpdaters } = buildInteractiveZones(scene, animatables);
+  const renderPass = new RenderPass(scene, camera);
+  composer.addPass(renderPass);
 
-  // Ambiance initiale sauvegardée ou Jour méditerranéen
+  const bloomPass = new UnrealBloomPass(
+    new THREE.Vector2(window.innerWidth, window.innerHeight),
+    0.15, // strength doux le jour
+    0.45, // radius
+    0.88  // threshold élevé pour ne sublimer que le soleil, l'eau et les lanternes
+  );
+  composer.addPass(bloomPass);
+
+  const smaaPass = new SMAAPass(window.innerWidth * dpr, window.innerHeight * dpr);
+  composer.addPass(smaaPass);
+
+  const outputPass = new OutputPass();
+  composer.addPass(outputPass);
+
+  // --- CHARGEMENT PROGRESSIF DES ASSETS PHOTORÉALISTES ---
+  const registry = new AssetRegistry(renderer, (ratio) => {
+    if (loaderBar) {
+      loaderBar.style.width = `${Math.round(10 + ratio * 90)}%`;
+    }
+  });
+  registry.totalCount = 62;
+
+  const worldCtx = await buildRealisticWorld(scene, renderer, registry);
+  const { zones, clickables, dynamicUpdaters } = await buildRealisticZones(scene, registry, worldCtx);
+
   let currentAtmo = localStorage.getItem('agrigreen_3d_atmo') || 'day';
   if (!['day', 'sunset', 'night'].includes(currentAtmo)) currentAtmo = 'day';
-  setAtmosphere(currentAtmo);
-  updateAtmoButtons(currentAtmo);
 
+  async function applyAtmosphere(mode) {
+    await worldCtx.setAtmosphere(mode);
+    bloomPass.strength = mode === 'night' ? 0.36 : (mode === 'sunset' ? 0.24 : 0.14);
+    bloomPass.threshold = mode === 'night' ? 0.65 : 0.88;
+  }
+
+  await applyAtmosphere(currentAtmo);
+  updateAtmoButtons(currentAtmo);
   if (loaderBar) loaderBar.style.width = '100%';
 
-  // --- CRÉATION DES ÉPINGLES HOTSPOTS HTML PROJETÉES EN TEMPS RÉEL ---
+  // --- ÉPINGLES HOTSPOTS PROJETÉES EN TEMPS RÉEL ---
   const pinElements = new Map();
   if (pinsLayer) {
     for (const [id] of zones) {
@@ -163,11 +212,11 @@ import { FarmAudio } from './audio.js';
     }
   }
 
-  // --- GESTION CAMÉRA VOL CINÉMATIQUE ---
+  // --- VOL CAMÉRA CINÉMATIQUE ---
   let camFlight = null;
   let navigating = false;
 
-  function flyCameraTo(targetPos, targetLookAt, durationMs = 750, onDone = null) {
+  function flyCameraTo(targetPos, targetLookAt, durationMs = 760, onDone = null) {
     camFlight = {
       startTime: performance.now(),
       duration: durationMs,
@@ -180,10 +229,10 @@ import { FarmAudio } from './audio.js';
   }
 
   function resetCamera() {
-    flyCameraTo(HOME_CAM_POS, HOME_CAM_TARGET, 820);
+    flyCameraTo(HOME_CAM_POS, HOME_CAM_TARGET, 850);
   }
 
-  // --- RAYCASTING SOURIS (SURVOL & CLIC DIRECT SUR LES OBJETS 3D) ---
+  // --- RAYCASTING SOURIS SUR LES VRAIS MODÈLES 3D ---
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2(-10, -10);
   let hoveredZoneId = null;
@@ -247,15 +296,14 @@ import { FarmAudio } from './audio.js';
       setHoveredZone(null);
       return;
     }
-    const id = pickZoneAt(e.clientX, e.clientY);
-    setHoveredZone(id);
+    setHoveredZone(pickZoneAt(e.clientX, e.clientY));
   });
 
   renderer.domElement.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     pointerDownPos = { x: e.clientX, y: e.clientY };
     isDraggingCanvas = true;
-    camFlight = null; // L'utilisateur reprend la main librement
+    camFlight = null;
     renderer.domElement.style.cursor = 'grabbing';
   });
 
@@ -271,7 +319,7 @@ import { FarmAudio } from './audio.js';
     }
   });
 
-  // --- ACTIVATION D'UNE ZONE 3D (INVITÉ → MODAL CONNEXION / AGRICULTEUR → ZOOM + ROUTE) ---
+  // --- ACTIVATION D'UNE ZONE 3D ---
   function activateZone(zoneId) {
     if (navigating) return;
     const z = zones.get(zoneId);
@@ -283,32 +331,27 @@ import { FarmAudio } from './audio.js';
     audio.playSelect();
 
     if (!isLoggedIn) {
-      // Avant connexion : vol doux vers l'objet + fenêtre Connexion / Inscription
-      const midPos = z.camPos.clone().lerp(HOME_CAM_POS, 0.25);
-      flyCameraTo(midPos, z.camTarget, 650, () => {
-        openAuthModal(mod);
+      const midPos = z.camPos.clone().lerp(HOME_CAM_POS, 0.24);
+      flyCameraTo(midPos, z.camTarget, 680, () => {
+        if (authModal) {
+          if (authIcon) authIcon.textContent = mod.icon || 'eco';
+          if (authTitle) authTitle.textContent = mod.title;
+          if (authDesc) authDesc.textContent = mod.description || mod.subtitle;
+          if (authBadge) authBadge.textContent = mod.badge;
+          authModal.hidden = false;
+        }
       });
       return;
     }
 
-    // Agriculteur connecté : zoom cinéma vers l'objet 3D puis ouverture du module MVC
     navigating = true;
     if (toastEl && toastLabel) {
       toastLabel.textContent = `${t.openingModule || 'Ouverture'} : ${mod.title}…`;
       toastEl.hidden = false;
     }
-    flyCameraTo(z.camPos, z.camTarget, 760, () => {
+    flyCameraTo(z.camPos, z.camTarget, 780, () => {
       window.location.assign(mod.route);
     });
-  }
-
-  function openAuthModal(mod) {
-    if (!authModal) return;
-    if (authIcon) authIcon.textContent = mod.icon || 'eco';
-    if (authTitle) authTitle.textContent = mod.title;
-    if (authDesc) authDesc.textContent = mod.description || mod.subtitle;
-    if (authBadge) authBadge.textContent = mod.badge;
-    authModal.hidden = false;
   }
 
   function closeAuthModal() {
@@ -316,10 +359,9 @@ import { FarmAudio } from './audio.js';
     authModal.hidden = true;
     resetCamera();
   }
-
   authCloseBtns.forEach((btn) => btn.addEventListener('click', closeAuthModal));
 
-  // --- CONTRÔLES HUD (MENU MODULES, AMBIANCE, AUDIO, RESET, INTRO) ---
+  // --- CONTRÔLES HUD ---
   function closeMenuDrawer() {
     if (!menuDrawer) return;
     menuDrawer.hidden = true;
@@ -356,14 +398,14 @@ import { FarmAudio } from './audio.js';
   }
 
   atmoBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const mode = btn.dataset.atmo;
       if (!mode) return;
       currentAtmo = mode;
       localStorage.setItem('agrigreen_3d_atmo', mode);
-      setAtmosphere(mode);
       updateAtmoButtons(mode);
       audio.playHover();
+      await applyAtmosphere(mode);
     });
   });
 
@@ -381,7 +423,6 @@ import { FarmAudio } from './audio.js';
     resetCamera();
   });
 
-  // Écran d'accueil rapide (uniquement pour les visiteurs avant connexion, une fois par session)
   const introSeen = sessionStorage.getItem('agrigreen_3d_intro_seen') === '1';
   if (introEl && (!isLoggedIn && !introSeen)) {
     introEl.hidden = false;
@@ -389,9 +430,8 @@ import { FarmAudio } from './audio.js';
   introBtn?.addEventListener('click', () => {
     sessionStorage.setItem('agrigreen_3d_intro_seen', '1');
     if (introEl) introEl.hidden = true;
-    // Petit panoramique d'entrée cinématique
-    camera.position.set(16, 28, 44);
-    flyCameraTo(HOME_CAM_POS, HOME_CAM_TARGET, 1100);
+    camera.position.set(14, 15, 34);
+    flyCameraTo(HOME_CAM_POS, HOME_CAM_TARGET, 1150);
   });
 
   document.addEventListener('keydown', (e) => {
@@ -405,7 +445,7 @@ import { FarmAudio } from './audio.js';
     }
   });
 
-  // --- BOUCLE D'ANIMATION 60 FPS + PROJECTION DES HOTSPOTS ---
+  // --- BOUCLE DE RENDU PHOTORÉALISTE ---
   const clock = new THREE.Clock();
   const projVec = new THREE.Vector3();
 
@@ -414,7 +454,6 @@ import { FarmAudio } from './audio.js';
     const dt = Math.min(clock.getDelta(), 0.05);
     const elapsed = clock.elapsedTime;
 
-    // 1. Vol caméra fluide (ease-out cubique)
     if (camFlight) {
       const progress = Math.min(1, (performance.now() - camFlight.startTime) / camFlight.duration);
       const ease = 1 - Math.pow(1 - progress, 3);
@@ -428,58 +467,33 @@ import { FarmAudio } from './audio.js';
     }
 
     controls.update();
+    worldCtx.updateWorld(elapsed, dt);
 
-    // 2. Animation du monde (nuages, oiseaux, oliviers au vent, lucioles)
-    for (const cloud of animatables.clouds) {
-      cloud.position.x += cloud.userData.speed * dt;
-      if (cloud.position.x > 82) cloud.position.x = -82;
-    }
-    for (const bird of animatables.birds) {
-      const ud = bird.userData;
-      const ang = elapsed * ud.speed + ud.phase;
-      const nx = Math.cos(ang) * ud.radius;
-      const nz = Math.sin(ang) * ud.radius;
-      bird.position.set(nx, ud.height + Math.sin(elapsed * 1.4 + ud.phase) * 0.7, nz);
-      bird.rotation.y = -ang;
-      const flap = Math.sin(elapsed * 7.5 + ud.phase) * 0.42;
-      ud.leftWing.rotation.z = flap;
-      ud.rightWing.rotation.z = -flap;
-    }
-    for (let i = 0; i < animatables.swayTrees.length; i++) {
-      const crown = animatables.swayTrees[i].userData.crown;
-      if (crown) {
-        crown.rotation.z = Math.sin(elapsed * 1.15 + i * 0.9) * 0.025;
-      }
-    }
-    if (animatables.fireflies) {
-      animatables.fireflies.rotation.y = elapsed * 0.03;
-      animatables.fireflies.position.y = Math.sin(elapsed * 0.8) * 0.25;
-    }
-
-    // 3. Animations des 9 zones (tracteur, moutons, vache, blé, asperseurs, drapeau, forum, agronome)
     for (const fn of dynamicUpdaters) {
       fn(elapsed, dt);
     }
 
-    // 4. Anneaux de survol + projection des hotspots HTML sur la scène 3D
     const width = window.innerWidth;
     const height = window.innerHeight;
     for (const [id, z] of zones) {
-      const targetOpacity = z.hovered ? 0.82 : 0.0;
+      const targetOpacity = z.hovered ? 0.85 : 0.0;
       z.ringMat.opacity += (targetOpacity - z.ringMat.opacity) * Math.min(1, dt * 10);
-      if (z.ringMat.opacity > 0.01) {
-        z.ring.rotation.z = elapsed * 0.65;
-      }
+      if (z.ringMat.opacity > 0.01) z.ring.rotation.z = elapsed * 0.65;
 
       const pin = pinElements.get(id);
       if (pin) {
         projVec.copy(z.anchor);
-        projVec.y += Math.sin(elapsed * 2.2 + z.anchor.x) * 0.08;
+        projVec.y += Math.sin(elapsed * 2.0 + z.anchor.x) * 0.06;
         projVec.project(camera);
-        const visible = projVec.z < 1 && projVec.x > -1.05 && projVec.x < 1.05 && projVec.y > -1.05 && projVec.y < 1.05;
+        const visible =
+          projVec.z < 1 &&
+          projVec.x > -1.05 &&
+          projVec.x < 1.05 &&
+          projVec.y > -1.05 &&
+          projVec.y < 1.05;
         if (visible && !navigating) {
-          const sx = (projVec.x * 0.5 + 0.5) * width;
-          const sy = (-projVec.y * 0.5 + 0.5) * height;
+          const sx = Math.max(64, Math.min(width - 64, (projVec.x * 0.5 + 0.5) * width));
+          const sy = Math.max(76, Math.min(height - 64, (-projVec.y * 0.5 + 0.5) * height));
           pin.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
           pin.style.opacity = '1';
           pin.style.pointerEvents = 'auto';
@@ -490,32 +504,27 @@ import { FarmAudio } from './audio.js';
       }
     }
 
-    renderer.render(scene, camera);
+    composer.render();
   }
 
-  // Disparition douce de l'écran de chargement après le premier rendu
-  requestAnimationFrame(() => {
-    animate();
-    if (loaderEl) {
+  animate();
+  if (loaderEl) {
+    setTimeout(() => {
+      loaderEl.classList.add('is-done');
       setTimeout(() => {
-        loaderEl.classList.add('is-done');
-        setTimeout(() => {
-          loaderEl.hidden = true;
-        }, 420);
-      }, 240);
-    }
-  });
-
-  // Redimensionnement responsive fluide
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  function showWebGLFallback() {
-    if (loaderEl) loaderEl.hidden = true;
-    const fb = document.getElementById('f3d-webgl-fallback');
-    if (fb) fb.hidden = false;
+        loaderEl.hidden = true;
+      }, 420);
+    }, 180);
   }
+
+  window.addEventListener('resize', () => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    HOME_CAM_POS.copy(computeHomeCameraPos());
+    renderer.setSize(w, h);
+    composer.setSize(w, h);
+    bloomPass.setSize(w, h);
+  });
 })();

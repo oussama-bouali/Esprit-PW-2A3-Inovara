@@ -1,77 +1,97 @@
 import * as THREE from '../../vendor/three/three.module.js';
+import { Water } from '../../vendor/three/addons/objects/Water.js';
 import {
   createAwningTexture,
   createCowSpotTexture,
-  createFurrowTextures,
   createSignTexture,
-  createSolarPanelTexture,
-  createStuccoTextures,
-  createTireTreadTexture,
   createTunisianDoorTexture,
   createTunisianFlagTexture,
-  createWaterTexture,
-  createWoodTextures,
   createWoolTexture,
 } from './textures.js';
-import { createOliveTree } from './world.js';
 
 /**
- * Construit les 9 zones interactives détaillées de la ferme tunisienne 3D :
- * 1. equipements (Tracteur réaliste + remorque + établi)
- * 2. elevage     (Enclos ombragé + 5 moutons Barbarins + vache laitière)
- * 3. parcelles   (Champs labourés : blé doré, tomates tuteurées, jeunes oliviers)
- * 4. irrigation  (Bassin d'eau solaire + rampes goutte-à-goutte + 3 asperseurs rotatifs)
- * 5. boutique    (Étal AgriGreen Store + auvent rayé + caisses d'olives, huile & sacs)
- * 6. residus     (Aire de compostage 3 bacs + ballots de paille + grignons + brouette)
- * 7. conseils    (Agriculteur discutant avec une agronome + carnet sous l'olivier)
- * 8. forum       (Cercle de 3 agriculteurs autour du thé à la menthe + bulles de discussion)
- * 9. depenses    (Maison tunisienne Dar El Fellah + drapeau + panneaux solaires + registre)
+ * Construit les 9 zones interactives de la ferme tunisienne avec de VRAIS modèles 3D (.glb & Poly Haven .gltf),
+ * matériaux PBR photoscannés (plâtre à la chaux, pierre sèche, tuiles en terre cuite, bois vieilli, terre labourée)
+ * et eau réfléchissante animée (Three.js Water shader).
  */
-export function buildInteractiveZones(scene, worldAnimatables) {
+export async function buildRealisticZones(scene, registry, worldCtx) {
   const zones = new Map();
   const clickables = [];
   const dynamicUpdaters = [];
 
-  const shared = {
-    wood: createWoodTextures('#8d5d34', '#583519'),
-    woodLight: createWoodTextures('#b68652', '#7a522c'),
-    stucco: createStuccoTextures(),
-    furrow: createFurrowTextures(),
-    tire: createTireTreadTexture(),
-    wool: createWoolTexture(),
-    cowSpot: createCowSpotTexture(),
-    awning: createAwningTexture(),
-    solar: createSolarPanelTexture(),
-    water: createWaterTexture(),
-    flag: createTunisianFlagTexture(),
-    door: createTunisianDoorTexture(),
-  };
+  // 1. Chargement parallèle de tous les matériaux PBR et modèles 3D réels
+  const [
+    soilMat,
+    plasterMat,
+    stoneMat,
+    roofMat,
+    woodMat,
+    waterNormals,
+  ] = await Promise.all([
+    registry.loadPBRMaterial('soil', { repeat: [4, 4], normalScale: 1.3, roughness: 0.94 }),
+    registry.loadPBRMaterial('plaster', { repeat: [3, 2], normalScale: 0.75, roughness: 0.84, color: 0xfffdf8 }),
+    registry.loadPBRMaterial('stone', { repeat: [3, 1.5], normalScale: 1.2, roughness: 0.9 }),
+    registry.loadPBRMaterial('roof', { repeat: [3, 2], normalScale: 1.15, roughness: 0.78 }),
+    registry.loadPBRMaterial('wood', { repeat: [2, 2], normalScale: 1.1, roughness: 0.86 }),
+    registry.loadTexture('public/3d/textures/waternormals.jpg', { repeat: [2, 2], srgb: false }),
+  ]);
+
+  const modelManifest = [
+    ['tractor_harrow', 'public/3d/models/tractor_harrow.glb'],
+    ['tractor_cart', 'public/3d/models/tractor_cart.glb'],
+    ['machinery_shed', 'public/3d/models/machinery_shed.glb'],
+    ['cattle_corral', 'public/3d/models/cattle_corral.glb'],
+    ['cattle_herd', 'public/3d/models/cattle_herd.glb'],
+    ['cow_mesh', 'public/3d/models/cow_mesh.glb'],
+    ['hay_bales', 'public/3d/models/hay_bales.glb'],
+    ['irrigator', 'public/3d/models/irrigator.glb'],
+    ['water_tower', 'public/3d/models/water_tower.glb'],
+    ['solar_plant', 'public/3d/models/solar_plant.glb'],
+    ['orchard', 'public/3d/models/orchard.glb'],
+    ['greenhouse', 'public/3d/models/greenhouse.glb'],
+    ['corn_plot', 'public/3d/models/corn_plot.glb'],
+    ['beehives', 'public/3d/models/beehives.glb'],
+    ['roadside_shop', 'public/3d/models/roadside_shop.glb'],
+    ['olives_dish', 'public/3d/models/olives_dish.glb'],
+    ['farmer_rpm', 'public/3d/models/farmer_rpm.glb'],
+    ['ph_crate', 'public/3d/models/ph/wooden_crate_01/wooden_crate_01_1k.gltf'],
+    ['ph_barrels', 'public/3d/models/ph/wooden_barrels_01/wooden_barrels_01_1k.gltf'],
+    ['ph_basket', 'public/3d/models/ph/wicker_basket_01/wicker_basket_01_1k.gltf'],
+    ['ph_table', 'public/3d/models/ph/WoodenTable_01/WoodenTable_01_1k.gltf'],
+    ['ph_chair', 'public/3d/models/ph/WoodenChair_01/WoodenChair_01_1k.gltf'],
+    ['ph_lantern', 'public/3d/models/ph/wooden_lantern_01/wooden_lantern_01_1k.gltf'],
+    ['ph_ceramic', 'public/3d/models/ph/ceramic_pot/ceramic_pot_1k.gltf'],
+    ['ph_claypot', 'public/3d/models/ph/planter_pot_clay/planter_pot_clay_1k.gltf'],
+    ['ph_plant', 'public/3d/models/ph/potted_plant_01/potted_plant_01_1k.gltf'],
+    ['ph_can', 'public/3d/models/ph/watering_can_metal_01/watering_can_metal_01_1k.gltf'],
+    ['ph_compost', 'public/3d/models/ph/compost_bag_02/compost_bag_02_1k.gltf'],
+    ['ph_spade', 'public/3d/models/ph/rusted_spade_01/rusted_spade_01_1k.gltf'],
+  ];
+  await Promise.all(modelManifest.map(([k, u]) => registry.loadModel(k, u)));
+
+  const woolTex = createWoolTexture();
+  const cowSpotTex = createCowSpotTexture();
+  const awningTex = createAwningTexture();
+  const flagTex = createTunisianFlagTexture();
+  const doorTex = createTunisianDoorTexture();
 
   function registerZone(id, group, anchorPos, camOffset, hitboxSize) {
     group.userData.zoneId = id;
     group.traverse((child) => {
-      if (child.isMesh) {
-        child.userData.zoneId = id;
-      }
+      if (child.isMesh) child.userData.zoneId = id;
     });
 
-    // Hitbox invisible généreuse pour rendre le survol/clic ultra-fluide
-    const hitMat = new THREE.MeshBasicMaterial({ visible: false });
     const hitMesh = new THREE.Mesh(
       new THREE.BoxGeometry(hitboxSize[0], hitboxSize[1], hitboxSize[2]),
-      hitMat
+      new THREE.MeshBasicMaterial({ visible: false })
     );
     hitMesh.position.set(0, hitboxSize[1] / 2, 0);
     hitMesh.userData.zoneId = id;
     hitMesh.userData.isHitbox = true;
     group.add(hitMesh);
 
-    // Anneau lumineux subtil au sol lors du survol
-    const ringGeo = new THREE.RingGeometry(
-      Math.max(hitboxSize[0], hitboxSize[2]) * 0.48,
-      Math.max(hitboxSize[0], hitboxSize[2]) * 0.53,
-      44
-    );
+    const rOuter = Math.max(hitboxSize[0], hitboxSize[2]) * 0.52;
+    const ringGeo = new THREE.RingGeometry(rOuter * 0.92, rOuter, 48);
     ringGeo.rotateX(-Math.PI / 2);
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0xf4d26a,
@@ -81,7 +101,7 @@ export function buildInteractiveZones(scene, worldAnimatables) {
       depthWrite: false,
     });
     const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.position.y = 0.08;
+    ring.position.y = 0.07;
     group.add(ring);
 
     scene.add(group);
@@ -99,7 +119,7 @@ export function buildInteractiveZones(scene, worldAnimatables) {
       ),
       camTarget: new THREE.Vector3(
         group.position.x,
-        group.position.y + 1.5,
+        group.position.y + 1.35,
         group.position.z
       ),
       camPos: new THREE.Vector3(
@@ -108,1328 +128,861 @@ export function buildInteractiveZones(scene, worldAnimatables) {
         group.position.z + camOffset[2]
       ),
       hovered: false,
-      baseScale: 1,
     });
   }
 
   // =========================================================================
-  // 1. ÉQUIPEMENTS AGRICOLES : TRACTEUR RÉALISTE + REMORQUE + RÂTELIER
+  // 1. ÉQUIPEMENTS AGRICOLES : VRAI TRACTEUR + HERSE + REMORQUE + HANGAR
   // =========================================================================
   {
     const g = new THREE.Group();
-    g.position.set(-13.0, 0, 8.5);
-    g.rotation.y = 0.55;
+    g.position.set(-11.6, 0, 6.8);
 
-    const tractor = buildTractor(shared, worldAnimatables);
-    g.add(tractor);
-
-    // Remorque agricole en bois attelée derrière
-    const trailer = buildFarmTrailer(shared);
-    trailer.position.set(0, 0, -4.35);
-    g.add(trailer);
-
-    // Fumée douce sortant du pot d'échappement + légère vibration moteur
-    const smokePuffs = [];
-    const puffMat = new THREE.MeshStandardMaterial({
-      color: 0xe6e4de,
-      transparent: true,
-      opacity: 0.32,
-      roughness: 1,
-      depthWrite: false,
-    });
-    for (let i = 0; i < 6; i++) {
-      const p = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), puffMat.clone());
-      p.position.set(0.56, 2.75 + i * 0.25, 1.05);
-      p.userData.phase = i / 6;
-      tractor.add(p);
-      smokePuffs.push(p);
+    // Hangar / atelier agricole en arrière-plan
+    const shed = registry.instantiate('machinery_shed', { targetSpan: 6.4 });
+    if (shed) {
+      shed.position.set(-2.6, 0, -2.2);
+      shed.rotation.y = 0.45;
+      g.add(shed);
     }
 
-    dynamicUpdaters.push((t) => {
-      // Micro-vibration moteur au ralenti
-      tractor.position.y = Math.sin(t * 24) * 0.006;
-      for (const p of smokePuffs) {
-        const life = (t * 0.55 + p.userData.phase) % 1;
-        p.position.y = 2.68 + life * 1.65;
-        p.position.x = 0.56 + Math.sin(life * 5) * 0.14;
-        p.scale.setScalar(0.55 + life * 1.9);
-        p.material.opacity = (1 - life) * 0.34;
+    // Tracteur principal avec herse à disques au premier plan
+    const tractor1 = registry.instantiate('tractor_harrow', { targetSpan: 4.8 });
+    if (tractor1) {
+      tractor1.position.set(1.2, 0, 1.3);
+      tractor1.rotation.y = 0.72;
+      g.add(tractor1);
+
+      // Légère fumée d'échappement réaliste & micro-vibration ralenti moteur
+      const puffs = [];
+      const puffMat = new THREE.MeshStandardMaterial({
+        color: 0xe8e6e0,
+        transparent: true,
+        opacity: 0.28,
+        roughness: 1,
+        depthWrite: false,
+      });
+      for (let i = 0; i < 5; i++) {
+        const p = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), puffMat.clone());
+        p.userData.phase = i / 5;
+        tractor1.add(p);
+        puffs.push(p);
       }
-    });
+      dynamicUpdaters.push((t) => {
+        tractor1.position.y = Math.sin(t * 26) * 0.004;
+        for (const p of puffs) {
+          const life = (t * 0.5 + p.userData.phase) % 1;
+          p.position.set(0.35 + Math.sin(life * 4) * 0.12, 2.05 + life * 1.3, 0.75);
+          p.scale.setScalar(0.5 + life * 1.7);
+          p.material.opacity = (1 - life) * 0.26;
+        }
+      });
+    }
 
-    registerZone('equipements', g, [0, 3.6, 0.2], [5.8, 4.4, 7.2], [5.2, 3.8, 8.4]);
+    // Second tracteur avec remorque à grain près du hangar
+    const tractor2 = registry.instantiate('tractor_cart', { targetSpan: 4.5 });
+    if (tractor2) {
+      tractor2.position.set(-1.6, 0, 2.4);
+      tractor2.rotation.y = 0.52;
+      g.add(tractor2);
+    }
+
+    // Props photoscannés d'atelier (tonneaux, caisses, bêche)
+    const barrels = registry.instantiate('ph_barrels', { targetHeight: 1.05 });
+    if (barrels) {
+      barrels.position.set(0.2, 0, -1.6);
+      g.add(barrels);
+    }
+    const spade = registry.instantiate('ph_spade', { targetHeight: 1.15 });
+    if (spade) {
+      spade.position.set(1.0, 0, -1.5);
+      spade.rotation.z = 0.22;
+      g.add(spade);
+    }
+
+    const shedLight = new THREE.PointLight(0xffcb78, 0, 11, 1.7);
+    shedLight.position.set(-0.5, 2.6, 0.8);
+    shedLight.userData.maxIntensity = 6.5;
+    g.add(shedLight);
+    worldCtx.nightLights.push(shedLight);
+
+    registerZone('equipements', g, [0.4, 3.3, 0.8], [5.4, 3.6, 6.8], [8.5, 3.6, 7.8]);
   }
 
   // =========================================================================
-  // 2. ÉLEVAGE & SANTÉ ANIMALE : ENCLOS + 5 MOUTONS BARBARINS + VACHE LAITIÈRE
+  // 2. ÉLEVAGE & SANTÉ ANIMALE : CORRAL + TROUPEAU BOVIN + MOUTONS BARBARINS
   // =========================================================================
   {
     const g = new THREE.Group();
-    g.position.set(-14.5, 0, -6.5);
+    g.position.set(-13.2, 0, -5.6);
 
-    const fenceMat = new THREE.MeshStandardMaterial({
-      map: shared.wood.map,
-      bumpMap: shared.wood.bumpMap,
-      bumpScale: 0.06,
-      roughness: 0.88,
-    });
-
-    // Sol d'enclos en herbe/paille claire
-    const pastureFloor = new THREE.Mesh(
-      new THREE.BoxGeometry(10.6, 0.05, 9.2),
-      new THREE.MeshStandardMaterial({ color: 0x8d9754, roughness: 0.96 })
-    );
-    pastureFloor.position.y = 0.02;
-    pastureFloor.receiveShadow = true;
-    g.add(pastureFloor);
-
-    // Clôture en bois (poteaux + 2 lisses horizontales, ouverture côté cour)
-    buildWoodenFence(g, 10.6, 9.2, fenceMat);
-
-    // Abri ombragé en bois pour le troupeau
-    const shelter = new THREE.Group();
-    shelter.position.set(-2.6, 0, -2.6);
-    for (const [px, pz] of [[-1.9, -1.3], [1.9, -1.3], [-1.9, 1.3], [1.9, 1.3]]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 2.35, 8), fenceMat);
-      post.position.set(px, 1.18, pz);
-      post.castShadow = true;
-      shelter.add(post);
+    const corral = registry.instantiate('cattle_corral', { targetSpan: 8.6 });
+    if (corral) {
+      corral.rotation.y = 0.32;
+      g.add(corral);
     }
-    const roof = new THREE.Mesh(
-      new THREE.BoxGeometry(4.4, 0.14, 3.3),
-      new THREE.MeshStandardMaterial({ map: shared.woodLight.map, roughness: 0.85 })
-    );
-    roof.position.set(0, 2.42, 0);
-    roof.rotation.x = 0.14;
-    roof.castShadow = true;
-    roof.receiveShadow = true;
-    shelter.add(roof);
-    g.add(shelter);
 
-    // Abreuvoir en pierre + eau bleue
-    const trough = new THREE.Mesh(
-      new THREE.BoxGeometry(1.9, 0.55, 0.72),
-      new THREE.MeshStandardMaterial({ color: 0xb9ae99, roughness: 0.9 })
-    );
-    trough.position.set(2.4, 0.27, -2.8);
-    trough.castShadow = true;
-    g.add(trough);
-    const troughWater = new THREE.Mesh(
-      new THREE.BoxGeometry(1.65, 0.08, 0.5),
-      new THREE.MeshStandardMaterial({ color: 0x3ba6c4, roughness: 0.18, metalness: 0.15 })
-    );
-    troughWater.position.set(2.4, 0.54, -2.8);
-    g.add(troughWater);
+    const herd = registry.instantiate('cattle_herd', { targetSpan: 4.6 });
+    if (herd) {
+      herd.position.set(-1.2, 0, -0.8);
+      herd.rotation.y = 0.6;
+      g.add(herd);
+    }
 
-    // 5 Moutons Barbarins tunisiens (laine texturée + queue grasse + tête noire/rousse)
+    // Vache laitière sculptée haute définition (2 525 sommets + robe Holstein PBR)
+    const dairyCow = registry.instantiate('cow_mesh', { targetHeight: 1.48 });
+    if (dairyCow) {
+      const holsteinMat = new THREE.MeshStandardMaterial({
+        map: cowSpotTex,
+        roughness: 0.78,
+        metalness: 0.02,
+      });
+      dairyCow.traverse((n) => {
+        if (n.isMesh) {
+          // Génère des UVs planaires latéraux propres si le maillage brut n'en a pas
+          if (!n.geometry.attributes.uv) {
+            generatePlanarUVs(n.geometry);
+          }
+          n.material = holsteinMat;
+        }
+      });
+      dairyCow.position.set(2.2, 0, 1.4);
+      dairyCow.rotation.y = -0.85;
+      g.add(dairyCow);
+    }
+
+    // Ballots de foin réels pour l'alimentation du troupeau
+    const hay = registry.instantiate('hay_bales', { targetSpan: 2.6 });
+    if (hay) {
+      hay.position.set(-3.2, 0, 2.2);
+      g.add(hay);
+    }
+
+    // 5 Moutons Barbarins tunisiens organiques (toison 3D déplacée par bruit multi-octave)
     const sheepList = [];
-    const sheepLayout = [
-      [-1.4, 1.6, 0.6, 1.05],
-      [0.6, 2.2, -0.9, 0.95],
-      [2.5, 0.9, -2.1, 1.0],
-      [-2.8, 0.5, 1.2, 0.9],
-      [0.4, -0.3, 2.4, 0.85],
+    const sheepSpots = [
+      [0.4, 2.3, 0.5, 1.0],
+      [1.7, 2.7, -0.7, 0.94],
+      [-0.9, 2.6, 1.1, 0.96],
+      [2.9, 0.2, -1.8, 0.9],
+      [-1.8, 1.2, 0.2, 0.86],
     ];
-    for (const [sx, sz, rot, sc] of sheepLayout) {
-      const sheep = buildBarbarineSheep(shared.wool);
-      sheep.position.set(sx, 0, sz);
-      sheep.rotation.y = rot;
-      sheep.scale.setScalar(sc);
-      sheep.userData.phase = sx * 1.7 + sz;
-      sheep.userData.baseRot = rot;
-      g.add(sheep);
-      sheepList.push(sheep);
+    for (const [sx, sz, rot, sc] of sheepSpots) {
+      const sh = buildOrganicBarbarineSheep(woolTex);
+      sh.position.set(sx, 0, sz);
+      sh.rotation.y = rot;
+      sh.scale.setScalar(sc);
+      sh.userData.phase = sx * 1.9 + sz;
+      g.add(sh);
+      sheepList.push(sh);
     }
-
-    // 1 Vache laitière Holstein
-    const cow = buildDairyCow(shared.cowSpot);
-    cow.position.set(2.6, 0, -0.8);
-    cow.rotation.y = -0.85;
-    g.add(cow);
 
     dynamicUpdaters.push((t) => {
       for (const s of sheepList) {
         const ph = s.userData.phase;
-        // Mouvement réaliste de broutage (tête qui s'abaisse doucement)
         if (s.userData.headPivot) {
-          const graze = Math.sin(t * 1.15 + ph);
-          s.userData.headPivot.rotation.x = graze > 0 ? graze * 0.42 : graze * 0.1;
-          s.userData.headPivot.rotation.y = Math.sin(t * 0.65 + ph) * 0.18;
+          const gr = Math.sin(t * 1.2 + ph);
+          s.userData.headPivot.rotation.x = gr > 0 ? gr * 0.44 : gr * 0.08;
+          s.userData.headPivot.rotation.y = Math.sin(t * 0.7 + ph) * 0.2;
         }
-        s.position.y = Math.abs(Math.sin(t * 1.6 + ph)) * 0.025;
-      }
-      if (cow.userData.headPivot) {
-        cow.userData.headPivot.rotation.x = Math.sin(t * 0.85) * 0.22;
-      }
-      if (cow.userData.tail) {
-        cow.userData.tail.rotation.z = Math.sin(t * 3.2) * 0.28;
       }
     });
 
-    registerZone('elevage', g, [0, 3.2, 0], [8.5, 5.2, 7.5], [11.0, 3.2, 9.6]);
+    registerZone('elevage', g, [0, 3.1, 0.6], [6.8, 4.0, 6.8], [9.6, 3.2, 8.6]);
   }
 
   // =========================================================================
-  // 3. PARCELLES & CULTURES : SILLONS LABOURÉS, BLÉ DORÉ, TOMATES & OLIVIERS
+  // 3. PARCELLES & CULTURES : TERRE LABOURÉE PBR + VERGER + SERRE + CULTURES
   // =========================================================================
   {
     const g = new THREE.Group();
-    g.position.set(-4.8, 0, -13.6);
+    g.position.set(-4.8, 0, -12.6);
 
-    const furrowMat = new THREE.MeshStandardMaterial({
-      map: shared.furrow.map,
-      bumpMap: shared.furrow.bumpMap,
-      bumpScale: 0.22,
-      roughness: 0.95,
-    });
+    // Lit de terre agricole labourée photoscannée (Poly Haven brown_mud_leaves_01)
+    const soilBed = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.14, 7.6), soilMat);
+    soilBed.geometry.setAttribute('uv2', soilBed.geometry.attributes.uv);
+    soilBed.position.set(0, 0.07, 0);
+    soilBed.receiveShadow = true;
+    g.add(soilBed);
 
-    // Parcelle A : Blé dur tunisien doré
-    const wheatBed = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.16, 7.2), furrowMat);
-    wheatBed.position.set(-3.4, 0.08, 0);
-    wheatBed.receiveShadow = true;
-    g.add(wheatBed);
-
-    const wheatGroup = new THREE.Group();
-    const stalkMat = new THREE.MeshStandardMaterial({ color: 0xd9a843, roughness: 0.85 });
-    const earMat = new THREE.MeshStandardMaterial({ color: 0xeac25e, roughness: 0.78 });
-    for (let r = 0; r < 6; r++) {
-      for (let c = 0; c < 11; c++) {
-        const stalk = new THREE.Group();
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.95, 5), stalkMat);
-        stem.position.y = 0.48;
-        const ear = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.22, 4, 6), earMat);
-        ear.position.y = 1.02;
-        ear.rotation.z = 0.15;
-        stalk.add(stem, ear);
-        stalk.position.set(-5.7 + r * 0.92 + ((c % 2) * 0.15), 0.14, -3.0 + c * 0.6);
-        wheatGroup.add(stalk);
-      }
-    }
-    g.add(wheatGroup);
-
-    // Parcelle B : Maraîchage (rangées de tomates tuteurées + fruits rouges)
-    const tomBed = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.16, 7.2), furrowMat);
-    tomBed.position.set(3.2, 0.08, 0);
-    tomBed.receiveShadow = true;
-    g.add(tomBed);
-
-    const vineMat = new THREE.MeshStandardMaterial({ color: 0x326e30, roughness: 0.8 });
-    const stakeMat = new THREE.MeshStandardMaterial({ color: 0x87633e, roughness: 0.9 });
-    const tomatoMat = new THREE.MeshStandardMaterial({ color: 0xd92d20, roughness: 0.35, metalness: 0.05 });
-    for (let row = 0; row < 4; row++) {
-      const rx = 1.15 + row * 1.35;
-      for (let p = 0; p < 5; p++) {
-        const rz = -2.6 + p * 1.3;
-        const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 1.35, 6), stakeMat);
-        stake.position.set(rx, 0.78, rz);
-        stake.castShadow = true;
-        g.add(stake);
-
-        const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 1), vineMat);
-        bush.position.set(rx, 0.65, rz);
-        bush.scale.set(1.0, 1.25, 0.95);
-        bush.castShadow = true;
-        g.add(bush);
-
-        // Tomates mûres visibles
-        for (let k = 0; k < 3; k++) {
-          const ang = k * 2.1 + p;
-          const tom = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), tomatoMat);
-          tom.position.set(rx + Math.cos(ang) * 0.34, 0.55 + k * 0.18, rz + Math.sin(ang) * 0.34);
-          g.add(tom);
-        }
-      }
+    // Verger méditerranéen en récolte
+    const orchard = registry.instantiate('orchard', { targetSpan: 5.2 });
+    if (orchard) {
+      orchard.position.set(-3.0, 0.12, -0.3);
+      g.add(orchard);
     }
 
-    // Pancarte en bois "Parcelles • Bio"
-    const post = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.06, 0.07, 1.45, 7),
-      new THREE.MeshStandardMaterial({ map: shared.wood.map, roughness: 0.9 })
-    );
-    post.position.set(0, 0.72, 3.8);
-    post.castShadow = true;
-    g.add(post);
+    // Parcelle de cultures denses en rangs
+    const cropPlot = registry.instantiate('corn_plot', { targetSpan: 4.4 });
+    if (cropPlot) {
+      cropPlot.position.set(1.5, 0.12, 1.1);
+      g.add(cropPlot);
+    }
 
-    const signBoard = new THREE.Mesh(
-      new THREE.BoxGeometry(1.85, 0.72, 0.08),
-      new THREE.MeshStandardMaterial({
-        map: createSignTexture('PARCELLES', 'Blé · Tomates · Olivier', '#195432', '#f0cf73'),
-        roughness: 0.65,
-      })
-    );
-    signBoard.position.set(0, 1.35, 3.82);
-    signBoard.castShadow = true;
-    g.add(signBoard);
+    // Serre agricole tunnel
+    const greenhouse = registry.instantiate('greenhouse', { targetSpan: 4.6 });
+    if (greenhouse) {
+      greenhouse.position.set(2.9, 0.12, -1.8);
+      greenhouse.rotation.y = 0.05;
+      g.add(greenhouse);
+    }
 
-    dynamicUpdaters.push((t) => {
-      wheatGroup.rotation.z = Math.sin(t * 1.55) * 0.032;
-    });
+    // Ruches de pollinisation (biodiversité des parcelles) + caisses de récolte photoscannées
+    const hives = registry.instantiate('beehives', { targetSpan: 2.2 });
+    if (hives) {
+      hives.position.set(-5.0, 0.12, 2.6);
+      g.add(hives);
+    }
+    const crate = registry.instantiate('ph_crate', { targetSpan: 0.85 });
+    if (crate) {
+      crate.position.set(-0.4, 0.14, 3.1);
+      g.add(crate);
+    }
 
-    registerZone('parcelles', g, [0, 3.1, 0], [3.5, 6.2, 11.2], [12.8, 2.4, 8.2]);
+    registerZone('parcelles', g, [0, 3.2, 0.2], [3.0, 4.6, 8.8], [12.0, 3.2, 8.0]);
   }
 
   // =========================================================================
-  // 4. IRRIGATION : BASSIN SOLAIRE + POMPE + GOUTTE-À-GOUTTE + 3 ASPERSEURS
+  // 4. IRRIGATION : BASSIN D'EAU RÉFLÉCHISSANT (WATER SHADER) + ENROULEUR + TOUR
   // =========================================================================
   {
     const g = new THREE.Group();
-    g.position.set(10.5, 0, -11.8);
+    g.position.set(9.4, 0, -10.4);
 
-    // Bassin de stockage d'eau en pierre/béton blanchi
-    const wallMat = new THREE.MeshStandardMaterial({
-      map: shared.stucco.map,
-      bumpMap: shared.stucco.bumpMap,
-      bumpScale: 0.08,
-      roughness: 0.85,
+    // Bassin d'irrigation tunisien en maçonnerie de pierre avec VRAIE eau réfléchissante animée
+    const basinFrame = new THREE.Group();
+    basinFrame.position.set(-1.9, 0, 0.6);
+    const bw = 4.6, bd = 3.8, bh = 0.72, thick = 0.36;
+    const walls = [
+      [0, bh / 2, -bd / 2, bw + thick, bh, thick],
+      [0, bh / 2, bd / 2, bw + thick, bh, thick],
+      [-bw / 2, bh / 2, 0, thick, bh, bd],
+      [bw / 2, bh / 2, 0, thick, bh, bd],
+    ];
+    for (const [wx, wy, wz, sw, sh, sd] of walls) {
+      const wm = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, sd), stoneMat);
+      wm.position.set(wx, wy, wz);
+      wm.castShadow = true;
+      wm.receiveShadow = true;
+      basinFrame.add(wm);
+    }
+
+    const waterGeo = new THREE.PlaneGeometry(bw - 0.2, bd - 0.2);
+    const water = new Water(waterGeo, {
+      textureWidth: 512,
+      textureHeight: 512,
+      waterNormals: waterNormals,
+      sunDirection: worldCtx.sunLight.position.clone().normalize(),
+      sunColor: 0xfff3d6,
+      waterColor: 0x16687a,
+      distortionScale: 1.6,
+      fog: scene.fog !== undefined,
     });
-    const basinOuter = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.7, 1.25, 24), wallMat);
-    basinOuter.position.set(-2.2, 0.62, -1.2);
-    basinOuter.castShadow = true;
-    basinOuter.receiveShadow = true;
-    g.add(basinOuter);
+    water.rotation.x = -Math.PI / 2;
+    water.position.y = bh - 0.08;
+    basinFrame.add(water);
+    g.add(basinFrame);
 
-    const waterMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.3, 2.3, 0.14, 24),
-      new THREE.MeshPhysicalMaterial({
-        map: shared.water,
-        color: 0x3ec0db,
-        roughness: 0.12,
-        metalness: 0.08,
-        clearcoat: 0.85,
-        clearcoatRoughness: 0.1,
-      })
-    );
-    waterMesh.position.set(-2.2, 1.18, -1.2);
-    g.add(waterMesh);
+    // Château d'eau rural + panneaux solaires de pompage + enrouleur d'irrigation réel
+    const tower = registry.instantiate('water_tower', { targetHeight: 4.8 });
+    if (tower) {
+      tower.position.set(-3.4, 0, -2.4);
+      g.add(tower);
+    }
 
-    // Panneau solaire alimentant la pompe d'irrigation
-    const solarStand = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.08, 0.1, 1.5, 8),
-      new THREE.MeshStandardMaterial({ color: 0x454e54, metalness: 0.6, roughness: 0.4 })
-    );
-    solarStand.position.set(-2.2, 0.75, 2.2);
-    solarStand.castShadow = true;
-    g.add(solarStand);
+    const solar = registry.instantiate('solar_plant', { targetSpan: 3.4 });
+    if (solar) {
+      solar.position.set(1.8, 0, -2.5);
+      solar.rotation.y = -0.35;
+      g.add(solar);
+    }
 
-    const solarPanel = new THREE.Mesh(
-      new THREE.BoxGeometry(1.75, 0.08, 1.2),
-      new THREE.MeshStandardMaterial({
-        map: shared.solar,
-        roughness: 0.22,
-        metalness: 0.55,
-      })
-    );
-    solarPanel.position.set(-2.2, 1.55, 2.2);
-    solarPanel.rotation.x = 0.42;
-    solarPanel.castShadow = true;
-    g.add(solarPanel);
+    const irrigator = registry.instantiate('irrigator', { targetSpan: 3.8 });
+    if (irrigator) {
+      irrigator.position.set(2.5, 0, 1.3);
+      irrigator.rotation.y = -0.65;
+      g.add(irrigator);
+    }
 
-    // Tuyaux d'irrigation noirs + parcelle irriguée verte
-    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x20272b, roughness: 0.5, metalness: 0.25 });
-    const greenPlot = new THREE.Mesh(
-      new THREE.BoxGeometry(5.4, 0.12, 6.4),
-      new THREE.MeshStandardMaterial({ color: 0x457335, roughness: 0.92 })
-    );
-    greenPlot.position.set(2.4, 0.06, 0.4);
-    greenPlot.receiveShadow = true;
-    g.add(greenPlot);
-
-    const mainPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 6.8, 10), pipeMat);
-    mainPipe.rotation.z = Math.PI / 2;
-    mainPipe.position.set(1.2, 0.16, 0.4);
-    g.add(mainPipe);
-
-    // 3 Asperseurs rotatifs en laiton + jets de gouttelettes animées
-    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a44a, metalness: 0.78, roughness: 0.25 });
-    const dropMat = new THREE.MeshBasicMaterial({
-      color: 0xb8f3ff,
-      transparent: true,
-      opacity: 0.78,
-    });
+    // 3 Asperseurs rotatifs projetant de fines gouttelettes scintillantes
+    const dropMat = new THREE.MeshBasicMaterial({ color: 0xd9f7ff, transparent: true, opacity: 0.8 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a44a, metalness: 0.82, roughness: 0.22 });
     const sprinklers = [];
-    const sprCoords = [[1.2, -1.6], [2.5, 0.5], [3.6, 2.3]];
-
-    for (const [sx, sz] of sprCoords) {
-      const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.05, 8), pipeMat);
-      riser.position.set(sx, 0.56, sz);
-      riser.castShadow = true;
-      g.add(riser);
+    for (const [sx, sz] of [[1.4, 0.2], [2.9, 2.2], [3.8, 0.4]]) {
+      const stem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.035, 0.045, 0.85, 8),
+        new THREE.MeshStandardMaterial({ color: 0x232a2e, metalness: 0.5, roughness: 0.4 })
+      );
+      stem.position.set(sx, 0.42, sz);
+      g.add(stem);
 
       const head = new THREE.Group();
-      head.position.set(sx, 1.12, sz);
-      const nozzle = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.08), brassMat);
-      head.add(nozzle);
-
-      // Gouttelettes formant deux arcs d'eau réalistes
+      head.position.set(sx, 0.86, sz);
+      head.add(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.06), brassMat));
       const drops = [];
-      for (let d = 0; d < 12; d++) {
-        const drop = new THREE.Mesh(new THREE.SphereGeometry(0.048, 6, 5), dropMat);
-        drop.userData = { side: d % 2 === 0 ? 1 : -1, phase: (d / 12) };
-        head.add(drop);
-        drops.push(drop);
+      for (let d = 0; d < 10; d++) {
+        const dr = new THREE.Mesh(new THREE.SphereGeometry(0.038, 6, 5), dropMat);
+        dr.userData = { side: d % 2 === 0 ? 1 : -1, phase: d / 10 };
+        head.add(dr);
+        drops.push(dr);
       }
       g.add(head);
       sprinklers.push({ head, drops, offset: sx + sz });
     }
 
-    dynamicUpdaters.push((t) => {
-      shared.water.offset.x = (t * 0.03) % 1;
-      shared.water.offset.y = Math.sin(t * 0.5) * 0.05;
+    dynamicUpdaters.push((t, dt) => {
+      water.material.uniforms['time'].value += dt * 0.55;
+      water.material.uniforms['sunDirection'].value.copy(worldCtx.sunLight.position).normalize();
       for (const sp of sprinklers) {
-        sp.head.rotation.y = t * 1.9 + sp.offset;
-        for (const d of sp.drops) {
-          const p = (t * 1.45 + d.userData.phase) % 1;
-          const dist = 0.16 + p * 1.55;
-          const arcY = Math.sin(p * Math.PI) * 0.68 - p * 0.78;
-          d.position.set(d.userData.side * dist, arcY, 0);
-          d.scale.setScalar(0.65 + Math.sin(p * Math.PI) * 0.65);
+        sp.head.rotation.y = t * 2.1 + sp.offset;
+        for (const dr of sp.drops) {
+          const p = (t * 1.5 + dr.userData.phase) % 1;
+          const dist = 0.14 + p * 1.35;
+          const arcY = Math.sin(p * Math.PI) * 0.52 - p * 0.62;
+          dr.position.set(dr.userData.side * dist, arcY, 0);
+          dr.scale.setScalar(0.6 + Math.sin(p * Math.PI) * 0.6);
         }
       }
     });
 
-    registerZone('irrigation', g, [0.4, 3.0, 0], [-4.5, 5.4, 9.8], [10.6, 2.8, 7.8]);
+    registerZone('irrigation', g, [0, 3.4, 0], [-4.8, 4.2, 7.8], [9.6, 4.5, 7.2]);
   }
 
   // =========================================================================
-  // 5. BOUTIQUE AGRICOLE : STAND EN BOIS + AUVENT RAYÉ + PRODUITS DU TERROIR
+  // 5. BOUTIQUE AGRICOLE : BOUTIQUE DE TERROIR + PERGOLA + PRODUITS PHOTOSCANNÉS
   // =========================================================================
   {
     const g = new THREE.Group();
-    g.position.set(14.5, 0, 8.5);
+    g.position.set(12.8, 0, 6.8);
     g.rotation.y = -0.58;
 
-    const woodMat = new THREE.MeshStandardMaterial({
-      map: shared.wood.map,
-      bumpMap: shared.wood.bumpMap,
-      bumpScale: 0.06,
-      roughness: 0.85,
-    });
-    const lightWoodMat = new THREE.MeshStandardMaterial({
-      map: shared.woodLight.map,
-      roughness: 0.82,
-    });
-
-    // Comptoir principal en bois
-    const counter = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.08, 1.85), woodMat);
-    counter.position.set(0, 0.54, 0);
-    counter.castShadow = true;
-    counter.receiveShadow = true;
-    g.add(counter);
-
-    const counterTop = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.12, 2.1), lightWoodMat);
-    counterTop.position.set(0, 1.12, 0.05);
-    counterTop.castShadow = true;
-    counterTop.receiveShadow = true;
-    g.add(counterTop);
-
-    // 4 poteaux soutenant l'auvent rayé vert & crème
-    for (const [px, pz] of [[-2.3, -0.85], [2.3, -0.85], [-2.3, 0.85], [2.3, 0.85]]) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.05, 0.16), woodMat);
-      post.position.set(px, 1.52, pz);
-      post.castShadow = true;
-      g.add(post);
+    const shop = registry.instantiate('roadside_shop', { targetSpan: 5.2 });
+    if (shop) {
+      g.add(shop);
     }
 
-    const awning = new THREE.Mesh(
-      new THREE.BoxGeometry(5.5, 0.12, 2.85),
-      new THREE.MeshStandardMaterial({ map: shared.awning, roughness: 0.85 })
+    // Auvent AgriGreen Store & étal avant garni d'objets photoscannés Poly Haven
+    const signBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(2.9, 0.68, 0.09),
+      new THREE.MeshStandardMaterial({
+        map: createSignTexture('AGRIGREEN STORE', 'Terroir & Vente directe', '#114d2e', '#f5d477'),
+        roughness: 0.48,
+      })
     );
-    awning.position.set(0, 3.12, 0.15);
-    awning.rotation.x = 0.22;
+    signBoard.position.set(0, 3.25, 1.05);
+    signBoard.castShadow = true;
+    g.add(signBoard);
+
+    const awning = new THREE.Mesh(
+      new THREE.BoxGeometry(4.4, 0.08, 1.5),
+      new THREE.MeshStandardMaterial({ map: awningTex, roughness: 0.82 })
+    );
+    awning.position.set(0, 2.72, 1.45);
+    awning.rotation.x = 0.24;
     awning.castShadow = true;
     g.add(awning);
 
-    // Enseigne "AgriGreen Store"
-    const storeSign = new THREE.Mesh(
-      new THREE.BoxGeometry(3.4, 0.82, 0.1),
-      new THREE.MeshStandardMaterial({
-        map: createSignTexture('AGRIGREEN STORE', 'Achat · Vente directe', '#114d2e', '#f5d477'),
-        roughness: 0.5,
-      })
-    );
-    storeSign.position.set(0, 3.65, 0.55);
-    storeSign.castShadow = true;
-    g.add(storeSign);
-
-    // Caisses de produits agricoles (olives vertes, tomates, oranges, jarres d'huile, sacs)
-    const crateItems = [
-      [-1.6, 0x5c8b34], // olives vertes
-      [-0.55, 0xd83224], // tomates
-      [0.5, 0xe88b1e], // agrumes / oranges du Cap Bon
-    ];
-    for (const [cx, itemColor] of crateItems) {
-      const crate = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.34, 0.72), lightWoodMat);
-      crate.position.set(cx, 1.34, 0.18);
-      crate.castShadow = true;
-      g.add(crate);
-
-      const prodMat = new THREE.MeshStandardMaterial({ color: itemColor, roughness: 0.45 });
-      for (let k = 0; k < 7; k++) {
-        const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), prodMat);
-        fruit.position.set(
-          cx + ((k % 3) - 1) * 0.22,
-          1.54 + (k > 5 ? 0.1 : 0),
-          0.18 + (Math.floor(k / 3) - 0.6) * 0.22
-        );
-        g.add(fruit);
-      }
+    // Table d'étalage avant en vrai bois photoscanné + paniers d'osier, caisses, olives, pots en terre cuite, tonneaux
+    const stallTable = registry.instantiate('ph_table', { targetSpan: 1.75 });
+    if (stallTable) {
+      stallTable.position.set(-0.6, 0, 1.75);
+      g.add(stallTable);
+    }
+    const olives = registry.instantiate('olives_dish', { targetSpan: 0.48 });
+    if (olives) {
+      olives.position.set(-0.6, 0.82, 1.75);
+      g.add(olives);
+    }
+    const basket1 = registry.instantiate('ph_basket', { targetSpan: 0.62 });
+    if (basket1) {
+      basket1.position.set(0.85, 0, 1.85);
+      g.add(basket1);
+    }
+    const crate1 = registry.instantiate('ph_crate', { targetSpan: 0.78 });
+    if (crate1) {
+      crate1.position.set(1.65, 0, 1.65);
+      crate1.rotation.y = 0.3;
+      g.add(crate1);
+    }
+    const barrels = registry.instantiate('ph_barrels', { targetHeight: 1.0 });
+    if (barrels) {
+      barrels.position.set(-2.35, 0, 1.25);
+      g.add(barrels);
+    }
+    const pot = registry.instantiate('ph_ceramic', { targetHeight: 0.52 });
+    if (pot) {
+      pot.position.set(-1.1, 0.82, 1.72);
+      g.add(pot);
+    }
+    const lantern = registry.instantiate('ph_lantern', { targetHeight: 0.55 });
+    if (lantern) {
+      lantern.position.set(1.75, 2.15, 1.45);
+      g.add(lantern);
     }
 
-    // Jarres d'huile d'olive tunisienne sur le comptoir
-    const jugMat = new THREE.MeshStandardMaterial({ color: 0xb96c3b, roughness: 0.68 });
-    for (const jx of [1.45, 1.85]) {
-      const jug = new THREE.Mesh(new THREE.LatheGeometry([
-        new THREE.Vector2(0.1, 0),
-        new THREE.Vector2(0.18, 0.2),
-        new THREE.Vector2(0.14, 0.42),
-        new THREE.Vector2(0.07, 0.55),
-        new THREE.Vector2(0.1, 0.62),
-      ], 12), jugMat);
-      jug.position.set(jx, 1.18, 0.15);
-      jug.castShadow = true;
-      g.add(jug);
-    }
-
-    // Sacs de céréales en toile de jute devant le comptoir
-    const sackMat = new THREE.MeshStandardMaterial({ color: 0xc9b086, roughness: 0.95 });
-    for (const [sx, sz] of [[-1.6, 1.35], [-0.9, 1.42], [1.65, 1.32]]) {
-      const sack = new THREE.Mesh(new THREE.SphereGeometry(0.36, 10, 8), sackMat);
-      sack.scale.set(0.9, 1.25, 0.78);
-      sack.position.set(sx, 0.42, sz);
-      sack.castShadow = true;
-      g.add(sack);
-    }
-
-    // Lanterne suspendue chaleureuse (s'allume au coucher & la nuit!)
-    const lanternMat = new THREE.MeshStandardMaterial({
-      color: 0xffe4a1,
-      emissive: 0xffae38,
-      emissiveIntensity: 0.2,
-    });
-    const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), lanternMat);
-    lantern.position.set(0, 2.7, 0.8);
-    g.add(lantern);
-    worldAnimatables.windowMats.push(lanternMat);
-
-    const storeLight = new THREE.PointLight(0xffb454, 0, 11, 1.7);
-    storeLight.position.set(0, 2.6, 0.95);
-    storeLight.userData.maxIntensity = 6.5;
+    const storeLight = new THREE.PointLight(0xffb85c, 0, 12, 1.6);
+    storeLight.position.set(0, 2.5, 1.9);
+    storeLight.userData.maxIntensity = 7.0;
     g.add(storeLight);
-    worldAnimatables.nightLights.push(storeLight);
+    worldCtx.nightLights.push(storeLight);
 
-    registerZone('boutique', g, [0, 5.15, 0.2], [-6.2, 4.6, 7.6], [6.2, 4.2, 4.4]);
+    registerZone('boutique', g, [0, 4.15, 0.4], [-5.6, 3.5, 6.8], [6.4, 4.0, 5.2]);
   }
 
   // =========================================================================
-  // 6. VALORISATION DES RÉSIDUS : COMPOSTEURS + BALLOTS DE PAILLE + GRIGNONS
+  // 6. VALORISATION DES RÉSIDUS : BALLOTS + SACS DE COMPOST + BACS BOIS PBR
   // =========================================================================
   {
     const g = new THREE.Group();
-    g.position.set(18.5, 0, -2.5);
-    g.rotation.y = -0.45;
+    g.position.set(16.2, 0, -2.0);
+    g.rotation.y = -0.42;
 
-    const timberMat = new THREE.MeshStandardMaterial({ map: shared.wood.map, roughness: 0.92 });
-    const humusMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1d, roughness: 0.98 });
-    const strawMat = new THREE.MeshStandardMaterial({ color: 0xd9b35b, roughness: 0.95 });
+    const bales = registry.instantiate('hay_bales', { targetSpan: 3.8 });
+    if (bales) {
+      bales.position.set(-1.6, 0, 0.9);
+      g.add(bales);
+    }
 
-    // 3 bacs de compostage en bois avec monticules de compost riche
-    for (let i = 0; i < 3; i++) {
-      const bx = -2.2 + i * 2.2;
-      const back = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.15, 0.14), timberMat);
-      back.position.set(bx, 0.58, -1.5);
+    // 2 bacs de compostage en bois vieilli PBR photoscanné + terreau fertile PBR
+    for (let i = 0; i < 2; i++) {
+      const bx = 1.2 + i * 2.1;
+      const back = new THREE.Mesh(new THREE.BoxGeometry(1.95, 1.05, 0.14), woodMat);
+      back.position.set(bx, 0.52, -1.2);
       back.castShadow = true;
-      g.add(back);
+      const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.05, 1.75), woodMat);
+      sideL.position.set(bx - 0.92, 0.52, -0.35);
+      sideL.castShadow = true;
+      const sideR = sideL.clone();
+      sideR.position.x = bx + 0.92;
+      g.add(back, sideL, sideR);
 
-      const left = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.15, 1.9), timberMat);
-      left.position.set(bx - 0.98, 0.58, -0.58);
-      left.castShadow = true;
-      g.add(left);
-
-      const right = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.15, 1.9), timberMat);
-      right.position.set(bx + 0.98, 0.58, -0.58);
-      right.castShadow = true;
-      g.add(right);
-
-      const mound = new THREE.Mesh(new THREE.ConeGeometry(0.88, 0.95, 12), humusMat);
-      mound.position.set(bx, 0.45, -0.6);
-      mound.scale.set(1.05, 0.85, 0.95);
+      const mound = new THREE.Mesh(new THREE.DodecahedronGeometry(0.82, 2), soilMat);
+      mound.position.set(bx, 0.36, -0.35);
+      mound.scale.set(1.05, 0.72, 0.95);
       mound.castShadow = true;
+      mound.receiveShadow = true;
       g.add(mound);
     }
 
-    // Ballots de paille cylindriques dorés empilés
-    const baleGeo = new THREE.CylinderGeometry(0.68, 0.68, 1.25, 16);
-    baleGeo.rotateZ(Math.PI / 2);
-    const baleCoords = [[-2.0, 0.68, 1.85], [-0.55, 0.68, 1.85], [-1.28, 1.85, 1.85]];
-    for (const [x, y, z] of baleCoords) {
-      const bale = new THREE.Mesh(baleGeo, strawMat);
-      bale.position.set(x, y, z);
-      bale.castShadow = true;
-      bale.receiveShadow = true;
-      g.add(bale);
+    // Sacs de compost, paniers, tonneaux et bêche photoscannés Poly Haven
+    for (const [cx, cz, rot] of [[0.8, 1.25, 0.2], [1.55, 1.32, -0.35], [2.25, 1.15, 0.5]]) {
+      const bag = registry.instantiate('ph_compost', { targetSpan: 0.72 });
+      if (bag) {
+        bag.position.set(cx, 0, cz);
+        bag.rotation.y = rot;
+        g.add(bag);
+      }
+    }
+    const spade = registry.instantiate('ph_spade', { targetHeight: 1.18 });
+    if (spade) {
+      spade.position.set(0.35, 0, 0.4);
+      spade.rotation.z = -0.25;
+      g.add(spade);
+    }
+    const basket = registry.instantiate('ph_basket', { targetSpan: 0.65 });
+    if (basket) {
+      basket.position.set(3.1, 0, 1.1);
+      g.add(basket);
     }
 
-    // Brouette métallique verte chargée de compost
-    const wb = new THREE.Group();
-    wb.position.set(1.9, 0, 1.55);
-    wb.rotation.y = 0.65;
-    const tray = new THREE.Mesh(
-      new THREE.BoxGeometry(0.95, 0.42, 0.68),
-      new THREE.MeshStandardMaterial({ color: 0x1b6d43, metalness: 0.45, roughness: 0.5 })
-    );
-    tray.position.set(0, 0.58, 0);
-    tray.castShadow = true;
-    wb.add(tray);
-    const wheel = new THREE.Mesh(
-      new THREE.TorusGeometry(0.2, 0.06, 8, 14),
-      new THREE.MeshStandardMaterial({ color: 0x222528, roughness: 0.85 })
-    );
-    wheel.position.set(0.62, 0.25, 0);
-    wb.add(wheel);
-    g.add(wb);
-
-    registerZone('residus', g, [0, 3.0, 0], [-7.5, 4.8, 6.2], [7.6, 2.8, 5.8]);
+    registerZone('residus', g, [0.4, 2.8, 0], [-6.2, 3.6, 5.8], [7.8, 2.8, 5.2]);
   }
 
   // =========================================================================
-  // 7. CONSEILS ÉCOLOGIQUES : AGRICULTEUR & AGRONOME EN CONSULTATION TERRAIN
+  // 7. CONSEILS ÉCOLOGIQUES : AGRICULTEUR & AGRONOME SOUS VRAI OLIVIER PHOTOSCANNÉ
   // =========================================================================
   {
     const g = new THREE.Group();
-    g.position.set(-4.6, 0, 9.6);
+    g.position.set(-4.8, 0, 6.8);
 
-    // Jeune olivier d'observation + bac d'échantillons de sol
-    const tree = createOliveTree(0.76);
-    tree.position.set(-1.35, 0, -0.7);
-    g.add(tree);
+    // Vrai arbre méditerranéen photoscanné Poly Haven placé légèrement en retrait
+    const tree = registry.instantiate('ph_tree', { targetHeight: 2.95 });
+    if (tree) {
+      tree.position.set(-1.55, -0.05, -1.15);
+      tree.rotation.y = 0.8;
+      g.add(tree);
+    }
 
-    const sampleBox = new THREE.Mesh(
-      new THREE.BoxGeometry(1.15, 0.42, 0.72),
-      new THREE.MeshStandardMaterial({ map: shared.woodLight.map, roughness: 0.85 })
-    );
-    sampleBox.position.set(0.1, 0.21, -0.75);
-    sampleBox.castShadow = true;
-    g.add(sampleBox);
+    // Table d'analyse terrain + plante en pot + arrosoir métallique photoscannés
+    const table = registry.instantiate('ph_table', { targetSpan: 1.25 });
+    if (table) {
+      table.position.set(0.05, 0, -0.35);
+      g.add(table);
+    }
+    const potted = registry.instantiate('ph_plant', { targetHeight: 0.62 });
+    if (potted) {
+      potted.position.set(0.05, 0.62, -0.35);
+      g.add(potted);
+    }
+    const can = registry.instantiate('ph_can', { targetHeight: 0.45 });
+    if (can) {
+      can.position.set(-0.68, 0, 0.25);
+      g.add(can);
+    }
 
-    // Agriculteur tunisien (chapeau de paille + gilet bleu)
-    const farmer = buildPerson({
-      shirt: 0x2f5e8f,
-      pants: 0x423a32,
-      hat: 'straw',
-      skin: 0xd49c74,
-    });
-    farmer.position.set(-0.62, 0, 0.45);
-    farmer.rotation.y = 1.15;
-    g.add(farmer);
+    // Agriculteur tunisien 3D réaliste (farmer_rpm.glb + chapeau de paille)
+    const farmer = registry.instantiate('farmer_rpm', { targetHeight: 1.78, skinned: true });
+    if (farmer) {
+      addTunisianHat(farmer, 'straw', 1.78);
+      farmer.position.set(-0.72, 0, 0.65);
+      farmer.rotation.y = 1.25;
+      g.add(farmer);
+    }
 
-    // Agronome / Experte (veste kaki + carnet blanc ouvert)
-    const expert = buildPerson({
-      shirt: 0x9d8a5e,
-      pants: 0x353c34,
-      hat: 'none',
-      skin: 0xdba57e,
-      holdsBook: true,
-    });
-    expert.position.set(0.75, 0, 0.35);
-    expert.rotation.y = -1.25;
-    g.add(expert);
+    // Agronome / Expert 3D réaliste (tenue claire + tablette d'expertise agronomique)
+    const expert = registry.instantiate('farmer_rpm', { targetHeight: 1.75, skinned: true, tint: 0xd1fae5 });
+    if (expert) {
+      const clipboard = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 0.32, 0.025),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
+      );
+      clipboard.position.set(0.18, 1.12, 0.22);
+      clipboard.rotation.set(-0.55, 0.2, 0);
+      expert.add(clipboard);
+      expert.position.set(0.82, 0, 0.58);
+      expert.rotation.y = -1.28;
+      g.add(expert);
+    }
 
     dynamicUpdaters.push((t) => {
-      if (expert.userData.rightArm) {
-        expert.userData.rightArm.rotation.x = -0.85 + Math.sin(t * 2.4) * 0.16;
-      }
-      if (farmer.userData.head) {
-        farmer.userData.head.rotation.x = Math.sin(t * 1.9) * 0.1;
-      }
+      if (farmer) farmer.rotation.y = 1.25 + Math.sin(t * 1.1) * 0.06;
+      if (expert) expert.rotation.y = -1.28 + Math.cos(t * 1.3) * 0.07;
     });
 
-    registerZone('conseils', g, [0, 3.2, 0], [3.5, 3.6, 6.8], [4.4, 3.4, 3.8]);
+    registerZone('conseils', g, [0, 2.75, 0.2], [3.2, 2.8, 5.8], [4.2, 3.2, 3.6]);
   }
 
   // =========================================================================
-  // 8. FORUM D'ENTRAIDE : GRAND OLIVIER + 3 AGRICULTEURS + THÉ + BULLES
+  // 8. FORUM D'ENTRAIDE : GRAND OLIVIER PHOTOSCANNÉ + 3 AGRICULTEURS + TABLE
   // =========================================================================
   {
     const g = new THREE.Group();
-    g.position.set(4.8, 0, 7.2);
+    g.position.set(4.8, 0, 6.2);
 
-    // Grand olivier centenaire ombrageant la discussion
-    const grandOlive = createOliveTree(1.22);
-    grandOlive.position.set(0, 0, -1.65);
-    g.add(grandOlive);
-
-    // Table rustique en bois + plateau de thé à la menthe tunisien
-    const tblMat = new THREE.MeshStandardMaterial({ map: shared.wood.map, roughness: 0.86 });
-    const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.1, 18), tblMat);
-    tableTop.position.set(0, 0.78, 0.25);
-    tableTop.castShadow = true;
-    tableTop.receiveShadow = true;
-    g.add(tableTop);
-    const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.78, 10), tblMat);
-    tableLeg.position.set(0, 0.39, 0.25);
-    g.add(tableLeg);
-
-    // Plateau argenté + théière
-    const tray = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.34, 0.3, 0.04, 16),
-      new THREE.MeshStandardMaterial({ color: 0xd9dfe2, metalness: 0.82, roughness: 0.22 })
-    );
-    tray.position.set(0, 0.85, 0.25);
-    g.add(tray);
-    const teapot = new THREE.Mesh(
-      new THREE.SphereGeometry(0.13, 10, 8),
-      new THREE.MeshStandardMaterial({ color: 0xc9d2d8, metalness: 0.85, roughness: 0.2 })
-    );
-    teapot.position.set(0, 0.96, 0.25);
-    g.add(teapot);
-
-    // 3 Agriculteurs échangeant autour de la table (chéchia rouge, chapeau paille, casquette verte)
-    const p1 = buildPerson({ shirt: 0x2a6b48, pants: 0x3b352d, hat: 'chechia', skin: 0xcf946c });
-    p1.position.set(-1.25, 0, 0.35);
-    p1.rotation.y = 1.45;
-
-    const p2 = buildPerson({ shirt: 0x8b5a34, pants: 0x2f3b47, hat: 'straw', skin: 0xd79f77 });
-    p2.position.set(1.22, 0, 0.45);
-    p2.rotation.y = -1.45;
-
-    const p3 = buildPerson({ shirt: 0x3e6685, pants: 0x453b31, hat: 'cap', skin: 0xc98f68 });
-    p3.position.set(0.05, 0, 1.55);
-    p3.rotation.y = Math.PI;
-    g.add(p1, p2, p3);
-
-    // 3 Bulles de discussion flottantes animées (icône visuelle immédiate du Forum!)
-    const bubbles = [];
-    const bMat1 = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe49e, emissiveIntensity: 0.25, roughness: 0.3 });
-    const bMat2 = new THREE.MeshStandardMaterial({ color: 0xdcfce7, emissive: 0x34d399, emissiveIntensity: 0.28, roughness: 0.3 });
-    const bCoords = [[-1.15, 2.55, 0.35, bMat1], [1.15, 2.7, 0.45, bMat2], [0.05, 2.65, 1.45, bMat1]];
-    for (const [bx, by, bz, bm] of bCoords) {
-      const bub = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.28, 6, 10), bm);
-      bub.rotation.z = Math.PI / 2;
-      bub.position.set(bx, by, bz);
-      bub.userData.baseY = by;
-      bub.userData.phase = bx * 2;
-      g.add(bub);
-      bubbles.push(bub);
+    // Olivier photoscanné décalé vers l'extérieur pour laisser la façade de Dar El Fellah 100 % dégagée
+    const grandTree = registry.instantiate('ph_tree', { targetHeight: 3.35 });
+    if (grandTree) {
+      grandTree.position.set(1.35, -0.06, -1.35);
+      grandTree.rotation.y = 2.4;
+      g.add(grandTree);
     }
 
-    // Guirlande lumineuse chaleureuse sous l'olivier (la nuit)
-    const forumLight = new THREE.PointLight(0xffcb6e, 0, 10, 1.8);
-    forumLight.position.set(0, 2.9, 0.25);
-    forumLight.userData.maxIntensity = 5.8;
+    // Table & 3 chaises en bois photoscannées + plat d'olives + lanterne
+    const table = registry.instantiate('ph_table', { targetSpan: 1.45 });
+    if (table) {
+      table.position.set(0, 0, 0.45);
+      g.add(table);
+    }
+    const olives = registry.instantiate('olives_dish', { targetSpan: 0.44 });
+    if (olives) {
+      olives.position.set(0, 0.68, 0.45);
+      g.add(olives);
+    }
+    const lantern = registry.instantiate('ph_lantern', { targetHeight: 0.45 });
+    if (lantern) {
+      lantern.position.set(0.32, 0.68, 0.35);
+      g.add(lantern);
+    }
+
+    for (const [cx, cz, rot] of [[-1.05, 0.25, 1.35], [1.05, 0.25, -1.35], [0, 1.45, Math.PI]]) {
+      const ch = registry.instantiate('ph_chair', { targetHeight: 0.92 });
+      if (ch) {
+        ch.position.set(cx, 0, cz);
+        ch.rotation.y = rot;
+        g.add(ch);
+      }
+    }
+
+    // 3 Agriculteurs 3D réalistes en discussion conviviale (chéchia tunisienne + chapeau de paille)
+    const f1 = registry.instantiate('farmer_rpm', { targetHeight: 1.78, skinned: true, tint: 0xf5efe6 });
+    if (f1) {
+      addTunisianHat(f1, 'chechia', 1.78);
+      f1.position.set(-1.32, 0, 0.68);
+      f1.rotation.y = 1.32;
+      g.add(f1);
+    }
+    const f2 = registry.instantiate('farmer_rpm', { targetHeight: 1.75, skinned: true, tint: 0xdbeafe });
+    if (f2) {
+      addTunisianHat(f2, 'straw', 1.75);
+      f2.position.set(1.3, 0, 0.72);
+      f2.rotation.y = -1.38;
+      g.add(f2);
+    }
+    const f3 = registry.instantiate('farmer_rpm', { targetHeight: 1.73, skinned: true, tint: 0xfef3c7 });
+    if (f3) {
+      f3.position.set(0.15, 0, 1.82);
+      f3.rotation.y = Math.PI;
+      g.add(f3);
+    }
+
+    const forumLight = new THREE.PointLight(0xffc970, 0, 11, 1.6);
+    forumLight.position.set(0, 2.4, 0.45);
+    forumLight.userData.maxIntensity = 6.5;
     g.add(forumLight);
-    worldAnimatables.nightLights.push(forumLight);
+    worldCtx.nightLights.push(forumLight);
 
     dynamicUpdaters.push((t) => {
-      for (const b of bubbles) {
-        b.position.y = b.userData.baseY + Math.sin(t * 2.2 + b.userData.phase) * 0.13;
-      }
-      if (p1.userData.rightArm) p1.userData.rightArm.rotation.x = -0.6 + Math.sin(t * 2.6) * 0.25;
-      if (p2.userData.head) p2.userData.head.rotation.y = Math.sin(t * 1.4) * 0.24;
-      if (p3.userData.head) p3.userData.head.rotation.x = Math.sin(t * 2.0 + 1) * 0.1;
+      if (f1) f1.rotation.y = 1.32 + Math.sin(t * 1.35) * 0.08;
+      if (f2) f2.rotation.y = -1.38 + Math.sin(t * 1.1 + 1.4) * 0.08;
+      if (f3) f3.rotation.y = Math.PI + Math.cos(t * 1.25) * 0.07;
     });
 
-    registerZone('forum', g, [0, 4.3, 0], [4.2, 4.2, 7.6], [4.8, 4.5, 5.2]);
+    registerZone('forum', g, [0, 2.85, 0.4], [3.6, 3.2, 6.4], [4.6, 3.8, 4.6]);
   }
 
   // =========================================================================
-  // 9. BUDGET & DÉPENSES : MAISON TUNISIENNE DAR EL FELLAH + DRAPEAU + REGISTRE
+  // 9. BUDGET & DÉPENSES : DEMEURE TUNISIENNE DAR EL FELLAH (PBR PHOTOSCANNÉ)
   // =========================================================================
   {
     const g = new THREE.Group();
-    g.position.set(1.2, 0, -2.5);
+    g.position.set(0.8, 0, -2.6);
 
-    const stuccoMat = new THREE.MeshStandardMaterial({
-      map: shared.stucco.map,
-      bumpMap: shared.stucco.bumpMap,
-      bumpScale: 0.08,
-      roughness: 0.9,
-    });
-    const blueDoorMat = new THREE.MeshStandardMaterial({ color: 0x146a7d, roughness: 0.55 });
-    const studdedDoorMat = new THREE.MeshStandardMaterial({ map: shared.door, roughness: 0.52 });
-    const terracottaMat = new THREE.MeshStandardMaterial({ color: 0xb95f3c, roughness: 0.82 });
-    const windowMat = new THREE.MeshStandardMaterial({
-      color: 0x263f4d,
-      emissive: 0xffc66b,
-      emissiveIntensity: 0.08,
-      roughness: 0.2,
-      metalness: 0.25,
-    });
-    worldAnimatables.windowMats.push(windowMat);
+    // Socle en pierre sèche photoscannée + Murs blanchis à la chaux photoscannés (white_plaster_02)
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.48, 5.6), stoneMat);
+    plinth.geometry.setAttribute('uv2', plinth.geometry.attributes.uv);
+    plinth.position.set(0, 0.24, 0);
+    plinth.castShadow = true;
+    plinth.receiveShadow = true;
+    g.add(plinth);
 
-    // Corps principal Dar tunisienne blanchie à la chaux
-    const mainHouse = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.6, 5.2), stuccoMat);
-    mainHouse.position.set(0, 1.8, 0);
-    mainHouse.castShadow = true;
-    mainHouse.receiveShadow = true;
-    g.add(mainHouse);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(7.1, 3.55, 5.3), plasterMat);
+    body.geometry.setAttribute('uv2', body.geometry.attributes.uv);
+    body.position.set(0, 2.0, 0);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    g.add(body);
 
-    // Acrotère / parapet toit-terrasse méditerranéen
-    const parapet = new THREE.Mesh(new THREE.BoxGeometry(7.05, 0.42, 5.45), stuccoMat);
-    parapet.position.set(0, 3.72, 0);
-    parapet.castShadow = true;
-    g.add(parapet);
+    // Corniche en tuiles de terre cuite photoscannées + coupole blanche tunisienne (Koubba)
+    const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(7.45, 0.28, 5.65), roofMat);
+    roofTrim.geometry.setAttribute('uv2', roofTrim.geometry.attributes.uv);
+    roofTrim.position.set(0, 3.88, 0);
+    roofTrim.castShadow = true;
+    g.add(roofTrim);
 
-    // Petite coupole blanche traditionnelle tunisienne (Koubba)
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.35, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), stuccoMat);
-    dome.position.set(-1.6, 3.85, -0.5);
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(1.38, 28, 18, 0, Math.PI * 2, 0, Math.PI / 2),
+      plasterMat
+    );
+    dome.position.set(-1.5, 3.98, -0.4);
     dome.castShadow = true;
     g.add(dome);
 
-    // Panneaux solaires sur le toit-terrasse
-    for (const sx of [0.85, 2.35]) {
-      const sp = new THREE.Mesh(
-        new THREE.BoxGeometry(1.3, 0.07, 1.7),
-        new THREE.MeshStandardMaterial({ map: shared.solar, roughness: 0.24, metalness: 0.55 })
-      );
-      sp.position.set(sx, 4.15, -0.2);
-      sp.rotation.x = 0.34;
-      sp.castShadow = true;
-      g.add(sp);
-    }
-
-    // Porte cintrée bleu-vert tunisienne cloutée + perron
-    const doorRect = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.85, 0.14), studdedDoorMat);
-    doorRect.position.set(0, 0.95, 2.6);
-    g.add(doorRect);
-    const doorArch = new THREE.Mesh(new THREE.CylinderGeometry(0.625, 0.625, 0.14, 16), blueDoorMat);
-    doorArch.rotation.x = Math.PI / 2;
-    doorArch.position.set(0, 1.85, 2.6);
-    g.add(doorArch);
-
-    // Socle en pierre calcaire + bougainvillier tunisien grimpant (fleurs magenta)
-    const plinth = new THREE.Mesh(
-      new THREE.BoxGeometry(7.05, 0.45, 5.45),
-      new THREE.MeshStandardMaterial({ color: 0xc2b39a, roughness: 0.92 })
-    );
-    plinth.position.set(0, 0.22, 0);
-    g.add(plinth);
-
-    const bougLeafMat = new THREE.MeshStandardMaterial({ color: 0x2d6930, roughness: 0.85 });
-    const bougFlowerMat = new THREE.MeshStandardMaterial({ color: 0xd6246e, roughness: 0.55 });
-    const bougCoords = [[-1.55, 2.85, 3.05], [-1.2, 3.05, 2.85], [-1.65, 2.2, 2.75], [-1.5, 1.5, 2.75]];
-    for (const [bx, by, bz] of bougCoords) {
-      const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.36, 1), bougLeafMat);
-      bush.position.set(bx, by, bz);
-      g.add(bush);
-      const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), bougFlowerMat);
-      fl.position.set(bx + 0.12, by + 0.14, bz + 0.18);
-      g.add(fl);
-    }
-
-    // Deux jarres traditionnelles tunisiennes en terre cuite encadrant la porte
-    for (const jx of [-1.05, 1.05]) {
-      const amphora = new THREE.Mesh(new THREE.LatheGeometry([
-        new THREE.Vector2(0.14, 0),
-        new THREE.Vector2(0.28, 0.32),
-        new THREE.Vector2(0.22, 0.64),
-        new THREE.Vector2(0.12, 0.82),
-        new THREE.Vector2(0.16, 0.92),
-      ], 14), terracottaMat);
-      amphora.position.set(jx, 0, 2.95);
-      amphora.castShadow = true;
-      g.add(amphora);
-    }
-
-    // Fenêtres avec volets bleu-vert
-    for (const wx of [-2.1, 2.1]) {
-      const win = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.15, 0.12), windowMat);
-      win.position.set(wx, 2.0, 2.6);
-      g.add(win);
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.12, 0.18), blueDoorMat);
-      frame.position.set(wx, 1.4, 2.63);
-      g.add(frame);
-    }
-
-    // Auvent en tuiles terre cuite + jarres en argile devant la maison
-    const porchRoof = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.15, 1.55), terracottaMat);
-    porchRoof.position.set(0, 2.75, 3.25);
-    porchRoof.rotation.x = 0.2;
+    // Auvent de véranda en vraies tuiles de terre cuite PBR + piliers en bois vieilli PBR
+    const porchRoof = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.2, 1.75), roofMat);
+    porchRoof.position.set(0, 2.85, 3.35);
+    porchRoof.rotation.x = 0.22;
     porchRoof.castShadow = true;
     g.add(porchRoof);
 
-    // Bureau de comptabilité extérieur sous le porche (registre ouvert)
-    const desk = new THREE.Mesh(
-      new THREE.BoxGeometry(1.35, 0.78, 0.72),
-      new THREE.MeshStandardMaterial({ map: shared.wood.map, roughness: 0.84 })
-    );
-    desk.position.set(2.05, 0.39, 3.2);
-    desk.castShadow = true;
-    g.add(desk);
-    const ledger = new THREE.Mesh(
-      new THREE.BoxGeometry(0.55, 0.06, 0.38),
-      new THREE.MeshStandardMaterial({ color: 0xfaf6eb, roughness: 0.7 })
-    );
-    ledger.position.set(2.05, 0.81, 3.2);
-    g.add(ledger);
+    for (const px of [-1.85, 1.85]) {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.65, 0.18), woodMat);
+      col.position.set(px, 1.35, 4.05);
+      col.castShadow = true;
+      g.add(col);
+    }
 
-    // Mât avec drapeau tunisien flottant doucement au vent !
+    // Porte tunisienne bleue cloutée + fenêtres chaleureuses
+    const doorMat = new THREE.MeshStandardMaterial({ map: doorTex, roughness: 0.48 });
+    const blueTrim = new THREE.MeshStandardMaterial({ color: 0x146a7d, roughness: 0.5 });
+    const door = new THREE.Mesh(new THREE.BoxGeometry(1.28, 2.05, 0.14), doorMat);
+    door.position.set(0, 1.26, 2.66);
+    g.add(door);
+    const arch = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.64, 0.14, 20), blueTrim);
+    arch.rotation.x = Math.PI / 2;
+    arch.position.set(0, 2.28, 2.66);
+    g.add(arch);
+
+    const winMat = new THREE.MeshStandardMaterial({
+      color: 0x243a47,
+      emissive: 0xffc46b,
+      emissiveIntensity: 0.08,
+      roughness: 0.16,
+      metalness: 0.3,
+    });
+    worldCtx.emissiveWindows.push(winMat);
+    for (const wx of [-2.25, 2.25]) {
+      const wMesh = new THREE.Mesh(new THREE.BoxGeometry(1.08, 1.18, 0.12), winMat);
+      wMesh.position.set(wx, 2.1, 2.66);
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.12, 0.2), blueTrim);
+      sill.position.set(wx, 1.48, 2.7);
+      g.add(wMesh, sill);
+    }
+
+    // Plantes en pot en terre cuite, bureau comptable & lanterne photoscannés devant la véranda
+    for (const px of [-1.35, 1.35]) {
+      const pl = registry.instantiate('ph_plant', { targetHeight: 0.92 });
+      if (pl) {
+        pl.position.set(px, 0.05, 3.25);
+        g.add(pl);
+      }
+    }
+    const desk = registry.instantiate('ph_table', { targetSpan: 1.25 });
+    if (desk) {
+      desk.position.set(2.35, 0, 3.35);
+      g.add(desk);
+    }
+    const clay = registry.instantiate('ph_claypot', { targetHeight: 0.45 });
+    if (clay) {
+      clay.position.set(-2.35, 0, 3.25);
+      g.add(clay);
+    }
+    const houseLantern = registry.instantiate('ph_lantern', { targetHeight: 0.5 });
+    if (houseLantern) {
+      houseLantern.position.set(0, 2.38, 3.9);
+      g.add(houseLantern);
+    }
+
+    // Drapeau de la Tunisie flottant au vent sur le toit
     const pole = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.05, 0.06, 3.6, 8),
-      new THREE.MeshStandardMaterial({ color: 0xe6e6e6, metalness: 0.55, roughness: 0.35 })
+      new THREE.CylinderGeometry(0.045, 0.055, 3.2, 10),
+      new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 0.7, roughness: 0.28 })
     );
-    pole.position.set(-3.0, 5.4, 2.1);
+    pole.position.set(-3.1, 5.4, 2.1);
     g.add(pole);
 
-    const flagGeo = new THREE.PlaneGeometry(1.55, 1.0, 12, 4);
+    const flagGeo = new THREE.PlaneGeometry(1.5, 0.98, 14, 5);
     const flagMesh = new THREE.Mesh(
       flagGeo,
-      new THREE.MeshStandardMaterial({
-        map: shared.flag,
-        side: THREE.DoubleSide,
-        roughness: 0.75,
-      })
+      new THREE.MeshStandardMaterial({ map: flagTex, side: THREE.DoubleSide, roughness: 0.72 })
     );
-    flagMesh.position.set(-2.2, 6.6, 2.1);
+    flagMesh.position.set(-2.32, 6.45, 2.1);
+    flagMesh.castShadow = true;
     g.add(flagMesh);
 
-    const houseLight = new THREE.PointLight(0xffbe63, 0, 14, 1.6);
-    houseLight.position.set(0, 2.4, 3.7);
-    houseLight.userData.maxIntensity = 7.5;
-    g.add(houseLight);
-    worldAnimatables.nightLights.push(houseLight);
+    const porchLight = new THREE.PointLight(0xffbe63, 0, 14, 1.5);
+    porchLight.position.set(0, 2.45, 3.85);
+    porchLight.userData.maxIntensity = 8.0;
+    g.add(porchLight);
+    worldCtx.nightLights.push(porchLight);
 
     dynamicUpdaters.push((t) => {
-      // Ondulation réaliste du drapeau tunisien
-      const pos = flagGeo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i);
-        const factor = (x + 0.775) / 1.55;
-        pos.setZ(i, Math.sin(t * 4.2 - x * 3.8) * 0.14 * factor);
+      const pAttr = flagGeo.attributes.position;
+      for (let i = 0; i < pAttr.count; i++) {
+        const x = pAttr.getX(i);
+        const f = (x + 0.75) / 1.5;
+        pAttr.setZ(i, Math.sin(t * 4.4 - x * 3.9) * 0.13 * f);
       }
-      pos.needsUpdate = true;
+      pAttr.needsUpdate = true;
       flagGeo.computeVertexNormals();
     });
 
-    registerZone('depenses', g, [1.5, 5.5, 0.8], [3.6, 5.2, 10.6], [7.8, 5.4, 6.8]);
+    registerZone('depenses', g, [1.2, 5.1, 0.6], [3.2, 3.8, 9.2], [7.8, 5.2, 6.8]);
   }
 
   return { zones, clickables, dynamicUpdaters };
 }
 
-// ============================================================================
-// SCULPTURE DÉTAILLÉE DES MODÈLES 3D (TRACTEUR, REMORQUE, MOUTONS, VACHE, HUMANS)
-// ============================================================================
-
-function buildTractor(shared, worldAnimatables) {
-  const tr = new THREE.Group();
-
-  const redPaint = new THREE.MeshPhysicalMaterial({
-    color: 0xc22723,
-    roughness: 0.28,
-    metalness: 0.38,
-    clearcoat: 0.75,
-    clearcoatRoughness: 0.18,
-  });
-  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x262b2f, metalness: 0.65, roughness: 0.42 });
-  const rimYellow = new THREE.MeshStandardMaterial({ color: 0xe3b83b, metalness: 0.35, roughness: 0.38 });
-  const rubberMat = new THREE.MeshStandardMaterial({
-    map: shared.tire.map,
-    bumpMap: shared.tire.bumpMap,
-    bumpScale: 0.18,
-    roughness: 0.9,
-  });
-  const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0xb7dbe8,
-    transparent: true,
-    opacity: 0.42,
-    roughness: 0.08,
-    metalness: 0.1,
-    clearcoat: 1.0,
-  });
-
-  // Châssis lourd
-  const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.42, 3.35), darkMetal);
-  chassis.position.set(0, 0.82, 0);
-  chassis.castShadow = true;
-  tr.add(chassis);
-
-  // Capot moteur sculpté rouge
-  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.92, 1.95), redPaint);
-  hood.position.set(0, 1.44, 0.78);
-  hood.castShadow = true;
-  tr.add(hood);
-
-  // Nez biseauté + calandre chromée
-  const grille = new THREE.Mesh(
-    new THREE.BoxGeometry(0.86, 0.72, 0.08),
-    new THREE.MeshStandardMaterial({ color: 0x3b4147, metalness: 0.75, roughness: 0.3 })
-  );
-  grille.position.set(0, 1.42, 1.77);
-  tr.add(grille);
-
-  // Phares avant lumineux
-  const headMat = new THREE.MeshStandardMaterial({
-    color: 0xfff8dc,
-    emissive: 0xffe49c,
-    emissiveIntensity: 0.25,
-  });
-  worldAnimatables.windowMats.push(headMat);
-  for (const hx of [-0.52, 0.52]) {
-    const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 12), headMat);
-    hl.rotation.x = Math.PI / 2;
-    hl.position.set(hx, 1.45, 1.78);
-    tr.add(hl);
-  }
-  const beam = new THREE.PointLight(0xffe7a8, 0, 10, 1.8);
-  beam.position.set(0, 1.45, 2.25);
-  beam.userData.maxIntensity = 6.0;
-  tr.add(beam);
-  worldAnimatables.nightLights.push(beam);
-
-  // Contrepoids avant en fonte
-  const weight = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.46, 0.34), darkMetal);
-  weight.position.set(0, 0.94, 1.86);
-  weight.castShadow = true;
-  tr.add(weight);
-
-  // Pot d'échappement vertical noir
-  const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 1.45, 10), darkMetal);
-  exhaust.position.set(0.56, 2.02, 1.05);
-  exhaust.castShadow = true;
-  tr.add(exhaust);
-
-  // Cabine vitrée réaliste avec arceaux + toit rouge
-  const cabBase = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.48, 1.38), redPaint);
-  cabBase.position.set(0, 1.38, -0.78);
-  cabBase.castShadow = true;
-  tr.add(cabBase);
-
-  const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.15, 1.26), glassMat);
-  cabGlass.position.set(0, 2.15, -0.78);
-  tr.add(cabGlass);
-
-  // 4 montants de cabine
-  for (const [cx, cz] of [[-0.68, -1.42], [0.68, -1.42], [-0.68, -0.14], [0.68, -0.14]]) {
-    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.22, 0.08), darkMetal);
-    pillar.position.set(cx, 2.15, cz);
-    pillar.castShadow = true;
-    tr.add(pillar);
-  }
-  const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.14, 1.56), redPaint);
-  cabRoof.position.set(0, 2.8, -0.78);
-  cabRoof.castShadow = true;
-  tr.add(cabRoof);
-
-  // Siège conducteur & volant visibles à travers les vitres
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.56, 0.48), darkMetal);
-  seat.position.set(0, 1.82, -0.96);
-  tr.add(seat);
-  const wheelSteer = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.03, 8, 16), darkMetal);
-  wheelSteer.position.set(0, 1.98, -0.45);
-  wheelSteer.rotation.x = 0.7;
-  tr.add(wheelSteer);
-
-  // Garde-boue arrière
-  for (const side of [-1, 1]) {
-    const fender = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 1.35), redPaint);
-    fender.position.set(side * 0.98, 1.72, -0.82);
-    fender.castShadow = true;
-    tr.add(fender);
-  }
-
-  // Grosses roues arrière à crampons + jantes jaunes
-  for (const side of [-1, 1]) {
-    const wheel = makeTractorWheel(0.86, 0.46, rubberMat, rimYellow, darkMetal);
-    wheel.position.set(side * 1.0, 0.86, -0.85);
-    tr.add(wheel);
-  }
-  // Roues avant directrices
-  for (const side of [-1, 1]) {
-    const wheel = makeTractorWheel(0.54, 0.32, rubberMat, rimYellow, darkMetal);
-    wheel.position.set(side * 0.86, 0.54, 1.22);
-    tr.add(wheel);
-  }
-
-  return tr;
-}
-
-function makeTractorWheel(radius, width, rubberMat, rimMat, hubMat) {
-  const w = new THREE.Group();
-  const tire = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, width, 24), rubberMat);
-  tire.rotation.z = Math.PI / 2;
-  tire.castShadow = true;
-  tire.receiveShadow = true;
-  w.add(tire);
-
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.56, radius * 0.56, width + 0.04, 18), rimMat);
-  rim.rotation.z = Math.PI / 2;
-  w.add(rim);
-
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.2, radius * 0.2, width + 0.12, 12), hubMat);
-  hub.rotation.z = Math.PI / 2;
-  w.add(hub);
-  return w;
-}
-
-function buildFarmTrailer(shared) {
-  const tl = new THREE.Group();
-  const woodMat = new THREE.MeshStandardMaterial({ map: shared.wood.map, roughness: 0.88 });
-  const metalMat = new THREE.MeshStandardMaterial({ color: 0x32393e, metalness: 0.55, roughness: 0.48 });
-
-  // Plateau + ridelles en bois
-  const bed = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.16, 2.9), woodMat);
-  bed.position.set(0, 0.72, 0);
-  bed.castShadow = true;
-  tl.add(bed);
-
-  const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.72, 2.9), woodMat);
-  sideL.position.set(-0.9, 1.12, 0);
-  sideL.castShadow = true;
-  const sideR = sideL.clone();
-  sideR.position.x = 0.9;
-  const front = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.72, 0.1), woodMat);
-  front.position.set(0, 1.12, 1.4);
-  const back = front.clone();
-  back.position.z = -1.4;
-  tl.add(sideL, sideR, front, back);
-
-  // Timon d'attelage vers le tracteur
-  const hitch = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 1.65), metalMat);
-  hitch.position.set(0, 0.68, 2.15);
-  tl.add(hitch);
-
-  // 2 roues de remorque
-  const tireMat = new THREE.MeshStandardMaterial({ map: shared.tire.map, roughness: 0.9 });
-  const rimMat = new THREE.MeshStandardMaterial({ color: 0xc22723, roughness: 0.45 });
-  for (const side of [-1, 1]) {
-    const w = makeTractorWheel(0.46, 0.26, tireMat, rimMat, metalMat);
-    w.position.set(side * 1.02, 0.46, -0.15);
-    tl.add(w);
-  }
-  return tl;
-}
-
-function buildWoodenFence(parent, w, d, mat) {
-  const hw = w / 2, hd = d / 2;
-  const posts = [];
-  for (let x = -hw; x <= hw; x += 2.65) {
-    posts.push([x, -hd]);
-    if (Math.abs(x - 1.2) > 1.4) posts.push([x, hd]); // porte ouverte vers la cour
-  }
-  for (let z = -hd + 2.3; z < hd; z += 2.3) {
-    posts.push([-hw, z]);
-    posts.push([hw, z]);
-  }
-  for (const [px, pz] of posts) {
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 1.18, 7), mat);
-    p.position.set(px, 0.59, pz);
-    p.castShadow = true;
-    parent.add(p);
-  }
-  const railHeights = [0.46, 0.88];
-  for (const y of railHeights) {
-    // Arrière
-    const backRail = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, 0.06), mat);
-    backRail.position.set(0, y, -hd);
-    parent.add(backRail);
-    // Côtés
-    for (const sx of [-hw, hw]) {
-      const sideRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, d), mat);
-      sideRail.position.set(sx, y, 0);
-      parent.add(sideRail);
-    }
-    // Avant (deux segments autour de la porte)
-    const fl = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.08, 0.06), mat);
-    fl.position.set(-hw + 2.4, y, hd);
-    const fr = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.08, 0.06), mat);
-    fr.position.set(hw - 1.4, y, hd);
-    parent.add(fl, fr);
+/**
+ * Coiffe un personnage 3D réaliste d'une chéchia tunisienne ou d'un chapeau de paille.
+ */
+function addTunisianHat(personWrapper, kind, height) {
+  if (kind === 'chechia') {
+    const chechia = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.105, 0.115, 0.085, 18),
+      new THREE.MeshStandardMaterial({ color: 0xa81c22, roughness: 0.88 })
+    );
+    chechia.position.set(0, height - 0.045, 0.01);
+    chechia.castShadow = true;
+    personWrapper.add(chechia);
+  } else if (kind === 'straw') {
+    const strawMat = new THREE.MeshStandardMaterial({ color: 0xd9b368, roughness: 0.86 });
+    const hat = new THREE.Group();
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.25, 0.02, 20), strawMat);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.125, 0.095, 16), strawMat);
+    crown.position.y = 0.05;
+    hat.add(brim, crown);
+    hat.position.set(0, height - 0.055, 0.01);
+    hat.traverse((n) => { if (n.isMesh) n.castShadow = true; });
+    personWrapper.add(hat);
   }
 }
 
-function buildBarbarineSheep(woolTex) {
+/**
+ * Mouton Barbarin tunisien haute résolution avec toison déplacée par bruit 3D organique.
+ */
+function buildOrganicBarbarineSheep(woolTex) {
   const s = new THREE.Group();
   const woolMat = new THREE.MeshStandardMaterial({
     map: woolTex.map,
     bumpMap: woolTex.bumpMap,
-    bumpScale: 0.14,
-    roughness: 0.96,
+    bumpScale: 0.16,
+    roughness: 0.95,
   });
-  const faceMat = new THREE.MeshStandardMaterial({ color: 0x3b2c22, roughness: 0.86 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0x2f2219, roughness: 0.82 });
 
-  // Corps laineux rebondi
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.52, 14, 12), woolMat);
-  body.scale.set(0.86, 0.82, 1.28);
-  body.position.set(0, 0.72, 0);
+  // Toison haute subdivision déplacée organiquement (non sphérique !)
+  const fleeceGeo = new THREE.SphereGeometry(0.46, 32, 24);
+  const p = fleeceGeo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i);
+    let y = p.getY(i) * 0.84;
+    let z = p.getZ(i) * 1.34;
+    const lump =
+      Math.sin(x * 13.0) * Math.cos(y * 13.0) * Math.sin(z * 11.0) * 0.035 +
+      Math.sin(x * 23.0 + z * 19.0) * 0.015;
+    const len = Math.hypot(x, y, z) || 1;
+    x += (x / len) * lump;
+    y += (y / len) * lump;
+    z += (z / len) * lump;
+    p.setXYZ(i, x, y, z);
+  }
+  fleeceGeo.computeVertexNormals();
+  const body = new THREE.Mesh(fleeceGeo, woolMat);
+  body.position.set(0, 0.66, 0);
   body.castShadow = true;
+  body.receiveShadow = true;
   s.add(body);
 
-  // Queue grasse emblématique de la race Barbarine tunisienne
-  const tail = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), woolMat);
-  tail.scale.set(0.95, 1.1, 0.72);
-  tail.position.set(0, 0.64, -0.66);
+  // Queue grasse typique de la race Barbarine tunisienne
+  const tailGeo = new THREE.SphereGeometry(0.2, 16, 12);
+  tailGeo.scale(0.92, 1.12, 0.75);
+  const tail = new THREE.Mesh(tailGeo, woolMat);
+  tail.position.set(0, 0.6, -0.62);
+  tail.castShadow = true;
   s.add(tail);
 
-  // Pivot de tête pour l'animation de broutage
   const headPivot = new THREE.Group();
-  headPivot.position.set(0, 0.86, 0.56);
-  const head = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.24, 6, 10), faceMat);
-  head.rotation.x = Math.PI / 2.6;
-  head.position.set(0, 0.06, 0.16);
-  head.castShadow = true;
-  headPivot.add(head);
+  headPivot.position.set(0, 0.8, 0.52);
+  const skull = new THREE.Mesh(new THREE.CapsuleGeometry(0.135, 0.22, 8, 14), skinMat);
+  skull.rotation.x = Math.PI / 2.5;
+  skull.position.set(0, 0.04, 0.15);
+  skull.castShadow = true;
+  headPivot.add(skull);
 
-  // Touffe de laine sur le front + oreilles tombantes
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), woolMat);
-  cap.position.set(0, 0.2, 0.05);
-  headPivot.add(cap);
+  const woolCrown = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), woolMat);
+  woolCrown.position.set(0, 0.16, 0.04);
+  headPivot.add(woolCrown);
+
   for (const side of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.14, 4, 6), faceMat);
-    ear.position.set(side * 0.18, 0.08, 0.08);
-    ear.rotation.z = side * 0.75;
+    const ear = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.13, 5, 8), skinMat);
+    ear.position.set(side * 0.16, 0.06, 0.06);
+    ear.rotation.z = side * 0.82;
     headPivot.add(ear);
   }
   s.add(headPivot);
   s.userData.headPivot = headPivot;
 
-  // 4 pattes fines
-  for (const [lx, lz] of [[-0.22, 0.36], [0.22, 0.36], [-0.22, -0.36], [0.22, -0.36]]) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.042, 0.54, 7), faceMat);
-    leg.position.set(lx, 0.27, lz);
+  for (const [lx, lz] of [[-0.19, 0.34], [0.19, 0.34], [-0.19, -0.34], [0.19, -0.34]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.036, 0.52, 9), skinMat);
+    leg.position.set(lx, 0.26, lz);
     leg.castShadow = true;
     s.add(leg);
   }
   return s;
 }
 
-function buildDairyCow(spotTex) {
-  const c = new THREE.Group();
-  const coatMat = new THREE.MeshStandardMaterial({ map: spotTex, roughness: 0.82 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x202224, roughness: 0.85 });
-  const pinkMat = new THREE.MeshStandardMaterial({ color: 0xe6a8a8, roughness: 0.7 });
-  const hornMat = new THREE.MeshStandardMaterial({ color: 0xdcccb0, roughness: 0.65 });
-
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.56, 1.15, 10, 14), coatMat);
-  body.rotation.x = Math.PI / 2;
-  body.position.set(0, 1.24, 0);
-  body.castShadow = true;
-  c.add(body);
-
-  // Pis laitier rose
-  const udder = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), pinkMat);
-  udder.position.set(0, 0.74, -0.22);
-  c.add(udder);
-
-  const headPivot = new THREE.Group();
-  headPivot.position.set(0, 1.38, 0.92);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.48, 0.68), coatMat);
-  head.position.set(0, 0.06, 0.28);
-  head.castShadow = true;
-  headPivot.add(head);
-  const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.22), pinkMat);
-  muzzle.position.set(0, -0.02, 0.62);
-  headPivot.add(muzzle);
-  for (const side of [-1, 1]) {
-    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.22, 7), hornMat);
-    horn.position.set(side * 0.22, 0.34, 0.16);
-    horn.rotation.z = -side * 0.5;
-    headPivot.add(horn);
+function generatePlanarUVs(geometry) {
+  geometry.computeBoundingBox();
+  const box = geometry.boundingBox;
+  const size = new THREE.Vector3();
+  box.getSize(size);
+  const pos = geometry.attributes.position;
+  const uvs = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    const u = (pos.getZ(i) - box.min.z) / Math.max(0.001, size.z);
+    const v = (pos.getY(i) - box.min.y) / Math.max(0.001, size.y);
+    uvs[i * 2] = u;
+    uvs[i * 2 + 1] = v;
   }
-  c.add(headPivot);
-  c.userData.headPivot = headPivot;
-
-  // Queue
-  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.72, 6), darkMat);
-  tail.position.set(0, 1.05, -0.98);
-  tail.rotation.x = 0.22;
-  c.add(tail);
-  c.userData.tail = tail;
-
-  for (const [lx, lz] of [[-0.3, 0.62], [0.3, 0.62], [-0.3, -0.62], [0.3, -0.62]]) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.065, 0.95, 8), darkMat);
-    leg.position.set(lx, 0.47, lz);
-    leg.castShadow = true;
-    c.add(leg);
-  }
-  return c;
-}
-
-function buildPerson({ shirt, pants, hat = 'straw', skin = 0xd49c74, holdsBook = false }) {
-  const p = new THREE.Group();
-  const skinMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.72 });
-  const shirtMat = new THREE.MeshStandardMaterial({ color: shirt, roughness: 0.85 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: pants, roughness: 0.9 });
-
-  // Jambes
-  for (const lx of [-0.13, 0.13]) {
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.56, 5, 8), pantsMat);
-    leg.position.set(lx, 0.38, 0);
-    leg.castShadow = true;
-    p.add(leg);
-  }
-
-  // Torse
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.42, 6, 10), shirtMat);
-  torso.position.set(0, 1.04, 0);
-  torso.castShadow = true;
-  p.add(torso);
-
-  // Bras gauche & droit
-  const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.44, 5, 8), shirtMat);
-  leftArm.position.set(-0.3, 1.02, 0);
-  leftArm.rotation.z = 0.14;
-  leftArm.castShadow = true;
-  p.add(leftArm);
-
-  const rightArm = new THREE.Group();
-  rightArm.position.set(0.3, 1.24, 0);
-  const rMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.44, 5, 8), shirtMat);
-  rMesh.position.set(0, -0.22, 0);
-  rMesh.castShadow = true;
-  rightArm.add(rMesh);
-
-  if (holdsBook) {
-    const book = new THREE.Mesh(
-      new THREE.BoxGeometry(0.32, 0.05, 0.24),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 })
-    );
-    book.position.set(-0.08, -0.44, 0.18);
-    book.rotation.x = 0.35;
-    rightArm.add(book);
-  }
-  p.add(rightArm);
-  p.userData.rightArm = rightArm;
-
-  // Tête + coiffe tunisienne
-  const head = new THREE.Group();
-  head.position.set(0, 1.56, 0);
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.185, 12, 10), skinMat);
-  skull.castShadow = true;
-  head.add(skull);
-
-  if (hat === 'straw') {
-    const strawMat = new THREE.MeshStandardMaterial({ color: 0xdfb96a, roughness: 0.9 });
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.04, 14), strawMat);
-    brim.position.y = 0.12;
-    brim.castShadow = true;
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.21, 0.16, 12), strawMat);
-    crown.position.y = 0.2;
-    head.add(brim, crown);
-  } else if (hat === 'chechia') {
-    // Chéchia rouge traditionnelle tunisienne !
-    const chechia = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18, 0.195, 0.14, 14),
-      new THREE.MeshStandardMaterial({ color: 0xb51f24, roughness: 0.88 })
-    );
-    chechia.position.y = 0.14;
-    head.add(chechia);
-  } else if (hat === 'cap') {
-    const capMat = new THREE.MeshStandardMaterial({ color: 0x1b633c, roughness: 0.85 });
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.195, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), capMat);
-    dome.position.y = 0.05;
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.18), capMat);
-    visor.position.set(0, 0.06, 0.2);
-    head.add(dome, visor);
-  } else {
-    const hair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.192, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.62),
-      new THREE.MeshStandardMaterial({ color: 0x261d17, roughness: 0.9 })
-    );
-    hair.position.y = 0.03;
-    head.add(hair);
-  }
-  p.add(head);
-  p.userData.head = head;
-
-  return p;
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 }

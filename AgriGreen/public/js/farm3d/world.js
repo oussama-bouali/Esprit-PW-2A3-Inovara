@@ -1,538 +1,469 @@
 import * as THREE from '../../vendor/three/three.module.js';
-import { Sky } from '../../vendor/three/addons/objects/Sky.js';
-import {
-  createTerrainTextures,
-  createStoneWallTextures,
-  createGravelPathTextures,
-  createOliveFoliageTexture,
-} from './textures.js';
-
-let cachedOliveLeafTex = null;
-function getOliveLeafTex() {
-  if (!cachedOliveLeafTex) cachedOliveLeafTex = createOliveFoliageTexture();
-  return cachedOliveLeafTex;
-}
 
 /**
- * Construit le relief méditerranéen tunisien, le ciel physique (Jour / Coucher / Nuit),
- * les oliviers, cyprès, figuiers de Barbarie, murets en pierre sèche, nuages et oiseaux.
+ * Monde méditerranéen tunisien photoréaliste :
+ * - Ciel & éclairage IBL par vrais HDRIs Poly Haven (.hdr : Jour, Coucher, Nuit)
+ * - Terrain PBR photoscanné (Diffuse + NormalGL + AO/Roughness) avec modulation chromatique naturelle
+ * - Cour & chemins organiques en gravier calcaire photoscanné + murets en pierre sèche (tabia)
+ * - 12 000 brins d'herbe 3D GPU-instancés animés par le vent (1 seul draw call)
+ * - Arbres méditerranéens photoscannés (searsia_lucida), arbustes (shrub_01/02), rochers (boulder_01)
+ * - Cigognes blanches de Tunisie (Bellarej - stork.glb) animées au vol (AnimationMixer)
  */
-export function buildTunisianWorld(scene, renderer) {
+export async function buildRealisticWorld(scene, renderer, registry) {
   const worldGroup = new THREE.Group();
   scene.add(worldGroup);
 
-  const animatables = {
-    clouds: [],
-    birds: [],
-    swayTrees: [],
-    nightLights: [],
-    windowMats: [],
-    stars: null,
-    fireflies: null,
-    sky: null,
-    sunLight: null,
-    hemiLight: null,
-    fillLight: null,
-    pmremGen: new THREE.PMREMGenerator(renderer),
-    envRT: null,
-  };
+  const mixers = [];
+  const windShaders = [];
+  const nightLights = [];
+  const emissiveWindows = [];
+  const flyingStorks = [];
 
-  // --- 1. CIEL PHYSIQUE THREE.JS ---
-  const sky = new Sky();
-  sky.scale.setScalar(450);
-  scene.add(sky);
-  animatables.sky = sky;
-
-  // --- 2. ÉCLAIRAGE PRINCIPAL (SOLEIL + HÉMISPHÈRE + REBOND CHAUD) ---
-  const sunLight = new THREE.DirectionalLight(0xfff1d6, 2.75);
-  sunLight.position.set(36, 42, 28);
+  // --- 1. ÉCLAIRAGE DIRECTIONNEL SOLAIRE HAUTE PRÉCISION + OMBRES DOUCES ---
+  const sunLight = new THREE.DirectionalLight(0xfff2dc, 2.8);
+  sunLight.position.set(34, 28, 26);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
-  sunLight.shadow.camera.near = 5;
-  sunLight.shadow.camera.far = 140;
-  const d = 38;
+  sunLight.shadow.camera.near = 4;
+  sunLight.shadow.camera.far = 130;
+  const d = 34;
   sunLight.shadow.camera.left = -d;
   sunLight.shadow.camera.right = d;
   sunLight.shadow.camera.top = d;
   sunLight.shadow.camera.bottom = -d;
-  sunLight.shadow.bias = -0.0005;
-  sunLight.shadow.normalBias = 0.035;
+  sunLight.shadow.bias = -0.00035;
+  sunLight.shadow.normalBias = 0.025;
   scene.add(sunLight);
-  animatables.sunLight = sunLight;
 
-  const hemiLight = new THREE.HemisphereLight(0xaad9ff, 0x7b633c, 0.95);
+  const hemiLight = new THREE.HemisphereLight(0xd8ecff, 0x7c6844, 0.55);
   scene.add(hemiLight);
-  animatables.hemiLight = hemiLight;
 
-  const fillLight = new THREE.DirectionalLight(0xd2e7ff, 0.45);
-  fillLight.position.set(-30, 18, -24);
-  scene.add(fillLight);
-  animatables.fillLight = fillLight;
+  // --- 2. CHARGEMENT MATÉRIAUX PBR PHOTOSCANNÉS DU MONDE ---
+  const [grassMat, gravelMat, stoneMat] = await Promise.all([
+    registry.loadPBRMaterial('grass', {
+      repeat: [26, 26],
+      normalScale: 1.15,
+      roughness: 0.92,
+      envMapIntensity: 0.75,
+    }),
+    registry.loadPBRMaterial('gravel', {
+      repeat: [7, 7],
+      normalScale: 1.1,
+      roughness: 0.9,
+      envMapIntensity: 0.65,
+    }),
+    registry.loadPBRMaterial('stone', {
+      repeat: [5, 1.2],
+      normalScale: 1.25,
+      roughness: 0.88,
+      envMapIntensity: 0.7,
+    }),
+  ]);
 
-  // --- 3. TERRAIN TUNISIEN (PLAT AU CENTRE + COLLINES MÉDITERRANÉENNES AUTOUR) ---
-  const terrainTex = createTerrainTextures();
-  const terrainGeo = new THREE.PlaneGeometry(240, 240, 110, 110);
+  // --- 3. TERRAIN MÉDITERRANÉEN (VALLÉE + COLLINES DU CAP BON + VERTEX COLORS) ---
+  const terrainGeo = new THREE.PlaneGeometry(240, 240, 150, 150);
   terrainGeo.rotateX(-Math.PI / 2);
+  terrainGeo.setAttribute('uv2', terrainGeo.attributes.uv);
 
-  const posAttr = terrainGeo.attributes.position;
-  for (let i = 0; i < posAttr.count; i++) {
-    const x = posAttr.getX(i);
-    const z = posAttr.getZ(i);
+  const pos = terrainGeo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  const cLush = new THREE.Color(0x9bb57d);
+  const cWarm = new THREE.Color(0xc8b58b);
+  const cHill = new THREE.Color(0x8d9e6f);
+  const tmpCol = new THREE.Color();
+
+  function terrainHeightAt(x, z) {
     const dist = Math.hypot(x, z);
-    let y = 0;
-    if (dist > 28) {
-      const t = Math.min(1, (dist - 28) / 48);
-      const smooth = t * t * (3 - 2 * t);
-      const hill =
-        Math.sin(x * 0.045) * Math.cos(z * 0.04) * 7.5 +
-        Math.sin(x * 0.09 + 1.2) * Math.sin(z * 0.08) * 2.8 +
-        3.2;
-      // Collines plus hautes au nord (Cap Bon / Dorsale tunisienne)
-      const northBoost = z < -20 ? Math.min(9, (-z - 20) * 0.14) : 0;
-      y = smooth * (Math.max(0.5, hill) + northBoost);
-    } else if (dist > 22) {
-      const micro = (dist - 22) / 6;
-      y = micro * micro * 0.25 * Math.sin(x * 0.2) * Math.cos(z * 0.2);
-    }
-    posAttr.setY(i, y);
+    if (dist <= 23.5) return 0;
+    const t = Math.min(1, (dist - 23.5) / 52);
+    const smooth = t * t * (3 - 2 * t);
+    const wave =
+      Math.sin(x * 0.042) * Math.cos(z * 0.038) * 6.8 +
+      Math.sin(x * 0.085 + 1.4) * Math.sin(z * 0.075) * 2.6 +
+      2.4;
+    const northRidge = z < -18 ? Math.min(10.5, (-z - 18) * 0.14) : 0;
+    return smooth * (Math.max(0.3, wave) + northRidge);
   }
+
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const y = terrainHeightAt(x, z);
+    pos.setY(i, y);
+
+    // Modulation naturelle de teinte pour casser toute répétition de texture
+    const n = 0.5 + 0.5 * Math.sin(x * 0.11 + Math.cos(z * 0.09) * 2.2);
+    tmpCol.copy(cLush).lerp(cWarm, n * 0.48);
+    if (y > 2.0) tmpCol.lerp(cHill, Math.min(1, (y - 2) / 9) * 0.45);
+    colors[i * 3] = tmpCol.r;
+    colors[i * 3 + 1] = tmpCol.g;
+    colors[i * 3 + 2] = tmpCol.b;
+  }
+  terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   terrainGeo.computeVertexNormals();
 
-  const terrainMat = new THREE.MeshStandardMaterial({
-    map: terrainTex.map,
-    bumpMap: terrainTex.bumpMap,
-    bumpScale: 0.28,
-    roughness: 0.94,
-    metalness: 0.02,
-  });
-  const terrain = new THREE.Mesh(terrainGeo, terrainMat);
+  grassMat.vertexColors = true;
+  const terrain = new THREE.Mesh(terrainGeo, grassMat);
   terrain.receiveShadow = true;
   worldGroup.add(terrain);
 
-  // --- 4. ALLÉES EN TERRE BATTUE & GRAVIER CALCAIRE TUNISIEN ---
-  const gravelTex = createGravelPathTextures();
-  const pathMat = new THREE.MeshStandardMaterial({
-    map: gravelTex.map,
-    bumpMap: gravelTex.bumpMap,
-    bumpScale: 0.14,
-    roughness: 0.94,
-    metalness: 0.0,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-  });
+  // --- 4. COUR CENTRALE & ALLÉES DE FERME EN GRAVIER CALCAIRE PHOTOSCANNÉ ---
+  gravelMat.polygonOffset = true;
+  gravelMat.polygonOffsetFactor = -1;
 
-  // Cour centrale ronde reliant toutes les zones
-  const courtGeo = new THREE.CylinderGeometry(8.8, 9.2, 0.05, 40);
-  const court = new THREE.Mesh(courtGeo, pathMat);
-  court.position.set(1.5, 0.02, 4.5);
-  court.receiveShadow = true;
-  worldGroup.add(court);
+  const courtyardGeo = new THREE.CylinderGeometry(8.2, 8.6, 0.055, 48);
+  const courtyard = new THREE.Mesh(courtyardGeo, gravelMat);
+  courtyard.position.set(0.8, 0.022, 3.8);
+  courtyard.receiveShadow = true;
+  worldGroup.add(courtyard);
 
-  // Chemins de terre radiaux reliant la cour aux zones clés
-  const tracks = [
-    { x: -6.2, z: 7.2, len: 13.5, w: 3.1, rot: -0.28 }, // vers Tracteur
-    { x: -7.5, z: -1.5, len: 14.0, w: 2.6, rot: 0.65 }, // vers Élevage
-    { x: 9.2, z: 6.5, len: 13.0, w: 3.0, rot: -0.22 }, // vers Boutique
-    { x: 1.0, z: -6.0, len: 12.5, w: 2.7, rot: 1.52 }, // vers Parcelles
-    { x: 7.5, z: -4.2, len: 12.5, w: 2.5, rot: -0.78 }, // vers Irrigation
-    { x: 12.0, z: 0.8, len: 13.0, w: 2.3, rot: -0.35 }, // vers Résidus
+  // Bordure en pierres calcaires autour de la cour centrale
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2;
+    // Laisse des passages ouverts là où partent les chemins
+    const deg = ((a * 180) / Math.PI + 360) % 360;
+    if ((deg > 15 && deg < 42) || (deg > 145 && deg < 175) || (deg > 205 && deg < 235) || (deg > 315 && deg < 342)) {
+      continue;
+    }
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 0.28), stoneMat);
+    curb.position.set(0.8 + Math.cos(a) * 8.35, 0.07, 3.8 + Math.sin(a) * 8.35);
+    curb.rotation.y = -a + Math.PI / 2;
+    curb.castShadow = true;
+    curb.receiveShadow = true;
+    worldGroup.add(curb);
+  }
+
+  const roadDefs = [
+    { x: -6.0, z: 6.4, len: 12.0, w: 2.6, rot: -0.32 }, // vers Tracteur / Atelier
+    { x: -7.2, z: -1.6, len: 13.0, w: 2.4, rot: 0.62 }, // vers Élevage
+    { x: 8.4, z: 5.8, len: 11.8, w: 2.6, rot: -0.24 },  // vers Boutique
+    { x: -1.6, z: -5.5, len: 11.5, w: 2.3, rot: 1.38 }, // vers Parcelles
+    { x: 6.8, z: -4.4, len: 11.8, w: 2.3, rot: -0.82 }, // vers Irrigation
+    { x: 11.2, z: 0.4, len: 11.8, w: 2.2, rot: -0.35 }, // vers Résidus
   ];
-  for (const tr of tracks) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(tr.len, 0.04, tr.w), pathMat);
-    m.position.set(tr.x, 0.015, tr.z);
-    m.rotation.y = tr.rot;
+  for (const r of roadDefs) {
+    const seg = new THREE.Mesh(new THREE.BoxGeometry(r.len, 0.045, r.w), gravelMat);
+    seg.position.set(r.x, 0.018, r.z);
+    seg.rotation.y = r.rot;
+    seg.receiveShadow = true;
+    worldGroup.add(seg);
+  }
+
+  // --- 5. MURETS EN PIERRE SÈCHE MÉDITERRANÉENS (TABIA) ---
+  const walls = [
+    { x: -22.5, z: 2.5, len: 24, rot: Math.PI / 2 },
+    { x: 23.5, z: 1.5, len: 23, rot: Math.PI / 2 },
+    { x: -11.5, z: 18.8, len: 18, rot: 0.05 },
+    { x: 12.5, z: 18.4, len: 18, rot: -0.05 },
+  ];
+  for (const w of walls) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w.len, 0.95, 0.52), stoneMat);
+    m.position.set(w.x, 0.47, w.z);
+    m.rotation.y = w.rot;
+    m.castShadow = true;
     m.receiveShadow = true;
     worldGroup.add(m);
   }
 
-  // --- 5. MURETS EN PIERRE SÈCHE TUNISIENNE (TABIA) ---
-  const stoneTex = createStoneWallTextures();
-  const stoneMat = new THREE.MeshStandardMaterial({
-    map: stoneTex.map,
-    bumpMap: stoneTex.bumpMap,
-    bumpScale: 0.14,
-    roughness: 0.92,
+  // --- 6. PRAIRIE D'HERBE 3D INSTANCIÉE ANIMÉE AU VENT (11 500 BRINS, 1 DRAW CALL) ---
+  const grassBladeGeo = createCurvedGrassBladeGeometry();
+  const grassBladeMat = new THREE.MeshStandardMaterial({
+    color: 0x6f8f46,
+    roughness: 0.78,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
   });
-  const wallSegments = [
-    { x: -24, z: 4, len: 24, rot: Math.PI / 2 },
-    { x: 25, z: 2, len: 24, rot: Math.PI / 2 },
-    { x: -12, z: 20, len: 20, rot: 0.06 },
-    { x: 13, z: 19.5, len: 19, rot: -0.05 },
-  ];
-  for (const w of wallSegments) {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(w.len, 1.05, 0.55), stoneMat);
-    wall.position.set(w.x, 0.5, w.z);
-    wall.rotation.y = w.rot;
-    wall.castShadow = true;
-    wall.receiveShadow = true;
-    worldGroup.add(wall);
-  }
 
-  // --- 6. OLIVIERS MÉDITERRANÉENS, CYPRÈS ET FIGUIERS DE BARBARIE ---
-  const olivePositions = [
-    [-21, -13, 1.15],
-    [-19, 15, 1.05],
-    [-8, 17, 0.95],
-    [10, 17, 1.1],
-    [22, 13, 1.15],
-    [23, -13, 1.2],
-    [15, -21, 1.1],
-    [-14, -22, 1.25],
-    [4, -22, 1.05],
-    [-25, -2, 1.1],
-  ];
-  for (const [x, z, sc] of olivePositions) {
-    const tree = createOliveTree(sc);
-    tree.position.set(x, 0, z);
-    tree.rotation.y = (x * 0.7 + z * 0.3) % (Math.PI * 2);
-    worldGroup.add(tree);
-    animatables.swayTrees.push(tree);
-  }
+  const windUniforms = { uTime: { value: 0 } };
+  grassBladeMat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = windUniforms.uTime;
+    shader.vertexShader =
+      `uniform float uTime;\n` +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+        #include <begin_vertex>
+        vec4 worldInst = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+        float sway = sin(uTime * 1.85 + worldInst.x * 0.45 + worldInst.z * 0.38) * 0.14
+                   + cos(uTime * 2.9 + worldInst.x * 0.9) * 0.05;
+        float bend = pow(max(0.0, position.y / 0.42), 1.6);
+        transformed.x += sway * bend;
+        transformed.z += sway * 0.5 * bend;
+        `
+      );
+  };
+  windShaders.push(windUniforms);
 
-  // Cyprès tunisiens (brise-vent élégants en arrière-plan)
-  const cypressPositions = [
-    [-23, -19, 1.1], [-20, -21, 1.25], [-17, -22, 1.0],
-    [19, -20, 1.2], [22, -18, 1.05], [24, -15, 1.15],
-    [-6, -24, 1.15], [9, -24, 1.05],
-  ];
-  for (const [x, z, sc] of cypressPositions) {
-    const cyp = createCypressTree(sc);
-    cyp.position.set(x, 0, z);
-    worldGroup.add(cyp);
-    animatables.swayTrees.push(cyp);
-  }
+  const BLADE_COUNT = 11500;
+  const instGrass = new THREE.InstancedMesh(grassBladeGeo, grassBladeMat, BLADE_COUNT);
+  instGrass.receiveShadow = true;
 
-  // Figuiers de Barbarie (Hendi tunisien) près des murets
-  const cactusPositions = [
-    [-22.8, 12.5], [-22.5, -5.5], [23.6, 10.5], [23.8, -8.5], [-2.5, 19.2], [6.5, 19.0],
-  ];
-  for (const [x, z] of cactusPositions) {
-    const cactus = createPricklyPear();
-    cactus.position.set(x, 0, z);
-    cactus.rotation.y = x * 0.9;
-    worldGroup.add(cactus);
-  }
+  const dummy = new THREE.Object3D();
+  const bladeCol = new THREE.Color();
+  let placed = 0;
+  let seed = 1337;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
 
-  // --- 7. NUAGES MÉDITERRANÉENS DOUX ---
-  const cloudMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.95,
-    metalness: 0,
-    transparent: true,
-    opacity: 0.88,
-  });
-  for (let i = 0; i < 8; i++) {
-    const cloud = new THREE.Group();
-    const puffs = 4 + (i % 3);
-    for (let p = 0; p < puffs; p++) {
-      const r = 2.6 + ((p * 17 + i * 7) % 10) * 0.28;
-      const sphere = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), cloudMat);
-      sphere.position.set((p - puffs / 2) * 2.5, Math.sin(p) * 0.7, ((p % 2) - 0.5) * 1.4);
-      sphere.scale.set(1.3, 0.62, 1.0);
-      cloud.add(sphere);
+  for (let attempt = 0; attempt < BLADE_COUNT * 3 && placed < BLADE_COUNT; attempt++) {
+    const gx = (rand() - 0.5) * 58;
+    const gz = (rand() - 0.5) * 52;
+    // Évite la cour centrale en gravier, la maison et les lits labourés
+    if (Math.hypot(gx - 0.8, gz - 3.8) < 8.7) continue;
+    if (gx > -2.8 && gx < 5.2 && gz > -6.0 && gz < 0.8) continue;
+    if (gx > -10.5 && gx < 1.2 && gz > -17.5 && gz < -9.5) continue;
+
+    const gy = terrainHeightAt(gx, gz);
+    dummy.position.set(gx, gy, gz);
+    dummy.rotation.set(0, rand() * Math.PI * 2, (rand() - 0.5) * 0.15);
+    const sc = 0.65 + rand() * 0.85;
+    dummy.scale.set(sc, sc * (0.8 + rand() * 0.55), sc);
+    dummy.updateMatrix();
+    instGrass.setMatrixAt(placed, dummy.matrix);
+
+    // Variation réaliste vert sauge / prairie méditerranéenne fondue avec le terrain PBR
+    bladeCol.setHSL(0.23 + (rand() - 0.5) * 0.04, 0.26 + rand() * 0.14, 0.28 + rand() * 0.12);
+    instGrass.setColorAt(placed, bladeCol);
+    placed++;
+  }
+  instGrass.count = placed;
+  instGrass.instanceMatrix.needsUpdate = true;
+  if (instGrass.instanceColor) instGrass.instanceColor.needsUpdate = true;
+  worldGroup.add(instGrass);
+
+  // --- 7. VÉGÉTATION & ROCHERS PHOTOSCANNÉS (POLY HAVEN) EN PÉRIPHÉRIE ---
+  await Promise.all([
+    registry.loadModel('ph_tree', 'public/3d/models/ph/searsia_lucida/searsia_lucida_1k.gltf'),
+    registry.loadModel('ph_shrub2', 'public/3d/models/ph/shrub_02/shrub_02_1k.gltf'),
+    registry.loadModel('ph_boulder', 'public/3d/models/ph/boulder_01/boulder_01_1k.gltf'),
+    registry.loadModel('stork', 'public/3d/models/stork.glb'),
+  ]);
+
+  // Quelques arbres méditerranéens photoscannés encadrant le domaine
+  const perimeterTrees = [
+    [-20.5, -13.5, 4.2, 0.4],
+    [21.0, -12.5, 4.4, 2.1],
+    [-18.5, 15.2, 3.9, 1.3],
+    [19.5, 14.8, 4.0, 3.8],
+    [3.5, -21.0, 4.5, 5.0],
+  ];
+  for (const [tx, tz, th, rot] of perimeterTrees) {
+    const tr = registry.instantiate('ph_tree', { targetHeight: th });
+    if (tr) {
+      tr.position.set(tx, terrainHeightAt(tx, tz) - 0.08, tz);
+      tr.rotation.y = rot;
+      worldGroup.add(tr);
     }
-    const angle = (i / 8) * Math.PI * 2;
-    const rad = 44 + (i % 3) * 16;
-    cloud.position.set(Math.cos(angle) * rad, 28 + (i % 4) * 3.5, Math.sin(angle) * rad);
-    cloud.userData = { speed: 0.35 + (i % 3) * 0.14, baseZ: cloud.position.z };
-    worldGroup.add(cloud);
-    animatables.clouds.push(cloud);
   }
 
-  // --- 8. OISEAUX PLANANT AU-DESSUS DE LA FERME ---
-  const birdMat = new THREE.MeshStandardMaterial({ color: 0x26292d, roughness: 0.8 });
-  for (let i = 0; i < 6; i++) {
-    const bird = new THREE.Group();
-    const wingGeo = new THREE.BoxGeometry(0.65, 0.04, 0.22);
-    const leftWing = new THREE.Mesh(wingGeo, birdMat);
-    leftWing.position.x = -0.32;
-    const rightWing = new THREE.Mesh(wingGeo, birdMat);
-    rightWing.position.x = 0.32;
-    bird.add(leftWing, rightWing);
-    bird.userData = {
-      leftWing,
-      rightWing,
-      radius: 16 + i * 3.6,
-      height: 15 + (i % 3) * 2.8,
-      speed: 0.22 + (i % 3) * 0.06,
-      phase: i * 1.15,
+  // Arbustes méditerranéens photoscannés le long des murets et chemins
+  const shrubSpots = [
+    ['ph_shrub2', -9.2, 7.6, 1.05],
+    ['ph_shrub2', 9.2, 7.8, 1.0],
+    ['ph_shrub2', -21.2, 8.5, 1.25],
+    ['ph_shrub2', -21.0, -2.2, 1.15],
+    ['ph_shrub2', 22.0, 5.5, 1.2],
+    ['ph_shrub2', 21.8, -7.2, 1.2],
+    ['ph_shrub2', -5.5, 17.5, 1.1],
+    ['ph_shrub2', 7.2, 17.2, 1.15],
+    ['ph_shrub2', -12.0, -18.5, 1.3],
+    ['ph_shrub2', 14.5, -18.2, 1.25],
+  ];
+  for (const [key, sx, sz, sh] of shrubSpots) {
+    const sb = registry.instantiate(key, { targetHeight: sh });
+    if (sb) {
+      sb.position.set(sx, terrainHeightAt(sx, sz) - 0.04, sz);
+      sb.rotation.y = sx * 1.3 + sz;
+      worldGroup.add(sb);
+    }
+  }
+
+  // Rochers calcaires photoscannés
+  const rockSpots = [
+    [-21.5, 12.2, 1.25, 0.5],
+    [22.2, 10.5, 1.15, 2.2],
+    [-16.5, -17.5, 1.6, 1.1],
+    [17.5, -16.5, 1.45, 3.4],
+    [8.2, 17.8, 0.95, 0.9],
+  ];
+  for (const [rx, rz, rh, rot] of rockSpots) {
+    const rk = registry.instantiate('ph_boulder', { targetHeight: rh });
+    if (rk) {
+      rk.position.set(rx, terrainHeightAt(rx, rz) - 0.12, rz);
+      rk.rotation.y = rot;
+      worldGroup.add(rk);
+    }
+  }
+
+  // --- 8. CIGOGNES BLANCHES TUNISIENNES ANIMÉES (STORK.GLB + ANIMATIONMIXER) ---
+  for (let i = 0; i < 3; i++) {
+    const stork = registry.instantiate('stork', {
+      targetSpan: 1.55,
+      skinned: true,
+      castShadow: false,
+    });
+    if (!stork) continue;
+    if (stork.userData.animations?.length) {
+      const mixer = new THREE.AnimationMixer(stork.userData.innerRoot);
+      const action = mixer.clipAction(stork.userData.animations[0]);
+      action.timeScale = 0.85 + i * 0.1;
+      action.play();
+      mixer.update(i * 0.4);
+      mixers.push(mixer);
+    }
+    stork.userData.flight = {
+      radius: 17 + i * 5.5,
+      height: 12.5 + i * 2.2,
+      speed: 0.22 + i * 0.04,
+      phase: i * 2.1,
     };
-    worldGroup.add(bird);
-    animatables.birds.push(bird);
+    worldGroup.add(stork);
+    flyingStorks.push(stork);
   }
 
-  // --- 9. ÉTOILES & LUCIOLES (VISIBLES AU COUCHER / NUIT) ---
-  const starCount = 420;
-  const starPositions = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount; i++) {
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(0.15 + Math.random() * 0.85);
-    const r = 175;
-    starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-    starPositions[i * 3 + 1] = r * Math.cos(phi);
-    starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+  // --- 9. POUSSIÈRES DORÉES / POLLEN AU SOLEIL & LUCIOLES LA NUIT ---
+  const moteCount = 90;
+  const motePos = new Float32Array(moteCount * 3);
+  for (let i = 0; i < moteCount; i++) {
+    motePos[i * 3] = (Math.random() - 0.5) * 42;
+    motePos[i * 3 + 1] = 0.7 + Math.random() * 5.5;
+    motePos[i * 3 + 2] = (Math.random() - 0.5) * 36;
   }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-  const starMat = new THREE.PointsMaterial({
-    color: 0xfff8e7,
-    size: 1.1,
+  const moteGeo = new THREE.BufferGeometry();
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+  const moteMat = new THREE.PointsMaterial({
+    color: 0xffe9a6,
+    size: 0.16,
     transparent: true,
-    opacity: 0,
-    depthWrite: false,
-  });
-  const stars = new THREE.Points(starGeo, starMat);
-  scene.add(stars);
-  animatables.stars = stars;
-
-  // Poussières dorées / lucioles ambiantes
-  const ffCount = 70;
-  const ffPos = new Float32Array(ffCount * 3);
-  for (let i = 0; i < ffCount; i++) {
-    ffPos[i * 3] = (Math.random() - 0.5) * 44;
-    ffPos[i * 3 + 1] = 1.0 + Math.random() * 5.2;
-    ffPos[i * 3 + 2] = (Math.random() - 0.5) * 38;
-  }
-  const ffGeo = new THREE.BufferGeometry();
-  ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
-  const ffMat = new THREE.PointsMaterial({
-    color: 0xffe58f,
-    size: 0.24,
-    transparent: true,
-    opacity: 0.55,
+    opacity: 0.45,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
-  const fireflies = new THREE.Points(ffGeo, ffMat);
-  scene.add(fireflies);
-  animatables.fireflies = fireflies;
+  const motes = new THREE.Points(moteGeo, moteMat);
+  scene.add(motes);
 
-  // --- 10. CHANGEMENT D'AMBIANCE (JOUR / COUCHER DE SOLEIL / NUIT) ---
-  function setAtmosphere(mode) {
-    const uniforms = sky.material.uniforms;
-    const sun = new THREE.Vector3();
-    let elevation = 34;
-    let azimuth = 148;
+  // --- 10. GESTIONNAIRE D'AMBIANCE HDRI (JOUR / COUCHER / NUIT) ---
+  const hdriUrls = {
+    day: 'public/3d/hdri/day.hdr',
+    sunset: 'public/3d/hdri/sunset.hdr',
+    night: 'public/3d/hdri/night.hdr',
+  };
 
-    if (mode === 'sunset') {
-      elevation = 6.5;
-      azimuth = 120;
-      uniforms['turbidity'].value = 8.5;
-      uniforms['rayleigh'].value = 2.8;
-      uniforms['mieCoefficient'].value = 0.008;
-      uniforms['mieDirectionalG'].value = 0.86;
-      sunLight.color.setHex(0xffa45b);
-      sunLight.intensity = 2.25;
-      hemiLight.color.setHex(0xffb584);
-      hemiLight.groundColor.setHex(0x4b3525);
-      hemiLight.intensity = 0.85;
-      fillLight.color.setHex(0x9f7ec8);
-      fillLight.intensity = 0.35;
-      scene.fog = new THREE.FogExp2(0xe2a87c, 0.0072);
-      renderer.toneMappingExposure = 1.04;
-      starMat.opacity = 0.28;
-      ffMat.opacity = 0.72;
-      ffMat.size = 0.26;
-      cloudMat.color.setHex(0xffd7b8);
-      cloudMat.opacity = 0.82;
-    } else if (mode === 'night') {
-      elevation = -4;
-      azimuth = 110;
-      uniforms['turbidity'].value = 2;
-      uniforms['rayleigh'].value = 0.18;
-      uniforms['mieCoefficient'].value = 0.002;
-      uniforms['mieDirectionalG'].value = 0.7;
-      sunLight.color.setHex(0x8bb6ff);
+  async function setAtmosphere(mode) {
+    const validMode = hdriUrls[mode] ? mode : 'day';
+    const entry = await registry.loadHDRI(validMode, hdriUrls[validMode]);
+    if (entry) {
+      scene.environment = entry.env;
+      scene.background = entry.bg;
+      scene.backgroundBlurriness = 0.012;
+    }
+
+    if (validMode === 'sunset') {
+      scene.environmentIntensity = 0.85;
+      scene.backgroundIntensity = 0.95;
+      sunLight.color.setHex(0xff9e54);
+      sunLight.intensity = 2.4;
+      sunLight.position.set(-36, 11, -22);
+      hemiLight.color.setHex(0xffb480);
+      hemiLight.groundColor.setHex(0x4b3624);
+      hemiLight.intensity = 0.5;
+      scene.fog = new THREE.FogExp2(0xd89c72, 0.0052);
+      renderer.toneMappingExposure = 1.02;
+      moteMat.opacity = 0.68;
+      moteMat.size = 0.2;
+    } else if (validMode === 'night') {
+      scene.environmentIntensity = 0.35;
+      scene.backgroundIntensity = 0.45;
+      sunLight.color.setHex(0x90b8ff);
       sunLight.intensity = 0.65;
+      sunLight.position.set(-24, 30, -18);
       hemiLight.color.setHex(0x28406e);
-      hemiLight.groundColor.setHex(0x161f18);
-      hemiLight.intensity = 0.55;
-      fillLight.color.setHex(0x3a588a);
-      fillLight.intensity = 0.25;
-      scene.fog = new THREE.FogExp2(0x0c1728, 0.0095);
-      renderer.toneMappingExposure = 1.05;
-      starMat.opacity = 0.92;
-      ffMat.opacity = 0.92;
-      ffMat.size = 0.32;
-      cloudMat.color.setHex(0x263854);
-      cloudMat.opacity = 0.35;
+      hemiLight.groundColor.setHex(0x121b15);
+      hemiLight.intensity = 0.38;
+      scene.fog = new THREE.FogExp2(0x0b1524, 0.0082);
+      renderer.toneMappingExposure = 0.98;
+      moteMat.opacity = 0.88;
+      moteMat.size = 0.24;
     } else {
-      // Jour méditerranéen lumineux & doré (ombres sculpturales longues)
-      elevation = 23;
-      azimuth = 132;
-      uniforms['turbidity'].value = 3.6;
-      uniforms['rayleigh'].value = 1.65;
-      uniforms['mieCoefficient'].value = 0.005;
-      uniforms['mieDirectionalG'].value = 0.84;
-      sunLight.color.setHex(0xfff0d1);
-      sunLight.intensity = 3.0;
-      hemiLight.color.setHex(0x9ed6ff);
-      hemiLight.groundColor.setHex(0x886d42);
-      hemiLight.intensity = 0.95;
-      fillLight.color.setHex(0xcbe6ff);
-      fillLight.intensity = 0.45;
-      scene.fog = new THREE.FogExp2(0xd8e6ea, 0.0042);
-      renderer.toneMappingExposure = 1.08;
-      starMat.opacity = 0;
-      ffMat.opacity = 0.35;
-      ffMat.size = 0.2;
-      cloudMat.color.setHex(0xffffff);
-      cloudMat.opacity = 0.88;
+      scene.environmentIntensity = 0.92;
+      scene.backgroundIntensity = 1.02;
+      sunLight.color.setHex(0xfff1d6);
+      sunLight.intensity = 2.85;
+      sunLight.position.set(34, 24, 26);
+      hemiLight.color.setHex(0xd6ecff);
+      hemiLight.groundColor.setHex(0x826d45);
+      hemiLight.intensity = 0.52;
+      scene.fog = new THREE.FogExp2(0xd9e5e8, 0.0034);
+      renderer.toneMappingExposure = 1.04;
+      moteMat.opacity = 0.38;
+      moteMat.size = 0.15;
     }
 
-    const phi = THREE.MathUtils.degToRad(90 - elevation);
-    const theta = THREE.MathUtils.degToRad(azimuth);
-    sun.setFromSphericalCoords(1, phi, theta);
-    uniforms['sunPosition'].value.copy(sun);
-    if (mode === 'night') {
-      sunLight.position.set(-28, 34, -22);
-    } else {
-      sunLight.position.copy(sun).multiplyScalar(55);
+    const lampFactor = validMode === 'night' ? 1.0 : (validMode === 'sunset' ? 0.55 : 0.0);
+    for (const l of nightLights) {
+      l.intensity = (l.userData.maxIntensity || 6.0) * lampFactor;
     }
-
-    // Met à jour la carte d'environnement PBR à partir du ciel réel
-    if (animatables.envRT) {
-      animatables.envRT.dispose();
-    }
-    const envScene = new THREE.Scene();
-    const envSky = new Sky();
-    envSky.scale.setScalar(10);
-    Object.keys(uniforms).forEach((k) => {
-      envSky.material.uniforms[k].value = uniforms[k].value;
-    });
-    envScene.add(envSky);
-    animatables.envRT = animatables.pmremGen.fromScene(envScene, 0.04);
-    scene.environment = animatables.envRT.texture;
-    scene.environmentIntensity = mode === 'night' ? 0.35 : (mode === 'sunset' ? 0.72 : 0.65);
-
-    const lampOn = mode === 'night' ? 1.0 : (mode === 'sunset' ? 0.55 : 0.0);
-    for (const l of animatables.nightLights) {
-      l.intensity = (l.userData.maxIntensity || 5.0) * lampOn;
-    }
-    for (const m of animatables.windowMats) {
-      m.emissiveIntensity = mode === 'night' ? 1.7 : (mode === 'sunset' ? 0.8 : 0.05);
+    for (const m of emissiveWindows) {
+      m.emissiveIntensity = validMode === 'night' ? 1.85 : (validMode === 'sunset' ? 0.85 : 0.06);
     }
   }
 
-  return { worldGroup, animatables, setAtmosphere };
+  function updateWorld(elapsed, dt) {
+    for (const u of windShaders) u.uTime.value = elapsed;
+    for (const mx of mixers) mx.update(dt);
+
+    for (const st of flyingStorks) {
+      const f = st.userData.flight;
+      const a = elapsed * f.speed + f.phase;
+      st.position.set(
+        Math.cos(a) * f.radius,
+        f.height + Math.sin(elapsed * 1.1 + f.phase) * 0.55,
+        Math.sin(a) * f.radius
+      );
+      // Oriente la cigogne dans la direction tangente à sa trajectoire circulaire
+      st.rotation.y = -a;
+    }
+
+    motes.rotation.y = elapsed * 0.022;
+    motes.position.y = Math.sin(elapsed * 0.7) * 0.18;
+  }
+
+  return {
+    worldGroup,
+    sunLight,
+    nightLights,
+    emissiveWindows,
+    mixers,
+    setAtmosphere,
+    updateWorld,
+  };
 }
 
 /**
- * Crée un olivier tunisien sculptural (tronc noueux multi-branches + feuillage argenté).
+ * Brin d'herbe 3D courbé à 3 segments (léger en triangles, rendu organique réaliste).
  */
-export function createOliveTree(scale = 1.0) {
-  const g = new THREE.Group();
-  const barkMat = new THREE.MeshStandardMaterial({ color: 0x614b37, roughness: 0.95 });
-  const leafTex = getOliveLeafTex();
-  const leafMat1 = new THREE.MeshStandardMaterial({ map: leafTex, color: 0x9ab384, roughness: 0.86 });
-  const leafMat2 = new THREE.MeshStandardMaterial({ map: leafTex, color: 0xb7cc9f, roughness: 0.84 });
-
-  // Tronc principal noueux
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 2.2, 9), barkMat);
-  trunk.position.y = 1.05;
-  trunk.rotation.z = 0.07;
-  trunk.castShadow = true;
-  trunk.receiveShadow = true;
-  g.add(trunk);
-
-  // Branches charpentières
-  const branchConfigs = [
-    [0.55, 2.35, 0.2, 0.35, 0.55],
-    [-0.55, 2.4, -0.15, -0.35, -0.52],
-    [0.1, 2.5, -0.5, 0.52, 0.12],
-    [-0.1, 2.3, 0.52, -0.45, -0.1],
+function createCurvedGrassBladeGeometry() {
+  const w = 0.026;
+  const h = 0.23;
+  const positions = new Float32Array([
+    -w, 0, 0,
+     w, 0, 0,
+    -w * 0.72, h * 0.45, 0.02,
+     w * 0.72, h * 0.45, 0.02,
+    -w * 0.35, h * 0.8, 0.06,
+     w * 0.35, h * 0.8, 0.06,
+     0, h, 0.11,
+  ]);
+  const indices = [
+    0, 1, 2,  1, 3, 2,
+    2, 3, 4,  3, 5, 4,
+    4, 5, 6,
   ];
-  const crown = new THREE.Group();
-  g.add(crown);
-  g.userData.crown = crown;
-
-  for (const [bx, by, bz, rx, rz] of branchConfigs) {
-    const br = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.18, 1.5, 7), barkMat);
-    br.position.set(bx, by, bz);
-    br.rotation.set(rx, 0, rz);
-    br.castShadow = true;
-    g.add(br);
-  }
-
-  // Couronne de feuillage méditerranéen irrégulière (aspect naturel, non sphérique rigide)
-  const puffs = [
-    [0, 3.65, 0, 1.55, 0.95, 1.45, 0],
-    [1.15, 3.25, 0.45, 1.15, 0.82, 1.1, 1],
-    [-1.15, 3.3, -0.35, 1.2, 0.85, 1.12, 0],
-    [0.35, 3.35, -1.05, 1.15, 0.8, 1.05, 1],
-    [-0.45, 3.15, 1.05, 1.08, 0.78, 1.08, 1],
-    [0.65, 4.1, -0.25, 0.95, 0.68, 0.95, 1],
-  ];
-  for (const [x, y, z, sx, sy, sz, mIdx] of puffs) {
-    const mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1), mIdx === 0 ? leafMat1 : leafMat2);
-    mesh.position.set(x, y, z);
-    mesh.scale.set(sx, sy, sz);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    crown.add(mesh);
-  }
-
-  g.scale.setScalar(scale);
-  return g;
-}
-
-function createCypressTree(scale = 1.0) {
-  const g = new THREE.Group();
-  const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.14, 0.22, 1.6, 7),
-    new THREE.MeshStandardMaterial({ color: 0x5c4632, roughness: 0.95 })
-  );
-  trunk.position.y = 0.8;
-  trunk.castShadow = true;
-  g.add(trunk);
-
-  const foliageMat = new THREE.MeshStandardMaterial({ color: 0x26482b, roughness: 0.86 });
-  const crown = new THREE.Group();
-  g.add(crown);
-  g.userData.crown = crown;
-
-  const layers = [
-    [2.6, 0.95, 2.2],
-    [4.2, 0.82, 2.3],
-    [5.7, 0.62, 2.2],
-    [7.0, 0.36, 1.7],
-  ];
-  for (const [y, r, h] of layers) {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9), foliageMat);
-    cone.position.y = y;
-    cone.castShadow = true;
-    crown.add(cone);
-  }
-  g.scale.setScalar(scale);
-  return g;
-}
-
-function createPricklyPear() {
-  const g = new THREE.Group();
-  const padMat = new THREE.MeshStandardMaterial({ color: 0x578042, roughness: 0.78 });
-  const fruitMat = new THREE.MeshStandardMaterial({ color: 0xe68b2c, roughness: 0.55 });
-  const pads = [
-    [0, 0.45, 0, 0, 0, 0.08, 0.45],
-    [0.35, 1.0, 0.05, 0.1, 0.3, -0.35, 0.38],
-    [-0.35, 0.95, -0.08, -0.1, -0.4, 0.32, 0.38],
-    [0.05, 1.15, 0.28, 0.25, 0.6, 0.05, 0.34],
-    [0.55, 1.5, 0.12, 0, 0.2, -0.18, 0.3],
-  ];
-  for (const [x, y, z, rx, ry, rz, s] of pads) {
-    const pad = new THREE.Mesh(new THREE.SphereGeometry(s, 10, 8), padMat);
-    pad.scale.set(0.95, 1.35, 0.26);
-    pad.position.set(x, y, z);
-    pad.rotation.set(rx, ry, rz);
-    pad.castShadow = true;
-    g.add(pad);
-  }
-  // Figues de Barbarie orangées sur les raquettes
-  const fruits = [[0.55, 1.88, 0.12], [-0.42, 1.38, -0.08], [0.08, 1.56, 0.3]];
-  for (const [x, y, z] of fruits) {
-    const f = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), fruitMat);
-    f.scale.set(0.85, 1.25, 0.85);
-    f.position.set(x, y, z);
-    g.add(f);
-  }
-  return g;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
 }
