@@ -1,6 +1,6 @@
-(() => {
+export function mountParcelView(root) {
   const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
-  document.querySelectorAll('[data-collection]').forEach(collection => {
+  root.querySelectorAll('[data-collection]').forEach(collection => {
     const search = collection.querySelector('[data-card-search]');
     const filter = collection.querySelector('[data-card-filter]');
     const cards = [...collection.querySelectorAll('[data-card]')];
@@ -20,7 +20,7 @@
     filter.addEventListener('change', update);
   });
 
-  const form = document.querySelector('[data-fiche-form]');
+  const form = root.querySelector('[data-fiche-form]');
   if (form) {
     const cropChoice = form.querySelector('[data-crop-choice]');
     if (cropChoice) {
@@ -278,12 +278,16 @@
           if (src) image.src = src;
         });
       };
+      input.addEventListener('parcel-dispose', () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+      });
       const refresh = () => {
+        delete form.dataset.compressReady;
         const file = input.files[0];
         showPreview(file);
         if (file && file.size > MAX_MYSQL_SAFE_BYTES && typeof DataTransfer !== 'undefined') {
           pendingCompression = pendingCompression.then(() => compressImageIfNeeded(file).then(optimized => {
-            if (!optimized || optimized === file) return;
+            if (!input.isConnected || input.files[0] !== file || !optimized || optimized === file) return;
             const dt = new DataTransfer();
             dt.items.add(optimized);
             input.files = dt.files;
@@ -309,7 +313,7 @@
     });
   }
 
-  document.querySelectorAll('[data-map]').forEach(map => {
+  root.querySelectorAll('[data-map]').forEach(map => {
     const image = map.querySelector('img');
     const scroll = map.querySelector('.ma-map-scroll');
     const larger = map.querySelector('[data-map-zoom="in"]');
@@ -328,4 +332,6 @@
     smaller.addEventListener('click', () => update(-1));
     update(0);
   });
-})();
+}
+
+if (document.body.classList.contains('ma')) mountParcelView(document);

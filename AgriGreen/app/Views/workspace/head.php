@@ -40,3 +40,7 @@
 <link rel="stylesheet" href="public/css/module-analytics.css">
 <link rel="stylesheet" href="public/stitch/assets/css/home-morph-nav.css">
 <link rel="stylesheet" href="public/css/site-animations.css">
+<?php if (($page ?? '') === 'agriculteur'): ?>
+<link rel="stylesheet" href="public/css/parcelles.css">
+<link rel="stylesheet" href="public/css/farm3d.css">
+<?php endif; ?>

@@ -5,17 +5,41 @@
   'use strict';
   if (typeof document === 'undefined' || !window.AgriGreenValidation) return;
   const rules = window.AgriGreenValidation;
-  const formSelector = 'form[method="post"], form[method="POST"]';
+  // Parcel and crop forms mount their own area, date and upload checks.
+  const formSelector = 'form[method="post" i]:not([data-fiche-form])';
   const decimalFields = new Set(['superficie', 'montant', 'quantite', 'quantite_eau', 'cout', 'poids_moyen_kg', 'ration_jour_kg']);
   const integerFields = new Set(['frequence', 'duree_minutes', 'parcelle_id', 'plan_id', 'equipement_id', 'proprietaire_id', 'categorie_id', 'effectif', 'animal_id', 'owner_id']);
 
   const formKind = form => form.dataset.validationKind || '';
-  const fieldLabel = field => field.closest('label')?.querySelector('span')?.textContent?.trim()
-    || field.closest('label')?.textContent?.replace(/\s+/g, ' ').trim().slice(0, 60)
+  const dedupeLabel = text => {
+    const t = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!t) return t;
+    for (let len = 1; len <= Math.floor(t.length / 2); len++) {
+      const chunk = t.slice(0, len);
+      if (chunk.repeat(Math.ceil(t.length / len)).startsWith(t) && t.length % len === 0) return chunk.trim();
+    }
+    return t;
+  };
+  // Read only the real label text: ignore inserted error messages and buttons.
+  const cleanLabel = label => {
+    if (!label) return '';
+    const clone = label.cloneNode(true);
+    clone.querySelectorAll('.validation-error, button, input, select, textarea, svg').forEach(node => node.remove());
+    return clone.textContent.replace(/\s+/g, ' ').trim().slice(0, 60);
+  };
+  const fieldLabel = field => dedupeLabel(field.closest('label')?.querySelector('span')?.textContent?.trim()
+    || cleanLabel(field.closest('label'))
     || field.closest('.form-control')?.querySelector('label span')?.textContent?.trim()
-    || field.name;
+    || field.name);
   const messageNode = field => {
     const anchor = field.closest('[data-ce-dropzone], .pw-field-wrap, .btq-qty-wrap, .elv-qty-wrap') || field;
+    // Remove any duplicate validation-error nodes that may have accumulated.
+    const parent = anchor.parentNode;
+    if (parent) {
+      Array.from(parent.querySelectorAll('.validation-error')).forEach(node => {
+        if (node !== anchor.nextElementSibling) node.remove();
+      });
+    }
     let message = anchor.nextElementSibling;
     if (!message || !message.classList.contains('validation-error')) {
       message = document.createElement('small');

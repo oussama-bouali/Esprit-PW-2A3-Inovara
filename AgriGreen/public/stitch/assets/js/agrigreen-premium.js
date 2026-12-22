@@ -14,15 +14,7 @@
  const overlay = $('#overlay');
  const overlayBody = $('#modal');
  const menu = $('#menu');
- let lastFocus = null, currentSlide = 0, slideTimer = null;
- const photoRoot = new URL('../images/', document.currentScript.src).href;
- const slides = [
-   'hero-slide-1-valley.jpg',
-   'hero-slide-2-irrigation.jpg',
-   'hero-slide-3-circular.jpg'
- ];
- const photo = $('#photo');
-
+ let lastFocus = null;
  function escapeHtml(value) {return String(value).replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
  function showToast(text) {const toast=$('#toast');toast.textContent=text;toast.hidden=false;clearTimeout(showToast.timeout);showToast.timeout=setTimeout(()=>toast.hidden=true,4000);}
  function openPanel(markup) {
@@ -208,107 +200,36 @@
    });
  });
 
- // Hero photography horizontal carousel: true real-time mouse hold-and-slide + touch swipe + dots + auto cycling.
- const dotButtons=$$('.slidebtn');
- const heroVisual=$('.herovisual');
- const heroTrack=$('[data-hero-track]');
- function setSlide(index){
-   currentSlide=(index+slides.length)%slides.length;
-   if(heroTrack){
-     heroTrack.style.transform=`translate3d(-${currentSlide*100}%, 0, 0)`;
-   } else if(photo){
-     photo.src=photoRoot+slides[currentSlide];
+ const pictures = $$('.valley-photo');
+ let currentLandscape = Math.max(0, pictures.findIndex(picture=>picture.hasAttribute('data-active')));
+ function showLandscape(index) {
+   currentLandscape = index;
+   pictures.forEach((picture,i)=>picture.toggleAttribute('data-active',index===i));
+ }
+ if(pictures.length>1){
+   setInterval(()=>showLandscape((currentLandscape+1)%pictures.length),5000);
+ }
+ const tour=$('#tour');
+ $('[data-close]',tour).onclick=()=>tour.close();
+ $$('[data-tour]').forEach(button=>button.onclick=async()=>{
+   tour.showModal();
+   try {
+     const {visit}=await import('../../../js/farm3d/tour.js');
+     if(tour.open) visit(tour,button.dataset.tour);
+   } catch(error) {
+     console.error(error);
+     $('p',tour).textContent='La visite nécessite WebGL 2. Fermez cette fenêtre pour découvrir les modules en 2D.';
    }
-   dotButtons.forEach((dot,i)=>{
-     dot.classList.toggle('is-active',i===currentSlide);
-     dot.setAttribute('aria-pressed',String(i===currentSlide));
-   });
- }
- dotButtons.forEach(dot=>dot.addEventListener('click',()=>{setSlide(Number(dot.dataset.slide));restartSlides()}));
- function restartSlides(){clearInterval(slideTimer);if(!reducedMotion){slideTimer=setInterval(()=>{if(!document.hidden)setSlide(currentSlide+1)},8500)}}
- if (heroVisual && heroTrack) {
-   heroVisual.addEventListener('dragstart', e => e.preventDefault());
-   let dragActive = false, dragStartX = 0, dragDeltaX = 0;
-
-   const onMove = (clientX) => {
-     if (!dragActive) return;
-     dragDeltaX = clientX - dragStartX;
-     const width = Math.max(1, heroVisual.clientWidth);
-     let pctOffset = (dragDeltaX / width) * 100;
-      const atEdge = (currentSlide === 0 && pctOffset > 0) || (currentSlide === slides.length - 1 && pctOffset < 0);
-      if (atEdge) pctOffset *= 0.35;
-     // Légère résistance élastique sur les bords avant le bouclage au relâchement
-     heroTrack.style.transform = `translate3d(calc(-${currentSlide * 100}% + ${pctOffset.toFixed(2)}%), 0, 0)`;
-   };
-
-   const finishDrag = (commit) => {
-     if (!dragActive) return;
-     dragActive = false;
-     heroVisual.classList.remove('is-dragging');
-     if (commit && Math.abs(dragDeltaX) >= 38) {
-       setSlide(dragDeltaX < 0 ? currentSlide + 1 : currentSlide - 1);
-     } else {
-       setSlide(currentSlide);
-     }
-     dragDeltaX = 0;
-     restartSlides();
-   };
-
-   heroVisual.addEventListener('pointerdown', (e) => {
-     if (e.pointerType === 'mouse' && e.button !== 0) return;
-     if (e.target.closest('.switcher, button, a')) return;
-     e.preventDefault();
-     dragActive = true;
-     dragStartX = e.clientX;
-     dragDeltaX = 0;
-     clearInterval(slideTimer);
-     heroVisual.classList.add('is-dragging');
-   });
-
-   window.addEventListener('pointermove', (e) => {
-     if (dragActive) onMove(e.clientX);
-   });
-   window.addEventListener('pointerup', () => finishDrag(true));
-   window.addEventListener('pointercancel', () => finishDrag(false));
- }
- setSlide(0);
- restartSlides();
+ });
  // Reveal choreography, reduced motion compliant.
  const revealElements=$$('.reveal');
  if('IntersectionObserver' in window&&!reducedMotion){const io=new IntersectionObserver((entries)=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');io.unobserve(entry.target)}})},{threshold:.08,rootMargin:'0px 0px -22px 0px'});revealElements.forEach((el,i)=>{el.style.transitionDelay=((i%3)*65)+'ms';io.observe(el)})}else revealElements.forEach(el=>el.classList.add('is-visible'));
- const topButton=$('#totop'),header=$('#header'),dock=$('#home-sidebar'),ring=$('[data-scroll-ring]');
- const ringCirc = 128.8;
- let sidebarActive = false, ticking = false;
+ const topButton=$('#totop'),header=$('#header');
+ let ticking = false;
  const updateNav = () => {
    ticking = false;
-   const y = window.scrollY;
-   header?.classList.toggle('scrolled', y > 40);
-   topButton?.classList.toggle('visible', y > 650);
-   // Smooth scroll-progress ring on the floating dock emblem
-   if (ring) {
-     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-     const ratio = Math.min(1, Math.max(0, y / maxScroll));
-     ring.style.strokeDashoffset = String((ringCirc * (1 - ratio)).toFixed(2));
-   }
-   // Silky choreographed handoff between topbar and floating left dock on desktop
-   if (header && dock && window.innerWidth >= 1024) {
-     if (!sidebarActive && y > 150) {
-       sidebarActive = true;
-       header.classList.add('is-hidden-top');
-       dock.classList.add('is-visible');
-       dock.setAttribute('aria-hidden', 'false');
-     } else if (sidebarActive && y < 90) {
-       sidebarActive = false;
-       dock.classList.remove('is-visible');
-       dock.setAttribute('aria-hidden', 'true');
-       header.classList.remove('is-hidden-top');
-     }
-   } else if (sidebarActive) {
-     sidebarActive = false;
-     dock?.classList.remove('is-visible');
-     dock?.setAttribute('aria-hidden', 'true');
-     header?.classList.remove('is-hidden-top');
-   }
+   header?.classList.toggle('scrolled', window.scrollY > 40);
+   topButton?.classList.toggle('visible', window.scrollY > 650);
  };
  const onScroll = () => {
    if (!ticking) {
@@ -320,12 +241,12 @@
  window.addEventListener('resize', onScroll, {passive: true});
  updateNav();
 
- // Sync active section highlight across BOTH topbar and floating sidebar dock
+ // Highlight the section crossing the reading line.
  const allSectionLinks = $$('[data-section]');
  const sectionsById = new Map();
  allSectionLinks.forEach(link => {
    const id = link.dataset.section;
-   const sec = document.getElementById(id);
+   const sec = document.getElementById(id==='accueil'?'hero':id);
    if (sec) sectionsById.set(sec, id);
  });
  if ('IntersectionObserver' in window && sectionsById.size > 0) {
@@ -338,9 +259,9 @@
          }
        }
      });
-   }, { rootMargin: '-28% 0px -56% 0px', threshold: 0.05 });
+   }, { rootMargin: '-28% 0px -56% 0px', threshold: 0 });
    sectionsById.forEach((_, sec) => secObserver.observe(sec));
  }
  topButton?.addEventListener('click',()=>window.scrollTo({top:0,behavior:reducedMotion?'auto':'smooth'}));
- // View-only public prototype. No network requests, no storing user credentials.
+
 })();

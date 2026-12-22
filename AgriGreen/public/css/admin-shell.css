@@ -2054,3 +2054,48 @@ body.adm-scrolled .adm-topbar {
     transform: none !important;
   }
 }
+
+/* Compact dashboard and module finder */
+.adm-sidebar .adm-nav {padding:12px;gap:12px}
+.adm-nav .adm-nav-group {gap:1px}
+.adm-nav .adm-nav-link {padding:6px 10px;font-size:13px}
+.adm-sidebar .adm-search {
+  margin:12px 14px 0;padding:9px 12px;border:1px solid #ffffff38;
+  background:#ffffff0f;color:white;border-radius:10px;width:calc(100% - 28px);
+  font:inherit;font-size:13px;flex-shrink:0;
+}
+.adm-search::placeholder,.adm-empty {color:#c7d6cb}
+.adm-nav [hidden],.dk-grid > [hidden] {display:none}
+.dk-grid,.dk-left-stack,.dk-row-top,.dk-row-bottom,.dk-two-mini {gap:14px}
+.dk-grid .dk-hero-bar {padding:0;background:none;border:none;box-shadow:none;overflow:visible}
+.dk-grid .dk-hero-bar:before {display:none}
+.dk-hero-copy h1 {margin:0}
+.dk-switch {display:flex;gap:4px;border-bottom:1px solid var(--adm-border)}
+.dk-switch button {
+  color:var(--adm-ink);font:inherit;font-weight:600;background:transparent;
+  padding:10px 14px;cursor:pointer;border:0;border-bottom:3px solid transparent;
+}
+.dk-switch button:hover {background:#e4f0e8}
+.dk-switch button[aria-pressed=true] {border-color:#167147;color:#126041}
+.dk-grid .dk-stat-cell {padding:15px 12px;gap:9px}
+.dk-grid .dk-mini-head {padding:14px}
+.dk-grid .dk-report-card {padding:16px}
+@media(max-width:640px){
+  .dk-switch button {font-size:12px;padding:9px 6px}
+  .dk-grid .dk-stat-cell {padding:12px 7px;gap:5px}
+}
+
+.adm-nav details.adm-nav-group {display:block;border-bottom:1px solid #ffffff1c;padding-bottom:10px}
+.adm-nav-group summary {cursor:pointer;font-size:13px;font-weight:600;padding:9px 10px;color:#eef7f1}
+.adm-nav-group summary:hover {color:#c3f77b}
+.adm-nav-group[open] summary:not([hidden]) {color:#bdebbf;margin-bottom:5px}
+.adm-overview {display:grid;gap:16px}
+.adm-totals {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:20px 0;background:#133320;border-radius:16px}
+.adm-totals a {display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:0 clamp(12px,3vw,40px);color:#e2efdf;text-decoration:none}
+.adm-totals a+a {border-left:1px solid #ffffff40}
+.adm-totals strong {color:white;font-size:clamp(24px,2.6vw,38px);line-height:1.2}
+.adm-totals a:hover strong {color:#c3f77b}
+.adm-water {display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:12px}
+.adm-water a {color:#126041}
+.adm-overview .dk-report-card {min-height:0;padding:22px}
+@media(max-width:600px){.adm-totals span{font-size:12px;overflow-wrap:anywhere}.adm-totals a{padding-inline:9px}}

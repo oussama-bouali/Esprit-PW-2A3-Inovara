@@ -1,0 +1,86 @@
+/* The valley, from the ridge to the fields */
+:root{--sprout:#c3f77b;--pine:#112e22;--edge:clamp(22px,5.5vw,120px)}
+.valley,.valley-nav,#tour,.valley-heading{font-family:"Plus Jakarta Sans","Segoe UI",sans-serif;color:white}
+.valley-nav,.valley-nav nav,.valley-brand,.valley-auth,.valley-actions,.valley-actions>*,.valley-base,.valley-base>a,.valley-gallery,.tour-bar,.tour-controls{display:flex;align-items:center}
+.valley-nav,.valley-base{justify-content:space-between}
+.valley-nav{position:fixed;inset:0 0 auto;z-index:60;padding:0 var(--edge);height:88px;border-bottom:1px solid #ffffff38;font-size:14px;font-weight:600}
+#header.scrolled{background:#112e22f5;backdrop-filter:blur(14px)}
+.valley-brand{gap:9px;letter-spacing:-1.2px;font-size:25px;font-weight:700}
+.valley-brand img{width:44px;height:44px;object-fit:contain}
+.valley-brand span{font-family:"Playfair Display",Georgia,serif;line-height:1.1;letter-spacing:-.6px}
+.valley-brand small{display:block;margin-top:4px;font:600 10px/1.2 "Plus Jakarta Sans",sans-serif;letter-spacing:.04em}
+.valley-nav nav,.valley-auth{gap:clamp(14px,1.85vw,36px)}
+#header nav a:hover,#header nav .is-current{color:var(--sprout)}
+#header nav .is-current:after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;background:currentColor}
+.valley-join{background:white;color:var(--pine);padding:12px 22px;border-radius:40px}
+.valley-nav .lang-pill{background:#112e228c;border-color:#ffffff45;display:flex;font-size:12px;gap:7px;align-items:center}
+.valley-nav .lang-pill a:not(.is-active){color:white}
+.valley-nav .lang-pill .is-active{background:var(--sprout);color:var(--pine)}
+#toggle{display:none}
+#menu:not([hidden]){display:grid;position:absolute;inset:100% 0 auto;padding:20px var(--edge);background:var(--pine);max-height:80dvh;overflow:auto;gap:16px}
+.valley{position:relative;isolation:isolate;min-height:max(670px,100svh);display:grid;align-items:center;padding:125px var(--edge) 120px;background:var(--pine);overflow:hidden}
+.valley-photo,.valley:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:0;transition:opacity .9s,transform 12s linear}
+.valley-photo[data-active]{opacity:1;transform:scale(1.045)}
+.valley:before{content:"";z-index:-1;opacity:1;background:linear-gradient(180deg,#08191499,transparent 24%,transparent 67%,#04190fd9),linear-gradient(90deg,#071e18d9,#0d251c77 44%,transparent 81%)}
+.valley-copy{animation:rise .9s cubic-bezier(.17,.7,.27,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+.valley h1{font:600 clamp(66px,7.15vw,136px)/1.04 "Plus Jakarta Sans","Segoe UI",sans-serif;letter-spacing:-.066em;color:white;margin:0}
+.valley-copy p{font-size:clamp(17px,1.32vw,23px);line-height:1.6;margin:28px 0 34px;max-width:29em;color:#f6fbf5;text-wrap:pretty}
+.valley-actions{gap:14px;flex-wrap:wrap}
+.valley-actions>*{font-size:15px;font-weight:700;min-height:56px;gap:12px;border-radius:36px;padding:0 25px;transition:background .25s,color .25s,transform .25s}
+.valley-actions a{background:var(--sprout);color:var(--pine)}
+.valley-actions button,.valley-pin{background:#12291d57;border:1px solid #ffffff99;backdrop-filter:blur(12px)}
+.valley-actions>*:hover,.valley-pin:hover,.valley-join:hover{background:white;color:var(--pine);transform:translateY(-2px)}
+.valley svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.valley-pin:not([hidden]){position:absolute;left:71%;top:43%;z-index:1;border-radius:26px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:12px;padding:10px 17px 10px 13px}
+.valley-pin span{border-radius:50%;width:20px;height:20px;background:var(--sprout);color:var(--pine);display:grid;place-items:center}
+.valley-pin span:before{content:"+";line-height:1;font-size:18px}
+.valley-pin:before,.valley-pin:after{content:"";position:absolute;top:100%;left:50%;width:1px;height:72px;background:#fffd}
+.valley-pin:after{top:calc(100% + 72px);margin-left:-5px;width:11px;height:11px;border-radius:50%;background:var(--sprout);box-shadow:0 0 0 8px #fff4,0 0 0 16px #fff2}
+.valley-base{position:absolute;inset:auto var(--edge) 5%;font-size:14px;font-weight:600}
+.valley-base>a,.valley-gallery{gap:12px}
+.valley-base svg{border:1px solid #fff9;border-radius:50%;padding:10px;width:42px;height:42px}
+.valley-gallery span{color:#fffb;margin-right:10px;word-spacing:6px}
+.valley-gallery b{color:white;font-size:18px}
+.valley-gallery button{width:90px;height:60px;padding:3px;border:2px solid transparent;border-radius:15px;transition:border-color .3s}
+.valley-gallery img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.valley-gallery button:is(:hover,[aria-pressed=true]){border-color:var(--sprout)}
+.valley-heading{color:var(--pine);letter-spacing:-.05em;font-size:clamp(32px,4vw,64px);font-weight:600;margin-bottom:36px}
+#accueil section{scroll-margin-top:80px}
+body:has(#tour[open]){overflow:hidden}
+#tour{position:fixed;inset:0;margin:auto;width:min(96vw,1600px);height:92dvh;max-height:none;background:var(--pine);padding:0;border:none;border-radius:24px;overflow:hidden}
+#tour::backdrop{background:#05130fd9}
+.tour-stage,.tour-stage canvas{position:absolute;inset:0;touch-action:none;cursor:grab}
+.tour-bar,.tour-controls,#tour p{position:absolute;left:50%;transform:translateX(-50%);background:#112e22e8;border-radius:28px;padding:5px;gap:5px;font-size:14px;max-width:96%;width:max-content}
+.tour-bar{top:14px;white-space:nowrap}
+.tour-bar strong{padding-inline:12px}
+#tour p{bottom:90px;padding:8px 16px;text-align:center}
+.tour-controls{bottom:20px;justify-content:center;flex-wrap:wrap}
+#tour button{border-radius:30px;padding:9px 14px;background:#ffffff18}
+#tour button:is(:hover,[aria-pressed=true]){background:var(--sprout);color:var(--pine)}
+@media(max-width:1300px){
+.valley-nav nav{display:none}
+#toggle{display:block}
+}
+@media(max-width:800px){
+.valley-nav{height:70px}
+.valley-pin:not([hidden]),.valley-auth>.lang-pill,.valley-join{display:none}
+.valley-brand{font-size:21px;gap:5px}
+.valley-brand img{width:36px;height:36px}
+.valley-brand small{display:none}
+.valley{padding-block:100px 130px;min-height:max(620px,100svh)}
+.valley h1{font-size:clamp(41px,12.6vw,78px)}
+.valley-copy p{font-size:16px;margin:22px 0 28px}
+.valley-actions>*{font-size:14px;min-height:49px;padding:0 18px}
+.valley-base>a{font-size:0;gap:0}
+.valley-gallery{gap:4px}
+.valley-gallery button{width:62px;height:48px}
+.valley-gallery span{word-spacing:0;margin-right:4px}
+.tour-controls,.tour-bar{font-size:12px}
+#tour button{padding:7px 10px}
+#tour p{bottom:132px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+.valley *{transition:none;animation:none}
+html.scroll-smooth{scroll-behavior:auto}
+}

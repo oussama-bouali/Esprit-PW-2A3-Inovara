@@ -116,9 +116,15 @@ try {
         exit 0
     }
 
-    $server = Start-Process -FilePath $nativePhp -WorkingDirectory $project -ArgumentList @(
+    $phpOptions = @()
+    & $nativePhp -r "exit(extension_loaded('mbstring') ? 0 : 1);"
+    if ($LASTEXITCODE -ne 0 -and (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $nativePhp) 'ext/php_mbstring.dll'))) {
+        $phpOptions += @('-d', 'extension=mbstring')
+    }
+    $phpOptions += @(
         '-d', 'upload_max_filesize=5M', '-d', 'post_max_size=16M', '-S', $BindAddress, 'router.php'
-    ) -NoNewWindow -PassThru
+    )
+    $server = Start-Process -FilePath $nativePhp -WorkingDirectory $project -ArgumentList $phpOptions -NoNewWindow -PassThru
     Remove-Item Env:AGRIGREEN_DB_PASSWORD -ErrorAction SilentlyContinue
     Write-Host "Open $site"
     $server.WaitForExit()

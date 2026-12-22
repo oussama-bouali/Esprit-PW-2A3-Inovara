@@ -5,34 +5,18 @@ $activeCrops = count(array_filter($data['culture_records'] ?? [], static fn(arra
 $publishedListings = count(array_filter($data['annonce_records'] ?? [], static fn(array $r): bool => ($r['statut'] ?? '') === 'Publiée'));
 $totalListings = count($data['annonce_records'] ?? []);
 $publishedArticles = count(array_filter($data['article_records'] ?? [], static fn(array $r): bool => ($r['statut'] ?? '') === 'Publié'));
-$categoriesCount = count($data['category_records'] ?? []);
 $equipementsCount = count($data['equipement_records'] ?? []);
-$maintenancesCount = count($data['maintenance_records'] ?? []);
-$totalParcelsHa = array_sum(array_map(static fn(array $r): float => ($r['archived_at'] ?? null) === null ? (float) ($r['superficie'] ?? 0) : 0.0, $data['parcelle_records'] ?? []));
-$totalResiduesKg = array_sum(array_map(static fn(array $r): float => (float) ($r['quantite'] ?? 0), $data['annonce_records'] ?? []));
-$totalArticleViews = array_sum(array_map(static fn(array $r): int => (int) ($r['views'] ?? 0), $data['article_records'] ?? []));
-$totalMaintCost = array_sum(array_map(static fn(array $r): float => (float) ($r['cout'] ?? 0), $data['maintenance_records'] ?? []));
-$opEquipCount = count(array_filter($data['equipement_records'] ?? [], static fn(array $r): bool => ($r['etat'] ?? '') === 'Opérationnel'));
 $usersCount = (int) ($data['users_count'] ?? 0);
-$farmersCount = (int) ($data['farmers_count'] ?? 0);
-$expensesCount = (int) ($data['expenses_count'] ?? 0);
 $expensesTotal = (float) ($data['expenses_total'] ?? 0);
-$expensesMonthly = array_reverse($data['expenses_monthly'] ?? []);
 
+$maintenancesCount = count($data['maintenance_records'] ?? []);
 $ik = $data['irrigation_kpis'] ?? [];
 $ek = $data['elevage_kpis'] ?? [];
 $elevageLots = (int) ($ek['total_lots'] ?? 0);
-$elevageHeads = (int) ($ek['total_heads'] ?? 0);
-$elevageVet = (int) ($ek['total_vet'] ?? 0);
-$fk = $data['forum_kpis'] ?? [];
-$forumTopics = (int) ($fk['total_topics'] ?? 0);
-$forumReplies = (int) ($fk['total_replies'] ?? 0);
-$totalWater = (float) ($ik['total_water'] ?? 0);
 $totalArrosages = (int) ($ik['total_arrosages'] ?? 0);
-$activePlans = (int) ($ik['active_plans'] ?? 0);
+$totalWater = (float) ($ik['total_water'] ?? 0);
 $totalPlans = (int) ($ik['total_plans'] ?? 0);
 $overduePlans = (int) ($ik['overdue_plans'] ?? 0);
-$avgWater = (float) ($ik['avg_water_per_arrosage'] ?? 0);
 $monthlyWater = $ik['monthly'] ?? [];
 
 $maxMonthWater = 0.0;
@@ -40,12 +24,6 @@ foreach ($monthlyWater as $m) {
     $maxMonthWater = max($maxMonthWater, (float) ($m['total_eau'] ?? 0));
 }
 
-$maxExpMonth = 0.0;
-foreach ($expensesMonthly as $em) {
-    $maxExpMonth = max($maxExpMonth, (float) ($em['total'] ?? 0));
-}
-
-// Données du Donut de répartition des entités de la plateforme (palette AgriGreen)
 $distribution = [
     ['Parcelles actives', $activeParcels, '#006c49'],
     ['Cultures actives', $activeCrops, '#133320'],
@@ -61,165 +39,44 @@ $distTotal = array_sum(array_column($distribution, 1));
   <!-- En-tête exécutif du tableau de bord -->
   <section class="dk-hero-bar" aria-label="Synthèse administration">
     <div class="dk-hero-copy">
-      <span class="dk-hero-eyebrow">Console d'administration · Données en temps réel</span>
-      <h1>Tableau de bord global</h1>
-      <p>Supervision unifiée des exploitations, irrigation, équipements, résidus agricoles, conseils et finances.</p>
+      <h1>Tableau de bord</h1>
     </div>
     <div class="dk-hero-actions">
       <a class="ag-btn-excel" href="<?= e(route('admin') . '&export=xlsx') ?>">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13l4 5m0-5-4 5m8-5v5"/></svg>
-        <span>Rapport global Excel (.xlsx)</span>
+        <span>Exporter le bilan</span>
       </a>
-      <a class="outline-btn" href="<?= route('admin-suivi-modules') ?>">Suivi des modules</a>
+
     </div>
   </section>
 
-  <!-- Rangée supérieure : Matrice 2x3 + 2 cartes analytiques (gauche) | Rapport mensuel (droite) -->
-  <div class="dk-row-top">
-    <div class="dk-left-stack">
-      <!-- Matrice 6 KPI (2x3) -->
-      <section class="dk-card dk-card--flush" aria-label="Indicateurs globaux">
-        <div class="dk-stat-matrix">
-          <a class="dk-stat-cell" href="<?= route('admin-utilisateurs') ?>">
-            <span class="dk-stat-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87"/></svg>
-            </span>
-            <div>
-              <strong><?= $usersCount ?></strong>
-              <span>Utilisateurs</span>
-            </div>
-          </a>
-
-          <a class="dk-stat-cell" href="<?= route('admin-exploitations') ?>">
-            <span class="dk-stat-icon dk-stat-icon--emerald" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
-            </span>
-            <div>
-              <strong><?= $activeParcels ?></strong>
-              <span>Parcelles</span>
-            </div>
-          </a>
-
-          <a class="dk-stat-cell" href="<?= route('admin-exploitations') ?>">
-            <span class="dk-stat-icon dk-stat-icon--emerald" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 22V10M12 10C12 5.5 8.5 3 4 3c0 4.5 2.5 7 8 7ZM12 13c0-4.5 3.5-7 8-7 0 4.5-2.5 7-8 7Z"/></svg>
-            </span>
-            <div>
-              <strong><?= $activeCrops ?></strong>
-              <span>Cultures</span>
-            </div>
-          </a>
-
-          <a class="dk-stat-cell" href="<?= route('admin-irrigation') ?>">
-            <span class="dk-stat-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 2.7C12 2.7 6 9.5 6 14a6 6 0 1 0 12 0c0-4.5-6-11.3-6-11.3Z"/></svg>
-            </span>
-            <div>
-              <strong><?= $activePlans ?> / <?= $totalPlans ?></strong>
-              <span>Plans actifs</span>
-            </div>
-          </a>
-
-          <a class="dk-stat-cell" href="<?= route('admin-equipements') ?>">
-            <span class="dk-stat-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4Z"/></svg>
-            </span>
-            <div>
-              <strong><?= $equipementsCount ?></strong>
-              <span>Équipements</span>
-            </div>
-          </a>
-
-          <a class="dk-stat-cell" href="<?= route('admin-articles') ?>">
-            <span class="dk-stat-icon dk-stat-icon--emerald" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg>
-            </span>
-            <div>
-              <strong><?= $publishedArticles ?></strong>
-              <span>Conseils publiés</span>
-            </div>
-          </a>
-        </div>
-      </section>
-
-      <!-- Deux cartes analytiques côte à côte -->
-      <div class="dk-two-mini">
-        <!-- Carte Irrigation & Eau -->
-        <section class="dk-mini-card">
-          <div class="dk-mini-head">
-            <div class="dk-mini-big"><?= number_format($totalWater, 1, ',', ' ') ?> m³</div>
-            <div class="dk-mini-sub">Suivi Irrigation Global</div>
-            <p class="dk-mini-desc">Volume d'eau cumulé sur l'ensemble des parcelles suivies.</p>
-          </div>
-          <svg class="dk-mini-wave" viewBox="0 0 260 54" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="dkWaveGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#006c49" stop-opacity="0.32"/>
-                <stop offset="100%" stop-color="#006c49" stop-opacity="0.03"/>
-              </linearGradient>
-            </defs>
-            <g class="dk-wave-group">
-              <path class="dk-wave-fill" d="M0,42 Q35,16 70,32 T140,22 T210,30 T260,14 L260,54 L0,54 Z" fill="url(#dkWaveGrad)"/>
-              <path class="dk-wave-line" d="M0,42 Q35,16 70,32 T140,22 T210,30 T260,14" fill="none" stroke="#006c49" stroke-width="2.2" stroke-linecap="round"/>
-            </g>
-          </svg>
-          <div class="dk-mini-band">
-            <div><strong><?= $totalArrosages ?></strong><span>Arrosages</span></div>
-            <div><strong><?= $activePlans ?></strong><span>Actifs</span></div>
-            <div><strong><?= $overduePlans ?></strong><span>En retard</span></div>
-          </div>
-        </section>
-
-        <!-- Carte Dépenses & Opérations -->
-        <section class="dk-mini-card">
-          <div class="dk-mini-head">
-            <div class="dk-mini-big"><?= number_format($expensesTotal, 0, ',', ' ') ?> DT</div>
-            <div class="dk-mini-sub dk-mini-sub--emerald">Dépenses &amp; Opérations</div>
-            <p class="dk-mini-desc">Suivi financier global et maintenances documentées.</p>
-          </div>
-          <div class="dk-mini-metrics">
-            <div><strong><?= $expensesCount ?></strong><span>Dépenses</span></div>
-            <div><strong><?= $categoriesCount ?></strong><span>Catégories</span></div>
-            <div><strong><?= $maintenancesCount ?></strong><span>Maintenances</span></div>
-          </div>
-          <div class="dk-spark-row" aria-hidden="true">
-            <?php
-            $bars = $expensesMonthly ?: array_fill(0, 8, ['total' => 0]);
-            while (count($bars) < 8) {
-                array_unshift($bars, ['total' => 0]);
-            }
-            foreach (array_slice($bars, -8) as $b):
-                $val = (float) ($b['total'] ?? 0);
-                $h = $maxExpMonth > 0 && $val > 0 ? max(18, (int) round(($val / $maxExpMonth) * 100)) : 14;
-            ?>
-              <span class="dk-spark-bar <?= $val <= 0 ? 'dk-spark-bar--muted' : '' ?>" style="height:<?= $h ?>%"></span>
-            <?php endforeach; ?>
-          </div>
-        </section>
-      </div>
+  <div class="dk-switch" role="group" aria-label="Vues du tableau de bord" hidden>
+    <button aria-controls="synthese" aria-pressed="true">Synthèse</button>
+    <button aria-controls="activite" aria-pressed="false">Activité</button>
+    <button aria-controls="exports" aria-pressed="false">Exports Excel</button>
+  </div>
+  <div id="synthese" class="adm-overview">
+    <div class="adm-totals">
+      <?php foreach ([
+        ['admin-utilisateurs', 'Utilisateurs', $usersCount],
+        ['admin-exploitations', 'Parcelles actives', $activeParcels],
+        ['admin-exploitations', 'Cultures actives', $activeCrops],
+      ] as [$target, $label, $count]): ?>
+        <a href="<?= route($target) ?>"><span><?= e($label) ?></span><strong><?= $count ?></strong></a>
+      <?php endforeach ?>
     </div>
-
-    <!-- Grande carte droite : Rapport mensuel d'irrigation -->
     <section class="dk-card dk-report-card">
       <div>
-        <h2 class="dk-card-title">Rapport mensuel d'irrigation (6 derniers mois)</h2>
-        <p class="dk-card-sub">Consommation globale d'eau enregistrée par tous les agriculteurs</p>
-        <div class="dk-report-kpis">
-          <div>
-            <strong><?= number_format($totalWater, 2, ',', ' ') ?> m³</strong>
-            <span>Volume total consommé</span>
-          </div>
-          <div>
-            <strong><?= number_format($avgWater, 2, ',', ' ') ?> m³</strong>
-            <span>Moyenne par arrosage</span>
-          </div>
-          <div>
-            <strong><?= $farmersCount ?></strong>
-            <span>Agriculteurs actifs</span>
-          </div>
+        <h2 class="dk-card-title">Irrigation sur six mois</h2>
+        <div class="adm-water">
+          <strong><?= number_format(array_sum(array_column($monthlyWater, 'total_eau')), 1, ',', ' ') ?> m³ au total</strong>
+          <a href="<?= route('admin-irrigation') ?>"><?= $overduePlans === 0 ? 'Voir les plans' : $overduePlans . ($overduePlans === 1 ? ' plan en retard' : ' plans en retard') ?> →</a>
         </div>
       </div>
 
+      <?php if (!$monthlyWater): ?>
+        <p class="dk-card-sub">Aucun arrosage enregistré sur cette période.</p>
+      <?php else: ?>
       <div class="dk-chart-box">
         <div class="dk-bars-chart">
           <?php foreach ($monthlyWater as $m):
@@ -238,11 +95,12 @@ $distTotal = array_sum(array_column($distribution, 1));
           <?php endforeach; ?>
         </div>
       </div>
+      <?php endif; ?>
     </section>
   </div>
 
   <!-- Rangée inférieure : Donut répartition (gauche) | 4 Cartes d'accent 2x2 (droite) -->
-  <div class="dk-row-bottom">
+  <div id="activite" class="dk-row-bottom">
     <section class="dk-card">
       <h2 class="dk-card-title">Répartition des activités AgriGreen</h2>
       <p class="dk-card-sub">Distribution en temps réel des données enregistrées dans les 6 modules</p>
@@ -304,7 +162,7 @@ $distTotal = array_sum(array_column($distribution, 1));
         <div>
           <span>Volume d'eau total</span>
           <strong><?= number_format($totalWater, 1, ',', ' ') ?> m³</strong>
-          <small><?= $totalArrosages ?> arrosages · Exporter Excel</small>
+          <small><?= $totalArrosages ?> arrosages</small>
         </div>
         <span class="dk-hi-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M12 2.7C12 2.7 6 9.5 6 14a6 6 0 1 0 12 0c0-4.5-6-11.3-6-11.3Z"/></svg>
@@ -336,43 +194,8 @@ $distTotal = array_sum(array_column($distribution, 1));
   </div>
 
   <!-- Accès rapides & Exports Excel harmonisés pour les 6 modules -->
-  <section class="dk-card">
-    <h2 class="dk-card-title">Accès rapide &amp; exports Excel des 6 modules</h2>
-    <p class="dk-card-sub">Indicateurs consolidés et exportation directe en classeur Excel (.xlsx) pour chaque module AgriGreen</p>
-    <div class="dk-quick-grid">
-      <a class="dk-quick-link" href="<?= route('admin-exploitations') ?>">
-        <div><strong>Parcelles &amp; Cultures</strong><small><?= $activeParcels ?> parcelles · <?= number_format($totalParcelsHa, 1, ',', ' ') ?> ha · <?= $activeCrops ?> cultures</small></div>
-        <span class="dk-quick-arrow">→</span>
-      </a>
-      <a class="dk-quick-link" href="<?= route('admin-elevage') ?>">
-        <div><strong>Élevage &amp; Santé animale</strong><small><?= $elevageHeads ?> tête(s) · <?= $elevageLots ?> lot(s) · <?= $elevageVet ?> soin(s)</small></div>
-        <span class="dk-quick-arrow">→</span>
-      </a>
-      <a class="dk-quick-link" href="<?= route('admin-irrigation') ?>">
-        <div><strong>Irrigation &amp; Arrosages</strong><small><?= number_format($totalWater, 1, ',', ' ') ?> m³ · <?= $totalArrosages ?> arrosages · <?= $activePlans ?> actifs</small></div>
-        <span class="dk-quick-arrow">→</span>
-      </a>
-      <a class="dk-quick-link" href="<?= route('admin-residus-statistiques') ?>">
-        <div><strong>Résidus &amp; Impact</strong><small><?= $publishedListings ?> / <?= $totalListings ?> publiées · <?= number_format($totalResiduesKg, 0, ',', ' ') ?> kg</small></div>
-        <span class="dk-quick-arrow">→</span>
-      </a>
-      <a class="dk-quick-link" href="<?= route('admin-articles') ?>">
-        <div><strong>Articles écologiques</strong><small><?= $publishedArticles ?> publiés · <?= $totalArticleViews ?> vues cumulées</small></div>
-        <span class="dk-quick-arrow">→</span>
-      </a>
-      <a class="dk-quick-link" href="<?= route('admin-equipements') ?>">
-        <div><strong>Équipements &amp; Maintenances</strong><small><?= $opEquipCount ?> / <?= $equipementsCount ?> opérationnels · <?= number_format($totalMaintCost, 0, ',', ' ') ?> DT</small></div>
-        <span class="dk-quick-arrow">→</span>
-      </a>
-      <a class="dk-quick-link" href="<?= route('admin-budget') ?>">
-        <div><strong>Budget &amp; Dépenses</strong><small><?= number_format($expensesTotal, 2, ',', ' ') ?> DT · <?= $expensesCount ?> dépenses · <?= $categoriesCount ?> catégories</small></div>
-        <span class="dk-quick-arrow">→</span>
-      </a>
-      <a class="dk-quick-link" href="<?= route('admin-forum') ?>">
-        <div><strong>Forum d'Entraide</strong><small><?= $forumTopics ?> question(s) · <?= $forumReplies ?> réponse(s) · Modération</small></div>
-        <span class="dk-quick-arrow">→</span>
-      </a>
-    </div>
+  <section id="exports" class="dk-card">
+    <h2 class="dk-card-title">Exports Excel</h2>
     <div class="dk-export-strip" aria-label="Exports Excel rapides par module">
       <a class="dk-export-chip" href="<?= e(route('admin-exploitations') . '&export=xlsx') ?>">Excel Parcelles</a>
       <a class="dk-export-chip" href="<?= e(route('admin-elevage') . '&export=xlsx') ?>">Excel Élevage</a>

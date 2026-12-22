@@ -40,175 +40,50 @@ $conseilImages = [
 ];
 $nbAnnonces = count($annoncesPubliees);
 $nbArticles = count($articlesPublies);
+$landscapes = [
+  ['hero-slide-1-valley.jpg', 'Parcelles et cultures', 'parcelles'],
+  ['hero-slide-2-irrigation.jpg', 'Irrigation', 'irrigation'],
+  ['hero-slide-3-circular.jpg', 'Résidus agricoles', 'residus'],
+];
 ?>
-<main class="w-full pt-20 bg-surface min-h-screen" id="accueil">
-    <div class="flex flex-col w-full">
-      <!-- HERO SECTION -->
-      <section
-        class="relative w-full overflow-hidden bg-gradient-to-b from-surface via-surface-container-lowest to-surface pt-6 pb-14 lg:pt-8 lg:pb-16 stitchhero"
-        id="hero">
-        <div class="max-w-7xl mx-auto px-gutter flex flex-col items-center text-center">
-          <!-- Tagline Pill -->
-          <div
-            class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-surface-container text-secondary font-label-md text-label-md tracking-wide shadow-sm mb-5 border border-outline-variant/30">
-            <span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-            Plateforme tunisienne de gestion agricole durable
-          </div>
-          <!-- Main Headline -->
-          <h1
-            class="font-headline-lg text-[34px] sm:text-[44px] lg:text-[58px] lg:leading-[1.12] text-primary tracking-tight max-w-4xl mb-5 herotitle">
-            L’agriculture durable, <span class="italic font-normal text-tertiary">simplement.</span>
-          </h1>
-          <!-- Subtitle -->
-          <p
-            class="font-body-lg text-[16px] sm:text-[18px] text-on-surface-variant max-w-3xl mb-8 text-balance leading-relaxed">
-            Gérez vos parcelles et vos cultures, planifiez vos irrigations, valorisez vos résidus agricoles, consultez
-            des conseils écologiques, suivez vos équipements et contrôlez vos dépenses. AgriGreen réunit six outils
-            essentiels pour simplifier la gestion de votre exploitation agricole en Tunisie.
-          </p>
-          <!-- CTA Action Group -->
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full max-w-md mb-10">
-            <a class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-[0_8px_20px_rgba(19,51,32,0.16)] hover:bg-primary transition-all group font-semibold"
-              data-path="inscription" href="<?= route('inscription') ?>">
-              <span>Commencer gratuitement</span>
-              <span
-                class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
-            </a>
-            <a class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-surface-container text-primary font-label-lg text-label-lg hover:bg-surface-container-high transition-colors font-medium border border-outline-variant/30"
-              href="#modules">
-              <span>Découvrir la plateforme</span>
-              <span class="material-symbols-outlined text-[18px]">expand_more</span>
-            </a>
-          </div>
-          <!-- Value Badges Strip -->
-          <div
-            class="flex flex-wrap items-center justify-center gap-y-2.5 gap-x-6 text-on-surface-variant font-label-md text-label-md mb-12">
-            <div class="flex items-center gap-2">
-              <span class="material-symbols-outlined text-secondary text-[20px]"
-                style="font-variation-settings: 'FILL' 1;">eco</span>
-              <span>Pensé pour les exploitations agricoles tunisiennes</span>
-            </div>
-            <span class="hidden sm:inline text-outline-variant">•</span>
-            <div class="flex items-center gap-2">
-              <span class="material-symbols-outlined text-secondary text-[20px]"
-                style="font-variation-settings: 'FILL' 1;">water_drop</span>
-              <span>Gestion raisonnée de l’eau</span>
-            </div>
-            <span class="hidden sm:inline text-outline-variant">•</span>
-            <div class="flex items-center gap-2">
-              <span class="material-symbols-outlined text-secondary text-[20px]"
-                style="font-variation-settings: 'FILL' 1;">recycling</span>
-              <span>Économie circulaire &amp; Valorisation</span>
-            </div>
-          </div>
-          <!-- Visual Showcase Card with Aerial Olive Terroir View (IMAGE_7) -->
-          <div
-            class="relative w-full rounded-2xl overflow-hidden shadow-[0_20px_45px_rgba(19,51,32,0.1)] bg-surface-container-low p-2 sm:p-3 border border-outline-variant/40">
-            <div class="relative w-full h-[360px] sm:h-[440px] lg:h-[500px] rounded-xl overflow-hidden herovisual">
-              <div class="hero-track" data-hero-track>
-                <img alt="Vallée agricole et oliveraie ensoleillée en Tunisie"
-                  class="hero-slide-img"
-                  data-alt="Vallée agricole et oliveraie ensoleillée en Tunisie" decoding="async" fetchpriority="high"
-                  id="photo" loading="eager" src="public/stitch/assets/images/hero-slide-1-valley.jpg" />
-                <img alt="Irrigation raisonnée au lever du soleil en Tunisie"
-                  class="hero-slide-img" decoding="async" loading="eager"
-                  src="public/stitch/assets/images/hero-slide-2-irrigation.jpg" />
-                <img alt="Économie circulaire, oliveraie et élevage en Tunisie"
-                  class="hero-slide-img" decoding="async" loading="eager"
-                  src="public/stitch/assets/images/hero-slide-3-circular.jpg" />
-              </div>
-              <!-- Subtle Mediterranean amber and forest gradient overlays -->
-              <div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/25 to-transparent pointer-events-none"></div>
-              <div
-                class="absolute inset-0 bg-gradient-to-r from-primary/30 via-transparent to-primary/20 pointer-events-none">
-              </div>
-              <!-- Floating Agroecological Module Indicators -->
-              <div
-                class="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div
-                  class="p-4 rounded-xl bg-surface/92 backdrop-blur-md shadow-md border border-white/60 flex items-center gap-3.5 text-left lift">
-                  <div
-                    class="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
-                    <span class="material-symbols-outlined text-[24px]">landscape</span>
-                  </div>
-                  <div class="min-w-0">
-                    <span class="block font-headline-sm text-[16px] text-primary leading-tight font-bold">Parcelles et
-                      cultures</span>
-                    <span class="block font-body-sm text-[12px] text-on-surface-variant truncate">Gestion des parcelles
-                      &amp; cultures</span>
-                  </div>
-                </div>
-                <div
-                  class="p-4 rounded-xl bg-surface/92 backdrop-blur-md shadow-md border border-white/60 flex items-center gap-3.5 text-left lift">
-                  <div
-                    class="w-11 h-11 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary flex-shrink-0">
-                    <span class="material-symbols-outlined text-[24px]"
-                      style="font-variation-settings: 'FILL' 1;">water_drop</span>
-                  </div>
-                  <div class="min-w-0">
-                    <span class="block font-headline-sm text-[16px] text-secondary leading-tight font-bold">Gestion de
-                      l'irrigation</span>
-                    <span class="block font-body-sm text-[12px] text-on-surface-variant truncate">Plans, arrosages &amp;
-                      eau</span>
-                  </div>
-                </div>
-                <div
-                  class="p-4 rounded-xl bg-surface/92 backdrop-blur-md shadow-md border border-white/60 flex items-center gap-3.5 text-left lift">
-                  <div
-                    class="w-11 h-11 rounded-lg bg-tertiary/15 flex items-center justify-center text-tertiary flex-shrink-0">
-                    <span class="material-symbols-outlined text-[24px]">compost</span>
-                  </div>
-                  <div class="min-w-0">
-                    <span class="block font-headline-sm text-[16px] text-primary leading-tight font-bold">Valorisation
-                      des résidus</span>
-                    <span class="block font-body-sm text-[12px] text-on-surface-variant truncate">Annonces &amp;
-                      échanges directs</span>
-                  </div>
-                </div>
-              </div>
-              <div aria-label="Changer le visuel de la présentation" class="switcher">
-                <button aria-label="Vallée agricole et oliveraie ensoleillée" aria-pressed="true"
-                  class="slidebtn is-active" data-slide="0" title="Vallée agricole et oliveraie ensoleillée"
-                  type="button"></button>
-                <button aria-label="Ferme méditerranéenne irriguée sous le soleil" aria-pressed="false"
-                  class="slidebtn" data-slide="1" title="Ferme méditerranéenne irriguée sous le soleil"
-                  type="button"></button>
-                <button aria-label="Gestion des résidus agricoles à l’oliveraie" aria-pressed="false" class="slidebtn"
-                  data-slide="2" title="Gestion des résidus agricoles à l’oliveraie" type="button"></button>
-              </div>
-            </div>
-          </div>
+<main id="accueil">
+  <div class="flex flex-col w-full">
+    <section id="hero" class="valley">
+      <?php foreach ($landscapes as $i=>[$image,$label,$zone]): ?>
+        <img class="valley-photo" src="public/stitch/assets/images/<?= $image ?>" alt="" fetchpriority="<?= $i ? 'low':'high' ?>" <?= $i ? '':'data-active' ?>>
+      <?php endforeach ?>
+      <div class="valley-copy">
+        <h1>Votre ferme,<br>en un regard.</h1>
+        <p>Suivez vos cultures, planifiez l’irrigation et maîtrisez vos dépenses depuis votre ferme interactive en 3D.</p>
+        <div class="valley-actions">
+          <a href="<?= route('inscription') ?>">Commencer gratuitement
+            <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+          </a>
+          <button data-tour=""><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>Explorer en 3D</button>
         </div>
-      </section>
+      </div>
+      <div class="valley-base">
+        <a href="#modules"><svg viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg>Découvrir les modules</a>
+      </div>
+    </section>
+    <dialog data-lang="<?= e(currentLang()) ?>" id="tour" aria-label="Ferme de démonstration">
+      <div class="tour-stage"></div>
+      <div class="tour-bar">
+        <strong>Ferme démo</strong>
+        <button data-play>Visite guidée</button>
+        <button data-light>Crépuscule</button>
+        <button data-close aria-label="Fermer">×</button>
+      </div>
+      <p role="status">Préparation du paysage…</p>
+      <div class="tour-controls"></div>
+    </dialog>
       <!-- SECTION 1: LES SIX MODULES AGRICOLES DE LA PLATEFORME (STRICT 6 MODULES, NO TECH/AI JARGON) -->
       <section class="w-full bg-surface-container-low py-14 lg:py-16 relative overflow-hidden" id="modules">
         <!-- Subtle background texture overlay from Tunisian farmland image -->
         <div class="absolute inset-0 opacity-[0.035] pointer-events-none mix-blend-multiply bg-cover bg-center"
           style="background-image: url(public/stitch/assets/images/parcelles.webp);"></div>
         <div class="max-w-7xl mx-auto px-gutter relative z-10">
-          <!-- Section Header -->
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-            <div class="max-w-2xl">
-              <div
-                class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-surface text-tertiary font-label-sm text-label-sm tracking-widest uppercase font-semibold mb-2.5 border border-outline-variant/30">
-                Outils Exploitation
-              </div>
-              <h2 class="font-headline-lg text-[28px] sm:text-headline-lg text-primary tracking-tight mb-2">
-                Une suite complète pour vos exploitations agricoles
-              </h2>
-              <p class="font-body-md text-body-md text-on-surface-variant">
-                Chaque aspect de votre domaine réuni dans un cahier d’exploitation rigoureux et respectueux de nos sols
-                méditerranéens.
-              </p>
-            </div>
-            <div class="flex-shrink-0">
-              <span
-                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface text-on-surface-variant font-label-sm text-label-sm shadow-sm border border-outline-variant/30">
-                <span class="material-symbols-outlined text-secondary text-[16px]">lock_clock</span>
-                Accessible après connexion exploitant
-              </span>
-            </div>
-          </div>
+          <h2 class="valley-heading">Les outils de votre ferme</h2>
           <!-- 6 Core Modules Grid (Exact and Practical) -->
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <!-- Module 1: Parcelles et cultures -->
@@ -531,7 +406,7 @@ $nbArticles = count($articlesPublies);
           $residuTeasers[] = $defR;
         }
         $residuHook = static function (string $t): string {
-          $low = mb_strtolower($t, 'UTF-8');
+          $low = function_exists('mb_strtolower') ? mb_strtolower($t, 'UTF-8') : strtolower($t);
           if (str_contains($low, 'grignon')) return 'Lot de grignons d’olive prêt pour compost ou énergie';
           if (str_contains($low, 'paille') || str_contains($low, 'fourrage')) return 'Stock de paille & biomasse en circuit court';
           if (str_contains($low, 'olivier') || str_contains($low, 'taille')) return 'Branches & tailles d’olivier à valoriser localement';
@@ -652,7 +527,7 @@ $nbArticles = count($articlesPublies);
         $leadTitle = (string) ($leadGuide['titre'] ?? 'Guide agroécologique');
         $leadRaw = trim(preg_replace('/\s+/', ' ', (string) ($leadGuide['contenu'] ?? '')) ?? '');
         $leadExcerpt = $leadRaw !== ''
-          ? (mb_strlen($leadRaw, 'UTF-8') > 175 ? mb_substr($leadRaw, 0, 172, 'UTF-8') . '…' : $leadRaw)
+          ? (iconv_strlen($leadRaw, 'UTF-8') > 175 ? iconv_substr($leadRaw, 0, 172, 'UTF-8') . '…' : $leadRaw)
           : 'Étapes détaillées, dosages terrain et recommandations pratiques conçues pour les exploitations tunisiennes…';
         $leadImg = (isset($leadGuide['image_path']) ? ArticleImage::resolveExistingWebPath($leadGuide['image_path']) : null) ?? $conseilImages[0];
         $sideGuides = array_slice($guideTeasers, 1, 2);

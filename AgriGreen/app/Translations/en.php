@@ -6,6 +6,22 @@ declare(strict_types=1);
  */
 return [
     'exact' => [
+        'Votre ferme,' => 'Your farm,',
+        'Suivez vos cultures, planifiez l’irrigation et maîtrisez vos dépenses depuis votre ferme interactive en 3D.' => 'Track crops, schedule irrigation and manage spending from your interactive 3D farm.',
+        'Explorer en 3D' => 'Explore in 3D',
+        'Les outils de votre ferme' => 'Your farm tools',
+        'Ferme démo' => 'Demo farm',
+        'Visite guidée' => 'Guided tour',
+        'Crépuscule' => 'Dusk',
+        'Préparation du paysage…' => 'Preparing the landscape…',
+        'Découvrir les modules' => 'Discover the tools',
+        'Rechercher un module' => 'Find a module',
+        'Aucun module trouvé' => 'No modules found',
+        'Modules et exports' => 'Modules and exports',
+        'Exporter le bilan' => 'Export report',
+        'Irrigation sur six mois' => 'Six months of irrigation',
+        'Accès rapide et exports Excel' => 'Quick access and Excel exports',
+        'Aucun arrosage enregistré sur cette période.' => 'No watering recorded for this period.',
         // ── Navigation, Branding & Global Shell ──
         'AgriGreen • Agriculture durable en Tunisie' => 'AgriGreen • Sustainable Agriculture in Tunisia',
         'Agriculture durable en Tunisie' => 'Sustainable agriculture in Tunisia',

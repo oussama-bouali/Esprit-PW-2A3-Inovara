@@ -18,9 +18,11 @@ $navGroups = [
         ['admin-exploitations', 'Parcelles & Cultures', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
         ['admin-irrigation', 'Irrigation & Arrosages', 'M12 2.7C12 2.7 6 9.5 6 14a6 6 0 1 0 12 0c0-4.5-6-11.3-6-11.3Z'],
         ['admin-equipements', 'Équipements', 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.2-2.2 2.6-2.6Z'],
+        ['admin-elevage', 'Élevage', 'M3 4l4 3h10l4-3-1 6-3 1v6l-3 4h-4l-3-4v-6l-3-1ZM10 16h4'],
         ['admin-maintenance', 'Maintenances', 'M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
     ],
     'Communauté & Contenu' => [
+        ['admin-forum', 'Forum', 'M4 4h16v12H9l-5 4zM8 9h8M8 12h5'],
         ['admin-boutique', 'Boutique agricole', 'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0'],
         ['admin-annonces', 'Modération annonces', 'M7 19a3 3 0 1 1 0-6h10a3 3 0 1 1 0 6H7ZM4 8l4-4 4 4M20 16l-4 4-4-4'],
         ['admin-residus-statistiques', 'Statistiques résidus', 'M4 19h16M7 16V9M12 16V5M17 16v-4'],
@@ -58,26 +60,23 @@ $navGroups = [
       </span>
     </a>
 
-    <nav class="adm-nav">
+    <input type="search" class="adm-search" aria-label="Rechercher un module" placeholder="Rechercher un module" aria-controls="admin-modules">
+    <nav class="adm-nav" id="admin-modules">
+      <span class="adm-empty" role="status" hidden>Aucun module trouvé</span>
       <?php foreach ($navGroups as $groupName => $items): ?>
-        <div class="adm-nav-group">
-          <div class="adm-nav-label"><?= e($groupName) ?></div>
+        <?php $primary = $groupName === 'Navigation'; ?>
+        <details class="adm-nav-group" <?= $primary || in_array($page, array_column($items, 0), true) ? 'open' : '' ?>>
+          <summary <?= $primary ? 'hidden' : '' ?>><?= e($groupName) ?></summary>
           <?php foreach ($items as [$routeKey, $label, $svgPath]): ?>
             <a class="adm-nav-link" href="<?= route($routeKey) ?>" <?= $page === $routeKey ? 'aria-current="page"' : '' ?>>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<?= e($svgPath) ?>"/></svg>
               <span><?= e($label) ?></span>
             </a>
           <?php endforeach; ?>
-        </div>
+        </details>
       <?php endforeach; ?>
     </nav>
 
-    <div class="adm-sidebar-foot">
-      <a class="adm-foot-link" href="<?= route('accueil') ?>">
-        <span class="adm-foot-arrow" aria-hidden="true">←</span>
-        <span>Retour au site public</span>
-      </a>
-    </div>
   </aside>
 
   <div class="adm-body">
@@ -86,11 +85,7 @@ $navGroups = [
         <button type="button" class="adm-menu-toggle" data-adm-toggle aria-label="Ouvrir le menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
-        <span class="adm-role-pill">
-          <span class="adm-live-dot" aria-hidden="true"></span>
-          Admin Panel
-        </span>
-        <h2 class="adm-topbar-title"><?= e($title) ?></h2>
+        <h2 class="adm-topbar-title"><?= $page === 'admin' ? 'Administration' : e($title) ?></h2>
       </div>
       <div class="adm-topbar-right">
         <?= renderLangPill() ?>
