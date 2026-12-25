@@ -3,7 +3,6 @@ $loggedIn = isset($_SESSION['user_id']);
 $loggedAccount = $loggedIn ? currentAccount() : null;
 $isLoggedAdmin = $loggedAccount !== null && $loggedAccount['role'] === 'admin';
 $effectiveDashboard = $isLoggedAdmin ? 'admin' : 'agriculteur';
-$effectivePartials = $isLoggedAdmin ? __DIR__ . '/../back/partials' : __DIR__ . '/../front/includes';
 $nextLang = currentLang() === 'en' ? 'fr' : 'en';
 ?>
 <header class="space-bar" id="ws-header">
@@ -48,10 +47,6 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
           </span>
           <span class="space-profile-name"><?= e($chipName) ?></span>
         </a>
-        <details class="space-menu">
-          <summary><?= $isLoggedAdmin ? 'Administration' : 'Mes modules' ?> <span aria-hidden="true">⌄</span></summary>
-          <?php require $effectivePartials . '/sidebar.php'; ?>
-        </details>
         <form method="post" action="<?= route('deconnexion') ?>"><input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>"><button class="outline-btn">Déconnexion</button></form>
       <?php else: ?>
         <a class="home-link" href="<?= route('accueil') ?>">Accueil public</a>

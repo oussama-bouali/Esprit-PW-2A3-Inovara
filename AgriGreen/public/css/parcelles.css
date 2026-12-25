@@ -1,4 +1,4 @@
-:root {
+.ma {
   color-scheme: light;
   --ma-ink:#001d0d; --ma-text:#24382c; --ma-muted:#424843;
   --ma-green:#006c49; --ma-deep:#133320; --ma-bright:#00875a; --ma-gold:#735c00;
@@ -7,8 +7,8 @@
   --ma-radius:16px; --ma-shadow:0 4px 18px rgba(19, 51, 32, .06);
   font-family:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-*, *::before, *::after { box-sizing:border-box }
-[hidden] { display:none !important }
+.ma, .ma *, .ma *::before, .ma *::after { box-sizing:border-box }
+.ma [hidden] { display:none !important }
 body.ma { min-height:100vh; min-height:100dvh; margin:0; padding:clamp(12px,2vw,28px);
   background:radial-gradient(ellipse at 5% 3%,rgba(0,108,73,.055) 0,transparent 38%),var(--ma-bg);
   color:var(--ma-ink); font-size:.875rem; line-height:1.55;

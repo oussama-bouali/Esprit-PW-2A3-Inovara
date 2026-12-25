@@ -160,3 +160,48 @@
     userSearch.addEventListener('input', applyFilter);
   }
 })();
+
+// Leave all reports and links accessible until the controls are ready.
+(() => {
+  const switcher = document.querySelector('.dk-switch');
+  if (switcher) {
+    const buttons = switcher.querySelectorAll('button');
+    function show(id) {
+      buttons.forEach(button => {
+        const panel = document.getElementById(button.getAttribute('aria-controls'));
+        panel.hidden = panel.id !== id;
+        button.setAttribute('aria-pressed', String(!panel.hidden));
+      });
+    }
+    buttons.forEach(button => button.addEventListener('click', () => show(button.getAttribute('aria-controls'))));
+    show('synthese');
+    switcher.hidden = false;
+  }
+
+  const search = document.querySelector('.adm-search');
+  if (!search) return;
+  const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  const groups = document.querySelectorAll('.adm-nav-group');
+  const expanded = new Set();
+  let filtering = false;
+  search.addEventListener('input', () => {
+    const query = normalize(search.value);
+    let count = 0;
+    groups.forEach(group => {
+      if (query && !filtering && group.open) expanded.add(group);
+      group.open = query ? true : expanded.has(group) || !filtering && group.open;
+      const links = [...group.querySelectorAll('a')];
+      links.forEach(link => {
+        link.hidden = !normalize(link.textContent).includes(query);
+        if (!link.hidden) count++;
+      });
+      group.hidden = links.every(link => link.hidden);
+    });
+    filtering = Boolean(query);
+    if (!filtering) expanded.clear();
+    document.querySelector('.adm-empty').hidden = count > 0;
+  });
+  search.addEventListener('keydown', event => {
+    if (event.key === 'Enter') document.querySelector('.adm-nav-link:not([hidden])')?.click();
+  });
+})();

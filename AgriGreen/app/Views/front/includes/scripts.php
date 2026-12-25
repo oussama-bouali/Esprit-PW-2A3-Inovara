@@ -22,6 +22,9 @@
 <?php if (($page ?? '') === 'forum'): ?>
 <script src="public/js/forum.js" defer></script>
 <?php endif; ?>
+<?php if (($page ?? '') === 'agriculteur'): ?>
+<script type="module" src="public/js/farm3d/main.js"></script>
+<?php endif; ?>
 <?php if (function_exists('currentLang') && currentLang() === 'en'): ?>
 <script src="public/js/i18n-en.js" defer></script>
 <?php endif; ?>

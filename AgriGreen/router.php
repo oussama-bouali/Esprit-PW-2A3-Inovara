@@ -17,6 +17,8 @@ $mimeTypes = [
     'woff' => 'font/woff',
     'woff2' => 'font/woff2',
     'ico' => 'image/x-icon',
+    'obj' => 'text/plain; charset=UTF-8',
+    'glb' => 'model/gltf-binary',
 ];
 $asset = str_contains($path, chr(0)) ? false : realpath(__DIR__ . $path);
 $ext = $asset ? strtolower(pathinfo($asset, PATHINFO_EXTENSION)) : '';
