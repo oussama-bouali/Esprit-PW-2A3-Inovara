@@ -275,6 +275,8 @@ return [
         'AgriGreen est une plateforme tunisienne de gestion agricole durable. Elle accompagne les agriculteurs dans l’organisation de leurs parcelles, la gestion de l’irrigation, la valorisation des résidus, le suivi des équipements et des dépenses, ainsi que l’accès aux conseils écologiques.' => 'AgriGreen is a Tunisian sustainable farm management platform supporting plot organization, irrigation scheduling, residue valorization, equipment & expense tracking, and ecological guides.',
         "AgriGreen est une plateforme tunisienne de gestion agricole durable. Elle accompagne les agriculteurs dans l'organisation de leurs parcelles, la gestion de l'irrigation, la valorisation des résidus, le suivi des équipements et des dépenses, ainsi que l'accès aux conseils écologiques." => 'AgriGreen is a Tunisian sustainable farm management platform supporting plot organization, irrigation scheduling, residue valorization, equipment & expense tracking, and ecological guides.',
         'Plateforme dédiée aux agriculteurs et acteurs agroécologiques tunisiens. Tous droits réservés © 2026 AgriGreen Tunisie.' => 'Platform dedicated to Tunisian farmers and agroecological actors. All rights reserved © 2026 AgriGreen Tunisia.',
+        'Conçu par' => 'Designed by',
+        'Équipe INOVARA' => 'INOVARA Team',
 
         // ── Common Buttons, Labels, States & Actions ──
         'Ajouter' => 'Add',

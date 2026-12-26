@@ -115,7 +115,7 @@ $navGroups = [
 
     <footer class="adm-footer">
       <span><strong>AgriGreen</strong> · Console d'administration</span>
-      <span class="adm-team-credit"><span>Conçu par</span><img src="public/img/inovara-team-logo.png" alt="Équipe INOVARA" width="26" height="34" loading="lazy"></span>
+      <span class="adm-team-credit"><span>Conçu par</span><img src="public/img/inovara-team-logo.png" alt="Équipe INOVARA" width="37" height="48" loading="lazy"></span>
       <span>Agriculture durable en Tunisie · <?= date('Y') ?></span>
     </footer>
   </div>

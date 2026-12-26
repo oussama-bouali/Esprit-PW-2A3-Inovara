@@ -162,7 +162,7 @@ $nav = [
         </form>
         <div class="ma-team-credit">
             <span>Conçu par</span>
-            <img src="public/img/inovara-team-logo.png" alt="Équipe INOVARA" width="26" height="34" loading="lazy">
+            <img src="public/img/inovara-team-logo.png" alt="Équipe INOVARA" width="37" height="48" loading="lazy">
         </div>
     </aside>
     <main class="ma-main" id="contenu">

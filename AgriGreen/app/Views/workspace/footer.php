@@ -1,7 +1,7 @@
 <footer class="space-footer">
   <a href="<?= route('accueil') ?>">AgriGreen <span>· Tunisie</span></a>
   <span>Agriculture durable · Données en direct</span>
-  <span class="team-credit-pill"><span>Conçu par</span><img src="public/img/inovara-team-logo.png" alt="Équipe INOVARA" width="26" height="34" loading="lazy"></span>
+  <span class="team-credit-pill"><span>Conçu par</span><img src="public/img/inovara-team-logo.png" alt="Équipe INOVARA" width="39" height="50" loading="lazy"></span>
   <a href="#haut">Retour en haut ↑</a>
 </footer>
 <div class="toast" role="status" aria-live="polite"></div>

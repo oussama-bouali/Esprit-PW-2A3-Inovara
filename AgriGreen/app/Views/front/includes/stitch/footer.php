@@ -166,13 +166,13 @@
 
         droits réservés © 2026 AgriGreen Tunisie.</p>
 
-      <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/95 border border-outline-variant/25 shadow-sm">
+      <div class="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-white/95 border border-outline-variant/25 shadow-sm">
 
-        <span class="font-label-sm text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">Conçu par</span>
+        <span class="font-label-sm text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold">Conçu par</span>
 
-        <img alt="Équipe INOVARA" class="h-9 w-auto object-contain" decoding="async" height="36" loading="lazy"
+        <img alt="Équipe INOVARA" class="h-14 w-auto object-contain" decoding="async" height="56" loading="lazy"
 
-          src="public/img/inovara-team-logo.png" width="28" />
+          src="public/img/inovara-team-logo.png" width="43" />
 
       </div>
 
