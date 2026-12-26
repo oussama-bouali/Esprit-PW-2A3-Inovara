@@ -73,9 +73,6 @@ if ($login2d) {
     </div>
     <div class="ag3d-hud-actions">
       <button type="button" id="ag3d-reset-cam" class="ag3d-hud-btn ag3d-hud-btn--accent" hidden>← Retour à la ferme</button>
-      <a class="ag3d-hud-btn" href="<?= route('elevage') ?>">Élevage (<?= $totalHeads ?>)</a>
-      <a class="ag3d-hud-btn" href="<?= route('boutique') ?>">Boutique</a>
-      <a class="ag3d-hud-btn" href="<?= route('forum') ?>">Forum</a>
       <button type="button" id="ag3d-light" class="ag3d-hud-btn">Crépuscule</button>
       <button type="button" id="ag3d-mode-2d" class="ag3d-hud-btn">Mode 2D</button>
     </div>
