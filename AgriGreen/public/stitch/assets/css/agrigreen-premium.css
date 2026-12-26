@@ -218,7 +218,6 @@ button{cursor:pointer}
 #apropos .rounded-2xl,#apropos .rounded-xl{box-shadow:0 8px 22px #254f220a}
 .signupbox>div>div{box-shadow:0 27px 57px -22px #183e2d87!important;background-image:linear-gradient(105deg,#0c2d22e6,#143e29e2),url(../images/tunisie-village.webp);background-size:cover;background-position:center}
 .stitchfooter{background:linear-gradient(150deg,#123321,#0a2419)!important;border:0!important;color:#e4efe3;position:relative;overflow:hidden}
-.stitchfooter::after{content:'';position:absolute;bottom:-120px;right:-130px;width:430px;height:260px;background:radial-gradient(ellipse,#6c8f3980,transparent 75%);pointer-events:none}
 .stitchfooter p,.stitchfooter li,.stitchfooter a{color:#c0d4c5!important}
 .stitchfooter a:hover{color:#e9f49b!important}
 .stitchfooter h4,.stitchfooter .font-headline-md{color:#fff!important}
