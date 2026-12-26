@@ -574,6 +574,24 @@ body.adm-scrolled .adm-topbar {
 .adm-footer strong {
   color: var(--adm-forest);
 }
+.adm-team-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid var(--adm-border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--adm-muted);
+}
+.adm-team-credit img {
+  height: 34px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
 
 /* ============================================================
    HARMONISATION DES 13 SOUS-PAGES BO DANS .admin-shell

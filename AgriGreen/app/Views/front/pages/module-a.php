@@ -160,6 +160,10 @@ $nav = [
             <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
             <button type="submit"><?= $icon('logout') ?> Déconnexion</button>
         </form>
+        <div class="ma-team-credit">
+            <span>Conçu par</span>
+            <img src="public/img/inovara-team-logo.png" alt="Équipe INOVARA" width="26" height="34" loading="lazy">
+        </div>
     </aside>
     <main class="ma-main" id="contenu">
         <?php if ($context['error']): ?><p class="ma-notice ma-notice--error" role="alert"><?= $icon('error') ?><?= e($context['error']) ?></p><?php endif; ?>

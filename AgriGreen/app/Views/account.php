@@ -58,5 +58,11 @@ $form = static function (array $row = []) use ($page, $error): void {
 </article><?php endforeach; ?></section>
 <?php else: $form(); ?>
 <p><a class="outline-btn" href="<?= route($page === 'connexion' ? 'inscription' : 'connexion') ?>"><?= $page === 'connexion' ? 'Créer un compte agriculteur' : 'J’ai déjà un compte' ?></a></p>
-<?php endif; ?></main><script src="public/js/validation-rules.js" defer></script><script src="public/js/form-validation.js" defer></script><script src="public/js/password-toggle.js" defer></script><script src="public/js/custom-select.js" defer></script><?php if (function_exists('currentLang') && currentLang() === 'en'): ?><script src="public/js/i18n-en.js" defer></script><?php endif; ?>
+<?php endif; ?></main>
+<footer class="space-footer">
+  <a href="<?= route('accueil') ?>">AgriGreen <span>· Tunisie</span></a>
+  <span class="team-credit-pill"><span>Conçu par</span><img src="public/img/inovara-team-logo.png" alt="Équipe INOVARA" width="26" height="34" loading="lazy"></span>
+  <a href="<?= route('accueil') ?>">Accueil public</a>
+</footer>
+<script src="public/js/validation-rules.js" defer></script><script src="public/js/form-validation.js" defer></script><script src="public/js/password-toggle.js" defer></script><script src="public/js/custom-select.js" defer></script><?php if (function_exists('currentLang') && currentLang() === 'en'): ?><script src="public/js/i18n-en.js" defer></script><?php endif; ?>
 </body></html>

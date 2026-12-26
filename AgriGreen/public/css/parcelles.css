@@ -83,6 +83,8 @@ body.ma { min-height:100vh; min-height:100dvh; margin:0; padding:clamp(12px,2vw,
 .ma-logout { margin:3px 10px }
 .ma-logout button { border:0; background:none; color:var(--ma-muted); padding:11px 8px; display:flex; align-items:center; gap:8px; font-weight:650; font-size:.78rem }
 .ma-logout button:hover { color:var(--ma-deep) }
+.ma-team-credit { display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 14px; border-top:1px solid var(--ma-line); background:#fcfdfb; color:var(--ma-muted); font-size:.7rem; font-weight:700; letter-spacing:.03em }
+.ma-team-credit img { height:34px; width:auto; display:block; object-fit:contain }
 
 .ma-main { min-width:0; padding:8px 0 26px }
 .ma-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin:5px 0 23px }
@@ -305,6 +307,7 @@ body.ma { min-height:100vh; min-height:100dvh; margin:0; padding:clamp(12px,2vw,
   .ma-topbar .ma-farm-link { min-height:33px; font-size:.7rem }
   .ma-shell { grid-template-columns:1fr; gap:11px }
   .ma-rail { position:static; min-height:0; border-radius:15px; display:grid; grid-template-columns:minmax(0,1fr) auto }
+  .ma-team-credit { grid-column:1 / -1 }
   .ma .ma-brand { grid-column:1 / -1; padding:11px 13px; min-height:58px }
   .ma-logo { width:34px; height:34px; border-radius:11px }
   .ma-nav { display:flex; flex-wrap:wrap; margin:5px; gap:3px }
