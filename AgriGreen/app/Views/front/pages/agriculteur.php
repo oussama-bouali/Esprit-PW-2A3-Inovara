@@ -69,7 +69,7 @@ if ($login2d) {
     <div class="ag3d-hud-card">
       <span class="ag3d-hud-kicker">Exploitation vivante · Tunisie</span>
       <h1>Mon domaine agricole 3D</h1>
-      <p class="ag3d-hud-sub">Glisser pour explorer · Cliquer sur une zone (ou touches 1–8)</p>
+      <p class="ag3d-hud-sub">Glisser pour explorer · Cliquer sur une zone (ou touches 1–9)</p>
     </div>
     <div class="ag3d-hud-actions">
       <button type="button" id="ag3d-reset-cam" class="ag3d-hud-btn ag3d-hud-btn--accent" hidden>← Retour à la ferme</button>
@@ -90,6 +90,7 @@ if ($login2d) {
     <button type="button" class="ag3d-zone-pill" data-ag3d-zone="conseils">6. Conseils</button>
     <button type="button" class="ag3d-zone-pill" data-ag3d-zone="boutique">7. Boutique</button>
     <button type="button" class="ag3d-zone-pill" data-ag3d-zone="forum">8. Forum</button>
+    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="elevage">9. Élevage</button>
   </nav>
 
   <aside id="ag3d-drawer" class="ag3d-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="ag3d-drawer-title">

@@ -25,8 +25,13 @@ if (rootEl && stageEl && fallbackEl) {
   const params = new URLSearchParams(window.location.search);
   const modeParam = params.get('mode');
   const login2D = rootEl.dataset.login2d === '1';
-  if (login2D) {
+  if (login2D || modeParam === '2d') {
     localStorage.setItem('agrigreen_view_mode', '2d');
+  }
+  if (modeParam && window.history?.replaceState) {
+    params.delete('mode');
+    const qs = params.toString();
+    window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
   }
   const want3D = modeParam === '3d' || (modeParam !== '2d' && !login2D && localStorage.getItem('agrigreen_view_mode') === '3d');
 

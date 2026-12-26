@@ -4,7 +4,7 @@ import { createOliveTree, createCypressTree } from './objects.js';
 /**
  * Builds the Mediterranean Tunisian landscape:
  * - Rolling valley terrain
- * - Farm roads connecting the 8 zones and central farmhouse
+ * - Farm roads connecting the 9 zones and central farmhouse
  * - Distant mountain silhouettes
  * - Soft drifting clouds
  * - Perimeter olive & cypress grove
@@ -64,7 +64,7 @@ export function createFarmEnvironment(scene, palette) {
   plaza.receiveShadow = true;
   envGroup.add(plaza);
 
-  // Connecting dirt/gravel roads from central plaza to each of the 8 zones
+  // Connecting dirt/gravel roads from central plaza to each of the 9 zones
   const roadMat = new THREE.MeshStandardMaterial({ color: 0xc2a882, roughness: 0.94 });
   const roadTargets = [
     [-16, -8],   // Parcelles
@@ -75,6 +75,7 @@ export function createFarmEnvironment(scene, palette) {
     [-1, 16],    // Conseils
     [9.5, 17.5], // Boutique
     [-20, 2],    // Forum
+    [-9, -17.5], // Élevage (Pasture & Barn)
   ];
   roadTargets.forEach(([tx, tz]) => {
     const len = Math.hypot(tx, tz);
@@ -111,7 +112,7 @@ export function createFarmEnvironment(scene, palette) {
   beam(.036,1,.036,0,1.26,0,palette.woodDark);
 
   // Parallel vegetable beds flank the lanes.
-  const beds = [[-8,-15,9,5], [11,-16,8,6], [-8,16,4,8], [20,2,8,4]];
+  const beds = [[11,-16,8,6], [-8,16,4,8], [20,2,8,4]];
   const leaves = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),palette.oliveLeafLight,3000);
   const plant = new THREE.Object3D();
   let count = 0;
@@ -132,7 +133,7 @@ export function createFarmEnvironment(scene, palette) {
   leaves.castShadow = leaves.receiveShadow = true;
   envGroup.add(leaves);
 
-  // Perimeter olive & cypress grove (placed outside the 8 zones)
+  // Perimeter olive & cypress grove (placed outside the 9 zones)
   const treeCoords = [
     [-26, -20, 'olive', 1.15], [-29, -4, 'cypress', 1.2], [-27, 15, 'olive', 1.0],
     [-22, 24, 'cypress', 1.1], [10, 24, 'olive', 1.2], [24, 21, 'cypress', 1.15],

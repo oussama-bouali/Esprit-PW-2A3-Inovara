@@ -291,6 +291,41 @@ function renderSummaryHtml(zoneId, data) {
     `;
   }
 
+  if (zoneId === 'elevage') {
+    const elv = data.elevage || {};
+    const animals = elv.animals || [];
+    const listHtml = animals.length
+      ? animals
+          .map((a) => {
+            const healthy = a.etat_sante === 'Sain';
+            const unit = a.espece === 'Apiculture (Ruches)' ? t('ruche(s)', 'hive(s)') : t('tête(s)', 'head(s)');
+            return `
+          <div class="ag3d-item-card">
+            <div class="ag3d-item-head">
+              <strong>${esc(a.nom)}</strong>
+              <span class="ag3d-pill ${healthy ? 'is-ok' : 'is-warn'}">${esc(trVal(a.etat_sante))}</span>
+            </div>
+            <small>${esc(trVal(a.espece))} · ${a.effectif ?? 0} ${unit}${a.destination ? ` · ${esc(trVal(a.destination))}` : ''}</small>
+          </div>`;
+          })
+          .join('')
+      : `<p class="ag3d-empty">${t('Aucun animal ou troupeau enregistré pour le moment.', 'No animals or herds registered yet.')}</p>`;
+
+    return `
+      <div class="ag3d-kpi-row">
+        <div class="ag3d-kpi"><span>${t('Effectif total', 'Total heads')}</span><strong>${elv.total_heads ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Lots', 'Herds')}</span><strong>${elv.total_lots ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Bilan sanitaire', 'Health rate')}</span><strong>${fmtNum(elv.healthy_rate ?? 100, 1)}%</strong></div>
+        <div class="ag3d-kpi"><span>${t('Suivis vétérinaires', 'Vet records')}</span><strong>${elv.total_vet ?? 0}</strong></div>
+      </div>
+      <div class="ag3d-subactions">
+        <button type="button" class="ag3d-btn-secondary" data-crud-route="elevage">${t('Gérer l’élevage', 'Manage livestock')}</button>
+      </div>
+      <h4 class="ag3d-sec-title">${t('Cheptel & troupeaux', 'Livestock & herds')}</h4>
+      <div class="ag3d-list">${listHtml}</div>
+    `;
+  }
+
   return '';
 }
 

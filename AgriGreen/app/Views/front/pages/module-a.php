@@ -115,7 +115,7 @@ $nav = [
 <?php if ($isCrop): ?>
     <header class="ma-crop-hero">
         <div class="ma-topbar">
-            <a class="ma-top-brand" href="<?= $urls('agriculteur') ?>" title="Tableau de bord">
+            <a class="ma-top-brand" href="<?= e($urls('agriculteur') . '&mode=2d') ?>" title="Tableau de bord">
                 <img src="<?= e('public/stitch/assets/images/' . rawurlencode('Emblème circulaire éco-agricole tunisien.png')) ?>" alt="" width="48" height="48">
                 <span><strong>Agri<span>Green</span></strong><small>Agriculture durable en Tunisie</small></span>
             </a>

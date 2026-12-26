@@ -3,13 +3,15 @@ $loggedIn = isset($_SESSION['user_id']);
 $loggedAccount = $loggedIn ? currentAccount() : null;
 $isLoggedAdmin = $loggedAccount !== null && $loggedAccount['role'] === 'admin';
 $effectiveDashboard = $isLoggedAdmin ? 'admin' : 'agriculteur';
-$brandRoute = ($loggedIn && $loggedAccount) ? $effectiveDashboard : 'accueil';
+$brandHref = ($loggedIn && $loggedAccount)
+    ? ($isLoggedAdmin ? route('admin') : (route('agriculteur') . '&mode=2d'))
+    : route('accueil');
 $brandTitle = ($loggedIn && $loggedAccount) ? 'Tableau de bord' : 'Accueil public';
 $nextLang = currentLang() === 'en' ? 'fr' : 'en';
 ?>
 <header class="space-bar" id="ws-header">
   <div class="space-bar-inner">
-    <a class="space-brand" href="<?= route($brandRoute) ?>" title="<?= e($brandTitle) ?>">
+    <a class="space-brand" href="<?= e($brandHref) ?>" title="<?= e($brandTitle) ?>">
       <img src="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png" alt="" width="44" height="44">
       <span><strong>AgriGreen</strong><small>Agriculture durable en Tunisie</small></span>
     </a>
@@ -96,7 +98,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
   }
 ?>
 <aside class="hm-dock hm-dock--ws" id="ws-sidebar" aria-label="Navigation rapide" aria-hidden="true">
-  <a class="hm-dock-brand" href="<?= route($dockBrandRoute) ?>" title="AgriGreen">
+  <a class="hm-dock-brand" href="<?= e($dockBrandRoute === 'agriculteur' ? (route('agriculteur') . '&mode=2d') : route($dockBrandRoute)) ?>" title="AgriGreen">
     <span class="hm-dock-emblem">
       <svg class="hm-dock-ring" viewBox="0 0 46 46" aria-hidden="true">
         <circle class="hm-dock-ring-bg" cx="23" cy="23" r="20.5"/>

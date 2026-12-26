@@ -30,6 +30,8 @@ class HomeController extends BaseController
         $boutiqueKpis = $data['boutique_kpis'] ?? [];
         $forumTopics = $data['forum_topics'] ?? [];
         $forumKpis = $data['forum_kpis'] ?? [];
+        $elevageKpis = $data['elevage_kpis'] ?? [];
+        $elevageAnimals = $data['elevage_animals'] ?? [];
 
         $usedByParcel = [];
         $cropsByParcel = [];
@@ -192,6 +194,24 @@ class HomeController extends BaseController
                     'nb_reponses' => (int) ($t['nb_reponses'] ?? 0),
                 ], $forumTopics),
             ],
+            'elevage' => [
+                'total_heads' => (int) ($elevageKpis['total_heads'] ?? 0),
+                'total_lots' => (int) ($elevageKpis['total_lots'] ?? count($elevageAnimals)),
+                'healthy_rate' => (float) ($elevageKpis['healthy_rate'] ?? 100),
+                'attention_heads' => (int) ($elevageKpis['attention_heads'] ?? 0),
+                'total_vet' => (int) ($elevageKpis['total_vet'] ?? 0),
+                'milk_liters' => (float) ($elevageKpis['milk_liters'] ?? 0),
+                'eggs_count' => (int) ($elevageKpis['eggs_count'] ?? 0),
+                'honey_kg' => (float) ($elevageKpis['honey_kg'] ?? 0),
+                'animals' => array_map(static fn(array $a): array => [
+                    'id' => (int) ($a['id'] ?? 0),
+                    'nom' => (string) ($a['nom'] ?? ''),
+                    'espece' => (string) ($a['espece'] ?? ''),
+                    'effectif' => (int) ($a['effectif'] ?? 0),
+                    'etat_sante' => (string) ($a['etat_sante'] ?? 'Sain'),
+                    'destination' => (string) ($a['destination'] ?? ''),
+                ], $elevageAnimals),
+            ],
             'extras' => [
                 'elevage_heads' => (int) ($data['elevage_kpis']['total_heads'] ?? 0),
                 'elevage_lots' => (int) ($data['elevage_kpis']['total_lots'] ?? 0),
@@ -217,7 +237,9 @@ class HomeController extends BaseController
             $data['equipements'] = $team->rows('equipements', $owner);
             $data['annonces'] = $team->rows('residus', $owner);
             $data['irrigation_kpis'] = (new IrrigationModel($db))->kpis($owner);
-            $data['elevage_kpis'] = (new ElevageModel($db))->kpis($owner);
+            $elevageModel = new ElevageModel($db);
+            $data['elevage_kpis'] = $elevageModel->kpis($owner);
+            $data['elevage_animals'] = array_slice($elevageModel->listAnimals($owner), 0, 8);
             $boutiqueModel = new BoutiqueModel($db);
             $data['boutique_kpis'] = $boutiqueModel->kpis(null);
             $data['boutique_products'] = array_slice($boutiqueModel->listProducts(), 0, 8);

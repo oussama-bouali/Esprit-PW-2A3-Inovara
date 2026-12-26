@@ -498,6 +498,93 @@ function buildEffects(tools, start, bus) {
         tone(f * 2, at, 0.35, { type: 'sine', vol: 0.02, attack: 0.006, release: 0.28 });
       });
     },
+
+    // 9. Élevage & Animaux — Cow moo, sheep bleat & hens clucking (~3.0 s).
+    elevage() {
+      // Wooden pasture gate latch & straw rustle.
+      tone(160, 0, 0.055, { type: 'triangle', endFreq: 85, vol: 0.1, attack: 0.002, release: 0.04 });
+      noise(0.01, 0.14, { color: 'pink', type: 'bandpass', freq: 1400, endFreq: 950, q: 1.0, vol: 0.055, attack: 0.01, release: 0.09 });
+
+      // Cow lowing ("Moooo"): warm vocal sawtooth + formant filter glide (0.08 -> 1.08 s).
+      const mooStart = start + 0.08;
+      const mooDur = 1.0;
+      const mooOsc = track(ctx.createOscillator());
+      mooOsc.type = 'sawtooth';
+      mooOsc.frequency.setValueAtTime(142, mooStart);
+      mooOsc.frequency.exponentialRampToValueAtTime(178, mooStart + 0.28);
+      mooOsc.frequency.exponentialRampToValueAtTime(126, mooStart + mooDur);
+
+      const mooSub = track(ctx.createOscillator());
+      mooSub.type = 'triangle';
+      mooSub.frequency.setValueAtTime(71, mooStart);
+      mooSub.frequency.exponentialRampToValueAtTime(89, mooStart + 0.28);
+      mooSub.frequency.exponentialRampToValueAtTime(63, mooStart + mooDur);
+
+      const mooFormant = track(ctx.createBiquadFilter());
+      mooFormant.type = 'lowpass';
+      mooFormant.Q.value = 3.2;
+      mooFormant.frequency.setValueAtTime(310, mooStart);
+      mooFormant.frequency.exponentialRampToValueAtTime(520, mooStart + 0.32);
+      mooFormant.frequency.exponentialRampToValueAtTime(280, mooStart + mooDur);
+
+      const mooGain = track(ctx.createGain());
+      mooGain.gain.setValueAtTime(0.0001, mooStart);
+      mooGain.gain.exponentialRampToValueAtTime(0.18, mooStart + 0.12);
+      mooGain.gain.setValueAtTime(0.16, mooStart + 0.72);
+      mooGain.gain.exponentialRampToValueAtTime(0.0001, mooStart + mooDur);
+
+      mooOsc.connect(mooFormant);
+      mooSub.connect(mooFormant);
+      mooFormant.connect(mooGain).connect(bus);
+      mooOsc.start(mooStart);
+      mooSub.start(mooStart);
+      mooOsc.stop(mooStart + mooDur + 0.05);
+      mooSub.stop(mooStart + mooDur + 0.05);
+
+      // Sheep bleating ("Baa-aa-a"): vibrato-modulated nasal tone (1.18 -> 1.85 s).
+      const baaStart = start + 1.18;
+      const baaDur = 0.66;
+      const baaOsc = track(ctx.createOscillator());
+      baaOsc.type = 'sawtooth';
+      baaOsc.frequency.setValueAtTime(315, baaStart);
+      baaOsc.frequency.exponentialRampToValueAtTime(272, baaStart + baaDur);
+
+      const baaVib = track(ctx.createOscillator());
+      baaVib.type = 'sine';
+      baaVib.frequency.setValueAtTime(17, baaStart);
+      const baaVibDepth = track(ctx.createGain());
+      baaVibDepth.gain.setValueAtTime(22, baaStart);
+      baaVib.connect(baaVibDepth).connect(baaOsc.frequency);
+
+      const baaFilter = track(ctx.createBiquadFilter());
+      baaFilter.type = 'bandpass';
+      baaFilter.Q.value = 1.9;
+      baaFilter.frequency.setValueAtTime(980, baaStart);
+
+      const baaGain = track(ctx.createGain());
+      baaGain.gain.setValueAtTime(0.0001, baaStart);
+      baaGain.gain.exponentialRampToValueAtTime(0.14, baaStart + 0.06);
+      baaGain.gain.setValueAtTime(0.12, baaStart + 0.45);
+      baaGain.gain.exponentialRampToValueAtTime(0.0001, baaStart + baaDur);
+
+      baaOsc.connect(baaFilter).connect(baaGain).connect(bus);
+      baaOsc.start(baaStart);
+      baaVib.start(baaStart);
+      baaOsc.stop(baaStart + baaDur + 0.05);
+      baaVib.stop(baaStart + baaDur + 0.05);
+
+      // Friendly hens clucking ("bok-bok-bok!").
+      [1.94, 2.13, 2.34, 2.58].forEach((at, i) => {
+        const base = 540 + (i % 2) * 75;
+        fmTone(base, 36, 95, at, 0.095, {
+          type: 'triangle',
+          endFreq: base * 0.62,
+          vol: 0.085,
+          attack: 0.006,
+          release: 0.065,
+        });
+      });
+    },
   };
 }
 
