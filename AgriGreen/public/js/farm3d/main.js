@@ -6,6 +6,7 @@ import { createCameraRig } from './camera.js';
 import { createFarmInteractions } from './interactions.js';
 import { createModuleDrawer } from './drawer.js';
 import { playZoneSound, stopZoneSound } from './sounds.js';
+import { t } from './i18n.js';
 
 const rootEl = document.getElementById('ag3d-root');
 const stageEl = document.getElementById('ag3d-stage');
@@ -169,7 +170,7 @@ if (rootEl && stageEl && fallbackEl) {
       zoneSystem.updateFromData(farmState);
       interactions.updateHotspotMetrics(farmState);
     }
-    if (!farmState) hotspotLayer.querySelectorAll('[data-hotspot-metric]').forEach(el=>el.textContent='Données indisponibles');
+    if (!farmState) hotspotLayer.querySelectorAll('[data-hotspot-metric]').forEach(el=>el.textContent=t('Données indisponibles', 'Data unavailable'));
     setProgress(100);
     hidePreloader();
 

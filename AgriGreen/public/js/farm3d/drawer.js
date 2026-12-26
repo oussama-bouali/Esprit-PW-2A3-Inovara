@@ -1,4 +1,5 @@
 import { mountParcelView } from '../parcelles.js';
+import { t, fmtNumber, trVal } from './i18n.js';
 
 function esc(str) {
   return String(str ?? '')
@@ -10,15 +11,15 @@ function esc(str) {
 }
 
 function fmtNum(val, decimals = 0) {
-  return Number(val || 0).toLocaleString('fr-FR', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
+  return fmtNumber(val, decimals);
 }
 
 function renderSummaryHtml(zoneId, data) {
   if (!data) {
-    return '<p class="ag3d-empty">Données indisponibles. Ouvrez la page complète pour réessayer.</p>';
+    return `<p class="ag3d-empty">${t(
+      'Données indisponibles. Ouvrez la page complète pour réessayer.',
+      'Data unavailable. Open the full page to try again.'
+    )}</p>`;
   }
 
   if (zoneId === 'parcelles') {
@@ -30,36 +31,41 @@ function renderSummaryHtml(zoneId, data) {
       ? parcelles
           .map((p) => {
             const pct = p.superficie > 0 ? Math.min(100, Math.round((p.used_area / p.superficie) * 100)) : 0;
+            const loc = p.localisation || t('Localisation non précisée', 'Location not specified');
+            const sol = p.sol || t('Sol standard', 'Standard soil');
             return `
               <div class="ag3d-item-card">
                 <div class="ag3d-item-head">
                   <strong>${esc(p.nom)}</strong>
                   <span class="ag3d-pill">${fmtNum(p.superficie, 2)} ha</span>
                 </div>
-                <small>${esc(p.localisation || 'Localisation non précisée')} · ${esc(p.sol || 'Sol standard')} · ${p.crop_count} culture(s)</small>
-                <div class="ag3d-bar" aria-label="Surface cultivée ${pct}%">
+                <small>${esc(loc)} · ${esc(sol)} · ${p.crop_count} ${t('culture(s)', 'crop(s)')}</small>
+                <div class="ag3d-bar" aria-label="${t('Surface cultivée', 'Cultivated area')} ${pct}%">
                   <span style="width:${pct}%"></span>
                 </div>
-                <small class="ag3d-muted">Surface cultivée : ${fmtNum(p.used_area, 2)} / ${fmtNum(p.superficie, 2)} ha (${pct}%)</small>
+                <small class="ag3d-muted">${t('Surface cultivée', 'Cultivated area')} : ${fmtNum(p.used_area, 2)} / ${fmtNum(p.superficie, 2)} ha (${pct}%)</small>
               </div>`;
           })
           .join('')
-      : '<p class="ag3d-empty">Aucune parcelle active enregistrée. Utilisez l’onglet Gestion pour créer votre première parcelle.</p>';
+      : `<p class="ag3d-empty">${t(
+          'Aucune parcelle active enregistrée. Utilisez l’onglet Gestion pour créer votre première parcelle.',
+          'No active plots recorded. Use the Manage tab to create your first plot.'
+        )}</p>`;
 
     return `
       <div class="ag3d-kpi-row">
-        <div class="ag3d-kpi"><span>Parcelles actives</span><strong>${parcelles.length}</strong></div>
-        <div class="ag3d-kpi"><span>Cultures actives</span><strong>${cultures.length}</strong></div>
-        <div class="ag3d-kpi"><span>Superficie totale</span><strong>${fmtNum(totalHa, 2)} ha</strong></div>
-        <div class="ag3d-kpi"><span>Surface cultivée</span><strong>${fmtNum(usedHa, 2)} ha</strong></div>
+        <div class="ag3d-kpi"><span>${t('Parcelles actives', 'Active plots')}</span><strong>${parcelles.length}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Cultures actives', 'Active crops')}</span><strong>${cultures.length}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Superficie totale', 'Total area')}</span><strong>${fmtNum(totalHa, 2)} ha</strong></div>
+        <div class="ag3d-kpi"><span>${t('Surface cultivée', 'Cultivated area')}</span><strong>${fmtNum(usedHa, 2)} ha</strong></div>
       </div>
       <div class="ag3d-subactions">
-        <button type="button" class="ag3d-btn-secondary" data-crud-route="parcelles">Gérer les parcelles</button>
-        <button type="button" class="ag3d-btn-secondary" data-crud-route="cultures">Gérer les cultures</button>
-        <button type="button" class="ag3d-btn-secondary" data-crud-route="ajouter-parcelle">+ Nouvelle parcelle</button>
-        <button type="button" class="ag3d-btn-secondary" data-crud-route="ajouter-culture">+ Nouvelle culture</button>
+        <button type="button" class="ag3d-btn-secondary" data-crud-route="parcelles">${t('Gérer les parcelles', 'Manage plots')}</button>
+        <button type="button" class="ag3d-btn-secondary" data-crud-route="cultures">${t('Gérer les cultures', 'Manage crops')}</button>
+        <button type="button" class="ag3d-btn-secondary" data-crud-route="ajouter-parcelle">${t('+ Nouvelle parcelle', '+ New plot')}</button>
+        <button type="button" class="ag3d-btn-secondary" data-crud-route="ajouter-culture">${t('+ Nouvelle culture', '+ New crop')}</button>
       </div>
-      <h4 class="ag3d-sec-title">Vos parcelles enregistrées</h4>
+      <h4 class="ag3d-sec-title">${t('Vos parcelles enregistrées', 'Your registered plots')}</h4>
       <div class="ag3d-list">${listHtml}</div>
     `;
   }
@@ -75,22 +81,22 @@ function renderSummaryHtml(zoneId, data) {
           <div class="ag3d-item-card">
             <div class="ag3d-item-head">
               <strong>${esc(pl.nom)}</strong>
-              <span class="ag3d-pill ${pl.statut === 'Actif' ? 'is-ok' : ''}">${esc(pl.statut)}</span>
+              <span class="ag3d-pill ${pl.statut === 'Actif' ? 'is-ok' : ''}">${esc(trVal(pl.statut))}</span>
             </div>
-            <small>${esc(pl.methode)} · Tous les ${pl.frequence} jour(s)</small>
+            <small>${esc(trVal(pl.methode))} · ${t(`Tous les ${pl.frequence} jour(s)`, `Every ${pl.frequence} day(s)`)}</small>
           </div>`
           )
           .join('')
-      : '<p class="ag3d-empty">Aucun plan d’irrigation enregistré pour le moment.</p>';
+      : `<p class="ag3d-empty">${t('Aucun plan d’irrigation enregistré pour le moment.', 'No irrigation plans recorded yet.')}</p>`;
 
     return `
       <div class="ag3d-kpi-row">
-        <div class="ag3d-kpi"><span>Plans actifs</span><strong>${k.active_plans ?? 0} / ${k.total_plans ?? 0}</strong></div>
-        <div class="ag3d-kpi"><span>Volume cumulé</span><strong>${fmtNum(k.total_water, 1)} m³</strong></div>
-        <div class="ag3d-kpi"><span>Arrosages</span><strong>${k.total_arrosages ?? 0}</strong></div>
-        <div class="ag3d-kpi"><span>En retard</span><strong>${k.overdue_plans ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Plans actifs', 'Active plans')}</span><strong>${k.active_plans ?? 0} / ${k.total_plans ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Volume cumulé', 'Total volume')}</span><strong>${fmtNum(k.total_water, 1)} m³</strong></div>
+        <div class="ag3d-kpi"><span>${t('Arrosages', 'Waterings')}</span><strong>${k.total_arrosages ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('En retard', 'Overdue')}</span><strong>${k.overdue_plans ?? 0}</strong></div>
       </div>
-      <h4 class="ag3d-sec-title">Plans d’irrigation</h4>
+      <h4 class="ag3d-sec-title">${t('Plans d’irrigation', 'Irrigation plans')}</h4>
       <div class="ag3d-list">${listHtml}</div>
     `;
   }
@@ -110,18 +116,18 @@ function renderSummaryHtml(zoneId, data) {
               </div>`;
           })
           .join('')
-      : '<p class="ag3d-empty">Aucune dépense enregistrée.</p>';
+      : `<p class="ag3d-empty">${t('Aucune dépense enregistrée.', 'No expenses recorded.')}</p>`;
 
     return `
       <div class="ag3d-kpi-row">
-        <div class="ag3d-kpi"><span>Total dépenses</span><strong>${fmtNum(dep.total, 2)} DT</strong></div>
-        <div class="ag3d-kpi"><span>Opérations</span><strong>${dep.count ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Total dépenses', 'Total expenses')}</span><strong>${fmtNum(dep.total, 2)} DT</strong></div>
+        <div class="ag3d-kpi"><span>${t('Opérations', 'Transactions')}</span><strong>${dep.count ?? 0}</strong></div>
       </div>
       <div class="ag3d-subactions">
-        <button type="button" class="ag3d-btn-secondary" data-crud-route="depenses">Saisir une dépense</button>
-        <button type="button" class="ag3d-btn-secondary" data-crud-route="budget-depenses">Mon budget &amp; graphiques</button>
+        <button type="button" class="ag3d-btn-secondary" data-crud-route="depenses">${t('Saisir une dépense', 'Record an expense')}</button>
+        <button type="button" class="ag3d-btn-secondary" data-crud-route="budget-depenses">${t('Mon budget & graphiques', 'My budget & charts')}</button>
       </div>
-      <h4 class="ag3d-sec-title">Répartition par catégorie</h4>
+      <h4 class="ag3d-sec-title">${t('Répartition par catégorie', 'Breakdown by category')}</h4>
       <div class="ag3d-list">${chartHtml}</div>
     `;
   }
@@ -137,22 +143,22 @@ function renderSummaryHtml(zoneId, data) {
               <div class="ag3d-item-card">
                 <div class="ag3d-item-head">
                   <strong>${esc(item.nom)}</strong>
-                  <span class="ag3d-pill ${ok ? 'is-ok' : 'is-warn'}">${esc(item.etat)}</span>
+                  <span class="ag3d-pill ${ok ? 'is-ok' : 'is-warn'}">${esc(trVal(item.etat))}</span>
                 </div>
-                <small>${esc(item.type)} · Acquis le ${esc(item.date_acquisition || '—')}</small>
+                <small>${esc(trVal(item.type))} · ${t('Acquis le', 'Acquired on')} ${esc(item.date_acquisition || '—')}</small>
               </div>`;
           })
           .join('')
-      : '<p class="ag3d-empty">Aucun équipement enregistré dans votre parc.</p>';
+      : `<p class="ag3d-empty">${t('Aucun équipement enregistré dans votre parc.', 'No equipment registered in your fleet.')}</p>`;
 
     return `
       <div class="ag3d-kpi-row">
-        <div class="ag3d-kpi"><span>Total parc</span><strong>${eq.total ?? 0}</strong></div>
-        <div class="ag3d-kpi"><span>Opérationnels</span><strong>${eq.operational ?? 0}</strong></div>
-        <div class="ag3d-kpi"><span>Maintenance</span><strong>${eq.maintenance ?? 0}</strong></div>
-        <div class="ag3d-kpi"><span>En panne</span><strong>${eq.broken ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Total parc', 'Total fleet')}</span><strong>${eq.total ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Opérationnels', 'Operational')}</span><strong>${eq.operational ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Maintenance', 'Maintenance')}</span><strong>${eq.maintenance ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('En panne', 'Broken')}</span><strong>${eq.broken ?? 0}</strong></div>
       </div>
-      <h4 class="ag3d-sec-title">Matériel agricole</h4>
+      <h4 class="ag3d-sec-title">${t('Matériel agricole', 'Agricultural machinery')}</h4>
       <div class="ag3d-list">${listHtml}</div>
     `;
   }
@@ -169,22 +175,22 @@ function renderSummaryHtml(zoneId, data) {
               <strong>${esc(a.titre)}</strong>
               <span class="ag3d-pill">${fmtNum(a.quantite, 1)} ${esc(a.unite)}</span>
             </div>
-            <small>${esc(a.type)} · Statut : ${esc(a.statut)}</small>
+            <small>${esc(a.type)} · ${t('Statut', 'Status')} : ${esc(trVal(a.statut))}</small>
           </div>`
           )
           .join('')
-      : '<p class="ag3d-empty">Aucune annonce de résidu publiée pour votre compte.</p>';
+      : `<p class="ag3d-empty">${t('Aucune annonce de résidu publiée pour votre compte.', 'No residue listings published for your account.')}</p>`;
 
     return `
       <div class="ag3d-kpi-row">
-        <div class="ag3d-kpi"><span>Mes annonces</span><strong>${res.count ?? 0}</strong></div>
-        <div class="ag3d-kpi"><span>Volume déclaré</span><strong>${fmtNum(res.total_qty, 1)}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Mes annonces', 'My listings')}</span><strong>${res.count ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Volume déclaré', 'Declared volume')}</span><strong>${fmtNum(res.total_qty, 1)}</strong></div>
       </div>
       <div class="ag3d-subactions">
-        <button type="button" class="ag3d-btn-secondary" data-crud-route="residus">Catalogue &amp; demandes</button>
-        <button type="button" class="ag3d-btn-secondary" data-crud-route="residus-recommandations">Recommandations</button>
+        <button type="button" class="ag3d-btn-secondary" data-crud-route="residus">${t('Catalogue & demandes', 'Catalog & requests')}</button>
+        <button type="button" class="ag3d-btn-secondary" data-crud-route="residus-recommandations">${t('Recommandations', 'Recommendations')}</button>
       </div>
-      <h4 class="ag3d-sec-title">Vos annonces de résidus</h4>
+      <h4 class="ag3d-sec-title">${t('Vos annonces de résidus', 'Your residue listings')}</h4>
       <div class="ag3d-list">${listHtml}</div>
     `;
   }
@@ -199,22 +205,22 @@ function renderSummaryHtml(zoneId, data) {
           <div class="ag3d-item-card">
             <div class="ag3d-item-head">
               <strong>${esc(ar.titre)}</strong>
-              <span class="ag3d-pill">${esc(ar.categorie)}</span>
+              <span class="ag3d-pill">${esc(trVal(ar.categorie))}</span>
             </div>
-            <small>${ar.views} vue(s)</small>
+            <small>${ar.views} ${t('vue(s)', 'view(s)')}</small>
             <div class="ag3d-item-actions">
-              <a class="ag3d-inline-link" href="index.php?page=conseil&id=${ar.id}">Lire l’article →</a>
+              <a class="ag3d-inline-link" href="index.php?page=conseil&id=${ar.id}">${t('Lire l’article →', 'Read article →')}</a>
             </div>
           </div>`
           )
           .join('')
-      : '<p class="ag3d-empty">Aucun article écologique publié pour le moment.</p>';
+      : `<p class="ag3d-empty">${t('Aucun article écologique publié pour le moment.', 'No ecological articles published yet.')}</p>`;
 
     return `
       <div class="ag3d-kpi-row">
-        <div class="ag3d-kpi"><span>Articles publiés</span><strong>${con.count ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Articles publiés', 'Published articles')}</span><strong>${con.count ?? 0}</strong></div>
       </div>
-      <h4 class="ag3d-sec-title">Conseils écologiques récents</h4>
+      <h4 class="ag3d-sec-title">${t('Conseils écologiques récents', 'Recent ecological guides')}</h4>
       <div class="ag3d-list">${listHtml}</div>
     `;
   }
@@ -231,22 +237,22 @@ function renderSummaryHtml(zoneId, data) {
               <strong>${esc(p.nom)}</strong>
               <span class="ag3d-pill is-ok">${fmtNum(p.prix, 2)} DT</span>
             </div>
-            <small>${esc(p.type)} · ${esc(p.localisation || 'Tunisie')} · Vendeur : ${esc(p.vendeur || '—')}</small>
+            <small>${esc(trVal(p.type))} · ${esc(p.localisation || t('Tunisie', 'Tunisia'))} · ${t('Vendeur', 'Seller')} : ${esc(p.vendeur || '—')}</small>
           </div>`
           )
           .join('')
-      : '<p class="ag3d-empty">Aucune offre disponible en boutique pour le moment.</p>';
+      : `<p class="ag3d-empty">${t('Aucune offre disponible en boutique pour le moment.', 'No marketplace offers available at the moment.')}</p>`;
 
     return `
       <div class="ag3d-kpi-row">
-        <div class="ag3d-kpi"><span>Offres actives</span><strong>${btq.available ?? 0}</strong></div>
-        <div class="ag3d-kpi"><span>Total annonces</span><strong>${btq.total ?? 0}</strong></div>
-        <div class="ag3d-kpi"><span>Commandes</span><strong>${btq.orders ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Offres actives', 'Active offers')}</span><strong>${btq.available ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Total annonces', 'Total listings')}</span><strong>${btq.total ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Commandes', 'Orders')}</span><strong>${btq.orders ?? 0}</strong></div>
       </div>
       <div class="ag3d-subactions">
-        <button type="button" class="ag3d-btn-secondary" data-crud-route="boutique">Parcourir la boutique</button>
+        <button type="button" class="ag3d-btn-secondary" data-crud-route="boutique">${t('Parcourir la boutique', 'Browse marketplace')}</button>
       </div>
-      <h4 class="ag3d-sec-title">Offres récentes sur le marché</h4>
+      <h4 class="ag3d-sec-title">${t('Offres récentes sur le marché', 'Recent marketplace listings')}</h4>
       <div class="ag3d-list">${listHtml}</div>
     `;
   }
@@ -256,31 +262,31 @@ function renderSummaryHtml(zoneId, data) {
     const topics = frm.topics || [];
     const listHtml = topics.length
       ? topics
-          .map((t) => {
-            const solved = t.statut === 'Résolu';
+          .map((topic) => {
+            const solved = topic.statut === 'Résolu';
             return `
           <div class="ag3d-item-card">
             <div class="ag3d-item-head">
-              <strong>${esc(t.titre)}</strong>
-              <span class="ag3d-pill ${solved ? 'is-ok' : ''}">${esc(t.statut || 'Ouvert')}</span>
+              <strong>${esc(topic.titre)}</strong>
+              <span class="ag3d-pill ${solved ? 'is-ok' : ''}">${esc(trVal(topic.statut || 'Ouvert'))}</span>
             </div>
-            <small>${esc(t.categorie)} · Par ${esc(t.auteur || 'Agriculteur')} · ${t.nb_reponses ?? 0} réponse(s)</small>
+            <small>${esc(trVal(topic.categorie))} · ${t('Par', 'By')} ${esc(topic.auteur || t('Agriculteur', 'Farmer'))} · ${topic.nb_reponses ?? 0} ${t('réponse(s)', 'reply/replies')}</small>
           </div>`;
           })
           .join('')
-      : '<p class="ag3d-empty">Aucune discussion enregistrée sur le forum pour le moment.</p>';
+      : `<p class="ag3d-empty">${t('Aucune discussion enregistrée sur le forum pour le moment.', 'No discussions posted on the forum yet.')}</p>`;
 
     return `
       <div class="ag3d-kpi-row">
-        <div class="ag3d-kpi"><span>Sujets</span><strong>${frm.total_topics ?? 0}</strong></div>
-        <div class="ag3d-kpi"><span>Ouverts</span><strong>${frm.open_topics ?? 0}</strong></div>
-        <div class="ag3d-kpi"><span>Résolus</span><strong>${frm.resolved_topics ?? 0}</strong></div>
-        <div class="ag3d-kpi"><span>Réponses</span><strong>${frm.total_replies ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Sujets', 'Topics')}</span><strong>${frm.total_topics ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Ouverts', 'Open')}</span><strong>${frm.open_topics ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Résolus', 'Resolved')}</span><strong>${frm.resolved_topics ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>${t('Réponses', 'Replies')}</span><strong>${frm.total_replies ?? 0}</strong></div>
       </div>
       <div class="ag3d-subactions">
-        <button type="button" class="ag3d-btn-secondary" data-crud-route="forum">Ouvrir le forum</button>
+        <button type="button" class="ag3d-btn-secondary" data-crud-route="forum">${t('Ouvrir le forum', 'Open forum')}</button>
       </div>
-      <h4 class="ag3d-sec-title">Discussions récentes</h4>
+      <h4 class="ag3d-sec-title">${t('Discussions récentes', 'Recent discussions')}</h4>
       <div class="ag3d-list">${listHtml}</div>
     `;
   }
@@ -330,7 +336,7 @@ export function createModuleDrawer({ drawerEl, onClose, onDataMutated }) {
     scrollArea.scrollTop = 0;
     currentCrudUrl = url;
     if (!crudPane.hidden) fullLinkEl.href = url;
-    crudPane.innerHTML = '<div class="ag3d-crud-loading">Chargement du module…</div>';
+    crudPane.innerHTML = `<div class="ag3d-crud-loading">${t('Chargement du module…', 'Loading module…')}</div>`;
     try {
       const resp = await fetch(url, {
         credentials: 'same-origin',
@@ -341,7 +347,7 @@ export function createModuleDrawer({ drawerEl, onClose, onDataMutated }) {
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const main = doc.querySelector('main#contenu') || doc.querySelector('main');
       if (!main || new URL(resp.url).searchParams.get('page') === 'connexion') {
-        crudPane.innerHTML = `<p class="ag3d-empty">Impossible d’afficher ce module ici. <a href="${esc(url)}">Ouvrir la page complète</a>.</p>`;
+        crudPane.innerHTML = `<p class="ag3d-empty">${t('Impossible d’afficher ce module ici.', 'Unable to display this module here.')} <a href="${esc(url)}">${t('Ouvrir la page complète', 'Open full page')}</a>.</p>`;
         return;
       }
       crudPane.innerHTML = '';
@@ -361,7 +367,7 @@ export function createModuleDrawer({ drawerEl, onClose, onDataMutated }) {
       wireCrudInteractions(wrapper, resp.url || url);
     } catch {
       if (request !== requestNumber) return;
-      crudPane.innerHTML = `<p class="ag3d-empty">Erreur réseau. <a href="${esc(url)}">Ouvrir la page complète</a>.</p>`;
+      crudPane.innerHTML = `<p class="ag3d-empty">${t('Erreur réseau.', 'Network error.')} <a href="${esc(url)}">${t('Ouvrir la page complète', 'Open full page')}</a>.</p>`;
     }
   }
 

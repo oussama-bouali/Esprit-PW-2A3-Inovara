@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
+import { isEn, t } from './i18n.js';
 
 export function isWebGLAvailable() {
   return Boolean(window.WebGL2RenderingContext);
@@ -33,7 +34,7 @@ export function createFarmScene(container) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   renderer.domElement.className = 'ag3d-canvas';
-  renderer.domElement.setAttribute('aria-label', 'Ferme agricole interactive 3D AgriGreen');
+  renderer.domElement.setAttribute('aria-label', t('Ferme agricole interactive 3D AgriGreen', 'AgriGreen Interactive 3D Farm'));
   container.appendChild(renderer.domElement);
 
   // Sky gradient dome
@@ -105,7 +106,8 @@ export function createFarmScene(container) {
   scene.add(sunDisc);
 
   function bindLight(button) {
-    const daylight = button.closest('[data-lang="en"]') ? 'Daylight' : 'Plein jour';
+    const en = isEn() || Boolean(button.closest('[data-lang="en"]'));
+    const daylight = en ? 'Daylight' : 'Plein jour';
     const evening = button.textContent;
     let dusk = false;
     button.onclick = () => {

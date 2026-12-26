@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
+import { t, fmtNumber } from './i18n.js';
 import {
   createOliveTree,
   createCypressTree,
@@ -105,14 +106,17 @@ export function createAgriculturalZones(scene, palette) {
 
   zones.push({
     id: 'parcelles',
-    label: 'Parcelles & Cultures',
-    subtitle: 'Champs cultivés & suivi parcellaire',
+    label: t('Parcelles & Cultures', 'Plots & Crops'),
+    subtitle: t('Champs cultivés & suivi parcellaire', 'Cultivated fields & plot tracking'),
     route: 'parcelles',
     group: parcellesGroup,
     beaconWorldPos: new THREE.Vector3(-16, 2.6, -8),
     cameraPos: new THREE.Vector3(-8, 9.5, 4),
     cameraTarget: new THREE.Vector3(-16, 0.8, -8),
-    badgeMetric: (d) => `${d?.parcelles?.length ?? 0} parcelle(s) · ${d?.cultures?.length ?? 0} culture(s)`,
+    badgeMetric: (d) => t(
+      `${d?.parcelles?.length ?? 0} parcelle(s) · ${d?.cultures?.length ?? 0} culture(s)`,
+      `${d?.parcelles?.length ?? 0} plot(s) · ${d?.cultures?.length ?? 0} crop(s)`
+    ),
   });
 
   // =========================================================================
@@ -207,14 +211,17 @@ export function createAgriculturalZones(scene, palette) {
 
   zones.push({
     id: 'irrigation',
-    label: 'Irrigation & Eau',
-    subtitle: 'Réservoir, canalisations & arrosages',
+    label: t('Irrigation & Eau', 'Irrigation & Water'),
+    subtitle: t('Réservoir, canalisations & arrosages', 'Reservoir, pipelines & watering'),
     route: 'irrigation',
     group: irrigationGroup,
     beaconWorldPos: new THREE.Vector3(-14, 2.5, 12),
     cameraPos: new THREE.Vector3(-5.5, 8.2, 21),
     cameraTarget: new THREE.Vector3(-14, 0.9, 11),
-    badgeMetric: (d) => `${d?.irrigation?.kpis?.active_plans ?? 0} plan(s) actif(s)`,
+    badgeMetric: (d) => t(
+      `${d?.irrigation?.kpis?.active_plans ?? 0} plan(s) actif(s)`,
+      `${d?.irrigation?.kpis?.active_plans ?? 0} active plan(s)`
+    ),
   });
 
   // =========================================================================
@@ -302,14 +309,14 @@ export function createAgriculturalZones(scene, palette) {
 
   zones.push({
     id: 'depenses',
-    label: 'Dépenses & Budget',
-    subtitle: 'Bâtiment de gestion financière',
+    label: t('Dépenses & Budget', 'Expenses & Budget'),
+    subtitle: t('Bâtiment de gestion financière', 'Financial management house'),
     route: 'depenses',
     group: depensesGroup,
     beaconWorldPos: new THREE.Vector3(2, 4.2, -14),
     cameraPos: new THREE.Vector3(6, 7.2, -3.5),
     cameraTarget: new THREE.Vector3(2, 1.6, -14),
-    badgeMetric: (d) => `${Number(d?.depenses?.total ?? 0).toLocaleString('fr-FR')} DT`,
+    badgeMetric: (d) => `${fmtNumber(d?.depenses?.total ?? 0)} DT`,
   });
 
   // =========================================================================
@@ -370,14 +377,17 @@ export function createAgriculturalZones(scene, palette) {
 
   zones.push({
     id: 'equipements',
-    label: 'Équipements',
-    subtitle: 'Atelier mécanique & parc matériel',
+    label: t('Équipements', 'Equipment'),
+    subtitle: t('Atelier mécanique & parc matériel', 'Mechanical workshop & machinery fleet'),
     route: 'equipements',
     group: equipGroup,
     beaconWorldPos: new THREE.Vector3(17, 3.9, -6),
     cameraPos: new THREE.Vector3(9.5, 6.8, 3.5),
     cameraTarget: new THREE.Vector3(17, 1.3, -6),
-    badgeMetric: (d) => `${d?.equipements?.operational ?? 0}/${d?.equipements?.total ?? 0} opérationnel(s)`,
+    badgeMetric: (d) => t(
+      `${d?.equipements?.operational ?? 0}/${d?.equipements?.total ?? 0} opérationnel(s)`,
+      `${d?.equipements?.operational ?? 0}/${d?.equipements?.total ?? 0} operational`
+    ),
   });
 
   // =========================================================================
@@ -399,14 +409,17 @@ export function createAgriculturalZones(scene, palette) {
 
   zones.push({
     id: 'residus',
-    label: 'Résidus Agricoles',
-    subtitle: 'Compostage & valorisation écologique',
+    label: t('Résidus Agricoles', 'Agricultural Residues'),
+    subtitle: t('Compostage & valorisation écologique', 'Composting & ecological valorization'),
     route: 'residus',
     group: residusGroup,
     beaconWorldPos: new THREE.Vector3(16, 2.5, 11),
     cameraPos: new THREE.Vector3(8.5, 6.8, 19.5),
     cameraTarget: new THREE.Vector3(16, 0.9, 11),
-    badgeMetric: (d) => `${d?.residus?.count ?? 0} annonce(s)`,
+    badgeMetric: (d) => t(
+      `${d?.residus?.count ?? 0} annonce(s)`,
+      `${d?.residus?.count ?? 0} listing(s)`
+    ),
   });
 
   // =========================================================================
@@ -466,14 +479,17 @@ export function createAgriculturalZones(scene, palette) {
 
   zones.push({
     id: 'conseils',
-    label: 'Conseils Écologiques',
-    subtitle: 'Jardin pédagogique & serre durable',
+    label: t('Conseils Écologiques', 'Ecological Guides'),
+    subtitle: t('Jardin pédagogique & serre durable', 'Learning garden & sustainable greenhouse'),
     route: 'conseils',
     group: conseilsGroup,
     beaconWorldPos: new THREE.Vector3(-1, 2.9, 16),
     cameraPos: new THREE.Vector3(3.5, 6.8, 25.5),
     cameraTarget: new THREE.Vector3(-1, 1.1, 16),
-    badgeMetric: (d) => `${d?.conseils?.count ?? 0} article(s) publiés`,
+    badgeMetric: (d) => t(
+      `${d?.conseils?.count ?? 0} article(s) publiés`,
+      `${d?.conseils?.count ?? 0} published article(s)`
+    ),
   });
 
   // =========================================================================
@@ -597,14 +613,17 @@ export function createAgriculturalZones(scene, palette) {
 
   zones.push({
     id: 'boutique',
-    label: 'Boutique Agricole',
-    subtitle: 'Marché local, produits & commandes',
+    label: t('Boutique Agricole', 'Agricultural Marketplace'),
+    subtitle: t('Marché local, produits & commandes', 'Local market, products & orders'),
     route: 'boutique',
     group: boutiqueGroup,
     beaconWorldPos: new THREE.Vector3(9.5, 3.6, 17.5),
     cameraPos: new THREE.Vector3(14.5, 7.2, 26.5),
     cameraTarget: new THREE.Vector3(9.5, 1.2, 17.5),
-    badgeMetric: (d) => `${d?.boutique?.available ?? 0} offre(s) · ${d?.boutique?.orders ?? 0} cmd`,
+    badgeMetric: (d) => t(
+      `${d?.boutique?.available ?? 0} offre(s) · ${d?.boutique?.orders ?? 0} cmd`,
+      `${d?.boutique?.available ?? 0} offer(s) · ${d?.boutique?.orders ?? 0} order(s)`
+    ),
   });
 
   // =========================================================================
@@ -724,14 +743,17 @@ export function createAgriculturalZones(scene, palette) {
 
   zones.push({
     id: 'forum',
-    label: 'Forum d’Entraide',
-    subtitle: 'Questions, conseils & communauté',
+    label: t('Forum d’Entraide', 'Community Forum'),
+    subtitle: t('Questions, conseils & communauté', 'Questions, advice & community'),
     route: 'forum',
     group: forumGroup,
     beaconWorldPos: new THREE.Vector3(-20, 3.4, 2),
     cameraPos: new THREE.Vector3(-10.5, 7.2, 9.5),
     cameraTarget: new THREE.Vector3(-20, 1.2, 2),
-    badgeMetric: (d) => `${d?.forum?.total_topics ?? 0} sujet(s) · ${d?.forum?.total_replies ?? 0} rép.`,
+    badgeMetric: (d) => t(
+      `${d?.forum?.total_topics ?? 0} sujet(s) · ${d?.forum?.total_replies ?? 0} rép.`,
+      `${d?.forum?.total_topics ?? 0} topic(s) · ${d?.forum?.total_replies ?? 0} repl.`
+    ),
   });
 
   // =========================================================================

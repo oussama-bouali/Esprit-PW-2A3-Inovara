@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
+import { t } from './i18n.js';
 
 /**
  * Manages 3D raycasting, hover feedback, 2D-projected hotspot pins, and keyboard navigation.
@@ -26,12 +27,12 @@ export function createFarmInteractions({
     btn.type = 'button';
     btn.className = 'ag3d-hotspot';
     btn.dataset.zoneId = zone.id;
-    btn.setAttribute('aria-label', `Ouvrir le module ${zone.label}`);
+    btn.setAttribute('aria-label', t(`Ouvrir le module ${zone.label}`, `Open ${zone.label} module`));
     btn.innerHTML = `
       <span class="ag3d-hotspot-dot" aria-hidden="true"></span>
       <span class="ag3d-hotspot-text">
         <strong>${zone.label}</strong>
-        <small data-hotspot-metric>Chargement…</small>
+        <small data-hotspot-metric>${t('Chargement…', 'Loading…')}</small>
       </span>
       <kbd class="ag3d-hotspot-key" aria-hidden="true">${idx + 1}</kbd>
     `;
