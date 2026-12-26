@@ -22,7 +22,12 @@ const zoneNavBtns = document.querySelectorAll('[data-ag3d-zone]');
 
 if (rootEl && stageEl && fallbackEl) {
   const params = new URLSearchParams(window.location.search);
-  const forced2D = (params.get('mode') || localStorage.getItem('agrigreen_view_mode')) === '2d';
+  const modeParam = params.get('mode');
+  const login2D = rootEl.dataset.login2d === '1';
+  if (login2D) {
+    localStorage.setItem('agrigreen_view_mode', '2d');
+  }
+  const want3D = modeParam === '3d' || (modeParam !== '2d' && !login2D && localStorage.getItem('agrigreen_view_mode') === '3d');
 
   let farmState = null;
   let engine = null;
@@ -88,6 +93,10 @@ if (rootEl && stageEl && fallbackEl) {
       return;
     }
 
+    if (preloaderEl) {
+      preloaderEl.hidden = false;
+      preloaderEl.classList.remove('is-done');
+    }
     setProgress(20);
     const farmScene = createFarmScene(stageEl);
     farmScene.bindLight(document.getElementById('ag3d-light'));
@@ -234,8 +243,8 @@ if (rootEl && stageEl && fallbackEl) {
     toggle3dBtn.addEventListener('click', start);
   }
 
-  if (forced2D || !isWebGLAvailable()) {
-    show2DMode(forced2D ? 'user' : 'webgl-unavailable');
+  if (!want3D || !isWebGLAvailable()) {
+    show2DMode(want3D ? 'webgl-unavailable' : 'user');
   } else {
     start();
   }

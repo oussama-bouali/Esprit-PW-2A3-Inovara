@@ -3,11 +3,13 @@ $loggedIn = isset($_SESSION['user_id']);
 $loggedAccount = $loggedIn ? currentAccount() : null;
 $isLoggedAdmin = $loggedAccount !== null && $loggedAccount['role'] === 'admin';
 $effectiveDashboard = $isLoggedAdmin ? 'admin' : 'agriculteur';
+$brandRoute = ($loggedIn && $loggedAccount) ? $effectiveDashboard : 'accueil';
+$brandTitle = ($loggedIn && $loggedAccount) ? 'Tableau de bord' : 'Accueil public';
 $nextLang = currentLang() === 'en' ? 'fr' : 'en';
 ?>
 <header class="space-bar" id="ws-header">
   <div class="space-bar-inner">
-    <a class="space-brand" href="<?= route('accueil') ?>" title="Accueil public">
+    <a class="space-brand" href="<?= route($brandRoute) ?>" title="<?= e($brandTitle) ?>">
       <img src="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png" alt="" width="44" height="44">
       <span><strong>AgriGreen</strong><small>Agriculture durable en Tunisie</small></span>
     </a>

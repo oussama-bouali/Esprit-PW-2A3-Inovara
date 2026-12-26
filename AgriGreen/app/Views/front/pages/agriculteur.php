@@ -47,8 +47,12 @@ $forumSpotlight = [
     'resolved' => (int) ($forumKpis['resolved_topics'] ?? 0),
     'recent' => $data['forum_recent'] ?? [],
 ];
+$login2d = !empty($_SESSION['ag_login_2d']);
+if ($login2d) {
+    unset($_SESSION['ag_login_2d']);
+}
 ?>
-<section id="ag3d-root" class="ag3d-root" hidden aria-label="Ferme agricole interactive 3D">
+<section id="ag3d-root" class="ag3d-root" hidden aria-label="Ferme agricole interactive 3D"<?= $login2d ? ' data-login-2d="1"' : '' ?>>
   <div id="ag3d-preloader" class="ag3d-preloader" role="status" aria-live="polite">
     <div class="ag3d-preloader-brand">
       <img src="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png" alt="" width="40" height="40">

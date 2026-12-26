@@ -3,7 +3,8 @@
 <body class="workspace">
 <?php require __DIR__ . '/front/includes/stitch/ambient.php'; ?>
 <header class="space-bar"><div class="space-bar-inner">
-<a class="space-brand" href="<?= route('accueil') ?>"><strong>AgriGreen</strong></a>
+<?php $accountBrandRoute = $account ? ($account['role'] === 'admin' ? 'admin' : 'agriculteur') : 'accueil'; ?>
+<a class="space-brand" href="<?= route($accountBrandRoute) ?>"><strong>AgriGreen</strong></a>
 <nav class="space-links" aria-label="Navigation du compte">
 <?= renderLangPill() ?>
 <?php if ($account): ?>

@@ -59,7 +59,10 @@ final class AccountController extends BaseController
                     $_SESSION['session_version'] = (int) $user['session_version'];
                     $_SESSION['last_seen'] = time();
                     setAppLanguage((string) ($user['preferred_lang'] ?? 'fr'));
-                    if ($user['role'] !== 'admin') (new NotificationModel(database()))->syncBudgetStatus((int)$user['id']);
+                    if ($user['role'] !== 'admin') {
+                        (new NotificationModel(database()))->syncBudgetStatus((int)$user['id']);
+                        $_SESSION['ag_login_2d'] = true;
+                    }
                     redirectPage($user['role'] === 'admin' ? 'admin' : 'agriculteur');
                 }
                 if ($page === 'inscription') {
