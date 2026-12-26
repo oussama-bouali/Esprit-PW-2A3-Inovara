@@ -39,8 +39,6 @@
 .valley-pin:after{top:calc(100% + 72px);margin-left:-5px;width:11px;height:11px;border-radius:50%;background:var(--sprout);box-shadow:0 0 0 8px #fff4,0 0 0 16px #fff2}
 .valley-base{position:absolute;inset:auto var(--edge) 5%;font-size:14px;font-weight:600}
 .valley-base>a,.valley-gallery{gap:12px}
-.valley-team-badge{display:inline-flex;align-items:center;gap:10px;padding:6px 14px;border-radius:14px;background:rgba(251,247,238,.96);color:var(--pine);border:1px solid rgba(255,255,255,.45);box-shadow:0 8px 24px rgba(4,25,15,.28);font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.valley-team-badge img{height:54px;width:auto;display:block;object-fit:contain}
 .valley-base svg{border:1px solid #fff9;border-radius:50%;padding:10px;width:42px;height:42px}
 .valley-gallery span{color:#fffb;margin-right:10px;word-spacing:6px}
 .valley-gallery b{color:white;font-size:18px}
@@ -75,8 +73,6 @@ body:has(#tour[open]){overflow:hidden}
 .valley-copy p{font-size:16px;margin:22px 0 28px}
 .valley-actions>*{font-size:14px;min-height:49px;padding:0 18px}
 .valley-base>a{font-size:0;gap:0}
-.valley-team-badge{padding:4px 10px;gap:7px;font-size:10px}
-.valley-team-badge img{height:40px}
 .valley-gallery{gap:4px}
 .valley-gallery button{width:62px;height:48px}
 .valley-gallery span{word-spacing:0;margin-right:4px}

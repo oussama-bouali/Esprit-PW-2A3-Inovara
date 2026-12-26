@@ -64,10 +64,6 @@ $landscapes = [
       </div>
       <div class="valley-base">
         <a href="#modules"><svg viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg>Découvrir les modules</a>
-        <div class="valley-team-badge">
-          <span>Conçu par</span>
-          <img src="public/img/inovara-team-logo-warm.png" alt="Équipe INOVARA" width="43" height="56" decoding="async">
-        </div>
       </div>
     </section>
     <dialog data-lang="<?= e(currentLang()) ?>" id="tour" aria-label="Ferme de démonstration">
@@ -885,11 +881,6 @@ $landscapes = [
                   <span class="material-symbols-outlined text-[20px]">login</span>
                   <span>Accéder à l’espace membre</span>
                 </a>
-              </div>
-              <div class="mt-8 inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-[#fbf7ee]/95 text-[#133320] shadow-lg border border-white/30">
-                <span class="font-label-sm text-[11px] uppercase tracking-wider font-bold">Conçu par</span>
-                <img alt="Équipe INOVARA" class="h-14 w-auto object-contain" decoding="async" height="56" loading="lazy"
-                  src="public/img/inovara-team-logo-warm.png" width="43" />
               </div>
             </div>
           </div>
