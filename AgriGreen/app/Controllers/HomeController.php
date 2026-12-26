@@ -238,21 +238,6 @@ class HomeController extends BaseController
             }
         }
 
-        $viewMode = isset($_GET['view']) && $_GET['view'] === 'classic' ? 'classic' : '3d';
-        $account = currentAccount();
-        $isAdmin = $account !== null && (($account['role'] ?? '') === 'admin');
-        if ($isAdmin) {
-            $viewMode = 'classic';
-        }
-        $data['view_mode'] = $viewMode;
-        if (in_array($page, ['accueil', 'agriculteur'], true) && $viewMode === '3d') {
-            try {
-                $data['farm3d'] = (new Farm3DModel(database()))->buildPayload($account, $page, currentLang());
-            } catch (Throwable) {
-                $data['view_mode'] = 'classic';
-            }
-        }
-
         return $data;
     }
 }
