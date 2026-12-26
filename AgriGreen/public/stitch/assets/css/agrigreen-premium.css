@@ -223,6 +223,8 @@ button{cursor:pointer}
 .stitchfooter a:hover{color:#e9f49b!important}
 .stitchfooter h4,.stitchfooter .font-headline-md{color:#fff!important}
 .stitchfooter .bg-surface-container{background:#ffffff15!important;color:#d6e8ce!important}
+.stitchfooter-team-credit{background:#ffffff!important;border:1px solid rgba(19,51,32,0.14)!important;color:#133320!important}
+.stitchfooter-team-credit span{color:#35523f!important;font-size:11px!important}
 .ambient{position:fixed;pointer-events:none;inset:0;z-index:10;overflow:hidden}
 .ambient span{position:absolute;width:14px;height:25px;border-radius:100% 4% 100% 2%;background:linear-gradient(145deg,#7dad50b7,#d4eb8ab3);opacity:0;box-shadow:inset -2px -2px #256a2622;animation:driftLeaf 21s linear infinite}
 .ambient span:nth-child(1){left:11%;animation-delay:2s;animation-duration:24s}.ambient span:nth-child(2){left:35%;animation-delay:8s;animation-duration:27s;width:10px;height:20px}.ambient span:nth-child(3){left:67%;animation-delay:5s;animation-duration:22s}.ambient span:nth-child(4){left:84%;animation-delay:14s;animation-duration:29s;width:11px;height:16px}.ambient span:nth-child(5){left:95%;animation-delay:1s;animation-duration:25s;width:9px;height:14px}
