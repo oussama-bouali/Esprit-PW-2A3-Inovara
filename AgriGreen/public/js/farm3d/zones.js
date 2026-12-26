@@ -40,7 +40,7 @@ function inferCropType(cultures, parcelId) {
 }
 
 /**
- * Builds all 6 interactive agricultural zones and returns zone descriptors + update loop.
+ * Builds all 8 interactive agricultural zones and returns zone descriptors + update loop.
  */
 export function createAgriculturalZones(scene, palette) {
   const zones = [];
@@ -477,6 +477,264 @@ export function createAgriculturalZones(scene, palette) {
   });
 
   // =========================================================================
+  // ZONE 7 — BOUTIQUE AGRICOLE (9.5, 0, 17.5) — Mediterranean Market Stand
+  // =========================================================================
+  const boutiqueGroup = new THREE.Group();
+  boutiqueGroup.position.set(9.5, 0, 17.5);
+  boutiqueGroup.rotation.y = -0.35;
+
+  // Stone cobble pad
+  const marketPad = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.14, 5.2), palette.stone);
+  marketPad.position.y = 0.07;
+  marketPad.receiveShadow = true;
+  boutiqueGroup.add(marketPad);
+
+  // Timber stall posts
+  [[-2.7, -1.6], [2.7, -1.6], [-2.7, 1.4], [2.7, 1.4]].forEach(([px, pz]) => {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.9, 0.2), palette.woodDark);
+    post.position.set(px, 1.52, pz);
+    post.castShadow = true;
+    boutiqueGroup.add(post);
+  });
+
+  // Striped terracotta & whitewash sloped market awning
+  for (let i = 0; i < 7; i++) {
+    const slat = new THREE.Mesh(
+      new THREE.BoxGeometry(0.86, 0.12, 3.8),
+      i % 2 === 0 ? palette.terracotta : palette.whitewash
+    );
+    slat.position.set(-2.58 + i * 0.86, 3.05, -0.05);
+    slat.rotation.x = 0.24;
+    slat.castShadow = true;
+    slat.receiveShadow = true;
+    boutiqueGroup.add(slat);
+  }
+
+  // Main wooden sales counter
+  const counterBase = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.95, 1.15), palette.wood);
+  counterBase.position.set(0, 0.62, 0.55);
+  counterBase.castShadow = true;
+  counterBase.receiveShadow = true;
+  boutiqueGroup.add(counterBase);
+
+  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(5.25, 0.12, 1.35), palette.woodDark);
+  counterTop.position.set(0, 1.14, 0.55);
+  counterTop.castShadow = true;
+  boutiqueGroup.add(counterTop);
+
+  // Produce display crates in front of the counter (tomatoes, peppers, wheat)
+  [
+    [-1.65, palette.tomatoRed],
+    [-0.45, palette.pepperGreen],
+    [0.75, palette.wheat],
+  ].forEach(([cx, cropMat]) => {
+    const crate = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.32, 0.72), palette.woodDark);
+    crate.position.set(cx, 0.44, 1.55);
+    crate.rotation.x = 0.22;
+    crate.castShadow = true;
+    boutiqueGroup.add(crate);
+
+    for (let k = 0; k < 4; k++) {
+      const item = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 7), cropMat);
+      item.position.set(cx - 0.22 + (k % 2) * 0.44, 0.63, 1.44 + Math.floor(k / 2) * 0.24);
+      item.castShadow = true;
+      boutiqueGroup.add(item);
+    }
+  });
+
+  // Olive oil amphora jars & brass scale on the counter
+  [[-1.7, palette.terracotta], [-1.25, palette.agriGreen]].forEach(([jx, mat]) => {
+    const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.18, 0.46, 10), mat);
+    jar.position.set(jx, 1.43, 0.55);
+    jar.castShadow = true;
+    boutiqueGroup.add(jar);
+  });
+  const scalePedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.35, 8), palette.gold);
+  scalePedestal.position.set(1.85, 1.37, 0.55);
+  boutiqueGroup.add(scalePedestal);
+  const scalePan = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.06, 10), palette.gold);
+  scalePan.position.set(1.85, 1.56, 0.55);
+  boutiqueGroup.add(scalePan);
+
+  // Grain sack & straw bale beside the stall
+  const grainSack = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.82, 10), palette.straw);
+  grainSack.position.set(2.35, 0.55, 1.55);
+  grainSack.castShadow = true;
+  boutiqueGroup.add(grainSack);
+
+  const marketBale = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.72, 0.85), palette.straw);
+  marketBale.position.set(-2.45, 0.5, -0.75);
+  marketBale.castShadow = true;
+  boutiqueGroup.add(marketBale);
+
+  // Hanging market signboard & warm lantern orb
+  const marketSignGroup = new THREE.Group();
+  marketSignGroup.position.set(0, 2.48, 1.42);
+  const marketSign = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.56, 0.1), palette.agriDark);
+  marketSign.castShadow = true;
+  marketSignGroup.add(marketSign);
+  const marketSignTrim = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.14, 0.12), palette.gold);
+  marketSignTrim.position.y = 0.12;
+  marketSignGroup.add(marketSignTrim);
+  boutiqueGroup.add(marketSignGroup);
+
+  const boutiqueStatusMat = new THREE.MeshStandardMaterial({
+    color: 0xf59e0b,
+    emissive: 0xf59e0b,
+    emissiveIntensity: 0.65,
+  });
+  const boutiqueOrb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), boutiqueStatusMat);
+  boutiqueOrb.position.set(2.7, 3.25, 1.4);
+  boutiqueGroup.add(boutiqueOrb);
+
+  const boutiqueBeacon = createBeaconRing(0xea580c);
+  boutiqueBeacon.position.set(0, 0.09, 3.5);
+  boutiqueGroup.add(boutiqueBeacon);
+  beacons.push(boutiqueBeacon);
+
+  tagZone(boutiqueGroup, 'boutique');
+  scene.add(boutiqueGroup);
+
+  zones.push({
+    id: 'boutique',
+    label: 'Boutique Agricole',
+    subtitle: 'Marché local, produits & commandes',
+    route: 'boutique',
+    group: boutiqueGroup,
+    beaconWorldPos: new THREE.Vector3(9.5, 3.6, 17.5),
+    cameraPos: new THREE.Vector3(14.5, 7.2, 26.5),
+    cameraTarget: new THREE.Vector3(9.5, 1.2, 17.5),
+    badgeMetric: (d) => `${d?.boutique?.available ?? 0} offre(s) · ${d?.boutique?.orders ?? 0} cmd`,
+  });
+
+  // =========================================================================
+  // ZONE 8 — FORUM D'ENTRAIDE (-20, 0, 2) — Community Agora & Notice Kiosk
+  // =========================================================================
+  const forumGroup = new THREE.Group();
+  forumGroup.position.set(-20, 0, 2);
+  forumGroup.rotation.y = 0.45;
+
+  // Circular stone agora plaza
+  const agoraPlaza = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.85, 0.14, 24), palette.stone);
+  agoraPlaza.position.y = 0.07;
+  agoraPlaza.receiveShadow = true;
+  forumGroup.add(agoraPlaza);
+
+  const agoraRing = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.55, 0.16, 20), palette.terracotta);
+  agoraRing.position.y = 0.08;
+  agoraRing.receiveShadow = true;
+  forumGroup.add(agoraRing);
+
+  // Mediterranean whitewashed colonnade backdrop
+  [-1.9, 1.9].forEach((ax) => {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.48, 2.5, 0.48), palette.whitewash);
+    col.position.set(ax, 1.38, -2.0);
+    col.castShadow = true;
+    col.receiveShadow = true;
+    forumGroup.add(col);
+  });
+  const archLintel = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.42, 0.62), palette.whitewash);
+  archLintel.position.set(0, 2.75, -2.0);
+  archLintel.castShadow = true;
+  forumGroup.add(archLintel);
+  const archCap = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.16, 0.8), palette.terracotta);
+  archCap.position.set(0, 3.04, -2.0);
+  archCap.castShadow = true;
+  forumGroup.add(archCap);
+
+  // Community notice board kiosk ("Tableau d'entraide")
+  [-1.25, 1.25].forEach((kx) => {
+    const kPost = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.1, 0.16), palette.woodDark);
+    kPost.position.set(kx, 1.18, -1.05);
+    kPost.castShadow = true;
+    forumGroup.add(kPost);
+  });
+  const noticeBoard = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.25, 0.12), palette.agriDark);
+  noticeBoard.position.set(0, 1.48, -1.05);
+  noticeBoard.castShadow = true;
+  forumGroup.add(noticeBoard);
+  const kioskRoof = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.14, 0.85), palette.terracotta);
+  kioskRoof.position.set(0, 2.28, -1.05);
+  kioskRoof.rotation.x = 0.2;
+  kioskRoof.castShadow = true;
+  forumGroup.add(kioskRoof);
+
+  // Pinned farmer Q&A notes on the board
+  [
+    [-0.68, 1.72, palette.whitewash],
+    [0.02, 1.66, palette.gold],
+    [0.68, 1.74, palette.oliveLeafLight],
+    [-0.45, 1.22, palette.gold],
+    [0.38, 1.24, palette.whitewash],
+  ].forEach(([nx, ny, noteMat]) => {
+    const note = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.04), noteMat);
+    note.position.set(nx, ny, -0.97);
+    forumGroup.add(note);
+  });
+
+  // Semicircle of wooden meeting benches around a central table
+  [
+    [-1.75, 0.55, 0.85],
+    [1.75, 0.55, -0.85],
+    [0, 1.85, 0],
+  ].forEach(([bx, bz, rotY]) => {
+    const bGroup = new THREE.Group();
+    bGroup.position.set(bx, 0.14, bz);
+    bGroup.rotation.y = rotY;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.5), palette.wood);
+    seat.position.y = 0.42;
+    seat.castShadow = true;
+    bGroup.add(seat);
+    [-0.55, 0.55].forEach((lx) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.42), palette.woodDark);
+      leg.position.set(lx, 0.21, 0);
+      leg.castShadow = true;
+      bGroup.add(leg);
+    });
+    forumGroup.add(bGroup);
+  });
+
+  // Central stone table & glowing community lantern orb
+  const forumTable = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.45, 0.65, 12), palette.stone);
+  forumTable.position.set(0, 0.46, 0.45);
+  forumTable.castShadow = true;
+  forumGroup.add(forumTable);
+
+  const forumStatusMat = new THREE.MeshStandardMaterial({
+    color: 0x0ea5e9,
+    emissive: 0x0ea5e9,
+    emissiveIntensity: 0.65,
+  });
+  const forumOrb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), forumStatusMat);
+  forumOrb.position.set(0, 1.08, 0.45);
+  forumGroup.add(forumOrb);
+
+  // Shade olive sapling on the edge of the agora
+  const forumOlive = createOliveTree(palette, 0.72);
+  forumOlive.position.set(-2.9, 0.04, -1.6);
+  forumGroup.add(forumOlive);
+
+  const forumBeacon = createBeaconRing(0x0ea5e9);
+  forumBeacon.position.set(0, 0.09, 4.1);
+  forumGroup.add(forumBeacon);
+  beacons.push(forumBeacon);
+
+  tagZone(forumGroup, 'forum');
+  scene.add(forumGroup);
+
+  zones.push({
+    id: 'forum',
+    label: 'Forum d’Entraide',
+    subtitle: 'Questions, conseils & communauté',
+    route: 'forum',
+    group: forumGroup,
+    beaconWorldPos: new THREE.Vector3(-20, 3.4, 2),
+    cameraPos: new THREE.Vector3(-10.5, 7.2, 9.5),
+    cameraTarget: new THREE.Vector3(-20, 1.2, 2),
+    badgeMetric: (d) => `${d?.forum?.total_topics ?? 0} sujet(s) · ${d?.forum?.total_replies ?? 0} rép.`,
+  });
+
+  // =========================================================================
   // REAL DATABASE SYNC & ANIMATION LOOP
   // =========================================================================
   function updateFromData(farmData) {
@@ -549,6 +807,12 @@ export function createAgriculturalZones(scene, palette) {
 
     // Gentle water shimmer in reservoir
     waterSurface.position.y = 1.15 + Math.sin(elapsed * 1.8) * 0.025;
+
+    // Gentle market sign sway & lantern pulses for Boutique and Forum
+    marketSignGroup.rotation.z = Math.sin(elapsed * 1.6) * 0.035;
+    boutiqueStatusMat.emissiveIntensity = 0.5 + Math.sin(elapsed * 3.1) * 0.25;
+    forumStatusMat.emissiveIntensity = 0.5 + Math.sin(elapsed * 2.5 + 1.0) * 0.25;
+    forumOrb.position.y = 1.08 + Math.sin(elapsed * 2.0) * 0.04;
   }
 
   return { zones, updateFromData, animate };

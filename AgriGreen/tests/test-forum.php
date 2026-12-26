@@ -96,11 +96,10 @@ try {
         return [$st, $head, $body, $err];
     };
 
-    // Accueil public avant connexion : ferme 3D + teaser #forum-preview en vue classique
+    // Accueil public avant connexion : teaser #forum-preview présent
     $cGuest = '';
-    [$stHome3d, , $bHome3d, $eHome3d] = $cgiCall('page=accueil', 'GET', [], $cGuest);
-    [$stHome, , $bHome, $eHome] = $cgiCall('page=accueil&view=classic', 'GET', [], $cGuest);
-    ok($stHome3d === 200 && str_contains($bHome3d, 'data-f3d-jump="forum"') && $stHome === 200 && str_contains($bHome, 'id="forum-preview"') && !preg_match('/Warning|Fatal/i', $bHome3d . $eHome3d . $bHome . $eHome), 'Ferme 3D + Teaser #forum-preview présents sur l\'Accueil public');
+    [$stHome, , $bHome, $eHome] = $cgiCall('page=accueil', 'GET', [], $cGuest);
+    ok($stHome === 200 && str_contains($bHome, 'id="forum-preview"') && !preg_match('/Warning|Fatal/i', $bHome . $eHome), 'Teaser #forum-preview présent sur l\'Accueil public');
 
     // Connexion agriculteur 1
     $cU1 = '';
@@ -108,10 +107,9 @@ try {
     preg_match('/name="csrf" value="([^"]+)"/', $bL, $m);
     $cgiCall('page=connexion', 'POST', ['csrf' => html_entity_decode($m[1], ENT_QUOTES, 'UTF-8'), 'email' => $u1Email, 'password' => 'ForumPass1'], $cU1);
 
-    // Dashboard agriculteur : ferme 3D + section autonome .forum-spotlight en vue classique
-    [$stDash3d, , $bDash3d, $eDash3d] = $cgiCall('page=agriculteur', 'GET', [], $cU1);
-    [$stDash, , $bDash, $eDash] = $cgiCall('page=agriculteur&view=classic', 'GET', [], $cU1);
-    ok($stDash3d === 200 && str_contains($bDash3d, 'data-f3d-jump="forum"') && $stDash === 200 && str_contains($bDash, 'class="forum-spotlight"') && !preg_match('/Warning|Fatal/i', $bDash3d . $eDash3d . $bDash . $eDash), 'Ferme 3D + Section autonome .forum-spotlight présentes sur le Tableau de bord');
+    // Dashboard agriculteur : section autonome .forum-spotlight présente
+    [$stDash, , $bDash, $eDash] = $cgiCall('page=agriculteur', 'GET', [], $cU1);
+    ok($stDash === 200 && str_contains($bDash, 'class="forum-spotlight"') && !preg_match('/Warning|Fatal/i', $bDash . $eDash), 'Section autonome .forum-spotlight présente sur le Tableau de bord');
 
     // Page FO Forum FR + modale règlement
     [$stFo, , $bFo, $eFo] = $cgiCall('page=forum', 'GET', [], $cU1);

@@ -22,7 +22,7 @@ function buildTour(dialog) {
   const status = dialog.querySelector('p');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const en = dialog.dataset.lang === 'en';
-  const names = en ? ['Overview','Fields','Irrigation','Budget','Equipment','Residues','Advice'] : ['Vue globale','Parcelles','Irrigation','Budget','Matériel','Résidus','Conseils'];
+  const names = en ? ['Overview','Fields','Irrigation','Budget','Equipment','Residues','Advice','Market','Forum'] : ['Vue globale','Parcelles','Irrigation','Budget','Matériel','Résidus','Conseils','Boutique','Forum'];
   farm.updateFromData({
     parcelles: Array.from({length:6}, (_,id)=>({id})),
     cultures: ['Blé','Tomate','Olive','Piment','Tomate','Blé'].map((nom,parcelle_id)=>({nom,parcelle_id})),

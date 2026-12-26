@@ -26,6 +26,10 @@ class HomeController extends BaseController
         $annonces = $data['annonces'] ?? [];
         $articles = $data['articles'] ?? [];
         $ik = $data['irrigation_kpis'] ?? [];
+        $boutiqueProducts = $data['boutique_products'] ?? [];
+        $boutiqueKpis = $data['boutique_kpis'] ?? [];
+        $forumTopics = $data['forum_topics'] ?? [];
+        $forumKpis = $data['forum_kpis'] ?? [];
 
         $usedByParcel = [];
         $cropsByParcel = [];
@@ -159,6 +163,35 @@ class HomeController extends BaseController
                     'views' => (int) ($ar['views'] ?? 0),
                 ], $articles),
             ],
+            'boutique' => [
+                'available' => (int) ($boutiqueKpis['available_products'] ?? count($boutiqueProducts)),
+                'total' => (int) ($boutiqueKpis['total_products'] ?? count($boutiqueProducts)),
+                'orders' => (int) ($boutiqueKpis['total_orders'] ?? 0),
+                'products' => array_map(static fn(array $p): array => [
+                    'id' => (int) ($p['id'] ?? 0),
+                    'nom' => (string) ($p['nom'] ?? ''),
+                    'type' => (string) ($p['type'] ?? ''),
+                    'prix' => (float) ($p['prix'] ?? 0),
+                    'unite' => (string) ($p['unite'] ?? ''),
+                    'vendeur' => (string) ($p['vendeur'] ?? ''),
+                    'localisation' => (string) ($p['localisation'] ?? ''),
+                    'statut' => (string) ($p['statut'] ?? 'Disponible'),
+                ], $boutiqueProducts),
+            ],
+            'forum' => [
+                'total_topics' => (int) ($forumKpis['total_topics'] ?? count($forumTopics)),
+                'open_topics' => (int) ($forumKpis['open_topics'] ?? 0),
+                'resolved_topics' => (int) ($forumKpis['resolved_topics'] ?? 0),
+                'total_replies' => (int) ($forumKpis['total_replies'] ?? 0),
+                'topics' => array_map(static fn(array $t): array => [
+                    'id' => (int) ($t['id'] ?? 0),
+                    'titre' => (string) ($t['titre'] ?? ''),
+                    'categorie' => (string) ($t['categorie'] ?? ''),
+                    'statut' => (string) ($t['statut'] ?? 'Ouvert'),
+                    'auteur' => (string) ($t['auteur'] ?? ''),
+                    'nb_reponses' => (int) ($t['nb_reponses'] ?? 0),
+                ], $forumTopics),
+            ],
             'extras' => [
                 'elevage_heads' => (int) ($data['elevage_kpis']['total_heads'] ?? 0),
                 'elevage_lots' => (int) ($data['elevage_kpis']['total_lots'] ?? 0),
@@ -185,9 +218,13 @@ class HomeController extends BaseController
             $data['annonces'] = $team->rows('residus', $owner);
             $data['irrigation_kpis'] = (new IrrigationModel($db))->kpis($owner);
             $data['elevage_kpis'] = (new ElevageModel($db))->kpis($owner);
+            $boutiqueModel = new BoutiqueModel($db);
+            $data['boutique_kpis'] = $boutiqueModel->kpis(null);
+            $data['boutique_products'] = array_slice($boutiqueModel->listProducts(), 0, 8);
             $forumModel = new ForumModel($db);
             $data['forum_kpis'] = $forumModel->kpis(null);
             $data['forum_recent'] = $forumModel->recentHighlights(2);
+            $data['forum_topics'] = array_slice($forumModel->listTopics(), 0, 8);
             $data['articles'] = array_slice((new ArticleModel($db))->all(true), 0, 6);
         } elseif ($page === 'accueil') {
             $data['annonces_publiees'] = [];
@@ -235,21 +272,6 @@ class HomeController extends BaseController
                 $data['forum_teasers'] = $forumModel->recentHighlights(3);
             } catch (Throwable) {
                 // La page d'accueil publique reste accessible avec des états vides si la base n'est pas prête.
-            }
-        }
-
-        $viewMode = isset($_GET['view']) && $_GET['view'] === 'classic' ? 'classic' : '3d';
-        $account = currentAccount();
-        $isAdmin = $account !== null && (($account['role'] ?? '') === 'admin');
-        if ($isAdmin) {
-            $viewMode = 'classic';
-        }
-        $data['view_mode'] = $viewMode;
-        if (in_array($page, ['accueil', 'agriculteur'], true) && $viewMode === '3d') {
-            try {
-                $data['farm3d'] = (new Farm3DModel(database()))->buildPayload($account, $page, currentLang());
-            } catch (Throwable) {
-                $data['view_mode'] = 'classic';
             }
         }
 

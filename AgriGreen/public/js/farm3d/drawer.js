@@ -219,6 +219,72 @@ function renderSummaryHtml(zoneId, data) {
     `;
   }
 
+  if (zoneId === 'boutique') {
+    const btq = data.boutique || {};
+    const products = btq.products || [];
+    const listHtml = products.length
+      ? products
+          .map(
+            (p) => `
+          <div class="ag3d-item-card">
+            <div class="ag3d-item-head">
+              <strong>${esc(p.nom)}</strong>
+              <span class="ag3d-pill is-ok">${fmtNum(p.prix, 2)} DT</span>
+            </div>
+            <small>${esc(p.type)} · ${esc(p.localisation || 'Tunisie')} · Vendeur : ${esc(p.vendeur || '—')}</small>
+          </div>`
+          )
+          .join('')
+      : '<p class="ag3d-empty">Aucune offre disponible en boutique pour le moment.</p>';
+
+    return `
+      <div class="ag3d-kpi-row">
+        <div class="ag3d-kpi"><span>Offres actives</span><strong>${btq.available ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>Total annonces</span><strong>${btq.total ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>Commandes</span><strong>${btq.orders ?? 0}</strong></div>
+      </div>
+      <div class="ag3d-subactions">
+        <button type="button" class="ag3d-btn-secondary" data-crud-route="boutique">Parcourir la boutique</button>
+      </div>
+      <h4 class="ag3d-sec-title">Offres récentes sur le marché</h4>
+      <div class="ag3d-list">${listHtml}</div>
+    `;
+  }
+
+  if (zoneId === 'forum') {
+    const frm = data.forum || {};
+    const topics = frm.topics || [];
+    const listHtml = topics.length
+      ? topics
+          .map((t) => {
+            const solved = t.statut === 'Résolu';
+            return `
+          <div class="ag3d-item-card">
+            <div class="ag3d-item-head">
+              <strong>${esc(t.titre)}</strong>
+              <span class="ag3d-pill ${solved ? 'is-ok' : ''}">${esc(t.statut || 'Ouvert')}</span>
+            </div>
+            <small>${esc(t.categorie)} · Par ${esc(t.auteur || 'Agriculteur')} · ${t.nb_reponses ?? 0} réponse(s)</small>
+          </div>`;
+          })
+          .join('')
+      : '<p class="ag3d-empty">Aucune discussion enregistrée sur le forum pour le moment.</p>';
+
+    return `
+      <div class="ag3d-kpi-row">
+        <div class="ag3d-kpi"><span>Sujets</span><strong>${frm.total_topics ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>Ouverts</span><strong>${frm.open_topics ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>Résolus</span><strong>${frm.resolved_topics ?? 0}</strong></div>
+        <div class="ag3d-kpi"><span>Réponses</span><strong>${frm.total_replies ?? 0}</strong></div>
+      </div>
+      <div class="ag3d-subactions">
+        <button type="button" class="ag3d-btn-secondary" data-crud-route="forum">Ouvrir le forum</button>
+      </div>
+      <h4 class="ag3d-sec-title">Discussions récentes</h4>
+      <div class="ag3d-list">${listHtml}</div>
+    `;
+  }
+
   return '';
 }
 

@@ -42,6 +42,7 @@ if (rootEl && stageEl && fallbackEl) {
   }
 
   function show2DMode(reason = '') {
+    stopZoneSound();
     if (reason === 'user') localStorage.setItem('agrigreen_view_mode', '2d');
     rootEl.hidden = true;
     fallbackEl.hidden = false;
