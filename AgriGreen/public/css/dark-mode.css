@@ -52,11 +52,11 @@
   transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
 }
 
-.ag-theme-toggle .ag-theme-moon {
+.ag-theme-toggle .ag-theme-sun {
   opacity: 1;
   transform: rotate(0deg) scale(1);
 }
-.ag-theme-toggle .ag-theme-sun {
+.ag-theme-toggle .ag-theme-moon {
   opacity: 0;
   transform: rotate(-90deg) scale(0.45);
 }
@@ -71,11 +71,11 @@ html[data-theme="dark"] .ag-theme-toggle:hover {
   border-color: #fde68a;
   box-shadow: 0 0 14px rgba(253, 230, 138, 0.28);
 }
-html[data-theme="dark"] .ag-theme-toggle .ag-theme-moon {
+html[data-theme="dark"] .ag-theme-toggle .ag-theme-sun {
   opacity: 0;
   transform: rotate(90deg) scale(0.45);
 }
-html[data-theme="dark"] .ag-theme-toggle .ag-theme-sun {
+html[data-theme="dark"] .ag-theme-toggle .ag-theme-moon {
   opacity: 1;
   transform: rotate(0deg) scale(1);
 }
@@ -691,13 +691,25 @@ html[data-theme="dark"] .ma-topbar nav a.ma-current-module {
 }
 
 /* Swap INOVARA team logo between light and dark variants */
-.inovara-logo-dark {
+img.inovara-logo-dark,
+.stitchfooter-team-credit img.inovara-logo-dark,
+.team-credit-pill img.inovara-logo-dark,
+.adm-team-credit img.inovara-logo-dark,
+.ma-team-credit img.inovara-logo-dark {
   display: none !important;
 }
-html[data-theme="dark"] .inovara-logo-light {
+html[data-theme="dark"] img.inovara-logo-light,
+html[data-theme="dark"] .stitchfooter-team-credit img.inovara-logo-light,
+html[data-theme="dark"] .team-credit-pill img.inovara-logo-light,
+html[data-theme="dark"] .adm-team-credit img.inovara-logo-light,
+html[data-theme="dark"] .ma-team-credit img.inovara-logo-light {
   display: none !important;
 }
-html[data-theme="dark"] .inovara-logo-dark {
+html[data-theme="dark"] img.inovara-logo-dark,
+html[data-theme="dark"] .stitchfooter-team-credit img.inovara-logo-dark,
+html[data-theme="dark"] .team-credit-pill img.inovara-logo-dark,
+html[data-theme="dark"] .adm-team-credit img.inovara-logo-dark,
+html[data-theme="dark"] .ma-team-credit img.inovara-logo-dark {
   display: block !important;
 }
 
