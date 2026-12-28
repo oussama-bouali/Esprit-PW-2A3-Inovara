@@ -74,20 +74,16 @@ if ($login2d) {
     <div class="ag3d-hud-actions">
       <button type="button" id="ag3d-reset-cam" class="ag3d-hud-btn ag3d-hud-btn--accent" hidden>← Retour à la ferme</button>
       <button type="button" id="ag3d-light" class="ag3d-hud-btn">Crépuscule</button>
-      <button type="button" id="ag3d-mode-2d" class="ag3d-hud-btn">Mode 2D</button>
     </div>
   </div>
 
   <nav class="ag3d-hud-bottom" aria-label="Zones de la ferme 3D">
-    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="parcelles">1. Parcelles</button>
-    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="irrigation">2. Irrigation</button>
-    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="depenses">3. Dépenses</button>
-    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="equipements">4. Équipements</button>
-    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="residus">5. Résidus</button>
-    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="conseils">6. Conseils</button>
-    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="boutique">7. Boutique</button>
-    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="forum">8. Forum</button>
-    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="elevage">9. Élevage</button>
+    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="parcelles">Parcelles</button>
+    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="irrigation">Irrigation</button>
+    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="depenses">Dépenses</button>
+    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="equipements">Équipements</button>
+    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="residus">Résidus</button>
+    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="conseils">Conseils</button>
   </nav>
 
   <aside id="ag3d-drawer" class="ag3d-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="ag3d-drawer-title">
@@ -109,6 +105,90 @@ if ($login2d) {
       <div data-drawer-pane="summary"></div>
       <div data-drawer-pane="crud" hidden></div>
     </div>
+  </aside>
+
+  <aside id="ag3d-par-panel" class="ag3d-drawer ag3d-irr-panel ag3d-par-panel" hidden role="dialog" aria-modal="true" aria-labelledby="ag3d-par-title">
+    <header class="ag3d-drawer-head">
+      <div>
+        <span class="ag3d-irr-kicker">Atelier parcelles 3D</span>
+        <h2 id="ag3d-par-title" data-par-title>Parcelles &amp; cultures</h2>
+        <p data-par-subtitle></p>
+      </div>
+      <div class="ag3d-drawer-head-actions">
+        <button type="button" class="ag3d-drawer-close" data-par-close>← Modèle</button>
+      </div>
+    </header>
+    <div class="ag3d-drawer-body ag3d-irr-body" data-par-body></div>
+  </aside>
+
+  <aside id="ag3d-irr-panel" class="ag3d-drawer ag3d-irr-panel" hidden role="dialog" aria-modal="true" aria-labelledby="ag3d-irr-title">
+    <header class="ag3d-drawer-head">
+      <div>
+        <span class="ag3d-irr-kicker">Atelier irrigation 3D</span>
+        <h2 id="ag3d-irr-title" data-irr-title>Irrigation</h2>
+        <p data-irr-subtitle></p>
+      </div>
+      <div class="ag3d-drawer-head-actions">
+        <button type="button" class="ag3d-drawer-close" data-irr-close>← Modèle</button>
+      </div>
+    </header>
+    <div class="ag3d-drawer-body ag3d-irr-body" data-irr-body></div>
+  </aside>
+
+  <aside id="ag3d-res-panel" class="ag3d-drawer ag3d-irr-panel ag3d-res-panel" hidden role="dialog" aria-modal="true" aria-labelledby="ag3d-res-title">
+    <header class="ag3d-drawer-head">
+      <div>
+        <span class="ag3d-irr-kicker">Atelier résidus 3D</span>
+        <h2 id="ag3d-res-title" data-res-title>Résidus agricoles</h2>
+        <p data-res-subtitle></p>
+      </div>
+      <div class="ag3d-drawer-head-actions">
+        <button type="button" class="ag3d-drawer-close" data-res-close>← Modèle</button>
+      </div>
+    </header>
+    <div class="ag3d-drawer-body ag3d-irr-body" data-res-body></div>
+  </aside>
+
+  <aside id="ag3d-dep-panel" class="ag3d-drawer ag3d-irr-panel ag3d-dep-panel" hidden role="dialog" aria-modal="true" aria-labelledby="ag3d-dep-title">
+    <header class="ag3d-drawer-head">
+      <div>
+        <span class="ag3d-irr-kicker">Atelier dépenses 3D</span>
+        <h2 id="ag3d-dep-title" data-dep-title>Dépenses &amp; budget</h2>
+        <p data-dep-subtitle></p>
+      </div>
+      <div class="ag3d-drawer-head-actions">
+        <button type="button" class="ag3d-drawer-close" data-dep-close>← Modèle</button>
+      </div>
+    </header>
+    <div class="ag3d-drawer-body ag3d-irr-body" data-dep-body></div>
+  </aside>
+
+  <aside id="ag3d-eqp-panel" class="ag3d-drawer ag3d-irr-panel ag3d-eqp-panel" hidden role="dialog" aria-modal="true" aria-labelledby="ag3d-eqp-title">
+    <header class="ag3d-drawer-head">
+      <div>
+        <span class="ag3d-irr-kicker">Atelier équipements 3D</span>
+        <h2 id="ag3d-eqp-title" data-eqp-title>Équipements</h2>
+        <p data-eqp-subtitle></p>
+      </div>
+      <div class="ag3d-drawer-head-actions">
+        <button type="button" class="ag3d-drawer-close" data-eqp-close>← Modèle</button>
+      </div>
+    </header>
+    <div class="ag3d-drawer-body ag3d-irr-body" data-eqp-body></div>
+  </aside>
+
+  <aside id="ag3d-con-panel" class="ag3d-drawer ag3d-irr-panel ag3d-con-panel" hidden role="dialog" aria-modal="true" aria-labelledby="ag3d-con-title">
+    <header class="ag3d-drawer-head">
+      <div>
+        <span class="ag3d-irr-kicker">Atelier conseils 3D</span>
+        <h2 id="ag3d-con-title" data-con-title>Conseils écologiques</h2>
+        <p data-con-subtitle></p>
+      </div>
+      <div class="ag3d-drawer-head-actions">
+        <button type="button" class="ag3d-drawer-close" data-con-close>← Modèle</button>
+      </div>
+    </header>
+    <div class="ag3d-drawer-body ag3d-irr-body" data-con-body></div>
   </aside>
 </section>
 
