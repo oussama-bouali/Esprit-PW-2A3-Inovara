@@ -11,6 +11,8 @@ import { createParcellesStudio } from './parcelles3d.js';
 import { createDepensesStudio } from './depenses3d.js';
 import { createEquipementsStudio } from './equipements3d.js';
 import { createConseilsStudio } from './conseils3d.js';
+import { createBoutiqueStudio } from './boutique3d.js';
+import { createForumStudio } from './forum3d.js';
 import { playZoneSound, stopZoneSound } from './sounds.js';
 import { t } from './i18n.js';
 
@@ -22,6 +24,7 @@ const preloaderBar = document.getElementById('ag3d-progress-bar');
 const preloaderPct = document.getElementById('ag3d-progress-pct');
 const drawerEl = document.getElementById('ag3d-drawer');
 const fallbackEl = document.getElementById('ag2d-fallback');
+const toggle2dBtn = document.getElementById('ag3d-mode-2d');
 const toggle3dBtn = document.getElementById('ag3d-mode-3d');
 const irrPanelEl = document.getElementById('ag3d-irr-panel');
 const resPanelEl = document.getElementById('ag3d-res-panel');
@@ -29,6 +32,8 @@ const parPanelEl = document.getElementById('ag3d-par-panel');
 const depPanelEl = document.getElementById('ag3d-dep-panel');
 const eqpPanelEl = document.getElementById('ag3d-eqp-panel');
 const conPanelEl = document.getElementById('ag3d-con-panel');
+const btqPanelEl = document.getElementById('ag3d-btq-panel');
+const frmPanelEl = document.getElementById('ag3d-frm-panel');
 const resetCamBtn = document.getElementById('ag3d-reset-cam');
 const zoneNavBtns = document.querySelectorAll('[data-ag3d-zone]');
 
@@ -99,6 +104,7 @@ if (rootEl && stageEl && fallbackEl) {
       return;
     }
 
+    localStorage.setItem('agrigreen_view_mode', '3d');
     fallbackEl.hidden = true;
     rootEl.hidden = false;
     document.body.classList.add('ag3d-active');
@@ -175,6 +181,27 @@ if (rootEl && stageEl && fallbackEl) {
       panelEl: conPanelEl,
       onDataMutated: refreshFarmData,
     });
+    const btqStudio = createBoutiqueStudio({
+      rootEl,
+      panelEl: btqPanelEl,
+      onDataMutated: refreshFarmData,
+    });
+    const frmStudio = createForumStudio({
+      rootEl,
+      panelEl: frmPanelEl,
+      onDataMutated: refreshFarmData,
+    });
+    const allStudios = [studio, resStudio, parStudio, depStudio, eqpStudio, conStudio, btqStudio, frmStudio];
+    const studioByZone = {
+      parcelles: parStudio,
+      irrigation: studio,
+      residus: resStudio,
+      depenses: depStudio,
+      equipements: eqpStudio,
+      conseils: conStudio,
+      boutique: btqStudio,
+      forum: frmStudio,
+    };
 
     interactions = createFarmInteractions({
       camera: farmScene.camera,
@@ -185,67 +212,21 @@ if (rootEl && stageEl && fallbackEl) {
       onSelectZone: (zone) => {
         playZoneSound(zone.id);
         if (resetCamBtn) resetCamBtn.hidden = false;
-        if (zone.id === 'parcelles') {
-          studio.leave();
-          resStudio.leave();
-          depStudio.leave();
-          eqpStudio.leave();
-          conStudio.leave();
-          parStudio.enter(zone);
-        } else if (zone.id === 'irrigation') {
-          parStudio.leave();
-          resStudio.leave();
-          depStudio.leave();
-          eqpStudio.leave();
-          conStudio.leave();
-          studio.enter(zone);
-        } else if (zone.id === 'residus') {
-          studio.leave();
-          parStudio.leave();
-          depStudio.leave();
-          eqpStudio.leave();
-          conStudio.leave();
-          resStudio.enter(zone);
-        } else if (zone.id === 'depenses') {
-          studio.leave();
-          parStudio.leave();
-          resStudio.leave();
-          eqpStudio.leave();
-          conStudio.leave();
-          depStudio.enter(zone);
-        } else if (zone.id === 'equipements') {
-          studio.leave();
-          parStudio.leave();
-          resStudio.leave();
-          depStudio.leave();
-          conStudio.leave();
-          eqpStudio.enter(zone);
-        } else if (zone.id === 'conseils') {
-          studio.leave();
-          parStudio.leave();
-          resStudio.leave();
-          depStudio.leave();
-          eqpStudio.leave();
-          conStudio.enter(zone);
+        const targetStudio = studioByZone[zone.id] || null;
+        allStudios.forEach((s) => {
+          if (s !== targetStudio) s.leave();
+        });
+        if (targetStudio) {
+          if (drawer.isOpen()) drawer.close();
+          targetStudio.enter(zone);
         } else {
-          studio.leave();
-          resStudio.leave();
-          parStudio.leave();
-          depStudio.leave();
-          eqpStudio.leave();
-          conStudio.leave();
           drawer.open(zone, farmState);
         }
       },
       onEscape: () => {
-        const activeStudio = parStudio.isPanelOpen() ? parStudio
-          : (studio.isPanelOpen() ? studio
-            : (resStudio.isPanelOpen() ? resStudio
-              : (depStudio.isPanelOpen() ? depStudio
-                : (eqpStudio.isPanelOpen() ? eqpStudio
-                  : (conStudio.isPanelOpen() ? conStudio
-                  : (parStudio.isActive() ? parStudio
-                    : (studio.isActive() ? studio : (resStudio.isActive() ? resStudio : (depStudio.isActive() ? depStudio : (eqpStudio.isActive() ? eqpStudio : (conStudio.isActive() ? conStudio : null)))))))))));
+        const activeStudio = allStudios.find((s) => s.isPanelOpen())
+          || allStudios.find((s) => s.isActive())
+          || null;
         if (activeStudio) {
           if (activeStudio.isPanelOpen()) {
             activeStudio.closePanel();
@@ -272,12 +253,7 @@ if (rootEl && stageEl && fallbackEl) {
 
     if (resetCamBtn) {
       resetCamBtn.addEventListener('click', () => {
-        studio.leave();
-        resStudio.leave();
-        parStudio.leave();
-        depStudio.leave();
-        eqpStudio.leave();
-        conStudio.leave();
+        allStudios.forEach((s) => s.leave());
         if (drawer.isOpen()) {
           drawer.close();
         } else {
@@ -325,12 +301,7 @@ if (rootEl && stageEl && fallbackEl) {
       }
       farmScene.camera.updateMatrixWorld();
       interactions.updateHotspotPositions();
-      studio.updatePositions(farmScene.camera);
-      resStudio.updatePositions(farmScene.camera);
-      parStudio.updatePositions(farmScene.camera);
-      depStudio.updatePositions(farmScene.camera);
-      eqpStudio.updatePositions(farmScene.camera);
-      conStudio.updatePositions(farmScene.camera);
+      allStudios.forEach((s) => s.updatePositions(farmScene.camera));
       farmScene.checkPerformance(now);
       farmScene.renderer.render(farmScene.scene, farmScene.camera);
 
@@ -349,13 +320,22 @@ if (rootEl && stageEl && fallbackEl) {
       if (!document.hidden) resume();
     });
 
-    engine = { resume, dispose: () => {
-      if (animFrameId) cancelAnimationFrame(animFrameId);
-      layout.disconnect();
-      interactions.destroy();
-      cameraRig.destroy();
-      farmScene.dispose();
-    } };
+    engine = {
+      resume,
+      leaveAll: () => {
+        allStudios.forEach((s) => s.leave());
+        if (drawer.isOpen()) drawer.close();
+        interactions?.clearSelection();
+        if (resetCamBtn) resetCamBtn.hidden = true;
+      },
+      dispose: () => {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        layout.disconnect();
+        interactions.destroy();
+        cameraRig.destroy();
+        farmScene.dispose();
+      },
+    };
 
     resume();
   }
@@ -367,6 +347,12 @@ if (rootEl && stageEl && fallbackEl) {
     });
   }
 
+  if (toggle2dBtn) {
+    toggle2dBtn.addEventListener('click', () => {
+      engine?.leaveAll?.();
+      show2DMode('user');
+    });
+  }
   if (toggle3dBtn) {
     toggle3dBtn.addEventListener('click', start);
   }

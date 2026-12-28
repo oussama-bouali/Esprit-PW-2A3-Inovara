@@ -402,6 +402,13 @@ export function createAgriculturalZones(scene, palette) {
       `${d?.boutique?.available ?? 0} offre(s) · ${d?.boutique?.orders ?? 0} cmd`,
       `${d?.boutique?.available ?? 0} offer(s) · ${d?.boutique?.orders ?? 0} order(s)`
     ),
+    actions: [
+      { id: 'publish', position: new THREE.Vector3(7.3, 1.3, 19.6) },
+      { id: 'browse', position: new THREE.Vector3(11.6, 1.3, 19.6) },
+      { id: 'mine', position: new THREE.Vector3(7.6, 2.5, 17.8) },
+      { id: 'orders', position: new THREE.Vector3(11.7, 2.5, 17.8) },
+      { id: 'stats', position: new THREE.Vector3(9.5, 3.8, 17.5) },
+    ],
   });
 
   // =========================================================================
@@ -525,6 +532,12 @@ export function createAgriculturalZones(scene, palette) {
       `${d?.forum?.total_topics ?? 0} sujet(s) · ${d?.forum?.total_replies ?? 0} rép.`,
       `${d?.forum?.total_topics ?? 0} topic(s) · ${d?.forum?.total_replies ?? 0} repl.`
     ),
+    actions: [
+      { id: 'ask', position: new THREE.Vector3(-21.8, 1.3, 4.2) },
+      { id: 'discussions', position: new THREE.Vector3(-18.2, 1.3, 4.2) },
+      { id: 'search', position: new THREE.Vector3(-21.8, 2.6, 1.8) },
+      { id: 'stats', position: new THREE.Vector3(-19.5, 3.7, 1.2) },
+    ],
   });
 
   // =========================================================================

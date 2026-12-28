@@ -73,6 +73,7 @@ if ($login2d) {
     </div>
     <div class="ag3d-hud-actions">
       <button type="button" id="ag3d-reset-cam" class="ag3d-hud-btn ag3d-hud-btn--accent" hidden>← Retour à la ferme</button>
+      <button type="button" id="ag3d-mode-2d" class="ag3d-hud-btn">Mode 2D</button>
       <button type="button" id="ag3d-light" class="ag3d-hud-btn">Crépuscule</button>
     </div>
   </div>
@@ -192,6 +193,34 @@ if ($login2d) {
       </div>
     </header>
     <div class="ag3d-drawer-body ag3d-irr-body" data-con-body></div>
+  </aside>
+
+  <aside id="ag3d-btq-panel" class="ag3d-drawer ag3d-irr-panel ag3d-btq-panel" hidden role="dialog" aria-modal="true" aria-labelledby="ag3d-btq-title">
+    <header class="ag3d-drawer-head">
+      <div>
+        <span class="ag3d-irr-kicker">Atelier boutique 3D</span>
+        <h2 id="ag3d-btq-title" data-btq-title>Boutique agricole</h2>
+        <p data-btq-subtitle></p>
+      </div>
+      <div class="ag3d-drawer-head-actions">
+        <button type="button" class="ag3d-drawer-close" data-btq-close>← Modèle</button>
+      </div>
+    </header>
+    <div class="ag3d-drawer-body ag3d-irr-body" data-btq-body></div>
+  </aside>
+
+  <aside id="ag3d-frm-panel" class="ag3d-drawer ag3d-irr-panel ag3d-frm-panel" hidden role="dialog" aria-modal="true" aria-labelledby="ag3d-frm-title">
+    <header class="ag3d-drawer-head">
+      <div>
+        <span class="ag3d-irr-kicker">Atelier forum 3D</span>
+        <h2 id="ag3d-frm-title" data-frm-title>Forum d’entraide</h2>
+        <p data-frm-subtitle></p>
+      </div>
+      <div class="ag3d-drawer-head-actions">
+        <button type="button" class="ag3d-drawer-close" data-frm-close>← Modèle</button>
+      </div>
+    </header>
+    <div class="ag3d-drawer-body ag3d-irr-body" data-frm-body></div>
   </aside>
 </section>
 

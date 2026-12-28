@@ -13,6 +13,8 @@ const STYLES_BY_PAGE = {
   residus: ['public/css/module-c.css', 'public/css/residus-stock.css'],
   'budget-depenses': ['public/css/budget.css'],
   equipements: ['public/css/equipment-health.css'],
+  boutique: ['public/css/boutique.css'],
+  forum: ['public/css/forum.css'],
 };
 
 function esc(str) {
