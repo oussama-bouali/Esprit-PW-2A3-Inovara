@@ -44,3 +44,5 @@
 <link rel="stylesheet" href="public/css/parcelles.css">
 <link rel="stylesheet" href="public/css/farm3d.css">
 <?php endif; ?>
+<link rel="stylesheet" href="public/css/dark-mode.css">
+<script src="public/js/theme-toggle.js"></script>

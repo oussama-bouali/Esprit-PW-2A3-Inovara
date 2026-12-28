@@ -145,9 +145,19 @@ export function createFarmScene(container) {
   sunDisc.position.copy(daySunPos).multiplyScalar(2.1);
   scene.add(sunDisc);
 
-  // Smooth Day <-> Dusk interpolation state
-  let targetDusk = 0;
-  let duskFactor = 0;
+  // Smooth Day <-> Dusk interpolation state (defaults to Dusk when dark mode is active)
+  const isDarkTheme = () => {
+    try {
+      return (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark')
+        || (typeof localStorage !== 'undefined' && localStorage.getItem('agrigreen_theme') === 'dark');
+    } catch {
+      return false;
+    }
+  };
+  let targetDusk = isDarkTheme() ? 1 : 0;
+  let duskFactor = targetDusk;
+  let lightButton = null;
+  let lightLabels = { daylight: 'Plein jour', evening: 'Crépuscule' };
 
   const dayColors = {
     sun: new THREE.Color(0xfff1d6),
@@ -192,6 +202,10 @@ export function createFarmScene(container) {
     starMat.opacity = Math.max(0, (k - 0.35) / 0.65) * 0.85;
   }
 
+  if (duskFactor > 0) {
+    applyAtmosphere(duskFactor);
+  }
+
   function updateAtmosphere(dt) {
     if (Math.abs(targetDusk - duskFactor) < 0.0005) return duskFactor;
     const step = 1 - Math.exp(-dt * 2.8);
@@ -200,14 +214,32 @@ export function createFarmScene(container) {
     return duskFactor;
   }
 
+  function syncLightButton() {
+    if (lightButton) {
+      lightButton.textContent = targetDusk > 0.5 ? lightLabels.daylight : lightLabels.evening;
+    }
+  }
+
+  function onThemeChange(e) {
+    targetDusk = e?.detail?.dark ? 1 : 0;
+    syncLightButton();
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('agrigreen:theme-change', onThemeChange);
+  }
+
   function bindLight(button) {
     if (!button) return;
+    lightButton = button;
     const en = isEn() || Boolean(button.closest('[data-lang="en"]'));
-    const daylight = en ? 'Daylight' : 'Plein jour';
-    const evening = button.textContent;
+    lightLabels = {
+      daylight: en ? 'Daylight' : 'Plein jour',
+      evening: button.textContent,
+    };
+    syncLightButton();
     button.onclick = () => {
       targetDusk = targetDusk > 0.5 ? 0 : 1;
-      button.textContent = targetDusk > 0.5 ? daylight : evening;
+      syncLightButton();
     };
   }
 
@@ -241,6 +273,9 @@ export function createFarmScene(container) {
   resize();
 
   function dispose() {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('agrigreen:theme-change', onThemeChange);
+    }
     scene.traverse((obj) => {
       if (obj.geometry) obj.geometry.dispose();
       if (obj.material) {

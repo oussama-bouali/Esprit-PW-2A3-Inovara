@@ -38,13 +38,27 @@ function langSwitchUrl(string $lang): string
     return 'index.php?page=langue&lang=' . $target . '&back=' . rawurlencode($back);
 }
 
+function renderThemeToggle(string $extraClass = ''): string
+{
+    $isEn = currentLang() === 'en';
+    $cls = trim('ag-theme-toggle ' . $extraClass);
+    $label = $isEn ? 'Switch to dark mode' : 'Passer en mode sombre';
+    return '<button type="button" class="' . e($cls) . '" data-theme-toggle aria-pressed="false" aria-label="' . e($label) . '" title="' . e($label) . '">'
+        . '<svg class="ag-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>'
+        . '<svg class="ag-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+        . '</button>';
+}
+
 function renderLangPill(string $extraClass = ''): string
 {
     $cur = currentLang();
     $cls = trim('lang-pill ' . $extraClass);
-    return '<div class="' . e($cls) . '" role="group" aria-label="Language">'
+    return '<div class="ag-nav-tools">'
+        . '<div class="' . e($cls) . '" role="group" aria-label="Language">'
         . '<a href="' . e(langSwitchUrl('fr')) . '" class="' . ($cur === 'fr' ? 'is-active' : '') . '" hreflang="fr" title="Français">FR</a>'
         . '<a href="' . e(langSwitchUrl('en')) . '" class="' . ($cur === 'en' ? 'is-active' : '') . '" hreflang="en" title="English">EN</a>'
+        . '</div>'
+        . renderThemeToggle()
         . '</div>';
 }
 

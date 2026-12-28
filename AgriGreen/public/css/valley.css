@@ -64,7 +64,7 @@ body:has(#tour[open]){overflow:hidden}
 }
 @media(max-width:800px){
 .valley-nav{height:70px}
-.valley-pin:not([hidden]),.valley-auth>.lang-pill,.valley-join{display:none}
+.valley-pin:not([hidden]),.valley-auth>.ag-nav-tools,.valley-auth>.lang-pill,.valley-join{display:none}
 .valley-brand{font-size:21px;gap:5px}
 .valley-brand img{width:36px;height:36px}
 .valley-brand small{display:none}

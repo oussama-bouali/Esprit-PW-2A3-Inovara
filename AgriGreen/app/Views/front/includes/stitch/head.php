@@ -199,3 +199,7 @@
   <link href="public/css/valley.css" rel="stylesheet" />
 
   <link href="public/css/boutique-teaser.css" rel="stylesheet" />
+
+  <link href="public/css/dark-mode.css" rel="stylesheet" />
+
+  <script src="public/js/theme-toggle.js"></script>

@@ -313,6 +313,8 @@ return [
         'Plateforme dédiée aux agriculteurs et acteurs agroécologiques tunisiens. Tous droits réservés © 2026 AgriGreen Tunisie.' => 'Platform dedicated to Tunisian farmers and agroecological actors. All rights reserved © 2026 AgriGreen Tunisia.',
         'Conçu par' => 'Designed by',
         'Équipe INOVARA' => 'INOVARA Team',
+        'Passer en mode sombre' => 'Switch to dark mode',
+        'Passer en mode clair' => 'Switch to light mode',
 
         // ── Common Buttons, Labels, States & Actions ──
         'Ajouter' => 'Add',

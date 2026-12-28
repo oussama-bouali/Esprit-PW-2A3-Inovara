@@ -104,6 +104,8 @@ $nav = [
     <link rel="stylesheet" href="public/css/custom-select.css">
     <link rel="stylesheet" href="public/css/module-analytics.css">
     <link rel="stylesheet" href="public/css/site-animations.css">
+    <link rel="stylesheet" href="public/css/dark-mode.css">
+    <script src="public/js/theme-toggle.js"></script>
     <script type="module" src="public/js/parcelles.js"></script>
     <script src="public/js/custom-select.js" defer></script>
     <script src="public/js/site-animations.js" defer></script>
@@ -126,7 +128,10 @@ $nav = [
                 <a href="<?= $urls('residus') ?>"><?= $icon('recycling') ?> Résidus</a>
                 <a href="<?= $urls('conseils') ?>"><?= $icon('eco') ?> Conseils</a>
             </nav>
-            <a class="ma-btn ma-btn--primary ma-farm-link" href="<?= $urls('agriculteur') ?>"><?= $icon('person') ?> Mon exploitation</a>
+            <div class="ag-nav-tools">
+                <?= renderThemeToggle() ?>
+                <a class="ma-btn ma-btn--primary ma-farm-link" href="<?= $urls('agriculteur') ?>"><?= $icon('person') ?> Mon exploitation</a>
+            </div>
         </div>
         <div class="ma-hero-copy">
             <nav class="ma-crumbs" aria-label="Fil d’Ariane">
