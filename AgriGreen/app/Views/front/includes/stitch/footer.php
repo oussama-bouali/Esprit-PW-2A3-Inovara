@@ -170,9 +170,13 @@
 
         <span class="font-label-sm uppercase tracking-wider font-semibold">Conçu par</span>
 
-        <img alt="Équipe INOVARA" class="object-contain" decoding="async" height="52" loading="lazy"
+        <img alt="Équipe INOVARA" class="object-contain inovara-logo-light" decoding="async" height="52" loading="lazy"
 
           src="public/img/inovara-team-logo.png" width="40" />
+
+        <img alt="Équipe INOVARA" class="object-contain inovara-logo-dark" decoding="async" height="52" loading="lazy"
+
+          src="public/img/inovara-team-logo-dark.png" width="40" />
 
       </div>
 

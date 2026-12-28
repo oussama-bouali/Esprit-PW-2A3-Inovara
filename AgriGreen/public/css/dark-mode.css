@@ -213,9 +213,35 @@ html[data-theme="dark"] .ma {
   --ma-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
 }
 
-html[data-theme="dark"] body {
-  background-color: #0b1510 !important;
+html[data-theme="dark"] body,
+html[data-theme="dark"] body.workspace,
+html[data-theme="dark"] body.ma,
+html[data-theme="dark"] body.admin-shell,
+html[data-theme="dark"] body.admin-shell .adm-body {
+  background:
+    radial-gradient(circle at 12% 14%, rgba(16, 185, 129, 0.09), transparent 40%),
+    radial-gradient(circle at 88% 22%, rgba(0, 108, 73, 0.10), transparent 44%),
+    radial-gradient(circle at 50% 90%, rgba(52, 211, 153, 0.06), transparent 48%),
+    linear-gradient(180deg, #09130e 0%, #0c1812 52%, #0a1510 100%) !important;
+  background-attachment: fixed !important;
   color: #ecf5ee !important;
+}
+
+html[data-theme="dark"] .workspace .hero::before {
+  background:
+    linear-gradient(to right, #13251b 0%, rgba(19, 37, 27, 0.86) 36%, rgba(19, 37, 27, 0.18) 80%),
+    url('../stitch/assets/images/Panorama agricole sous les oliviers.png') center/cover !important;
+  opacity: 0.88 !important;
+}
+
+html[data-theme="dark"] .overview-image {
+  background: #13251b !important;
+  border-color: rgba(134, 239, 172, 0.22) !important;
+}
+
+html[data-theme="dark"] .space-metrics {
+  padding: 22px 26px !important;
+  border-radius: 16px !important;
 }
 
 /* ==========================================================================
@@ -664,18 +690,31 @@ html[data-theme="dark"] .ma-topbar nav a.ma-current-module {
   color: #a7f3d0 !important;
 }
 
-/* Keep INOVARA team logo pills crisp & legible in dark mode */
+/* Swap INOVARA team logo between light and dark variants */
+.inovara-logo-dark {
+  display: none !important;
+}
+html[data-theme="dark"] .inovara-logo-light {
+  display: none !important;
+}
+html[data-theme="dark"] .inovara-logo-dark {
+  display: block !important;
+}
+
+/* Sleek dark botanical badges for the white-text dark-mode INOVARA logo */
+html[data-theme="dark"] .stitchfooter-team-credit,
 html[data-theme="dark"] .team-credit-pill,
 html[data-theme="dark"] .adm-team-credit,
 html[data-theme="dark"] .ma-team-credit {
-  background: #f5f9f4 !important;
-  border-color: rgba(134, 239, 172, 0.36) !important;
-  color: #133320 !important;
+  background: rgba(18, 38, 27, 0.92) !important;
+  border-color: rgba(134, 239, 172, 0.28) !important;
+  color: #e2f2e7 !important;
 }
+html[data-theme="dark"] .stitchfooter-team-credit span,
 html[data-theme="dark"] .team-credit-pill span,
 html[data-theme="dark"] .adm-team-credit span,
 html[data-theme="dark"] .ma-team-credit span {
-  color: #133320 !important;
+  color: #c5decb !important;
 }
 
 /* ==========================================================================
