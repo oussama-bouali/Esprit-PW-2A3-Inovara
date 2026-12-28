@@ -84,6 +84,9 @@ if ($login2d) {
     <button type="button" class="ag3d-zone-pill" data-ag3d-zone="equipements">Équipements</button>
     <button type="button" class="ag3d-zone-pill" data-ag3d-zone="residus">Résidus</button>
     <button type="button" class="ag3d-zone-pill" data-ag3d-zone="conseils">Conseils</button>
+    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="boutique">Boutique</button>
+    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="forum">Forum</button>
+    <button type="button" class="ag3d-zone-pill" data-ag3d-zone="elevage">Élevage</button>
   </nav>
 
   <aside id="ag3d-drawer" class="ag3d-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="ag3d-drawer-title">
