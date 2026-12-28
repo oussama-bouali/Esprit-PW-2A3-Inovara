@@ -1,7 +1,8 @@
 /* ==========================================================================
-   AgriGreen — Dark Mode Toggle Button, Smooth Animation & Dark Palette
-   Keeps existing dark forest-green identity (#133320 / #006c49) while
-   converting all light surfaces and text to a rich botanical dark theme.
+   AgriGreen — Dark Mode Toggle Button, Smooth Animation & Full Dark Palette
+   Preserves dark forest-green identity (#133320 / #006c49) while converting
+   all light surfaces, gradients, and dark text to a cohesive, high-contrast
+   botanical dark theme across every page.
    ========================================================================== */
 
 /* Compact animated Sun <-> Moon toggle button next to language pill */
@@ -15,7 +16,7 @@
   padding: 0;
   border-radius: 999px;
   border: 1px solid rgba(19, 51, 32, 0.22);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   color: #133320;
   cursor: pointer;
   flex-shrink: 0;
@@ -51,7 +52,6 @@
   transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
 }
 
-/* Light mode: show Moon (click for dark) */
 .ag-theme-toggle .ag-theme-moon {
   opacity: 1;
   transform: rotate(0deg) scale(1);
@@ -61,10 +61,9 @@
   transform: rotate(-90deg) scale(0.45);
 }
 
-/* Dark mode: show warm Sun (click for light) */
 html[data-theme="dark"] .ag-theme-toggle {
-  background: rgba(20, 44, 31, 0.92);
-  border-color: rgba(134, 239, 172, 0.34);
+  background: rgba(20, 44, 31, 0.95);
+  border-color: rgba(134, 239, 172, 0.36);
   color: #fde68a;
 }
 html[data-theme="dark"] .ag-theme-toggle:hover {
@@ -81,7 +80,6 @@ html[data-theme="dark"] .ag-theme-toggle .ag-theme-sun {
   transform: rotate(0deg) scale(1);
 }
 
-/* Click pulse ring animation */
 .ag-theme-toggle::after {
   content: "";
   position: absolute;
@@ -99,25 +97,23 @@ html[data-theme="dark"] .ag-theme-toggle .ag-theme-sun {
   100% { opacity: 0; transform: scale(1.55); }
 }
 
-/* Homepage glass navbar integration */
 .valley-nav .ag-theme-toggle {
-  background: rgba(17, 46, 34, 0.58);
+  background: rgba(17, 46, 34, 0.6);
   border-color: rgba(255, 255, 255, 0.32);
   color: #ffffff;
   backdrop-filter: blur(8px);
 }
 .valley-nav .ag-theme-toggle:hover {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   color: #133320;
   border-color: #ffffff;
 }
 html[data-theme="dark"] .valley-nav .ag-theme-toggle {
-  background: rgba(17, 46, 34, 0.8);
+  background: rgba(17, 46, 34, 0.82);
   border-color: rgba(253, 230, 138, 0.45);
   color: #fde68a;
 }
 
-/* Keep navbar language + theme compact so nothing wraps or hides */
 .ag-nav-tools {
   display: inline-flex;
   align-items: center;
@@ -125,7 +121,6 @@ html[data-theme="dark"] .valley-nav .ag-theme-toggle {
   flex-shrink: 0;
 }
 
-/* Smooth transition while switching themes */
 html.is-theme-switching body,
 html.is-theme-switching header,
 html.is-theme-switching footer,
@@ -137,104 +132,118 @@ html.is-theme-switching .sheet,
 html.is-theme-switching .hero,
 html.is-theme-switching .kpi,
 html.is-theme-switching .ag-kpi-card {
-  transition: background-color 0.32s ease, color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease !important;
+  transition: background-color 0.3s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
 }
 
 /* ==========================================================================
-   DARK THEME PALETTE (html[data-theme="dark"])
+   CSS VARIABLE OVERRIDES ON ALL SCOPES (html, .workspace, .admin-shell, .ma)
    ========================================================================== */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b1610;
+  --bg: #0b1510;
   --surface: #122219;
-  --surface-soft: #15281e;
+  --surface-soft: #162b1f;
   --paper: #122219;
   --card: #122219;
-  --ink: #e8f2ea;
-  --text: #e8f2ea;
-  --muted: #9eb7a4;
-  --line: rgba(134, 239, 172, 0.16);
-  --shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+  --ink: #ecf5ee;
+  --text: #ecf5ee;
+  --muted: #a9c1af;
+  --forest: #86efac;
+  --green: #006c49;
+  --green2: #059669;
+  --green-soft: rgba(16, 185, 129, 0.16);
+  --gold: #fbbf24;
+  --gold-soft: rgba(251, 191, 36, 0.16);
+  --line: rgba(134, 239, 172, 0.18);
+  --glass: rgba(18, 34, 25, 0.86);
+  --glass-border: rgba(134, 239, 172, 0.2);
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+  --shadow-hover: 0 14px 34px rgba(0, 0, 0, 0.46);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.5);
+}
 
-  /* Admin shell tokens */
-  --adm-bg: #0b1610;
+html[data-theme="dark"] .workspace {
+  --bg: #0b1510;
+  --surface: #122219;
+  --surface-soft: #162b1f;
+  --ink: #ecf5ee;
+  --muted: #a9c1af;
+  --forest: #86efac;
+  --green: #10b981;
+  --green-soft: rgba(16, 185, 129, 0.18);
+  --gold: #fbbf24;
+  --gold-soft: rgba(251, 191, 36, 0.16);
+  --line: rgba(134, 239, 172, 0.18);
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+  --shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.48);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .admin-shell {
+  --adm-bg: #0b1510;
   --adm-surface: #122219;
-  --adm-surface-2: #172d21;
-  --adm-border: rgba(134, 239, 172, 0.16);
-  --adm-ink: #e8f2ea;
-  --adm-muted: #9eb7a4;
+  --adm-surface-alt: #162b1f;
+  --adm-border: rgba(134, 239, 172, 0.18);
+  --adm-border-strong: rgba(134, 239, 172, 0.3);
+  --adm-ink: #ecf5ee;
+  --adm-muted: #a9c1af;
   --adm-forest: #86efac;
+  --adm-gold: #fbbf24;
+  --adm-gold-soft: rgba(251, 191, 36, 0.16);
+  --adm-accent-soft: rgba(16, 185, 129, 0.18);
+  --adm-emerald-soft: rgba(16, 185, 129, 0.18);
+  --adm-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+  --adm-shadow-md: 0 14px 36px rgba(0, 0, 0, 0.46);
+}
 
-  /* Module A (Parcelles / Cultures) tokens */
-  --ma-bg: #0b1610;
+html[data-theme="dark"] .ma {
+  color-scheme: dark;
+  --ma-bg: #0b1510;
   --ma-paper: #122219;
+  --ma-faint: #172e21;
+  --ma-ink: #ecf5ee;
+  --ma-text: #dcebe0;
+  --ma-muted: #a9c1af;
   --ma-deep: #86efac;
-  --ma-text: #e8f2ea;
-  --ma-muted: #9eb7a4;
-  --ma-line: rgba(134, 239, 172, 0.18);
-  --ma-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  --ma-green: #10b981;
+  --ma-bright: #34d399;
+  --ma-gold: #fbbf24;
+  --ma-line: rgba(134, 239, 172, 0.2);
+  --ma-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
 }
 
 html[data-theme="dark"] body {
-  background-color: #0b1610 !important;
-  color: #e8f2ea !important;
+  background-color: #0b1510 !important;
+  color: #ecf5ee !important;
 }
 
-/* --- Public Homepage light sections -> Dark Botanical --- */
-html[data-theme="dark"] .bg-surface,
-html[data-theme="dark"] .bg-surface-container-low,
-html[data-theme="dark"] .bg-surface-container-lowest,
-html[data-theme="dark"] .bg-white,
-html[data-theme="dark"] #apropos,
-html[data-theme="dark"] #modules,
-html[data-theme="dark"] .res-vault-section,
-html[data-theme="dark"] .guide-mag-section,
-html[data-theme="dark"] .elv-home-section,
-html[data-theme="dark"] .frm-home-section,
-html[data-theme="dark"] .btq-teaser-section {
-  background: #0d1a13 !important;
-  background-image: none !important;
-  color: #e8f2ea !important;
-  border-color: rgba(134, 239, 172, 0.14) !important;
+/* ==========================================================================
+   PRESERVE SIGNATURE DARK GREEN BUTTONS & SURFACES WITH CRISP WHITE TEXT
+   ========================================================================== */
+html[data-theme="dark"] .primary-btn,
+html[data-theme="dark"] .space-cta,
+html[data-theme="dark"] .store-spotlight-cta,
+html[data-theme="dark"] .livestock-spotlight-cta,
+html[data-theme="dark"] .forum-spotlight-btn,
+html[data-theme="dark"] .res-vault-btn-primary,
+html[data-theme="dark"] .ma .ma-btn--primary,
+html[data-theme="dark"] .space-links > a.primary-btn {
+  background: #006c49 !important;
+  border-color: #00875a !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .primary-btn:hover,
+html[data-theme="dark"] .space-cta:hover,
+html[data-theme="dark"] .store-spotlight-cta:hover,
+html[data-theme="dark"] .livestock-spotlight-cta:hover,
+html[data-theme="dark"] .forum-spotlight-btn:hover,
+html[data-theme="dark"] .res-vault-btn-primary:hover,
+html[data-theme="dark"] .ma .ma-btn--primary:hover {
+  background: #059669 !important;
+  color: #ffffff !important;
 }
 
-html[data-theme="dark"] #modules .bg-surface-container-lowest,
-html[data-theme="dark"] #modules .bg-white,
-html[data-theme="dark"] #modules article,
-html[data-theme="dark"] #apropos .bg-surface-container-lowest,
-html[data-theme="dark"] #apropos .bg-white,
-html[data-theme="dark"] #apropos .rounded-2xl,
-html[data-theme="dark"] #apropos .rounded-xl,
-html[data-theme="dark"] .bg-surface-container,
-html[data-theme="dark"] .res-vault-card,
-html[data-theme="dark"] .res-vault-stat,
-html[data-theme="dark"] .guide-mag-card,
-html[data-theme="dark"] .elv-home-card,
-html[data-theme="dark"] .frm-home-card,
-html[data-theme="dark"] .dialogbox {
-  background: #13251b !important;
-  color: #e8f2ea !important;
-  border-color: rgba(134, 239, 172, 0.16) !important;
-}
-
-html[data-theme="dark"] .text-primary,
-html[data-theme="dark"] .text-on-surface,
-html[data-theme="dark"] .valley-heading,
-html[data-theme="dark"] .dialogbox h2 {
-  color: #e8f2ea !important;
-}
-
-html[data-theme="dark"] .text-on-surface-variant,
-html[data-theme="dark"] .dialogbox p {
-  color: #a6beac !important;
-}
-
-html[data-theme="dark"] .text-secondary,
-html[data-theme="dark"] .text-tertiary {
-  color: #86efac !important;
-}
-
-/* Preserve dark green sections as-is */
 html[data-theme="dark"] .stitchfooter {
   background: linear-gradient(150deg, #123321, #0a2419) !important;
 }
@@ -247,9 +256,123 @@ html[data-theme="dark"] .btq-teaser-shell {
     url("../stitch/assets/images/boutique-agrigreen.jpg") center 28% / cover no-repeat !important;
 }
 
-/* --- Workspace & Farmer Dashboard --- */
+/* ==========================================================================
+   PUBLIC HOMEPAGE (accueil.php, boutique-teaser.css, agrigreen-premium.css)
+   ========================================================================== */
+html[data-theme="dark"] .bg-surface,
+html[data-theme="dark"] .bg-surface-container-low,
+html[data-theme="dark"] .bg-surface-container-lowest,
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] #apropos,
+html[data-theme="dark"] #modules,
+html[data-theme="dark"] .btq-teaser-section,
+html[data-theme="dark"] .res-vault-section,
+html[data-theme="dark"] .guide-mag-section,
+html[data-theme="dark"] .elv-home-section,
+html[data-theme="dark"] .frm-home-section {
+  background: #0c1812 !important;
+  background-image: none !important;
+  color: #ecf5ee !important;
+  border-color: rgba(134, 239, 172, 0.14) !important;
+}
+
+html[data-theme="dark"] #modules,
+html[data-theme="dark"] .res-vault-section,
+html[data-theme="dark"] .frm-home-section {
+  background: #0f1e16 !important;
+}
+
+html[data-theme="dark"] #modules article,
+html[data-theme="dark"] #modules .rounded-2xl,
+html[data-theme="dark"] #apropos .rounded-2xl,
+html[data-theme="dark"] #apropos .rounded-xl,
+html[data-theme="dark"] .bg-surface-container,
+html[data-theme="dark"] .res-vault-metrics > div,
+html[data-theme="dark"] .res-vault-lot,
+html[data-theme="dark"] .res-vault-card,
+html[data-theme="dark"] .guide-mag-feature,
+html[data-theme="dark"] .guide-mag-chapter,
+html[data-theme="dark"] .elv-home-shell,
+html[data-theme="dark"] .elv-home-card,
+html[data-theme="dark"] .frm-home-shell,
+html[data-theme="dark"] .frm-home-card,
+html[data-theme="dark"] .frm-home-bubble,
+html[data-theme="dark"] .dialogbox {
+  background: #14271c !important;
+  background-image: none !important;
+  color: #ecf5ee !important;
+  border-color: rgba(134, 239, 172, 0.18) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34) !important;
+}
+
+/* Homepage headings, leads, pills & fade overlays */
+html[data-theme="dark"] .text-primary,
+html[data-theme="dark"] .text-on-surface,
+html[data-theme="dark"] .valley-heading,
+html[data-theme="dark"] .res-vault-title,
+html[data-theme="dark"] .guide-mag-title,
+html[data-theme="dark"] .guide-mag-feature-body h3,
+html[data-theme="dark"] .guide-mag-ch-body h3,
+html[data-theme="dark"] .elv-home-title,
+html[data-theme="dark"] .frm-home-title,
+html[data-theme="dark"] .dialogbox h2,
+html[data-theme="dark"] #modules h2,
+html[data-theme="dark"] #modules h3,
+html[data-theme="dark"] #apropos h2,
+html[data-theme="dark"] #apropos h3 {
+  color: #f0f8f2 !important;
+}
+
+html[data-theme="dark"] .text-on-surface-variant,
+html[data-theme="dark"] .res-vault-lead,
+html[data-theme="dark"] .guide-mag-lead,
+html[data-theme="dark"] .guide-mag-fade-excerpt,
+html[data-theme="dark"] .elv-home-lead,
+html[data-theme="dark"] .frm-home-lead,
+html[data-theme="dark"] .dialogbox p,
+html[data-theme="dark"] #modules p,
+html[data-theme="dark"] #apropos p {
+  color: #b4cbb9 !important;
+}
+
+html[data-theme="dark"] .text-secondary,
+html[data-theme="dark"] .text-tertiary,
+html[data-theme="dark"] .res-vault-title em,
+html[data-theme="dark"] .guide-mag-title em,
+html[data-theme="dark"] .elv-home-title em,
+html[data-theme="dark"] .frm-home-title em {
+  color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .guide-mag-fade-excerpt::after {
+  background: linear-gradient(180deg, rgba(20, 39, 28, 0) 0%, #14271c 92%) !important;
+}
+
+html[data-theme="dark"] .res-vault-pill,
+html[data-theme="dark"] .res-vault-live,
+html[data-theme="dark"] .guide-mag-tag,
+html[data-theme="dark"] .guide-mag-count,
+html[data-theme="dark"] .guide-mag-issue,
+html[data-theme="dark"] .elv-home-pill,
+html[data-theme="dark"] .frm-home-pill,
+html[data-theme="dark"] .res-vault-btn-ghost {
+  background: #1b3627 !important;
+  color: #d7f5e1 !important;
+  border-color: rgba(134, 239, 172, 0.28) !important;
+}
+
+html[data-theme="dark"] .res-vault-section *,
+html[data-theme="dark"] .guide-mag-section *,
+html[data-theme="dark"] .elv-home-section *,
+html[data-theme="dark"] .frm-home-section * {
+  border-color: rgba(134, 239, 172, 0.16);
+}
+
+/* ==========================================================================
+   WORKSPACE HEADER, DOCK, 2D OVERVIEW & SPOTLIGHT CARDS
+   ========================================================================== */
 html[data-theme="dark"] .space-bar {
-  background: rgba(13, 28, 20, 0.92) !important;
+  background: rgba(12, 26, 19, 0.94) !important;
   border-bottom-color: rgba(134, 239, 172, 0.16) !important;
 }
 html[data-theme="dark"] .space-brand strong,
@@ -257,53 +380,48 @@ html[data-theme="dark"] .space-links > a,
 html[data-theme="dark"] .space-profile-chip,
 html[data-theme="dark"] .space-footer a:first-child,
 html[data-theme="dark"] .space-footer a:last-child {
-  color: #e8f2ea !important;
+  color: #ecf5ee !important;
 }
 html[data-theme="dark"] .space-brand small,
 html[data-theme="dark"] .space-footer,
 html[data-theme="dark"] .subtitle,
 html[data-theme="dark"] .fine {
-  color: #9eb7a4 !important;
+  color: #a9c1af !important;
 }
 html[data-theme="dark"] .space-links > a:hover,
 html[data-theme="dark"] .space-links > a[aria-current="page"] {
-  background: rgba(16, 185, 129, 0.18) !important;
+  background: rgba(16, 185, 129, 0.2) !important;
   color: #a7f3d0 !important;
 }
 html[data-theme="dark"] .space-profile-chip,
 html[data-theme="dark"] .notification-trigger,
 html[data-theme="dark"] .lang-pill {
-  background: rgba(20, 44, 31, 0.92) !important;
-  border-color: rgba(134, 239, 172, 0.22) !important;
-  color: #e8f2ea !important;
+  background: rgba(20, 44, 31, 0.95) !important;
+  border-color: rgba(134, 239, 172, 0.24) !important;
+  color: #ecf5ee !important;
 }
 html[data-theme="dark"] .lang-pill a:not(.is-active) {
-  color: #a6beac !important;
+  color: #a9c1af !important;
 }
-html[data-theme="dark"] .notification-panel,
-html[data-theme="dark"] .modal {
-  background: #13251b !important;
-  border-color: rgba(134, 239, 172, 0.2) !important;
-  color: #e8f2ea !important;
+html[data-theme="dark"] .hm-dock {
+  background: rgba(14, 30, 21, 0.96) !important;
+  border-color: rgba(134, 239, 172, 0.18) !important;
+  color: #ecf5ee !important;
 }
-
-html[data-theme="dark"] .workspace .hero,
-html[data-theme="dark"] .sheet,
-html[data-theme="dark"] .kpi,
-html[data-theme="dark"] .ag-kpi-card,
-html[data-theme="dark"] .module-card,
-html[data-theme="dark"] .ag2d-banner,
-html[data-theme="dark"] .btq-card,
-html[data-theme="dark"] .frm-thread,
-html[data-theme="dark"] .elv-sp-card,
-html[data-theme="dark"] .elv-reminder-card,
-html[data-theme="dark"] .ce-card,
-html[data-theme="dark"] .ce-filter-toolbar {
-  background: #13251b !important;
-  border-color: rgba(134, 239, 172, 0.16) !important;
-  color: #e8f2ea !important;
+html[data-theme="dark"] .hm-dock-item {
+  color: #cfe3d4 !important;
+}
+html[data-theme="dark"] .hm-dock-item:hover,
+html[data-theme="dark"] .hm-dock-item.is-current {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #ffffff !important;
 }
 
+/* 2D Farmer Overview: hero, metrics, tool tiles, spotlights */
+html[data-theme="dark"] .overview-copy h1,
+html[data-theme="dark"] .space-tools h2,
+html[data-theme="dark"] .tool-title h3,
+html[data-theme="dark"] .space-metrics dd,
 html[data-theme="dark"] .workspace h1,
 html[data-theme="dark"] .workspace h2,
 html[data-theme="dark"] .workspace h3,
@@ -311,19 +429,140 @@ html[data-theme="dark"] .workspace h4,
 html[data-theme="dark"] .section-title,
 html[data-theme="dark"] .kpi strong,
 html[data-theme="dark"] .ag-kpi-val {
-  color: #edf7ef !important;
+  color: #f0f8f2 !important;
+}
+
+html[data-theme="dark"] .overview-copy h1 em {
+  color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .overview-copy > p,
+html[data-theme="dark"] .tool-tile p,
+html[data-theme="dark"] .space-metrics dt,
+html[data-theme="dark"] .ag-kpi-label,
+html[data-theme="dark"] .ag-kpi-sub,
+html[data-theme="dark"] .kpi span {
+  color: #b0c7b5 !important;
+}
+
+html[data-theme="dark"] .space-kicker {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #a7f3d0 !important;
+  border-color: rgba(134, 239, 172, 0.26) !important;
+}
+
+html[data-theme="dark"] .space-metrics,
+html[data-theme="dark"] .tool-tile,
+html[data-theme="dark"] .ag2d-banner,
+html[data-theme="dark"] .workspace .hero,
+html[data-theme="dark"] .sheet,
+html[data-theme="dark"] .kpi,
+html[data-theme="dark"] .ag-kpi-card,
+html[data-theme="dark"] .module-card {
+  background: #13251b !important;
+  border-color: rgba(134, 239, 172, 0.18) !important;
+  color: #ecf5ee !important;
+}
+
+html[data-theme="dark"] .store-spotlight,
+html[data-theme="dark"] .livestock-spotlight,
+html[data-theme="dark"] .forum-spotlight {
+  background: linear-gradient(135deg, #102419 0%, #163022 100%) !important;
+  border-color: rgba(134, 239, 172, 0.22) !important;
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .store-spotlight-copy h2,
+html[data-theme="dark"] .livestock-spotlight-copy h2,
+html[data-theme="dark"] .forum-spotlight-copy h2 {
+  color: #f0f8f2 !important;
+}
+html[data-theme="dark"] .store-spotlight-copy p,
+html[data-theme="dark"] .livestock-spotlight-copy p,
+html[data-theme="dark"] .forum-spotlight-copy p {
+  color: #b8cebd !important;
+}
+html[data-theme="dark"] .store-spotlight-badge,
+html[data-theme="dark"] .livestock-spotlight-badge,
+html[data-theme="dark"] .forum-spotlight-badge,
+html[data-theme="dark"] .store-spotlight-tags span,
+html[data-theme="dark"] .livestock-spotlight-tags span,
+html[data-theme="dark"] .forum-spotlight-stats > div,
+html[data-theme="dark"] .forum-spotlight-bubbles > * {
+  background: #1a3727 !important;
+  border-color: rgba(134, 239, 172, 0.24) !important;
+  color: #e4f5e9 !important;
+}
+
+/* ==========================================================================
+   MODULE PAGES (Boutique, Forum, Élevage, Irrigation, Conseils, Résidus,
+   Équipements, Dépenses, Budget, Paramètres, Notifications, Modals)
+   ========================================================================== */
+html[data-theme="dark"] .btq-card,
+html[data-theme="dark"] .btq-order-card,
+html[data-theme="dark"] .btq-filter-bar,
+html[data-theme="dark"] .frm-thread,
+html[data-theme="dark"] .frm-reply,
+html[data-theme="dark"] .frm-filter-bar,
+html[data-theme="dark"] .elv-sp-card,
+html[data-theme="dark"] .elv-reminder-card,
+html[data-theme="dark"] .elv-card,
+html[data-theme="dark"] .elv-animal-card,
+html[data-theme="dark"] .irr-card,
+html[data-theme="dark"] .irr-stat-card,
+html[data-theme="dark"] .irr-drawer,
+html[data-theme="dark"] .ce-card,
+html[data-theme="dark"] .ce-filter-toolbar,
+html[data-theme="dark"] .ce-article-card,
+html[data-theme="dark"] .mc-card,
+html[data-theme="dark"] .res-card,
+html[data-theme="dark"] .eqh-card,
+html[data-theme="dark"] .bdg-card,
+html[data-theme="dark"] .stg-card,
+html[data-theme="dark"] .notification-panel,
+html[data-theme="dark"] .notification-item,
+html[data-theme="dark"] .modal {
+  background: #13251b !important;
+  border-color: rgba(134, 239, 172, 0.18) !important;
+  color: #ecf5ee !important;
+}
+
+html[data-theme="dark"] .sheet p,
+html[data-theme="dark"] .sheet small,
+html[data-theme="dark"] .sheet li,
+html[data-theme="dark"] .workspace p,
+html[data-theme="dark"] .workspace small,
+html[data-theme="dark"] .notification-item p,
+html[data-theme="dark"] .notification-item small {
+  color: #c2d6c6;
+}
+
+html[data-theme="dark"] .sheet strong,
+html[data-theme="dark"] .workspace strong,
+html[data-theme="dark"] .notification-item strong {
+  color: #f0f8f2;
+}
+
+/* Override common inline dark text colors in module alerts/cards */
+html[data-theme="dark"] [style*="color:#133320"],
+html[data-theme="dark"] [style*="color: #133320"],
+html[data-theme="dark"] [style*="color:#475a4e"],
+html[data-theme="dark"] [style*="color: #475a4e"] {
+  color: #d6eadb !important;
 }
 
 html[data-theme="dark"] .outline-btn,
-html[data-theme="dark"] .ghost-btn {
-  background: #172e21 !important;
-  border-color: rgba(134, 239, 172, 0.26) !important;
-  color: #e8f2ea !important;
+html[data-theme="dark"] .ghost-btn,
+html[data-theme="dark"] .forum-spotlight-ghost {
+  background: #183123 !important;
+  border-color: rgba(134, 239, 172, 0.28) !important;
+  color: #ecf5ee !important;
 }
 html[data-theme="dark"] .outline-btn:hover,
-html[data-theme="dark"] .ghost-btn:hover {
-  background: #1f3f2d !important;
+html[data-theme="dark"] .ghost-btn:hover,
+html[data-theme="dark"] .forum-spotlight-ghost:hover {
+  background: #1f422f !important;
   border-color: #34d399 !important;
+  color: #ffffff !important;
 }
 
 /* Tables & Forms */
@@ -331,58 +570,70 @@ html[data-theme="dark"] .data-table th,
 html[data-theme="dark"] table th {
   background: #183022 !important;
   color: #a7f3d0 !important;
-  border-color: rgba(134, 239, 172, 0.16) !important;
+  border-color: rgba(134, 239, 172, 0.18) !important;
 }
 html[data-theme="dark"] .data-table td,
 html[data-theme="dark"] table td {
   border-color: rgba(134, 239, 172, 0.12) !important;
-  color: #dcebe0 !important;
+  color: #e2f0e5 !important;
 }
-html[data-theme="dark"] .data-table tr:hover td {
-  background: rgba(16, 185, 129, 0.08) !important;
+html[data-theme="dark"] .data-table tr:hover td,
+html[data-theme="dark"] table tbody tr:hover td {
+  background: rgba(16, 185, 129, 0.1) !important;
 }
 
 html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
 html[data-theme="dark"] select,
 html[data-theme="dark"] textarea,
 html[data-theme="dark"] .custom-select-trigger,
-html[data-theme="dark"] .custom-select-menu {
-  background: #0f1e16 !important;
-  border-color: rgba(134, 239, 172, 0.24) !important;
-  color: #e8f2ea !important;
+html[data-theme="dark"] .custom-select-menu,
+html[data-theme="dark"] .custom-select-option {
+  background: #0e1d15 !important;
+  border-color: rgba(134, 239, 172, 0.26) !important;
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .custom-select-option:hover,
+html[data-theme="dark"] .custom-select-option.is-selected {
+  background: #1b3b29 !important;
+  color: #ffffff !important;
 }
 html[data-theme="dark"] input::placeholder,
 html[data-theme="dark"] textarea::placeholder {
-  color: #7d9984 !important;
+  color: #7fa088 !important;
 }
 html[data-theme="dark"] label {
-  color: #cfe2d3 !important;
+  color: #d4e6d8 !important;
 }
 
-/* --- Admin Shell --- */
+/* ==========================================================================
+   ADMIN SHELL & MODULE A (PARCELLES / CULTURES)
+   ========================================================================== */
 html[data-theme="dark"] .adm-topbar,
-html[data-theme="dark"] .adm-footer {
+html[data-theme="dark"] .adm-footer,
+html[data-theme="dark"] .adm-card,
+html[data-theme="dark"] .adm-kpi,
+html[data-theme="dark"] .adm-panel,
+html[data-theme="dark"] .admin-shell .hero {
   background: #122219 !important;
-  border-color: rgba(134, 239, 172, 0.16) !important;
-  color: #a5baa9 !important;
+  border-color: rgba(134, 239, 172, 0.18) !important;
+  color: #ecf5ee !important;
 }
 html[data-theme="dark"] .adm-topbar-title,
 html[data-theme="dark"] .adm-user-meta strong,
 html[data-theme="dark"] .adm-public-link {
-  color: #e8f2ea !important;
+  color: #ecf5ee !important;
 }
 html[data-theme="dark"] .adm-public-link,
 html[data-theme="dark"] .adm-user-chip,
 html[data-theme="dark"] .adm-logout-btn {
   background: #172e21 !important;
-  border-color: rgba(134, 239, 172, 0.22) !important;
-  color: #e8f2ea !important;
+  border-color: rgba(134, 239, 172, 0.24) !important;
+  color: #ecf5ee !important;
 }
 
-/* --- Module A (Parcelles & Cultures) --- */
 html[data-theme="dark"] body.ma {
-  background: #0b1610 !important;
-  color: #e8f2ea !important;
+  background: #0b1510 !important;
+  color: #ecf5ee !important;
 }
 html[data-theme="dark"] .ma-rail,
 html[data-theme="dark"] .ma-crop-page .ma-main,
@@ -392,40 +643,62 @@ html[data-theme="dark"] .ma-card,
 html[data-theme="dark"] .ma-metric,
 html[data-theme="dark"] .ma-topbar,
 html[data-theme="dark"] .ma-back,
-html[data-theme="dark"] .ma .ma-btn--outline {
+html[data-theme="dark"] .ma-crumbs,
+html[data-theme="dark"] .ma-preview,
+html[data-theme="dark"] .ma .ma-btn--outline,
+html[data-theme="dark"] .ma .ma-btn--light {
   background: #13251b !important;
-  border-color: rgba(134, 239, 172, 0.18) !important;
-  color: #e8f2ea !important;
+  border-color: rgba(134, 239, 172, 0.2) !important;
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .ma-topbar nav a,
+html[data-theme="dark"] .ma-nav a,
+html[data-theme="dark"] .ma-heading h1 {
+  color: #e4f3e8 !important;
 }
 html[data-theme="dark"] .ma-nav a:hover,
-html[data-theme="dark"] .ma-nav a[aria-current="page"] {
-  background: rgba(16, 185, 129, 0.18) !important;
+html[data-theme="dark"] .ma-nav a[aria-current="page"],
+html[data-theme="dark"] .ma-topbar nav a:hover,
+html[data-theme="dark"] .ma-topbar nav a.ma-current-module {
+  background: rgba(16, 185, 129, 0.22) !important;
   color: #a7f3d0 !important;
 }
-html[data-theme="dark"] .ma-team-credit {
-  background: #f3f7f2 !important;
-  color: #133320 !important;
-}
 
-/* Keep INOVARA team badges crisp in dark mode */
+/* Keep INOVARA team logo pills crisp & legible in dark mode */
 html[data-theme="dark"] .team-credit-pill,
-html[data-theme="dark"] .adm-team-credit {
+html[data-theme="dark"] .adm-team-credit,
+html[data-theme="dark"] .ma-team-credit {
   background: #f5f9f4 !important;
-  border-color: rgba(134, 239, 172, 0.35) !important;
+  border-color: rgba(134, 239, 172, 0.36) !important;
+  color: #133320 !important;
+}
+html[data-theme="dark"] .team-credit-pill span,
+html[data-theme="dark"] .adm-team-credit span,
+html[data-theme="dark"] .ma-team-credit span {
   color: #133320 !important;
 }
 
-/* --- 3D Drawer & Embedded Panels in Dark Mode --- */
+/* ==========================================================================
+   3D DRAWERS & CLASSIC STUDIO PANELS IN DARK MODE
+   ========================================================================== */
 html[data-theme="dark"] .ag3d-drawer,
 html[data-theme="dark"] .ag3d-drawer-body,
 html[data-theme="dark"] .ag3d-item-card,
-html[data-theme="dark"] .ag3d-kpi {
+html[data-theme="dark"] .ag3d-kpi,
+html[data-theme="dark"] .irr3d-dock,
+html[data-theme="dark"] .ag3d-crud-embed {
   background: #122219 !important;
-  color: #e8f2ea !important;
+  color: #ecf5ee !important;
   border-color: rgba(134, 239, 172, 0.18) !important;
 }
-html[data-theme="dark"] .ag3d-btn-secondary {
+html[data-theme="dark"] .ag3d-btn-secondary,
+html[data-theme="dark"] .irr3d-dock-btn {
   background: #183022 !important;
-  color: #e8f2ea !important;
+  color: #ecf5ee !important;
   border-color: rgba(134, 239, 172, 0.24) !important;
+}
+html[data-theme="dark"] .irr3d-dock-btn.is-active {
+  background: #006c49 !important;
+  color: #ffffff !important;
+  border-color: #10b981 !important;
 }
