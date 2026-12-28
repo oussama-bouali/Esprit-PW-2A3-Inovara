@@ -6,6 +6,7 @@ declare(strict_types=1);
  * - CRUD complet sur `irrigation_plans` et `arrosages` (liés par jointure).
  * - Règles métiers (IrrigationRules + IrrigationModel).
  * - Fonctionnalités avancées : Tableau de bord KPI avec double jointure + Filtres & Export CSV.
+ * - API JSON (`format=json`) pour l'atelier d'irrigation 3D du tableau de bord.
  */
 final class IrrigationController extends BaseController
 {
@@ -14,6 +15,14 @@ final class IrrigationController extends BaseController
         $ownerId = (int)$_SESSION['user_id'];
         $model = new IrrigationModel(database());
         $_SESSION['irrigation_csrf'] ??= bin2hex(random_bytes(32));
+        $wantsJson = (($_GET['format'] ?? '') === 'json');
+        $sendJson = static function (array $payload, int $status = 200): never {
+            http_response_code($status);
+            header('Content-Type: application/json; charset=UTF-8');
+            header('Cache-Control: no-store');
+            echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            exit;
+        };
 
         $filters = IrrigationRules::parseFilters($_GET);
 
@@ -52,6 +61,9 @@ final class IrrigationController extends BaseController
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $sentToken = $_POST['csrf'] ?? null;
             if (!is_string($sentToken) || !hash_equals($context['csrf'], $sentToken)) {
+                if ($wantsJson) {
+                    $sendJson(['ok' => false, 'error' => 'Formulaire expiré. Rechargez le panneau.'], 403);
+                }
                 stopPage(403, 'Formulaire expiré.');
             }
             try {
@@ -109,23 +121,54 @@ final class IrrigationController extends BaseController
                     $_SESSION['irrigation_notice'] = 'Arrosage supprimé.';
                 }
 
+                if ($wantsJson) {
+                    $notice = (string)($_SESSION['irrigation_notice'] ?? '');
+                    unset($_SESSION['irrigation_notice']);
+                    $sendJson(['ok' => true, 'notice' => $notice]);
+                }
                 redirectPage($page);
             } catch (DomainException $ex) {
+                if ($wantsJson) {
+                    $sendJson(['ok' => false, 'error' => $ex->getMessage()], 422);
+                }
                 http_response_code(422);
                 $context['error'] = $ex->getMessage();
             } catch (PDOException $ex) {
                 error_log('IrrigationController: PDOException [' . $ex->getCode() . ']');
+                if ($wantsJson) {
+                    $sendJson(['ok' => false, 'error' => 'Opération impossible : vérifiez les éléments liés ou la base de données.'], 409);
+                }
                 http_response_code(409);
                 $context['error'] = 'Opération impossible : vérifiez les éléments liés ou la base de données.';
             }
         }
 
         $plans = $model->plans($ownerId);
+        $parcels = $model->parcels($ownerId);
+        $arrosages = $model->arrosages($ownerId, $filters);
+        $kpis = $model->kpis($ownerId, $plans);
+
+        if ($wantsJson) {
+            $sendJson([
+                'ok' => true,
+                'csrf' => $context['csrf'],
+                'today' => date('Y-m-d'),
+                'methods' => IrrigationRules::METHODES,
+                'statuses' => IrrigationRules::STATUTS,
+                'plans' => $plans,
+                'parcels' => $parcels,
+                'arrosages' => $arrosages,
+                'kpis' => $kpis,
+                'filters' => $filters,
+                'error' => $context['error'],
+            ]);
+        }
+
         $context['data'] = [
             'plans' => $plans,
-            'parcels' => $model->parcels($ownerId),
-            'arrosages' => $model->arrosages($ownerId, $filters),
-            'kpis' => $model->kpis($ownerId, $plans),
+            'parcels' => $parcels,
+            'arrosages' => $arrosages,
+            'kpis' => $kpis,
             'filters' => $filters,
         ];
 

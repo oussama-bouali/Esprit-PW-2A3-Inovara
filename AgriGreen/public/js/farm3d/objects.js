@@ -5,6 +5,11 @@ import { clone as cloneSkeleton } from '../vendor/SkeletonUtils.js';
 
 let cachedTractorPromise = null;
 let cachedResidusPromise = null;
+let cachedIrrigationPromise = null;
+let cachedParcellesPromise = null;
+let cachedDepensesPromise = null;
+let cachedEquipementsPromise = null;
+let cachedConseilsPromise = null;
 
 /**
  * Loads and normalizes the custom 3D Tractor OBJ + texture once and caches it.
@@ -127,6 +132,281 @@ export function attachResidusModel(anchorGroup, zoneId, targetWidth = 6.8, targe
     })
     .catch((err) => {
       console.warn('Residus GLB load failed:', err);
+    });
+}
+
+/**
+ * Loads the irrigation farm GLB model once and caches the parsed template.
+ */
+function loadIrrigationTemplate() {
+  if (cachedIrrigationPromise) return cachedIrrigationPromise;
+  cachedIrrigationPromise = new Promise((resolve, reject) => {
+    const loader = new GLTFLoader();
+    loader.load(
+      'public/assets/3d/irrigation.glb',
+      (gltf) => resolve(gltf.scene),
+      undefined,
+      reject
+    );
+  }).catch((err) => {
+    cachedIrrigationPromise = null;
+    throw err;
+  });
+  return cachedIrrigationPromise;
+}
+
+/**
+ * Computes true world bounds, including bone transforms of skinned meshes.
+ */
+function computeSkinnedBounds(root) {
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  const point = new THREE.Vector3();
+  root.traverse((child) => {
+    if (!child.isMesh || !child.geometry?.attributes?.position) return;
+    const pos = child.geometry.attributes.position;
+    if (child.isSkinnedMesh) {
+      for (let i = 0; i < pos.count; i++) {
+        point.fromBufferAttribute(pos, i);
+        child.applyBoneTransform(i, point);
+        point.applyMatrix4(child.matrixWorld);
+        box.expandByPoint(point);
+      }
+    } else {
+      if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
+      box.union(child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld));
+    }
+  });
+  return box;
+}
+
+/**
+ * Attaches the custom irrigation GLB model into the Irrigation & Eau zone and fits its footprint.
+ */
+export function attachIrrigationModel(anchorGroup, zoneId, targetWidth = 8.2, targetDepth = 8.2) {
+  loadIrrigationTemplate()
+    .then((template) => {
+      const box = computeSkinnedBounds(template);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const model = cloneSkeleton(template);
+      const scale = Math.min(targetWidth / (size.x || 1), targetDepth / (size.z || 1));
+      model.scale.setScalar(scale);
+      model.position.set(-center.x * scale, -box.min.y * scale + 0.04, -center.z * scale);
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          child.userData.zoneId = zoneId;
+        }
+      });
+      anchorGroup.add(model);
+    })
+    .catch((err) => {
+      console.warn('Irrigation GLB load failed:', err);
+    });
+}
+
+/**
+ * Loads the parcels & crops farm GLB model once and caches the parsed template.
+ */
+function loadParcellesTemplate() {
+  if (cachedParcellesPromise) return cachedParcellesPromise;
+  cachedParcellesPromise = new Promise((resolve, reject) => {
+    const loader = new GLTFLoader();
+    loader.load(
+      'public/assets/3d/parcelles.glb',
+      (gltf) => resolve(gltf.scene),
+      undefined,
+      reject
+    );
+  }).catch((err) => {
+    cachedParcellesPromise = null;
+    throw err;
+  });
+  return cachedParcellesPromise;
+}
+
+/**
+ * Attaches the custom parcels & crops GLB model into the Parcelles zone and fits its footprint.
+ */
+export function attachParcellesModel(anchorGroup, zoneId, targetWidth = 10.5, targetDepth = 10.5) {
+  loadParcellesTemplate()
+    .then((template) => {
+      const box = computeSkinnedBounds(template);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const model = cloneSkeleton(template);
+      const scale = Math.min(targetWidth / (size.x || 1), targetDepth / (size.z || 1));
+      model.scale.setScalar(scale);
+      model.position.set(-center.x * scale, -box.min.y * scale + 0.04, -center.z * scale);
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          child.userData.zoneId = zoneId;
+        }
+      });
+      anchorGroup.add(model);
+    })
+    .catch((err) => {
+      console.warn('Parcelles GLB load failed:', err);
+    });
+}
+
+/**
+ * Loads the dépenses & budget GLB model (Model.glb) once and caches the parsed template.
+ */
+function loadDepensesTemplate() {
+  if (cachedDepensesPromise) return cachedDepensesPromise;
+  cachedDepensesPromise = new Promise((resolve, reject) => {
+    const loader = new GLTFLoader();
+    loader.load(
+      'public/assets/3d/depenses.glb',
+      (gltf) => resolve(gltf.scene),
+      undefined,
+      reject
+    );
+  }).catch((err) => {
+    cachedDepensesPromise = null;
+    throw err;
+  });
+  return cachedDepensesPromise;
+}
+
+/**
+ * Attaches the dépenses & budget GLB model into the Dépenses zone and fits its footprint.
+ */
+export function attachDepensesModel(anchorGroup, zoneId, targetWidth = 9.0, targetDepth = 9.0) {
+  loadDepensesTemplate()
+    .then((template) => {
+      const box = computeSkinnedBounds(template);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const model = cloneSkeleton(template);
+      const scale = Math.min(targetWidth / (size.x || 1), targetDepth / (size.z || 1));
+      model.scale.setScalar(scale);
+      model.position.set(-center.x * scale, -box.min.y * scale + 0.04, -center.z * scale);
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          child.userData.zoneId = zoneId;
+        }
+      });
+      anchorGroup.add(model);
+    })
+    .catch((err) => {
+      console.warn('Depenses GLB load failed:', err);
+    });
+}
+
+/**
+ * Loads the équipements GLB model (Model.glb) once and caches the parsed template.
+ */
+function loadEquipementsTemplate() {
+  if (cachedEquipementsPromise) return cachedEquipementsPromise;
+  cachedEquipementsPromise = new Promise((resolve, reject) => {
+    const loader = new GLTFLoader();
+    loader.load(
+      'public/assets/3d/equipements.glb',
+      (gltf) => resolve(gltf.scene),
+      undefined,
+      reject
+    );
+  }).catch((err) => {
+    cachedEquipementsPromise = null;
+    throw err;
+  });
+  return cachedEquipementsPromise;
+}
+
+/**
+ * Attaches the équipements GLB model into the Équipements zone and fits its footprint.
+ */
+export function attachEquipementsModel(anchorGroup, zoneId, targetWidth = 9.0, targetDepth = 9.0) {
+  loadEquipementsTemplate()
+    .then((template) => {
+      const box = computeSkinnedBounds(template);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const model = cloneSkeleton(template);
+      const scale = Math.min(targetWidth / (size.x || 1), targetDepth / (size.z || 1));
+      model.scale.setScalar(scale);
+      model.position.set(-center.x * scale, -box.min.y * scale + 0.04, -center.z * scale);
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          child.userData.zoneId = zoneId;
+        }
+      });
+      anchorGroup.add(model);
+    })
+    .catch((err) => {
+      console.warn('Equipements GLB load failed:', err);
+    });
+}
+
+/**
+ * Loads the conseils écologiques GLB model (Model.glb) once and caches the parsed template.
+ */
+function loadConseilsTemplate() {
+  if (cachedConseilsPromise) return cachedConseilsPromise;
+  cachedConseilsPromise = new Promise((resolve, reject) => {
+    const loader = new GLTFLoader();
+    loader.load(
+      'public/assets/3d/conseils.glb',
+      (gltf) => resolve(gltf.scene),
+      undefined,
+      reject
+    );
+  }).catch((err) => {
+    cachedConseilsPromise = null;
+    throw err;
+  });
+  return cachedConseilsPromise;
+}
+
+/**
+ * Attaches the conseils GLB model into the Conseils zone and fits its footprint.
+ */
+export function attachConseilsModel(anchorGroup, zoneId, targetWidth = 9.0, targetDepth = 9.0) {
+  loadConseilsTemplate()
+    .then((template) => {
+      const box = computeSkinnedBounds(template);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const model = cloneSkeleton(template);
+      const scale = Math.min(targetWidth / (size.x || 1), targetDepth / (size.z || 1));
+      model.scale.setScalar(scale);
+      model.position.set(-center.x * scale, -box.min.y * scale + 0.04, -center.z * scale);
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          child.userData.zoneId = zoneId;
+        }
+      });
+      anchorGroup.add(model);
+    })
+    .catch((err) => {
+      console.warn('Conseils GLB load failed:', err);
     });
 }
 

@@ -69,6 +69,23 @@ final class ResidusRepository
             WHERE a.user_id=? ORDER BY a.id DESC", [$actor])->fetchAll();
     }
 
+    /**
+     * Annonces publiques des autres agriculteurs qui ont encore du stock (atelier 3D).
+     */
+    public function market(int $actor, int $limit = 60): array
+    {
+        $limit = max(1, min(120, $limit));
+        return $this->query("SELECT a.id, a.titre, a.type, a.quantite, a.unite, a.localisation, a.description,
+            a.statut, a.publie_le, a.user_id, u.username AS auteur,
+            GREATEST(0, a.quantite - COALESCE((SELECT SUM(d.quantite) FROM residu_demandes d
+                WHERE d.annonce_id=a.id AND d.statut='Acceptée'),0)) AS disponible
+            FROM residu_annonces a INNER JOIN users u ON u.id=a.user_id
+            WHERE a.statut='Publiée' AND a.masquee=0 AND a.user_id<>?
+              AND a.quantite > COALESCE((SELECT SUM(d.quantite) FROM residu_demandes d
+                WHERE d.annonce_id=a.id AND d.statut='Acceptée'),0)
+            ORDER BY a.publie_le IS NULL, a.publie_le DESC, a.id DESC LIMIT $limit", [$actor])->fetchAll();
+    }
+
     public function detail(int $id, int $actor, bool $admin): ?array
     {
         $row = $this->query('SELECT a.*, u.username AS auteur FROM residu_annonces a

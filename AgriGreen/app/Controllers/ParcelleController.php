@@ -15,6 +15,9 @@ class ParcelleController extends BaseController
         if ($page === 'fiche-media') {
             $this->sendImage($model, $owner);
         }
+        if (($_GET['format'] ?? '') === 'json') {
+            $this->api($model, $owner);
+        }
         if ($method === 'GET') {
             ModuleExportService::handleExportIfRequested(database(), 'parcelles', $owner, false);
         }
@@ -136,6 +139,116 @@ class ParcelleController extends BaseController
                 ? 'Supprimez ou déplacez les plans d’irrigation associés avant de supprimer cette parcelle.'
                 : 'Supprimez ou déplacez les éléments liés avant de continuer.';
         }
+    }
+
+    /**
+     * API JSON de l'atelier Parcelles & Cultures 3D (lecture des données + actions CRUD).
+     */
+    private function api(ParcelleModel $model, int $owner): never
+    {
+        $send = static function (array $payload, int $status = 200): never {
+            http_response_code($status);
+            header('Content-Type: application/json; charset=UTF-8');
+            header('Cache-Control: no-store');
+            echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            exit;
+        };
+
+        $_SESSION['module_a_csrf'] ??= bin2hex(random_bytes(32));
+        $token = $_SESSION['module_a_csrf'];
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            $action = '';
+            try {
+                $sent = $_POST['csrf'] ?? null;
+                if (!is_string($sent) || !hash_equals($token, $sent)) {
+                    $send(['ok' => false, 'error' => 'Formulaire expiré. Rechargez le panneau.'], 403);
+                }
+                $action = InputValidator::choice((string) ($_POST['action'] ?? ''), ['create', 'update', 'archive', 'delete-active'], 'Action');
+                $table = InputValidator::choice((string) ($_POST['type'] ?? 'parcelles'), ['parcelles', 'cultures'], 'Module');
+                $needsId = in_array($action, ['update', 'archive', 'delete-active'], true);
+                $id = $needsId ? InputValidator::integer((string) ($_POST['id'] ?? ''), 'Identifiant') : 0;
+                $input = [];
+                foreach (['nom', 'superficie', 'localisation', 'parcelle_id', 'plantation', 'sol', 'statut', 'description', 'recolte', 'variete', 'notes', 'illustration', 'culture_choix'] as $field) {
+                    $value = $_POST[$field] ?? '';
+                    $input[$field] = is_string($value) && !str_contains($value, chr(0)) ? trim($value) : '';
+                }
+                $data = [];
+                $presentation = null;
+                if (in_array($action, ['create', 'update'], true)) {
+                    if ($table === 'cultures' && $input['culture_choix'] !== '') {
+                        $input['nom'] = ParcellePresentation::cropName($input['culture_choix'], $input['nom']);
+                        if ($input['illustration'] === '' && isset(ParcellePresentation::ILLUSTRATIONS[$input['culture_choix']])) {
+                            $input['illustration'] = $input['culture_choix'];
+                        }
+                    }
+                    $data = ParcelleInput::validate($table, $input);
+                    $presentation = ParcellePresentation::input($table, $input);
+                }
+                $model->change($table, $action, $id, $owner, $data, $presentation, []);
+                $notice = match ($action) {
+                    'archive' => $table === 'cultures' ? 'Culture archivée.' : 'Parcelle archivée.',
+                    'delete-active' => $table === 'cultures' ? 'Culture supprimée.' : 'Parcelle supprimée.',
+                    default => $table === 'cultures' ? 'Culture enregistrée.' : 'Parcelle enregistrée.',
+                };
+                $send(['ok' => true, 'notice' => $notice]);
+            } catch (DomainException $error) {
+                $send(['ok' => false, 'error' => $error->getMessage()], 422);
+            } catch (PDOException $error) {
+                $driverCode = (int) ($error->errorInfo[1] ?? 0);
+                $message = 'Opération impossible : vérifiez les éléments liés ou la base de données.';
+                if (in_array($action, ['archive', 'delete-active'], true) && $driverCode === 1451) {
+                    $message = str_contains((string) ($error->errorInfo[2] ?? ''), 'irrigation_plans')
+                        ? 'Supprimez ou déplacez les plans d’irrigation associés avant de supprimer cette parcelle.'
+                        : 'Supprimez ou déplacez les éléments liés avant de continuer.';
+                }
+                $send(['ok' => false, 'error' => $message], 409);
+            }
+        }
+
+        $parcellesRaw = $model->list('parcelles', $owner, false, true);
+        $culturesRaw = $model->list('cultures', $owner, false, true);
+        $used = [];
+        $count = [];
+        foreach ($culturesRaw as $crop) {
+            $pid = (int) $crop['parcelle_id'];
+            $used[$pid] = ($used[$pid] ?? 0.0) + (float) $crop['superficie'];
+            $count[$pid] = ($count[$pid] ?? 0) + 1;
+        }
+        $parcelles = array_map(static fn (array $p): array => [
+            'id' => (int) $p['id'],
+            'nom' => (string) $p['nom'],
+            'superficie' => (float) $p['superficie'],
+            'localisation' => (string) ($p['localisation'] ?? ''),
+            'sol' => (string) ($p['sol'] ?? ''),
+            'statut' => (string) ($p['statut'] ?? 'production'),
+            'description' => (string) ($p['description'] ?? ''),
+            'used_area' => round($used[(int) $p['id']] ?? 0.0, 2),
+            'crop_count' => $count[(int) $p['id']] ?? 0,
+        ], $parcellesRaw);
+        $cultures = array_map(static fn (array $c): array => [
+            'id' => (int) $c['id'],
+            'nom' => (string) $c['nom'],
+            'parcelle_id' => (int) $c['parcelle_id'],
+            'parcelle' => (string) ($c['parcelle'] ?? ''),
+            'superficie' => (float) $c['superficie'],
+            'plantation' => (string) ($c['plantation'] ?? ''),
+            'recolte' => (string) ($c['recolte'] ?? ''),
+            'statut' => (string) ($c['statut'] ?? 'production'),
+            'variete' => (string) ($c['variete'] ?? ''),
+            'notes' => (string) ($c['notes'] ?? ''),
+            'illustration' => (string) ($c['illustration'] ?? ''),
+        ], $culturesRaw);
+
+        $send([
+            'ok' => true,
+            'csrf' => $token,
+            'today' => date('Y-m-d'),
+            'statuts' => ParcellePresentation::STATUTS,
+            'illustrations' => array_map(static fn (array $row): string => $row[0], ParcellePresentation::ILLUSTRATIONS),
+            'parcelles' => $parcelles,
+            'cultures' => $cultures,
+        ]);
     }
 
     private function sendImage(ParcelleModel $model, int $owner): never
