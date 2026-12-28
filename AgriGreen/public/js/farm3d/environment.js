@@ -96,6 +96,17 @@ export function createFarmEnvironment(scene, palette) {
   wellWater.position.set(0, 0.81, 0);
   envGroup.add(wellWater);
 
+  // Hanging brass lantern beneath the well canopy (glows warmly at Dusk)
+  const wellLanternMat = new THREE.MeshStandardMaterial({
+    color: 0xffd27d,
+    emissive: 0xffa63d,
+    emissiveIntensity: 0.35,
+    roughness: 0.3,
+  });
+  const wellLantern = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), wellLanternMat);
+  wellLantern.position.set(0, 2.25, 0);
+  envGroup.add(wellLantern);
+
   // Timber canopy and spindle above the well.
   function beam(w,h,d,x,y,z,material,tilt=0) {
     const part = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
@@ -207,9 +218,91 @@ export function createFarmEnvironment(scene, palette) {
     clouds.push({ mesh: cg, speed: 0.35 + idx * 0.08, baseX: x });
   });
 
+  // Distant Tunisian mountain silhouette ring along the horizon
+  const ridgeMat = new THREE.MeshStandardMaterial({ color: 0x6f8772, roughness: 0.96, flatShading: true });
+  for (let i = 0; i < 18; i++) {
+    const angle = (i / 18) * Math.PI * 2 + 0.15;
+    const dist = 104 + (i % 3) * 8;
+    const h = 15 + ((i * 7) % 14);
+    const r = 16 + ((i * 5) % 10);
+    const peak = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), ridgeMat);
+    peak.position.set(Math.cos(angle) * dist, elevation(Math.cos(angle) * dist, Math.sin(angle) * dist) + h * 0.36 - 2, Math.sin(angle) * dist);
+    peak.rotation.y = angle;
+    envGroup.add(peak);
+  }
+
+  // Scattered Mediterranean wildflowers & decorative field stones (instanced for zero perf hit)
+  const flowerCount = 120;
+  const flowerGeo = new THREE.DodecahedronGeometry(0.12, 0);
+  const flowerMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
+  const flowers = new THREE.InstancedMesh(flowerGeo, flowerMat, flowerCount);
+  const flowerPalette = [0xf59e0b, 0xef4444, 0xfef08a, 0xffffff, 0xc084fc];
+  const fDummy = new THREE.Object3D();
+  for (let i = 0; i < flowerCount; i++) {
+    const a = (i * 2.39996) % (Math.PI * 2);
+    const r = 4.6 + ((i * 19) % 21);
+    const fx = Math.cos(a) * r;
+    const fz = Math.sin(a) * r;
+    fDummy.position.set(fx, 0.12, fz);
+    fDummy.scale.setScalar(0.75 + (i % 4) * 0.22);
+    fDummy.rotation.y = a;
+    fDummy.updateMatrix();
+    flowers.setMatrixAt(i, fDummy.matrix);
+    flowers.setColorAt(i, new THREE.Color(flowerPalette[i % flowerPalette.length]));
+  }
+  envGroup.add(flowers);
+
+  // Soaring birds circling gently above the farm valley
+  const birdMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 });
+  const birds = [];
+  for (let i = 0; i < 6; i++) {
+    const bird = new THREE.Group();
+    const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.04, 0.18), birdMat);
+    wingL.position.x = -0.26;
+    const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.04, 0.18), birdMat);
+    wingR.position.x = 0.26;
+    bird.add(wingL, wingR);
+    envGroup.add(bird);
+    birds.push({
+      group: bird,
+      wingL,
+      wingR,
+      radius: 17 + i * 3.4,
+      height: 13.5 + (i % 3) * 2.6,
+      speed: 0.14 + (i % 3) * 0.03,
+      phase: i * 1.15,
+    });
+  }
+
+  // Atmospheric sunlit dust motes / twilight fireflies drifting over the valley
+  const moteCount = 85;
+  const moteBase = new Float32Array(moteCount * 3);
+  const motePos = new Float32Array(moteCount * 3);
+  for (let i = 0; i < moteCount; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = 3 + Math.random() * 24;
+    moteBase[i * 3] = Math.cos(a) * r;
+    moteBase[i * 3 + 1] = 0.7 + Math.random() * 5.2;
+    moteBase[i * 3 + 2] = Math.sin(a) * r;
+    motePos[i * 3] = moteBase[i * 3];
+    motePos[i * 3 + 1] = moteBase[i * 3 + 1];
+    motePos[i * 3 + 2] = moteBase[i * 3 + 2];
+  }
+  const moteGeo = new THREE.BufferGeometry();
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+  const moteMat = new THREE.PointsMaterial({
+    color: 0xfff3b0,
+    size: 0.22,
+    transparent: true,
+    opacity: 0.42,
+    depthWrite: false,
+  });
+  const motes = new THREE.Points(moteGeo, moteMat);
+  envGroup.add(motes);
+
   scene.add(envGroup);
 
-  function update(elapsed) {
+  function update(elapsed, duskFactor = 0) {
     // Gentle cloud drift
     for (const c of clouds) {
       c.mesh.position.x = (c.baseX + 65 + elapsed*c.speed)%130 - 65;
@@ -218,6 +311,36 @@ export function createFarmEnvironment(scene, palette) {
     for (const t of trees) {
       t.mesh.rotation.z = Math.sin(elapsed * 0.9 + t.phase) * 0.018;
     }
+    // Shimmering well water & warm dusk lantern pulse
+    wellWater.position.y = 0.81 + Math.sin(elapsed * 2.1) * 0.014;
+    wellLanternMat.emissiveIntensity = 0.3 + duskFactor * 2.2 + Math.sin(elapsed * 3.4) * 0.15;
+
+    // Circling valley birds with gentle wing flaps
+    for (const b of birds) {
+      const angle = elapsed * b.speed + b.phase;
+      const nx = Math.cos(angle) * b.radius;
+      const nz = Math.sin(angle) * b.radius;
+      b.group.position.set(nx, b.height + Math.sin(elapsed * 0.9 + b.phase) * 0.7, nz);
+      b.group.rotation.y = -angle;
+      const flap = Math.sin(elapsed * 6.5 + b.phase * 2) * 0.48;
+      b.wingL.rotation.z = flap;
+      b.wingR.rotation.z = -flap;
+    }
+
+    // Floating sunlit pollen / glowing twilight fireflies
+    const attr = moteGeo.attributes.position;
+    for (let i = 0; i < moteCount; i++) {
+      const ix = i * 3;
+      attr.setXYZ(
+        i,
+        moteBase[ix] + Math.sin(elapsed * 0.45 + i) * 0.55,
+        moteBase[ix + 1] + Math.sin(elapsed * 0.8 + i * 1.7) * 0.35,
+        moteBase[ix + 2] + Math.cos(elapsed * 0.4 + i) * 0.55
+      );
+    }
+    attr.needsUpdate = true;
+    moteMat.opacity = 0.35 + duskFactor * 0.5;
+    moteMat.size = 0.2 + duskFactor * 0.12;
   }
 
   return { envGroup, update };

@@ -318,8 +318,9 @@ if (rootEl && stageEl && fallbackEl) {
       elapsed += dt;
 
       cameraRig.update(dt);
+      const duskFactor = farmScene.updateAtmosphere ? farmScene.updateAtmosphere(dt) : 0;
       if (!reduced.matches) {
-        environment.update(elapsed);
+        environment.update(elapsed, duskFactor);
         zoneSystem.animate(elapsed, interactions.getHoveredZoneId());
       }
       farmScene.camera.updateMatrixWorld();

@@ -69,9 +69,10 @@ function buildTour(dialog) {
     const dt = Math.min(.05,(time-previous)/1000);
     previous = time;
     camera.update(dt);
+    const duskFactor = view.updateAtmosphere ? view.updateAtmosphere(dt) : 0;
     if (!reduced.matches) {
       elapsed += dt;
-      land.update(elapsed);
+      land.update(elapsed, duskFactor);
       farm.animate(elapsed);
     }
     view.renderer.render(view.scene,view.camera);

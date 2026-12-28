@@ -115,7 +115,7 @@ export function createCameraRig(camera, domElement) {
   }
 
   function update(dt) {
-    const smooth = reducedMotion ? 1 : Math.min(1, dt * 4.2);
+    const smooth = reducedMotion ? 1 : 1 - Math.exp(-dt * 5.2);
 
     if (mode === 'intro') {
       introProgress = Math.min(1, introProgress + dt * 0.48);
