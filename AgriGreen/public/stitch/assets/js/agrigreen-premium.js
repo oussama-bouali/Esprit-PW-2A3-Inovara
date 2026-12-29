@@ -49,7 +49,49 @@
  }
  document.addEventListener('click',e=>{
   const info=e.target.closest('a[data-info]');
-  if(info){e.preventDefault();openPanel(`<span class="overlay-eyebrow">Informations</span><h2 id="overlay-title">AgriGreen</h2><p>${escapeHtml(info.dataset.info)}</p><div class="overlay-actions"><button class="overlay-secondary" data-close-overlay>Fermer</button></div>`);$('[data-close-overlay]',overlayBody)?.addEventListener('click',closePanel)}
+  if(!info) return;
+  e.preventDefault();
+  const isEn = document.documentElement.lang === 'en';
+  const kind = info.dataset.info;
+  const copy = {
+    legal: isEn
+      ? {
+          eyebrow: 'Legal Notice · Compliance',
+          title: 'Legal Notice — AgriGreen',
+          body: 'AgriGreen Tunisia is published by the INOVARA team. The platform strictly complies with applicable Tunisian laws — including Organic Law No. 2004-63 on personal data protection and Tunisian e-commerce regulations — as well as applicable international laws and standards governing digital services, intellectual property, and data security.'
+        }
+      : {
+          eyebrow: 'Mentions légales · Conformité',
+          title: 'Mentions légales — AgriGreen',
+          body: 'AgriGreen Tunisie est éditée par l’équipe INOVARA. La plateforme respecte strictement la législation tunisienne en vigueur — notamment la loi organique n° 2004-63 relative à la protection des données à caractère personnel et les dispositions relatives au commerce électronique — ainsi que les normes et lois internationales applicables aux services numériques, à la propriété intellectuelle et à la sécurité des données.'
+        },
+    privacy: isEn
+      ? {
+          eyebrow: 'Privacy & Data Protection',
+          title: 'Privacy Policy — AgriGreen',
+          body: 'Your privacy is strictly protected. All personal and farm data stored on AgriGreen (account details, plots, livestock, expenses, and messages) remains completely private and confidential. Your data is never sold, rented, or shared with third parties, and is used solely to operate your workspace securely under Tunisian (INPDP) and international privacy standards.'
+        }
+      : {
+          eyebrow: 'Confidentialité & Protection des données',
+          title: 'Politique de confidentialité — AgriGreen',
+          body: 'Votre vie privée est strictement protégée. Toutes les données personnelles et agricoles enregistrées sur AgriGreen (compte, parcelles, élevage, dépenses et messages) restent entièrement privées et confidentielles. Elles ne sont jamais vendues, louées ni partagées avec des tiers, et servent uniquement au fonctionnement sécurisé de votre espace personnel conformément à la loi tunisienne (INPDP) et aux standards internationaux.'
+        },
+    charter: isEn
+      ? {
+          eyebrow: 'Commitments',
+          title: 'Agroecological Charter',
+          body: 'AgriGreen promotes sustainable, responsible Tunisian agriculture that protects water resources, soils, and biodiversity while supporting local value chains and farmer-to-farmer collaboration.'
+        }
+      : {
+          eyebrow: 'Engagements',
+          title: 'Charte agroécologique',
+          body: 'AgriGreen s’engage à promouvoir une agriculture tunisienne durable, responsable et respectueuse des ressources en eau, des sols et de la biodiversité, en valorisant les circuits courts et l’entraide entre agriculteurs.'
+        }
+  };
+  const item = copy[kind] || { eyebrow: isEn ? 'Information' : 'Informations', title: 'AgriGreen', body: info.dataset.info };
+  const closeLbl = isEn ? 'Close' : 'Fermer';
+  openPanel(`<span class="overlay-eyebrow">${escapeHtml(item.eyebrow)}</span><h2 id="overlay-title">${escapeHtml(item.title)}</h2><p>${escapeHtml(item.body)}</p><div class="overlay-actions"><button class="overlay-secondary" data-close-overlay>${escapeHtml(closeLbl)}</button></div>`);
+  $('[data-close-overlay]',overlayBody)?.addEventListener('click',closePanel);
  });
  // Module cards advertise the private workspace rather than pretending to have functional management screens.
  $$('.modcard').forEach(card=>{

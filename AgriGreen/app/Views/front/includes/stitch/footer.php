@@ -134,19 +134,19 @@
 
           <li><a class="hover:text-primary transition-colors"
 
-              data-info="Cette rubrique sera ajoutée lors de l’intégration de la plateforme."
+              data-info="legal"
 
               data-path="mentions-legales" href="#information">Mentions légales</a></li>
 
           <li><a class="hover:text-primary transition-colors"
 
-              data-info="Cette rubrique sera ajoutée lors de l’intégration de la plateforme."
+              data-info="privacy"
 
               data-path="confidentialite" href="#information">Politique de confidentialité</a></li>
 
           <li><a class="hover:text-primary transition-colors"
 
-              data-info="Cette rubrique sera ajoutée lors de l’intégration de la plateforme." data-path="charte-ethique"
+              data-info="charter" data-path="charte-ethique"
 
               href="#information">Charte agroécologique</a></li>
 
@@ -184,13 +184,13 @@
 
         <a class="hover:text-primary transition-colors"
 
-          data-info="Cette rubrique sera ajoutée lors de l’intégration de la plateforme." data-path="mentions-legales"
+          data-info="legal" data-path="mentions-legales"
 
           href="#information">Mentions légales</a>
 
         <a class="hover:text-primary transition-colors"
 
-          data-info="Cette rubrique sera ajoutée lors de l’intégration de la plateforme." data-path="confidentialite"
+          data-info="privacy" data-path="confidentialite"
 
           href="#information">Confidentialité</a>
 

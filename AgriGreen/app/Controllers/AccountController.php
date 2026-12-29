@@ -71,6 +71,9 @@ final class AccountController extends BaseController
                     if ($this->field('password_confirm') !== $this->field('password')) {
                         throw new DomainException('Les deux mots de passe ne correspondent pas.');
                     }
+                    if (($_POST['accept_terms'] ?? '') !== '1') {
+                        throw new DomainException('Vous devez accepter les conditions d’utilisation et la politique de confidentialité pour créer un compte.');
+                    }
                     $users->create($this->details(false, true));
                     $_SESSION['notice'] = 'Votre compte agriculteur est créé. Connectez-vous.';
                     redirectPage('connexion');

@@ -32,7 +32,7 @@
     || field.closest('.form-control')?.querySelector('label span')?.textContent?.trim()
     || field.name);
   const messageNode = field => {
-    const anchor = field.closest('[data-ce-dropzone], .pw-field-wrap, .btq-qty-wrap, .elv-qty-wrap') || field;
+    const anchor = field.closest('[data-ce-dropzone], .pw-field-wrap, .btq-qty-wrap, .elv-qty-wrap, .ag-terms-check') || field;
     // Remove any duplicate validation-error nodes that may have accumulated.
     const parent = anchor.parentNode;
     if (parent) {
@@ -56,7 +56,16 @@
   };
   const validate = (field, form) => {
     if (!field.name || field.disabled || field.type === 'hidden' || field.type === 'submit') return true;
-    if (field.type === 'checkbox' || field.type === 'radio') return true;
+    if (field.type === 'checkbox') {
+      if (field.required && !field.checked) {
+        const isEn = document.documentElement.lang === 'en';
+        return display(field, isEn
+          ? 'You must agree to the Terms of Service and Privacy Policy to create an account.'
+          : 'Vous devez accepter les conditions d’utilisation et la politique de confidentialité pour créer un compte.');
+      }
+      return display(field, '');
+    }
+    if (field.type === 'radio') return true;
     if (field.type === 'file') {
       if (field.dataset.imageUpload === 'article' && rules.validateImageFile) {
         return display(field, rules.validateImageFile(field.files && field.files[0]));

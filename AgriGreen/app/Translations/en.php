@@ -97,6 +97,8 @@ return [
         'Admin Panel' => 'Admin Panel',
         "Console d'administration" => 'Admin Console',
     "· Console d'administration" => '· Admin Console',
+    "J'accepte les conditions d'utilisation, les mentions légales (conformes aux lois tunisiennes et internationales) et la politique de confidentialité (mes données restent privées et ne sont jamais partagées avec des tiers)." => 'I agree to the Terms of Service, Legal Notice (compliant with Tunisian and international laws), and Privacy Policy (my data remains private and is never shared with third parties).',
+    "Vous devez accepter les conditions d'utilisation et la politique de confidentialité pour créer un compte." => 'You must agree to the Terms of Service and Privacy Policy to create an account.',
         "Console d'administration · Données en temps réel" => 'Admin Console · Real-time data',
         'Synthèse administration' => 'Admin overview',
         'Exploitations' => 'Farms',

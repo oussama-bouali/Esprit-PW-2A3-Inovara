@@ -1126,3 +1126,33 @@ form[data-validation-kind="login"] > .primary-btn {
   align-self: flex-end;
   margin-top: 18px;
 }
+
+/* Terms of service agreement box on signup */
+.ag-terms-box {
+  margin: 16px 0 18px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+.ag-terms-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ag-terms-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #006c49;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.ag-terms-box .validation-error {
+  display: block;
+  margin-top: 6px;
+}

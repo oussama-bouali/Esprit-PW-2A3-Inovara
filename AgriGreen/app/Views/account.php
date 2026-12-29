@@ -44,6 +44,14 @@ $form = static function (array $row = []) use ($page, $error): void {
 <?php if ($management): ?><label class="form-control">Rôle<select name="role" required>
 <option value="user">Agriculteur</option><option value="admin" <?= ($row['role'] ?? '') === 'admin' ? 'selected' : '' ?>>Administrateur</option>
 </select></label><?php endif; ?></div>
+<?php if ($page === 'inscription'): ?>
+<div class="ag-terms-box">
+  <label class="ag-terms-check">
+    <input type="checkbox" name="accept_terms" value="1" required <?= !empty($_POST['accept_terms']) ? 'checked' : '' ?>>
+    <span>J’accepte les conditions d’utilisation, les mentions légales (conformes aux lois tunisiennes et internationales) et la politique de confidentialité (mes données restent privées et ne sont jamais partagées avec des tiers).</span>
+  </label>
+</div>
+<?php endif; ?>
 <button class="primary-btn"><?= $login ? 'Se connecter' : ($edit ? 'Enregistrer' : 'Créer le compte') ?></button>
 </form>
 <?php }; ?>
