@@ -23,7 +23,6 @@ $navGroups = [
     ],
     'Communauté & Contenu' => [
         ['admin-forum', 'Forum', 'M4 4h16v12H9l-5 4zM8 9h8M8 12h5'],
-        ['admin-support', 'Support & Questions', 'M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z'],
         ['admin-boutique', 'Boutique agricole', 'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0'],
         ['admin-annonces', 'Modération annonces', 'M7 19a3 3 0 1 1 0-6h10a3 3 0 1 1 0 6H7ZM4 8l4-4 4 4M20 16l-4 4-4-4'],
         ['admin-residus-statistiques', 'Statistiques résidus', 'M4 19h16M7 16V9M12 16V5M17 16v-4'],
@@ -131,6 +130,7 @@ $navGroups = [
   </div>
 </div>
 
+<?php require __DIR__ . '/../workspace/support-widget.php'; ?>
 <?php require __DIR__ . '/partials/scripts.php'; ?>
 <script src="public/js/admin-shell.js" defer></script>
 </body>

@@ -115,8 +115,9 @@
     toast.addEventListener('click', () => {
       toast.remove();
       lastToastEl = null;
-      if (item.url === '#support-open' && typeof window.openAgriSupportWidget === 'function') {
-        window.openAgriSupportWidget();
+      const supMatch = typeof item.url === 'string' ? item.url.match(/^#support-open(?:-(\d+))?$/) : null;
+      if (supMatch && typeof window.openAgriSupportWidget === 'function') {
+        window.openAgriSupportWidget(supMatch[1] ? Number(supMatch[1]) : 0);
       } else if (item.url) {
         window.location.href = item.url;
       } else {
@@ -244,11 +245,12 @@
         if (!Number(item.is_read) && item.type !== 'boutique_pending') {
           try { await update({ action: 'mark_read', id: item.id }); } catch (_) {}
         }
-        if (targetUrl === '#support-open') {
+        const supMatch = targetUrl.match(/^#support-open(?:-(\d+))?$/);
+        if (supMatch) {
           panel.hidden = true;
           trigger.setAttribute('aria-expanded', 'false');
           if (typeof window.openAgriSupportWidget === 'function') {
-            window.openAgriSupportWidget();
+            window.openAgriSupportWidget(supMatch[1] ? Number(supMatch[1]) : 0);
           }
         } else if (targetUrl) {
           panel.hidden = true;

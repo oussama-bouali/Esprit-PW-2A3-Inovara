@@ -34,7 +34,7 @@ try {
         if (empty($_SESSION['lang']) && !empty($account['preferred_lang'])) {
             setAppLanguage((string) $account['preferred_lang']);
         }
-        if ($page !== 'deconnexion' && $page !== 'avatar' && $page !== 'boutique-media' && $page !== 'elevage-media' && $page !== 'notifications') {
+        if ($page !== 'deconnexion' && $page !== 'avatar' && $page !== 'boutique-media' && $page !== 'elevage-media' && $page !== 'notifications' && $page !== 'support') {
             $roles = $zone === 'back' ? ['admin'] : ['agriculteur', 'user'];
             if (!in_array($account['role'], $roles, true)) {
                 if ($method === 'GET' && !isset($_GET['format'])

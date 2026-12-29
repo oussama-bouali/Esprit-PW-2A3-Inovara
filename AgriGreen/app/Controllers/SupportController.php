@@ -2,34 +2,86 @@
 declare(strict_types=1);
 
 /**
- * Handles both:
- * - JSON API for the farmer floating support widget (`page=support`)
- * - Back Office support inbox (`page=admin-support`)
+ * Handles:
+ * - JSON API for both Farmer and Admin floating support widgets (`page=support`)
+ * - Back Office support inbox fallback (`page=admin-support`)
  */
 final class SupportController extends BaseController
 {
     public function render(string $zone, string $file, string $title, string $page): void
     {
         if ($page === 'admin-support') {
-            $this->renderAdminInbox($title, $page);
+            $this->renderAdminInbox($file, $title, $page);
             return;
         }
-        $this->handleFarmerApi();
+        $this->handleSupportApi();
     }
 
-    private function handleFarmerApi(): void
+    private function handleSupportApi(): void
     {
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store, private');
+        $account = currentAccount();
         $userId = (int) ($_SESSION['user_id'] ?? 0);
-        if ($userId < 1) {
+        if (!$account || $userId < 1) {
             http_response_code(401);
             echo json_encode(['error' => 'Authentification requise.']);
             return;
         }
 
+        $isAdmin = ($account['role'] ?? '') === 'admin';
+
         try {
             $model = new SupportModel(database());
+
+            if ($isAdmin) {
+                $selectedUserId = isset($_REQUEST['user_id']) ? (int) $_REQUEST['user_id'] : (isset($_GET['user']) ? (int) $_GET['user'] : 0);
+
+                if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+                    $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf'] ?? '');
+                    if (!is_string($token) || !hash_equals((string) ($_SESSION['csrf'] ?? ''), $token)) {
+                        http_response_code(403);
+                        echo json_encode(['error' => 'Session expirée. Rechargez la page.']);
+                        return;
+                    }
+                    $action = trim((string) ($_POST['action'] ?? 'reply'));
+                    if ($action === 'reply') {
+                        $message = trim((string) ($_POST['message'] ?? ''));
+                        if ($selectedUserId < 1 || $message === '') {
+                            http_response_code(422);
+                            echo json_encode(['error' => 'Veuillez sélectionner une conversation et écrire une réponse.']);
+                            return;
+                        }
+                        $model->sendFromAdmin($selectedUserId, $userId, $message);
+                    } elseif ($action === 'mark_read') {
+                        if ($selectedUserId > 0) {
+                            $model->markUserMessagesReadByAdmin($selectedUserId);
+                        } else {
+                            $model->markAllUserMessagesReadByAdmin();
+                        }
+                    } else {
+                        http_response_code(422);
+                        echo json_encode(['error' => 'Action inconnue.']);
+                        return;
+                    }
+                } elseif ($selectedUserId > 0 && isset($_GET['mark_read']) && $_GET['mark_read'] === '1') {
+                    $model->markUserMessagesReadByAdmin($selectedUserId);
+                }
+
+                $threads = $model->listThreadsForAdmin();
+                $messages = $selectedUserId > 0 ? $model->threadForUser($selectedUserId, 100) : [];
+
+                echo json_encode([
+                    'role' => 'admin',
+                    'threads' => $threads,
+                    'selected_user_id' => $selectedUserId,
+                    'messages' => $messages,
+                    'unread' => $model->unreadCountForAdmin(),
+                ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+                return;
+            }
+
+            // Farmer API
             if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf'] ?? '');
                 if (!is_string($token) || !hash_equals((string) ($_SESSION['csrf'] ?? ''), $token)) {
@@ -59,6 +111,7 @@ final class SupportController extends BaseController
             }
 
             echo json_encode([
+                'role' => 'user',
                 'messages' => $model->threadForUser($userId),
                 'unread' => $model->unreadCountForUser($userId),
             ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
@@ -69,7 +122,7 @@ final class SupportController extends BaseController
         }
     }
 
-    private function renderAdminInbox(string $title, string $page): void
+    private function renderAdminInbox(string $file, string $title, string $page): void
     {
         $model = new SupportModel(database());
         $adminId = (int) ($_SESSION['user_id'] ?? 0);
@@ -115,13 +168,18 @@ final class SupportController extends BaseController
             $messages = $model->threadForUser($selectedUserId, 120);
         }
 
-        $this->view('back', 'admin-support', $title, $page, [
-            'threads' => $threads,
-            'activeThread' => $activeThread,
-            'selectedUserId' => $selectedUserId,
-            'messages' => $messages,
-            'notice' => $notice,
-            'error' => $error,
-        ]);
+        $context = [
+            'page' => $page,
+            'title' => $title,
+            'data' => [
+                'threads' => $threads,
+                'activeThread' => $activeThread,
+                'selectedUserId' => $selectedUserId,
+                'messages' => $messages,
+                'notice' => $notice,
+                'error' => $error,
+            ],
+        ];
+        require __DIR__ . '/../Views/back/layout.php';
     }
 }

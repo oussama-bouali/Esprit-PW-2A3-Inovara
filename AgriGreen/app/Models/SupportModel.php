@@ -209,10 +209,18 @@ final class SupportModel
                 'message' => (string) $row['message'],
                 'is_read' => $isRead,
                 'created_at' => (string) $row['created_at'],
-                'url' => 'index.php?page=admin-support&user=' . (int) $row['user_id'],
+                'url' => '#support-open-' . (int) $row['user_id'],
+                'support_user_id' => (int) $row['user_id'],
             ];
         }
         return ['items' => $items, 'unread' => $unread];
+    }
+
+    public function unreadCountForAdmin(): int
+    {
+        return (int) $this->db->query(
+            "SELECT COUNT(*) FROM support_messages WHERE sender_role = 'user' AND is_read_by_admin = 0"
+        )->fetchColumn();
     }
 
     public function markSingleQuestionReadByAdmin(int $messageId): void
