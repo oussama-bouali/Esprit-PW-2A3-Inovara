@@ -42,6 +42,7 @@ $navGroups = [
 <head>
   <?php require __DIR__ . '/partials/head.php'; ?>
   <link rel="stylesheet" href="public/css/admin-shell.css">
+  <link rel="stylesheet" href="public/css/dark-mode.css">
 </head>
 <body class="workspace admin-shell" id="haut" data-adm-page="<?= e($page) ?>">
 <?php require __DIR__ . '/../front/includes/stitch/ambient.php'; ?>

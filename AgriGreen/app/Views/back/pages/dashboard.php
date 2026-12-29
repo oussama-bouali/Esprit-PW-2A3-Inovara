@@ -39,14 +39,15 @@ $distTotal = array_sum(array_column($distribution, 1));
   <!-- En-tête exécutif du tableau de bord -->
   <section class="dk-hero-bar" aria-label="Synthèse administration">
     <div class="dk-hero-copy">
+      <span class="dk-hero-eyebrow">Console Admin</span>
       <h1>Tableau de bord</h1>
+      <p>Vue d’ensemble en temps réel des exploitations, modules et indicateurs AgriGreen.</p>
     </div>
     <div class="dk-hero-actions">
       <a class="ag-btn-excel" href="<?= e(route('admin') . '&export=xlsx') ?>">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13l4 5m0-5-4 5m8-5v5"/></svg>
         <span>Exporter le bilan</span>
       </a>
-
     </div>
   </section>
 
@@ -58,11 +59,18 @@ $distTotal = array_sum(array_column($distribution, 1));
   <div id="synthese" class="adm-overview">
     <div class="adm-totals">
       <?php foreach ([
-        ['admin-utilisateurs', 'Utilisateurs', $usersCount],
-        ['admin-exploitations', 'Parcelles actives', $activeParcels],
-        ['admin-exploitations', 'Cultures actives', $activeCrops],
-      ] as [$target, $label, $count]): ?>
-        <a href="<?= route($target) ?>"><span><?= e($label) ?></span><strong><?= $count ?></strong></a>
+        ['admin-utilisateurs', 'Utilisateurs', $usersCount, 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'],
+        ['admin-exploitations', 'Parcelles actives', $activeParcels, 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
+        ['admin-exploitations', 'Cultures actives', $activeCrops, 'M12 22V10M12 10C12 5.5 8.5 3 4 3c0 4.5 2.5 7 8 7ZM12 13c0-4.5 3.5-7 8-7 0 4.5-2.5 7-8 7Z'],
+        ['admin-elevage', 'Lots d’élevage', $elevageLots, 'M3 4l4 3h10l4-3-1 6-3 1v6l-3 4h-4l-3-4v-6l-3-1ZM10 16h4'],
+      ] as [$target, $label, $count, $iconPath]): ?>
+        <a href="<?= route($target) ?>">
+          <span class="adm-total-head">
+            <span class="adm-total-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="<?= e($iconPath) ?>"/></svg></span>
+            <span><?= e($label) ?></span>
+          </span>
+          <strong><?= $count ?></strong>
+        </a>
       <?php endforeach ?>
     </div>
     <section class="dk-card dk-report-card">
@@ -127,7 +135,7 @@ $distTotal = array_sum(array_column($distribution, 1));
                   transform="rotate(-90 82 82)"></circle>
           <?php $offset += $seg; endforeach; endif; ?>
           <text class="dk-donut-total" x="82" y="79" text-anchor="middle" font-size="21" font-weight="800" fill="#133320"><?= $distTotal ?></text>
-          <text x="82" y="97" text-anchor="middle" font-size="11" fill="#55675d">enregistrements</text>
+          <text class="dk-donut-sub" x="82" y="97" text-anchor="middle" font-size="11" fill="#55675d">enregistrements</text>
         </svg>
 
         <div class="dk-donut-legend">

@@ -659,10 +659,80 @@ html[data-theme="dark"] .adm-footer,
 html[data-theme="dark"] .adm-card,
 html[data-theme="dark"] .adm-kpi,
 html[data-theme="dark"] .adm-panel,
-html[data-theme="dark"] .admin-shell .hero {
+html[data-theme="dark"] .admin-shell .hero,
+html[data-theme="dark"] .dk-hero-bar,
+html[data-theme="dark"] .dk-card,
+html[data-theme="dark"] .dk-hi-card {
   background: #122219 !important;
   border-color: rgba(134, 239, 172, 0.18) !important;
   color: #ecf5ee !important;
+}
+html[data-theme="dark"] .dk-hi-card--accent {
+  background: linear-gradient(135deg, #007a50, #004e34) !important;
+  border-color: rgba(134, 239, 172, 0.25) !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .dk-hi-card--emerald {
+  background: linear-gradient(135deg, #1a402a, #0e2418) !important;
+  border-color: rgba(134, 239, 172, 0.22) !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .dk-hero-copy h1,
+html[data-theme="dark"] .dk-card-title,
+html[data-theme="dark"] .adm-water strong,
+html[data-theme="dark"] .dk-bar-val,
+html[data-theme="dark"] .dk-legend-left,
+html[data-theme="dark"] .dk-hi-card strong {
+  color: #f0f8f2 !important;
+}
+html[data-theme="dark"] .dk-hero-copy p,
+html[data-theme="dark"] .dk-card-sub,
+html[data-theme="dark"] .dk-bar-labels,
+html[data-theme="dark"] .dk-legend-num,
+html[data-theme="dark"] .dk-hi-card small {
+  color: #a9c1af !important;
+}
+html[data-theme="dark"] .adm-water a,
+html[data-theme="dark"] .dk-hero-eyebrow {
+  color: #86efac !important;
+}
+html[data-theme="dark"] .dk-bars-chart {
+  border-bottom-color: rgba(134, 239, 172, 0.2) !important;
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent 42px,
+    rgba(134, 239, 172, 0.1) 42px,
+    rgba(134, 239, 172, 0.1) 43px
+  ) !important;
+}
+html[data-theme="dark"] .dk-bar-pill--empty {
+  background: rgba(134, 239, 172, 0.16) !important;
+}
+html[data-theme="dark"] .dk-donut-track {
+  stroke: rgba(134, 239, 172, 0.16) !important;
+}
+html[data-theme="dark"] .dk-donut-total {
+  fill: #f0f8f2 !important;
+}
+html[data-theme="dark"] .dk-donut-sub {
+  fill: #a9c1af !important;
+}
+html[data-theme="dark"] .dk-legend-item:hover,
+html[data-theme="dark"] .dk-legend-item.is-active {
+  background: rgba(16, 185, 129, 0.16) !important;
+}
+html[data-theme="dark"] .dk-export-chip,
+html[data-theme="dark"] .dk-quick-link {
+  background: #172e21 !important;
+  border-color: rgba(134, 239, 172, 0.22) !important;
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .dk-export-chip:hover,
+html[data-theme="dark"] .dk-quick-link:hover {
+  background: #006c49 !important;
+  border-color: #34d399 !important;
+  color: #ffffff !important;
 }
 html[data-theme="dark"] .adm-topbar-title,
 html[data-theme="dark"] .adm-user-meta strong,
