@@ -93,96 +93,36 @@ $nav = [
 <!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#133320">
-    <meta name="description" content="AgriGreen Tunisie — Gestion des parcelles agricoles et suivi des cultures.">
-    <title><?= e($title) ?> · AgriGreen</title>
-    <link rel="icon" type="image/png" href="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png">
-    <?php require __DIR__ . '/../includes/stitch/fonts.php'; ?>
+    <?php require __DIR__ . '/../../workspace/head.php'; ?>
     <link rel="stylesheet" href="public/css/parcelles.css">
-    <link rel="stylesheet" href="public/css/form-validation.css">
-    <link rel="stylesheet" href="public/css/custom-select.css">
-    <link rel="stylesheet" href="public/css/module-analytics.css">
-    <link rel="stylesheet" href="public/css/site-animations.css">
-    <link rel="stylesheet" href="public/css/support-widget.css">
-    <link rel="stylesheet" href="public/css/pro-polish.css">
     <link rel="stylesheet" href="public/css/module-themes.css">
     <link rel="stylesheet" href="public/css/dark-mode.css">
-    <link rel="stylesheet" href="public/css/pigeon-intro.css">
-    <?php if (!empty($_SESSION['ag_play_pigeon_intro'])): unset($_SESSION['ag_play_pigeon_intro']); ?>
-    <meta name="ag-pigeon-trigger" content="login">
-    <?php endif; ?>
-    <script src="public/js/theme-toggle.js"></script>
-    <script src="public/js/pigeon-intro.js" defer></script>
-    <script type="module" src="public/js/parcelles.js"></script>
-    <script src="public/js/custom-select.js" defer></script>
-    <script src="public/js/support-widget.js" defer></script>
-    <script src="public/js/module-themes.js" defer></script>
-    <script src="public/js/site-animations.js" defer></script>
-    <?php if (function_exists('currentLang') && currentLang() === 'en'): ?><script src="public/js/i18n-en.js" defer></script><?php endif; ?>
 </head>
-<body class="ma<?= $isCrop ? ' ma-crop-page' : '' ?>">
+<body class="workspace ma<?= $isCrop ? ' ma-crop-page' : '' ?>" id="haut" data-module-page="<?= e($page) ?>">
 <?php require __DIR__ . '/../includes/stitch/ambient.php'; ?>
-<a class="ma-skip" href="#contenu">Aller au contenu</a>
-<?php if ($isCrop): ?>
-    <header class="ma-crop-hero">
-        <div class="ma-topbar">
-            <a class="ma-top-brand" href="<?= e($urls('agriculteur') . '&mode=2d') ?>" title="Tableau de bord">
-                <img src="<?= e('public/stitch/assets/images/' . rawurlencode('Emblème circulaire éco-agricole tunisien.png')) ?>" alt="" width="48" height="48">
-                <span><strong>Agri<span>Green</span></strong><small>Agriculture durable en Tunisie</small></span>
+<a class="skip-content" href="#contenu">Aller au contenu</a>
+<?php require __DIR__ . '/../../workspace/header.php'; ?>
+
+<main class="space-main ma-unified-main" id="contenu">
+    <section class="hero ag-mod-hero" data-hero="parcelles">
+        <div class="eyebrow">Accueil › Parcelles &amp; Cultures</div>
+        <h1><?= e($title) ?></h1>
+        <p><?= $isCrop
+            ? 'Suivez vos plantations, stades de croissance, superficies occupées et récoltes.'
+            : 'Cartographiez vos parcelles agricoles, pilotez l’occupation des sols et suivez vos rendements.' ?></p>
+    </section>
+
+    <nav class="ma-unified-tabs" aria-label="Navigation Parcelles et cultures">
+        <?php foreach ($nav as $destination => [$glyph, $label]):
+            if ($destination === 'parametres') continue;
+        ?>
+            <a class="ma-unified-tab <?= $active === $destination ? 'is-active' : '' ?>" href="<?= $urls($destination) ?>" <?= $active === $destination ? 'aria-current="page"' : '' ?>>
+                <?= $icon($glyph) ?><span><?= e($label) ?></span>
             </a>
-            <nav aria-label="Navigation principale">
-                <a href="<?= $urls('accueil') ?>"><?= $icon('home') ?> Accueil</a>
-                <a href="<?= $urls('parcelles') ?>" class="ma-current-module"><?= $icon('grid_view') ?> Parcelles</a>
-                <a href="<?= $urls('irrigation') ?>"><?= $icon('water_drop') ?> Irrigation</a>
-                <a href="<?= $urls('residus') ?>"><?= $icon('recycling') ?> Résidus</a>
-                <a href="<?= $urls('conseils') ?>"><?= $icon('eco') ?> Conseils</a>
-            </nav>
-            <div class="ag-nav-tools">
-                <?= renderThemeToggle() ?>
-                <a class="ma-btn ma-btn--primary ma-farm-link" href="<?= $urls('agriculteur') ?>"><?= $icon('person') ?> Mon exploitation</a>
-            </div>
-        </div>
-        <div class="ma-hero-copy">
-            <nav class="ma-crumbs" aria-label="Fil d’Ariane">
-                <a href="<?= $urls('accueil') ?>">Accueil</a><?= $icon('chevron_right') ?>
-                <a href="<?= $urls('parcelles') ?>">Parcelles et cultures</a><?= $icon('chevron_right') ?>
-                <span aria-current="page"><?= $creating ? 'Ajouter une culture' : 'Mes cultures' ?></span>
-            </nav>
-            <p class="ma-hero-title"><?= $icon('grid_view') ?> Parcelles et cultures</p>
-            <p class="ma-hero-description">Suivez vos parcelles, vos plantations et vos récoltes.</p>
-        </div>
-    </header>
-<?php endif; ?>
-<div class="ma-shell">
-    <aside class="ma-rail">
-        <a class="ma-brand" href="<?= $urls('agriculteur') ?>">
-            <span class="ma-logo"><?= $icon('eco') ?></span>
-            <span><small>AGRIGREEN</small><strong>Parcelles &amp; cultures</strong></span>
-        </a>
-        <nav class="ma-nav" aria-label="Parcelles et cultures">
-            <?php foreach ($nav as $destination => [$glyph, $label]): ?>
-                <a href="<?= $urls($destination) ?>" <?= $active === $destination ? 'aria-current="page"' : '' ?>>
-                    <?= $icon($glyph) ?><span><?= e($label) ?></span>
-                </a>
-            <?php endforeach; ?>
-        </nav>
-        <div class="ma-rail-photo">
-            <img src="<?= e($parcelPlaceholder) ?>" alt="" width="360" height="370">
-            <a href="<?= $urls('agriculteur') ?>"><?= $icon('arrow_back') ?><span>Mon exploitation</span></a>
-        </div>
-        <form class="ma-logout" method="post" action="<?= $urls('deconnexion') ?>">
-            <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
-            <button type="submit"><?= $icon('logout') ?> Déconnexion</button>
-        </form>
-        <div class="ma-team-credit">
-            <span>Conçu par</span>
-            <img class="inovara-logo-light" src="public/img/inovara-team-logo.png" alt="Équipe INOVARA" width="37" height="48" loading="lazy">
-            <img class="inovara-logo-dark" src="public/img/inovara-team-logo-dark.png" alt="Équipe INOVARA" width="37" height="48" loading="lazy">
-        </div>
-    </aside>
-    <main class="ma-main" id="contenu">
+        <?php endforeach; ?>
+    </nav>
+
+    <div class="ma-unified-content">
         <?php if ($context['error']): ?><p class="ma-notice ma-notice--error" role="alert"><?= $icon('error') ?><?= e($context['error']) ?></p><?php endif; ?>
         <?php if ($context['flash']): ?><p class="ma-notice" role="status"><?= $icon('check_circle') ?><?= e($context['flash']) ?></p><?php endif; ?>
         <?php
@@ -194,8 +134,11 @@ $nav = [
         };
         require __DIR__ . '/module-a/' . $view . '.php';
         ?>
-    </main>
-</div>
-<?php require __DIR__ . '/../../workspace/support-widget.php'; ?>
+    </div>
+</main>
+
+<?php require __DIR__ . '/../../workspace/footer.php'; ?>
+<script type="module" src="public/js/parcelles.js"></script>
+<?php require __DIR__ . '/../includes/scripts.php'; ?>
 </body>
 </html>

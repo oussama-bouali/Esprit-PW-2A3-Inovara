@@ -140,14 +140,80 @@
         <line x1="46" y1="160" x2="246" y2="160" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
       </svg>`,
 
-    // 5. Residues (Résidus): Circular bio-economy arrows & central sprout
+    // 5. Residues (Résidus): Upgraded circular bio-economy orbits, drifting leaves & golden-green olive sprout
     residus: `
       <svg viewBox="0 0 280 185" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="resOrb" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="#84cc16"/>
+          </linearGradient>
+        </defs>
+        <!-- Soft circular bio glow -->
+        <circle cx="152" cy="94" r="66" fill="#10b981" opacity="0.11"/>
+        <!-- Outer rotating recycling arc ring -->
         <g class="ag-svg-orbit">
-          <circle cx="156" cy="92" r="56" stroke="#10b981" stroke-width="3.5" stroke-dasharray="58 26" stroke-linecap="round"/>
-          <circle cx="156" cy="92" r="42" stroke="#84cc16" stroke-width="2.5" stroke-dasharray="36 22" stroke-linecap="round" opacity="0.78"/>
+          <circle cx="152" cy="94" r="58" stroke="url(#resOrb)" stroke-width="4" stroke-dasharray="62 28" stroke-linecap="round"/>
+          <!-- Orbiting mini golden leaf particles -->
+          <circle cx="152" cy="36" r="5.5" fill="#fbbf24"/>
+          <circle cx="204" cy="122" r="5" fill="#34d399"/>
+          <circle cx="100" cy="122" r="5" fill="#84cc16"/>
         </g>
-        <path d="M156 126 V74 M156 96 C140 96 130 84 130 70 C144 70 156 80 156 96 Z M156 86 C172 86 184 74 184 60 C170 60 156 70 156 86 Z" fill="#059669" stroke="#a7f3d0" stroke-width="1.6"/>
+        <!-- Counter-rotating inner eco ring -->
+        <g class="ag-svg-gear-ccw">
+          <circle cx="152" cy="94" r="41" stroke="#059669" stroke-width="2.5" stroke-dasharray="34 20" stroke-linecap="round" opacity="0.72"/>
+        </g>
+        <!-- Central breathing sprout & soil mound -->
+        <ellipse cx="152" cy="126" rx="28" ry="8" fill="#133320" opacity="0.28"/>
+        <g class="ag-svg-grass">
+          <path d="M152 124 V74" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+          <path d="M152 98 C134 98 122 84 122 68 C138 68 152 80 152 98 Z" fill="#10b981" stroke="#a7f3d0" stroke-width="1.6"/>
+          <path d="M152 86 C170 86 184 72 184 56 C168 56 152 68 152 86 Z" fill="#047857" stroke="#a7f3d0" stroke-width="1.6"/>
+        </g>
+        <!-- Sparkling eco stars -->
+        <path class="ag-svg-star-1" d="M232 42 L235 49 L242 52 L235 55 L232 62 L229 55 L222 52 L229 49 Z" fill="#fbbf24"/>
+        <path class="ag-svg-star-2" d="M74 48 L77 54 L83 57 L77 60 L74 66 L71 60 L65 57 L71 54 Z" fill="#34d399"/>
+      </svg>`,
+
+    // 9. Plots & Crops (Parcelles & Cultures): Terraced sunlit fields, swaying wheat/olive sprouts & pulsing map pin
+    parcelles: `
+      <svg viewBox="0 0 280 185" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="parFieldA" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#006c49" stop-opacity="0.82"/>
+          </linearGradient>
+          <linearGradient id="parFieldB" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#84cc16" stop-opacity="0.38"/>
+            <stop offset="100%" stop-color="#15803d" stop-opacity="0.72"/>
+          </linearGradient>
+        </defs>
+        <!-- Sun -->
+        <circle cx="228" cy="40" r="24" fill="#fbbf24" opacity="0.22"/>
+        <circle cx="228" cy="40" r="13" fill="#f59e0b" opacity="0.82"/>
+        <!-- Isometric fertile plot grid -->
+        <path d="M22 142 L134 94 L262 134 L152 174 Z" fill="url(#parFieldA)" stroke="#86efac" stroke-width="2" stroke-opacity="0.6"/>
+        <path d="M46 132 L134 94 L196 113 L108 152 Z" fill="url(#parFieldB)"/>
+        <!-- Crop furrow lines -->
+        <path d="M68 144 L158 106 M96 153 L188 114 M124 162 L218 122" stroke="#d1fae5" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+        <!-- Swaying crop sprouts emerging from the plot -->
+        <g class="ag-svg-grass">
+          <path d="M98 128 V100" stroke="#047857" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="90" cy="108" rx="9" ry="4.5" transform="rotate(-26 90 108)" fill="#34d399"/>
+          <ellipse cx="106" cy="104" rx="9" ry="4.5" transform="rotate(24 106 104)" fill="#10b981"/>
+        </g>
+        <g class="ag-svg-grass" style="animation-delay:0.6s">
+          <path d="M188 134 V108" stroke="#047857" stroke-width="2.8" stroke-linecap="round"/>
+          <ellipse cx="181" cy="116" rx="8" ry="4" transform="rotate(-24 181 116)" fill="#6ee7b7"/>
+          <ellipse cx="195" cy="112" rx="8" ry="4" transform="rotate(22 195 112)" fill="#34d399"/>
+        </g>
+        <!-- Floating geo-parcel pin pulsing above the center -->
+        <g class="ag-svg-float-a">
+          <ellipse cx="144" cy="114" rx="14" ry="5" fill="#133320" opacity="0.28"/>
+          <path d="M144 42 C128 42 116 54 116 69 C116 88 144 110 144 110 C144 110 172 88 172 69 C172 54 160 42 144 42 Z" fill="#006c49" stroke="#a7f3d0" stroke-width="2.5"/>
+          <circle cx="144" cy="68" r="10" fill="#fef3c7"/>
+          <circle cx="144" cy="68" r="4.5" fill="#006c49"/>
+        </g>
       </svg>`,
 
     // 6. Guides (Conseils): Open agronomy journal, sprouting olive branch & insight stars
@@ -221,7 +287,9 @@
       'residus': 'residus', 'residus-recommandations': 'residus', 'admin-annonces': 'residus',
       'conseils': 'conseils', 'conseil': 'conseils', 'admin-articles': 'conseils',
       'boutique': 'boutique', 'admin-boutique': 'boutique',
-      'forum': 'forum', 'admin-forum': 'forum'
+      'forum': 'forum', 'admin-forum': 'forum',
+      'parcelles': 'parcelles', 'cultures': 'parcelles', 'ajouter-parcelle': 'parcelles',
+      'ajouter-culture': 'parcelles', 'statistiques': 'parcelles', 'archives': 'parcelles'
     };
     return map[page] || map[heroAttr] || '';
   };
@@ -254,7 +322,11 @@
       '.elv-species-grid > .elv-sp-card',
       '.frm-list > .frm-thread',
       '.ce-grid > .ce-article-card',
-      '.ma-grid > .ma-card'
+      '.ma-grid > .ma-card',
+      '.residu-grid > .residu-card',
+      '.residu-stack > .residu-record',
+      '.residu-stack > .residu-request',
+      '.residu-ui > .residu-panel'
     ];
     groups.forEach(sel => {
       const nodes = document.querySelectorAll(sel);

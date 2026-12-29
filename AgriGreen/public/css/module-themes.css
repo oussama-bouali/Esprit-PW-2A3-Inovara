@@ -69,8 +69,142 @@ body[data-module-page="admin-forum"] {
 body.ma {
   --mod-accent: #006c49;
   --mod-accent-2: #10b981;
-  --mod-glow: rgba(0, 108, 73, 0.14);
-  --mod-tint: rgba(16, 185, 129, 0.10);
+  --mod-glow: rgba(0, 108, 73, 0.16);
+  --mod-tint: rgba(132, 204, 22, 0.11);
+}
+
+/* --- Unified Parcelles & Cultures Shell (matching all other modules) --- */
+body.workspace.ma {
+  padding: 0 !important;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.ma-unified-main {
+  padding-top: 26px;
+  padding-bottom: 48px;
+}
+.ma-unified-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 22px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #d9ddd5);
+  box-shadow: var(--shadow, 0 4px 18px rgba(19, 51, 32, 0.06));
+}
+.ma-unified-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  color: var(--forest, #133320);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+}
+.ma-unified-tab:hover {
+  background: var(--green-soft, #e6f4ec);
+  color: #006c49;
+  transform: translateY(-1px);
+}
+.ma-unified-tab.is-active {
+  background: linear-gradient(135deg, #006c49 0%, #133320 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 108, 73, 0.24);
+}
+.ma-unified-tab .ma-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+.ma-unified-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.ma-unified-content .ma-heading {
+  margin-top: 0;
+}
+.ma-unified-content .ma-panel,
+.ma-unified-content .ma-card,
+.ma-unified-content .ma-metric {
+  border-radius: 16px;
+}
+
+/* --- Unified Résidus Agricoles Hero, Action Buttons & Jump Strip --- */
+.residu-unified-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.residu-unified-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 18px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #d9ddd5);
+  box-shadow: var(--shadow, 0 4px 18px rgba(19, 51, 32, 0.06));
+}
+.residu-unified-jump a {
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--forest, #133320);
+  text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.16s ease;
+}
+.residu-unified-jump a:hover {
+  background: var(--green-soft, #e6f4ec);
+  color: #006c49;
+  transform: translateY(-1px);
+}
+.residu-ui .residu-panel {
+  border-radius: 18px;
+  border: 1px solid var(--line, #d9ddd5);
+  box-shadow: var(--shadow, 0 6px 22px rgba(19, 51, 32, 0.06));
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.22s ease;
+}
+.residu-ui .residu-record,
+.residu-ui .residu-request {
+  border-radius: 14px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.residu-ui .residu-record:hover,
+.residu-ui .residu-request:hover {
+  transform: translateY(-2px);
+  border-color: var(--mod-accent, #15803d);
+  box-shadow: 0 10px 24px rgba(19, 51, 32, 0.1);
+}
+
+html[data-theme="dark"] .ma-unified-tabs,
+html[data-theme="dark"] .residu-unified-jump,
+html[data-theme="dark"] .residu-ui .residu-panel {
+  background: #13251b !important;
+  border-color: rgba(134, 239, 172, 0.2) !important;
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .ma-unified-tab,
+html[data-theme="dark"] .residu-unified-jump a {
+  color: #dcebe0 !important;
+}
+html[data-theme="dark"] .ma-unified-tab:hover,
+html[data-theme="dark"] .residu-unified-jump a:hover {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #a7f3d0 !important;
+}
+html[data-theme="dark"] .ma-unified-tab.is-active {
+  background: linear-gradient(135deg, #006c49 0%, #059669 100%) !important;
+  color: #ffffff !important;
 }
 
 /* --- Elevated Module Hero Banner with Signature Top Accent Bar & SVG Stage --- */
