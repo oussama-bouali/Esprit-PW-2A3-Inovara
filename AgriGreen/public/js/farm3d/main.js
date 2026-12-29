@@ -40,7 +40,7 @@ const zoneNavBtns = document.querySelectorAll('[data-ag3d-zone]');
 if (rootEl && stageEl && fallbackEl) {
   const params = new URLSearchParams(window.location.search);
   const modeParam = params.get('mode');
-  const login2D = rootEl.dataset.login2d === '1';
+  const login2D = rootEl.getAttribute('data-login-2d') === '1' || rootEl.dataset.login2d === '1';
   if (login2D || modeParam === '2d') {
     localStorage.setItem('agrigreen_view_mode', '2d');
   }

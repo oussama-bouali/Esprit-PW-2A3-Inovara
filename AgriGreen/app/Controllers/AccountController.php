@@ -62,8 +62,10 @@ final class AccountController extends BaseController
                     if ($user['role'] !== 'admin') {
                         (new NotificationModel(database()))->syncBudgetStatus((int)$user['id']);
                         $_SESSION['ag_login_2d'] = true;
+                        header('Location: index.php?page=agriculteur&mode=2d');
+                        exit;
                     }
-                    redirectPage($user['role'] === 'admin' ? 'admin' : 'agriculteur');
+                    redirectPage('admin');
                 }
                 if ($page === 'inscription') {
                     if ($this->field('password_confirm') !== $this->field('password')) {
