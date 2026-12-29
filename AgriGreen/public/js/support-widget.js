@@ -13,7 +13,12 @@
   const panel = root.querySelector('[data-support-panel]');
   const messagesEl = root.querySelector('[data-support-messages]');
   const badgeEl = root.querySelector('[data-support-badge]');
+  const tabBadgeEl = root.querySelector('[data-tab-support-badge]');
+  const tabBtns = root.querySelectorAll('[data-support-tabs] [data-tab]');
+  const aiChipsEl = root.querySelector('[data-ai-chips]');
   const form = root.querySelector('[data-support-form]');
+  const subjectInput = root.querySelector('[data-support-subject]');
+  const msgInput = root.querySelector('[data-support-textarea]');
   const sendBtn = root.querySelector('[data-support-send]');
   const statusEl = root.querySelector('[data-support-status]');
   const popupEl = root.querySelector('[data-support-popup]');
@@ -22,23 +27,38 @@
   const popupTextEl = root.querySelector('[data-support-popup-text]');
   const popupCloseBtn = root.querySelector('[data-support-popup-close]');
   const url = root.dataset.url;
+  const aiUrl = root.dataset.aiUrl || 'index.php?page=ai-assistant';
   const csrf = root.dataset.csrf || '';
   const isEn = () => document.documentElement.lang === 'en';
   const seenKey = 'ag_support_seen_' + role;
+  const aiHistoryKey = 'ag_ai_chat_history_v1';
 
   let isOpen = false;
+  let activeTab = isAdmin ? 'support' : 'ai';
   let selectedUserId = 0;
   let cachedThreads = [];
+  let cachedSupportPayload = null;
   let popupTargetUserId = 0;
   let popupTimer = null;
   let initialized = false;
 
-  const defaultTitle = () => isAdmin
-    ? (isEn() ? 'Farmer Support' : 'Support Agriculteurs')
-    : (isEn() ? 'AgriGreen Support' : 'Support AgriGreen');
-  const defaultSubtitle = () => isAdmin
-    ? (isEn() ? 'Reply to farmer questions' : 'Répondez aux questions des agriculteurs')
-    : (isEn() ? 'Ask our admin team a question' : 'Posez vos questions aux administrateurs');
+  const loadAiHistory = () => {
+    try {
+      const raw = sessionStorage.getItem(aiHistoryKey);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  };
+  const saveAiHistory = arr => {
+    try { sessionStorage.setItem(aiHistoryKey, JSON.stringify(arr.slice(-30))); } catch (_) {}
+  };
+  let aiHistory = loadAiHistory();
+
+  const defaultSuggestions = () => isEn()
+    ? ['📊 My farm summary', '💧 Irrigation advice', '💰 My expenses', '🫒 Olive tree care']
+    : ['📊 Bilan de ma ferme', '💧 Conseils irrigation', '💰 Mes dépenses', '🫒 Entretien olivier'];
 
   const setStatus = (text, isError) => {
     if (!text) {
@@ -56,23 +76,17 @@
     const d = new Date(String(raw || '').replace(' ', 'T'));
     if (Number.isNaN(d.getTime())) return String(raw || '');
     return new Intl.DateTimeFormat(isEn() ? 'en-GB' : 'fr-FR', {
-      day: '2-digit',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit'
+      day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
     }).format(d);
   };
 
   const hidePopup = () => {
     popupEl.hidden = true;
-    if (popupTimer) {
-      clearTimeout(popupTimer);
-      popupTimer = null;
-    }
+    if (popupTimer) { clearTimeout(popupTimer); popupTimer = null; }
   };
 
   const showPopup = (title, text, targetUid = 0) => {
-    if (isOpen) return;
+    if (isOpen && activeTab === 'support') return;
     popupTargetUserId = targetUid;
     popupTitleEl.textContent = title;
     popupTextEl.textContent = text;
@@ -88,12 +102,124 @@
     try { sessionStorage.setItem(seenKey, String(n)); } catch (_) {}
   };
 
+  const renderAiChips = list => {
+    if (!aiChipsEl) return;
+    if (isAdmin || activeTab !== 'ai') {
+      aiChipsEl.hidden = true;
+      return;
+    }
+    aiChipsEl.hidden = false;
+    aiChipsEl.replaceChildren();
+    (list || defaultSuggestions()).forEach(text => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'ag-ai-chip';
+      chip.textContent = text;
+      chip.addEventListener('click', () => sendAiQuestion(text));
+      aiChipsEl.append(chip);
+    });
+  };
+
+  const renderAiChat = (thinking = false) => {
+    if (backBtn) backBtn.hidden = true;
+    if (subjectInput) subjectInput.hidden = true;
+    form.hidden = false;
+    if (msgInput) {
+      msgInput.placeholder = isEn()
+        ? 'Ask the AI Agronomist about your farm…'
+        : 'Posez une question à l’IA Agronome…';
+    }
+    titleEl.textContent = isEn() ? 'AgriGreen AI Agronomist' : 'IA Agronome AgriGreen';
+    subtitleEl.textContent = isEn() ? 'Connected to your live farm data' : 'Connecté aux données de votre ferme';
+    renderAiChips();
+
+    messagesEl.replaceChildren();
+    if (aiHistory.length === 0) {
+      const welcome = document.createElement('div');
+      welcome.className = 'ag-support-bubble is-admin is-ai';
+      welcome.innerHTML = '<div class="ag-support-bubble-meta"><span>🤖 AgriGreen AI</span></div>';
+      const p = document.createElement('div');
+      p.textContent = isEn()
+        ? 'Hello! I am your AgriGreen AI Agronomist. Ask me about your plots, irrigation, olive/crop care, livestock health, or expenses — or tap a quick suggestion below.'
+        : 'Bonjour ! Je suis votre IA Agronome AgriGreen. Posez-moi vos questions sur vos parcelles, l’irrigation, l’olivier, votre élevage ou vos dépenses — ou choisissez une suggestion ci-dessous.';
+      welcome.append(p);
+      messagesEl.append(welcome);
+    }
+
+    aiHistory.forEach(item => {
+      const bubble = document.createElement('div');
+      bubble.className = 'ag-support-bubble ' + (item.role === 'user' ? 'is-user' : 'is-admin is-ai');
+      const meta = document.createElement('div');
+      meta.className = 'ag-support-bubble-meta';
+      const who = document.createElement('span');
+      who.textContent = item.role === 'user'
+        ? (isEn() ? 'You' : 'Vous')
+        : (item.mode === 'gemini' ? '✨ Gemini AI' : '🤖 AgriGreen AI');
+      meta.append(who);
+      bubble.append(meta);
+      const body = document.createElement('div');
+      body.textContent = item.text || '';
+      bubble.append(body);
+      messagesEl.append(bubble);
+    });
+
+    if (thinking) {
+      const dots = document.createElement('div');
+      dots.className = 'ag-support-bubble is-admin is-ai ag-ai-typing';
+      dots.textContent = isEn() ? 'Thinking…' : 'Analyse en cours…';
+      messagesEl.append(dots);
+    }
+
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  };
+
+  const sendAiQuestion = async rawText => {
+    const q = (rawText || '').trim();
+    if (!q) return;
+    aiHistory.push({ role: 'user', text: q });
+    saveAiHistory(aiHistory);
+    renderAiChat(true);
+    sendBtn.disabled = true;
+
+    try {
+      const res = await fetch(aiUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          'X-CSRF-Token': csrf,
+          Accept: 'application/json'
+        },
+        body: new URLSearchParams({ message: q, lang: isEn() ? 'en' : 'fr' })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'AI error');
+      aiHistory.push({ role: 'ai', text: data.reply || '', mode: data.mode || 'local' });
+      saveAiHistory(aiHistory);
+      renderAiChat(false);
+      if (Array.isArray(data.suggestions)) renderAiChips(data.suggestions);
+    } catch (err) {
+      aiHistory.push({
+        role: 'ai',
+        text: err.message || (isEn() ? 'AI Assistant temporarily unavailable.' : 'Assistant IA temporairement indisponible.'),
+        mode: 'local'
+      });
+      renderAiChat(false);
+    } finally {
+      sendBtn.disabled = false;
+    }
+  };
+
   const checkNewMessageAlert = payload => {
     const unread = Number(payload.unread) || 0;
     const prevSeen = getSeenCount();
     toggleBtn.classList.toggle('has-unread', unread > 0);
+    if (tabBadgeEl) {
+      tabBadgeEl.textContent = unread > 99 ? '99+' : String(unread);
+      tabBadgeEl.hidden = unread === 0;
+    }
 
-    if (unread > 0 && (!initialized ? unread > prevSeen : unread > prevSeen)) {
+    if (unread > 0 && unread > prevSeen) {
       if (isAdmin && Array.isArray(payload.threads)) {
         const firstUnread = payload.threads.find(t => Number(t.unread_count) > 0) || payload.threads[0];
         if (firstUnread) {
@@ -108,7 +234,7 @@
         const latest = replies[replies.length - 1];
         if (latest) {
           showPopup(
-            isEn() ? 'New reply from Support' : 'Nouvelle réponse du Support',
+            isEn() ? 'New reply from Admin Support' : 'Nouvelle réponse du Support Admin',
             latest.message || '',
             0
           );
@@ -142,13 +268,9 @@
       const meta = document.createElement('div');
       meta.className = 'ag-support-bubble-meta';
       const who = document.createElement('span');
-      if (isMine) {
-        who.textContent = isEn() ? 'You' : 'Vous';
-      } else if (msgFromAdmin) {
-        who.textContent = (item.sender_name || 'Admin') + ' · Admin';
-      } else {
-        who.textContent = item.sender_name || (isEn() ? 'Farmer' : 'Agriculteur');
-      }
+      if (isMine) who.textContent = isEn() ? 'You' : 'Vous';
+      else if (msgFromAdmin) who.textContent = (item.sender_name || 'Admin') + ' · Admin';
+      else who.textContent = item.sender_name || (isEn() ? 'Farmer' : 'Agriculteur');
       const time = document.createElement('time');
       time.textContent = formatDate(item.created_at);
       meta.append(who, time);
@@ -173,8 +295,8 @@
   const renderAdminThreads = threads => {
     backBtn.hidden = true;
     form.hidden = true;
-    titleEl.textContent = defaultTitle();
-    subtitleEl.textContent = defaultSubtitle();
+    titleEl.textContent = isEn() ? 'Farmer Support' : 'Support Agriculteurs';
+    subtitleEl.textContent = isEn() ? 'Reply to farmer questions' : 'Répondez aux questions des agriculteurs';
     messagesEl.replaceChildren();
 
     if (!Array.isArray(threads) || threads.length === 0) {
@@ -223,11 +345,18 @@
     });
   };
 
-  const render = payload => {
+  const renderSupport = payload => {
+    cachedSupportPayload = payload;
     const unread = Number(payload.unread) || 0;
     badgeEl.textContent = unread > 99 ? '99+' : String(unread);
     badgeEl.hidden = unread === 0;
     checkNewMessageAlert(payload);
+
+    if (!isAdmin && activeTab !== 'support') {
+      return;
+    }
+
+    if (aiChipsEl) aiChipsEl.hidden = true;
 
     if (isAdmin) {
       cachedThreads = Array.isArray(payload.threads) ? payload.threads : [];
@@ -246,8 +375,14 @@
 
     backBtn.hidden = true;
     form.hidden = false;
-    titleEl.textContent = defaultTitle();
-    subtitleEl.textContent = defaultSubtitle();
+    if (subjectInput) subjectInput.hidden = false;
+    if (msgInput) {
+      msgInput.placeholder = isEn()
+        ? 'Write your question to the admins…'
+        : 'Écrivez votre question aux administrateurs…';
+    }
+    titleEl.textContent = isEn() ? 'Admin Support' : 'Support Administrateur';
+    subtitleEl.textContent = isEn() ? 'Direct chat with AgriGreen admins' : 'Discussion directe avec les administrateurs';
     renderMessagesList(payload.messages || []);
   };
 
@@ -264,10 +399,9 @@
         headers: { Accept: 'application/json' }
       });
       if (!res.ok) throw new Error('load failed');
-      const data = await res.json();
-      render(data);
+      renderSupport(await res.json());
     } catch (_) {
-      if (isOpen) {
+      if (isOpen && activeTab === 'support') {
         messagesEl.replaceChildren();
         const err = document.createElement('p');
         err.className = 'ag-support-empty';
@@ -279,16 +413,38 @@
     }
   };
 
-  const openPanel = (targetUid = 0) => {
+  const switchTab = tab => {
+    if (isAdmin) return;
+    activeTab = tab === 'support' ? 'support' : 'ai';
+    tabBtns.forEach(b => {
+      const on = b.dataset.tab === activeTab;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    setStatus('', false);
+    if (activeTab === 'ai') {
+      renderAiChat(false);
+    } else {
+      if (cachedSupportPayload) renderSupport(cachedSupportPayload);
+      load(true);
+    }
+  };
+
+  tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  const openPanel = (targetUid = 0, forceTab = null) => {
     isOpen = true;
     hidePopup();
-    if (isAdmin && targetUid > 0) {
-      selectedUserId = targetUid;
-    }
+    if (isAdmin && targetUid > 0) selectedUserId = targetUid;
     panel.hidden = false;
     toggleBtn.setAttribute('aria-expanded', 'true');
     setStatus('', false);
-    load(true);
+    if (!isAdmin) {
+      const tabToOpen = forceTab || activeTab || 'ai';
+      switchTab(tabToOpen);
+    } else {
+      load(true);
+    }
   };
 
   const closePanel = () => {
@@ -297,11 +453,13 @@
     toggleBtn.setAttribute('aria-expanded', 'false');
   };
 
-  window.openAgriSupportWidget = openPanel;
+  // Opening from notification bell defaults to Admin Support tab for farmers
+  window.openAgriSupportWidget = (uid = 0) => openPanel(uid, isAdmin ? 'support' : 'support');
+  window.openAgriAiAssistant = () => openPanel(0, 'ai');
 
   toggleBtn.addEventListener('click', () => {
     if (isOpen) closePanel();
-    else openPanel(0);
+    else openPanel(0, isAdmin ? 'support' : activeTab);
   });
 
   closeBtn.addEventListener('click', closePanel);
@@ -314,11 +472,8 @@
     });
   }
 
-  popupOpenEl.addEventListener('click', () => openPanel(popupTargetUserId));
-  popupCloseBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    hidePopup();
-  });
+  popupOpenEl.addEventListener('click', () => openPanel(popupTargetUserId, 'support'));
+  popupCloseBtn.addEventListener('click', e => { e.stopPropagation(); hidePopup(); });
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && isOpen) closePanel();
@@ -326,10 +481,15 @@
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const subjectInput = form.querySelector('input[name="subject"]');
-    const msgInput = form.querySelector('textarea[name="message"]');
     const msg = (msgInput.value || '').trim();
     if (!msg) return;
+
+    if (!isAdmin && activeTab === 'ai') {
+      msgInput.value = '';
+      await sendAiQuestion(msg);
+      return;
+    }
+
     if (isAdmin && selectedUserId < 1) return;
 
     sendBtn.disabled = true;
@@ -360,7 +520,7 @@
       if (!res.ok) throw new Error(data.error || 'send failed');
       if (subjectInput) subjectInput.value = '';
       msgInput.value = '';
-      render(data);
+      renderSupport(data);
       setStatus(
         isAdmin
           ? (isEn() ? 'Reply sent to farmer!' : 'Réponse envoyée à l’agriculteur !')
@@ -377,6 +537,6 @@
 
   load(false);
   setInterval(() => {
-    if (!document.hidden) load(isOpen);
+    if (!document.hidden) load(isOpen && activeTab === 'support');
   }, 12000);
 })();

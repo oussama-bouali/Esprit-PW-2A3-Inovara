@@ -31,6 +31,7 @@ $routes = [
  'forum'=>['front','forum','Forum d’entraide agricole','ForumController'],
  'notifications'=>['front','notifications','Notifications','NotificationController'],
  'support'=>['front','support','Support administrateur','SupportController'],
+ 'ai-assistant'=>['front','ai-assistant','Assistant IA AgriGreen','AiAssistantController'],
  'archives'=>['front','archives','Archives','ParcelleController'],
  'statistiques'=>['front','statistiques','Statistiques','ParcelleController'],
  'admin'=>['back','dashboard','Tableau de bord administrateur','AdminController'],

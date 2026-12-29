@@ -673,3 +673,112 @@ html[data-theme="dark"] .ag-adm-msg.is-user {
   border-color: rgba(134, 239, 172, 0.22) !important;
   color: #ecf5ee !important;
 }
+
+/* ==========================================================================
+   2-TAB AI AGRONOMIST & ADMIN SUPPORT SWITCHER + QUICK CHIPS
+   ========================================================================== */
+.ag-support-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  padding: 8px 10px;
+  background: #eef5f0;
+  border-bottom: 1px solid #d7e3da;
+}
+.ag-support-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #355040;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.ag-support-tab:hover {
+  background: rgba(0, 108, 73, 0.1);
+}
+.ag-support-tab.is-active {
+  background: #ffffff;
+  color: #006c49;
+  box-shadow: 0 2px 8px rgba(19, 51, 32, 0.1);
+}
+.ag-tab-badge {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+}
+.ag-tab-badge[hidden] { display: none !important; }
+
+.ag-ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px 6px;
+  background: #f6faf7;
+  border-top: 1px solid #e4ece6;
+}
+.ag-ai-chips[hidden] { display: none !important; }
+.ag-ai-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 108, 73, 0.25);
+  background: #ffffff;
+  color: #133320;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.ag-ai-chip:hover {
+  background: #006c49;
+  border-color: #006c49;
+  color: #ffffff;
+}
+.ag-support-bubble.is-ai {
+  border-left: 3px solid #10b981;
+}
+.ag-ai-typing {
+  font-style: italic;
+  opacity: 0.78;
+}
+
+html[data-theme="dark"] .ag-support-tabs {
+  background: #0e1c14 !important;
+  border-bottom-color: rgba(134, 239, 172, 0.16) !important;
+}
+html[data-theme="dark"] .ag-support-tab {
+  color: #a9c1af !important;
+}
+html[data-theme="dark"] .ag-support-tab.is-active {
+  background: #193425 !important;
+  color: #86efac !important;
+}
+html[data-theme="dark"] .ag-ai-chips {
+  background: #0f1f16 !important;
+  border-top-color: rgba(134, 239, 172, 0.16) !important;
+}
+html[data-theme="dark"] .ag-ai-chip {
+  background: #162c20 !important;
+  border-color: rgba(134, 239, 172, 0.26) !important;
+  color: #dcebe0 !important;
+}
+html[data-theme="dark"] .ag-ai-chip:hover {
+  background: #006c49 !important;
+  border-color: #34d399 !important;
+  color: #ffffff !important;
+}

@@ -39,7 +39,13 @@
         hint: en ? 'Help & Messages' : 'Aide & Messages',
         ico: '🎧',
         run: () => { if (typeof window.openAgriSupportWidget === 'function') window.openAgriSupportWidget(); }
-      }
+      },
+      ...(!isAdmin ? [{
+        title: en ? 'Ask AI Agronomist' : 'Parler à l’IA Agronome',
+        hint: 'AI',
+        ico: '🤖',
+        run: () => { if (typeof window.openAgriAiAssistant === 'function') window.openAgriAiAssistant(); }
+      }] : [])
     ];
 
     if (isAdmin) {

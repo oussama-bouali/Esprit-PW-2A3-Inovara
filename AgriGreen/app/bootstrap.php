@@ -31,7 +31,7 @@ require_once __DIR__ . '/Models/ElevageModel.php';
 require_once __DIR__ . '/Models/ForumModel.php';
 require_once __DIR__ . '/Models/SupportModel.php';
 require_once __DIR__ . '/Controllers/TeamModuleController.php';
-foreach (['User','Account','Settings','Home','Parcelle','Irrigation','Residu','ResidusAdvanced','Conseil','Equipement','Depense','Boutique','Elevage','Forum','Support','Admin','AdminParcelle','AdminIrrigation','AdminEquipement','AdminSuivi','AdminBudget','UserBudget','Notification'] as $name) {
+foreach (['User','Account','Settings','Home','Parcelle','Irrigation','Residu','ResidusAdvanced','Conseil','Equipement','Depense','Boutique','Elevage','Forum','Support','AiAssistant','Admin','AdminParcelle','AdminIrrigation','AdminEquipement','AdminSuivi','AdminBudget','UserBudget','Notification'] as $name) {
     require_once __DIR__ . '/Controllers/' . $name . 'Controller.php';
 }
 function e(?string $text): string { return htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8'); }
