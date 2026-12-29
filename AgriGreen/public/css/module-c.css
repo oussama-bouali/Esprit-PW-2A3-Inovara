@@ -199,25 +199,40 @@
 .residu-card:hover { transform: translateY(-4px); box-shadow: 0 14px 26px #23422a1c; }
 .residu-card__image { position: relative; background: #e5ecdb; aspect-ratio: 16 / 8; overflow: hidden; }
 .residu-art {
-  --art-sky: #d9e7bd;
-  --art-light: #82a66c;
-  --art-dark: #3c754e;
   display: block;
-  background:
-    radial-gradient(circle at 73% 24%, #fff2c3 0 7%, transparent 7.5%),
-    radial-gradient(ellipse at 27% 125%, var(--art-dark) 0 47%, transparent 47.5%),
-    radial-gradient(ellipse at 75% 110%, var(--art-light) 0 50%, transparent 50.5%),
-    repeating-linear-gradient(128deg, var(--art-dark) 0 3px, var(--art-light) 4px 9px, transparent 10px 17px),
-    linear-gradient(180deg, var(--art-sky) 0 49%, var(--art-light) 49%);
-  background-size: auto, auto, auto, 100% 40%, auto;
+  background-color: #163322;
+  background-image:
+    linear-gradient(180deg, rgba(10, 28, 18, 0.08) 0%, rgba(10, 28, 18, 0.34) 100%),
+    url("../stitch/assets/images/residus-agricoles-agrigreen.jpg");
+  background-size: cover;
   background-repeat: no-repeat;
-  background-position: center, center, center, bottom, center;
+  background-position: center;
 }
-.residu-art--paysage { --art-sky: #d5dfcc; --art-light: #8aa45d; --art-dark: #416c50; }
-.residu-art--paille { --art-sky: #f6e8ba; --art-light: #d0a45a; --art-dark: #9a6f39; }
-.residu-art--mais { --art-sky: #f7e6ab; --art-light: #d5b44c; --art-dark: #88703e; }
-.residu-art--olivier { --art-sky: #dce3c8; --art-light: #8c9f73; --art-dark: #4b684d; }
-.residu-art--compost { --art-sky: #ead7ba; --art-light: #b68658; --art-dark: #79503a; }
+.residu-art--paysage {
+  background-image:
+    linear-gradient(180deg, rgba(10, 28, 18, 0.08) 0%, rgba(10, 28, 18, 0.34) 100%),
+    url("../stitch/assets/images/hero-slide-3-circular.jpg");
+}
+.residu-art--paille {
+  background-image:
+    linear-gradient(180deg, rgba(10, 28, 18, 0.06) 0%, rgba(10, 28, 18, 0.32) 100%),
+    url("../stitch/assets/images/paille-ble.webp");
+}
+.residu-art--mais {
+  background-image:
+    linear-gradient(180deg, rgba(10, 28, 18, 0.06) 0%, rgba(10, 28, 18, 0.32) 100%),
+    url("../stitch/assets/images/residus-vegetaux.webp");
+}
+.residu-art--olivier {
+  background-image:
+    linear-gradient(180deg, rgba(10, 28, 18, 0.06) 0%, rgba(10, 28, 18, 0.32) 100%),
+    url("../stitch/assets/images/residus-olivier.webp");
+}
+.residu-art--compost {
+  background-image:
+    linear-gradient(180deg, rgba(10, 28, 18, 0.06) 0%, rgba(10, 28, 18, 0.32) 100%),
+    url("../stitch/assets/images/Recyclage%20circulaire%20des%20r%C3%A9sidus%20agricoles.png");
+}
 .residu-card__image .residu-art, .residu-detail__image .residu-art { width: 100%; height: 100%; }
 .residu-card__image .residu-art { transition: transform .45s ease; }
 .residu-card:hover .residu-art { transform: scale(1.055); }
