@@ -19,7 +19,24 @@
   <div>
     <div class="ag-weather-loc-row">
       <label for="ag-tn-gov-select" class="sr-only"><?= $wEn ? 'Governorate' : 'Gouvernorat' ?></label>
-      <select id="ag-tn-gov-select" data-tn-gov aria-label="<?= $wEn ? 'Select Tunisian governorate' : 'Choisir un gouvernorat tunisien' ?>"></select>
+      <select id="ag-tn-gov-select" data-tn-gov data-native-select aria-label="<?= $wEn ? 'Select Tunisian governorate' : 'Choisir un gouvernorat tunisien' ?>">
+        <option value="tunis">Tunis</option>
+        <option value="nabeul">Nabeul</option>
+        <option value="bizerte">Bizerte</option>
+        <option value="beja">Béja</option>
+        <option value="jendouba">Jendouba</option>
+        <option value="siliana">Siliana</option>
+        <option value="sousse">Sousse</option>
+        <option value="monastir">Monastir</option>
+        <option value="mahdia">Mahdia</option>
+        <option value="kairouan">Kairouan</option>
+        <option value="kasserine">Kasserine</option>
+        <option value="sfax">Sfax</option>
+        <option value="gafsa">Gafsa</option>
+        <option value="gabes">Gabès</option>
+        <option value="tozeur">Tozeur</option>
+        <option value="medenine">Médenine</option>
+      </select>
       <span style="font-size:11.5px;font-weight:700;color:#059669">● <?= $wEn ? 'Live Weather' : 'Météo en direct' ?></span>
     </div>
     <div class="ag-weather-main">

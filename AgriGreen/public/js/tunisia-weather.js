@@ -82,14 +82,15 @@
   } catch (_) {}
 
   if (select) {
-    select.innerHTML = '';
-    Object.entries(GOVS).forEach(([key, g]) => {
-      const opt = document.createElement('option');
-      opt.value = key;
-      opt.textContent = g.name;
-      if (key === currentGov) opt.selected = true;
-      select.append(opt);
-    });
+    if (select.options.length === 0) {
+      Object.entries(GOVS).forEach(([key, g]) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = g.name;
+        select.append(opt);
+      });
+    }
+    select.value = currentGov;
     select.addEventListener('change', () => {
       currentGov = GOVS[select.value] ? select.value : 'tunis';
       try { localStorage.setItem(STORAGE_KEY, currentGov); } catch (_) {}
