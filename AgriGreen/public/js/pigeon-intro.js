@@ -3,12 +3,48 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const OPEN_KEY = 'ag_inovara_pigeon_opened_v2';
+  const OPEN_KEY = 'ag_inovara_pigeon_opened_v3';
+  const ASSETS = [
+    'public/img/inovara-open-hands.png',
+    'public/img/inovara-star-8pt.png',
+    'public/img/inovara-dove-wing-left.png',
+    'public/img/inovara-dove-wing-right.png',
+    'public/img/inovara-dove-body.png'
+  ];
+
   let running = false;
 
-  function playInovaraPigeonIntro() {
+  const preloadImage = src => new Promise(resolve => {
+    const img = new Image();
+    img.decoding = 'async';
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      resolve(img);
+    };
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().then(done).catch(done);
+      } else {
+        done();
+      }
+    };
+    img.onerror = done;
+    img.src = src;
+    setTimeout(done, 2200);
+  });
+
+  async function playInovaraPigeonIntro() {
     if (running || !document.body) return;
     running = true;
+
+    // Wait for all 5 PNG layers to finish loading & decoding so animation never pops in half-loaded
+    await Promise.all(ASSETS.map(preloadImage));
+    if (!document.body) {
+      running = false;
+      return;
+    }
 
     const overlay = document.createElement('div');
     overlay.className = 'ag-pigeon-overlay';
@@ -25,17 +61,14 @@
 
     const hands = document.createElement('img');
     hands.className = 'ag-pigeon-hands';
-    hands.src = 'public/img/inovara-open-hands.png';
+    hands.src = ASSETS[0];
     hands.alt = '';
-    hands.decoding = 'async';
 
     const star = document.createElement('img');
     star.className = 'ag-pigeon-star';
-    star.src = 'public/img/inovara-star-8pt.png';
+    star.src = ASSETS[1];
     star.alt = '';
-    star.decoding = 'async';
 
-    // Articulated 3-layer front-facing illustrated dove
     const flight = document.createElement('div');
     flight.className = 'ag-dove-flight';
 
@@ -44,21 +77,18 @@
 
     const wingLeft = document.createElement('img');
     wingLeft.className = 'ag-dove-layer ag-dove-layer--wing-left';
-    wingLeft.src = 'public/img/inovara-dove-wing-left.png';
+    wingLeft.src = ASSETS[2];
     wingLeft.alt = '';
-    wingLeft.decoding = 'async';
 
     const wingRight = document.createElement('img');
     wingRight.className = 'ag-dove-layer ag-dove-layer--wing-right';
-    wingRight.src = 'public/img/inovara-dove-wing-right.png';
+    wingRight.src = ASSETS[3];
     wingRight.alt = '';
-    wingRight.decoding = 'async';
 
     const body = document.createElement('img');
     body.className = 'ag-dove-layer ag-dove-layer--body';
-    body.src = 'public/img/inovara-dove-body.png';
+    body.src = ASSETS[4];
     body.alt = '';
-    body.decoding = 'async';
 
     rig.append(wingLeft, wingRight, body);
     flight.append(rig);
@@ -97,9 +127,11 @@
     overlay.append(stage);
     document.body.append(overlay);
 
+    let fallbackTimer = null;
     const cleanup = () => {
       if (!running) return;
       running = false;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
       overlay.remove();
       document.removeEventListener('keydown', onKey);
     };
@@ -109,24 +141,37 @@
     };
 
     overlay.addEventListener('click', cleanup);
+    overlay.addEventListener('animationend', e => {
+      if (e.target === overlay && e.animationName === 'agIntroBackdrop') {
+        cleanup();
+      }
+    });
     document.addEventListener('keydown', onKey);
-    setTimeout(cleanup, 3100);
+
+    // Start all keyframes together on a clean frame after paint
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!running) return;
+        overlay.classList.add('is-playing');
+        fallbackTimer = setTimeout(cleanup, 3400);
+      });
+    });
   }
 
   window.playInovaraPigeonIntro = playInovaraPigeonIntro;
 
   const boot = () => {
     const loginMeta = document.querySelector('meta[name="ag-pigeon-trigger"][content="login"]');
-    let alreadyOpened = false;
-    try {
-      alreadyOpened = sessionStorage.getItem(OPEN_KEY) === '1';
-    } catch (_) {}
-
     if (loginMeta) {
       try { sessionStorage.setItem(OPEN_KEY, '1'); } catch (_) {}
       playInovaraPigeonIntro();
       return;
     }
+
+    let alreadyOpened = false;
+    try {
+      alreadyOpened = sessionStorage.getItem(OPEN_KEY) === '1';
+    } catch (_) {}
 
     if (!alreadyOpened) {
       try { sessionStorage.setItem(OPEN_KEY, '1'); } catch (_) {}
