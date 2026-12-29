@@ -1,8 +1,8 @@
 /* ==========================================================================
-   INOVARA — Smooth 60fps 3D Out-of-the-Monitor Flying Dove Reveal
-   - Preloads all 5 layers before .is-playing starts (zero pop-in)
-   - Safe perspective (1200px) & max translateZ (480px) — zero camera-plane flip
-   - No filter on preserve-3d container — zero Chromium flattening glitches
+   INOVARA — Cinema-Grade 3D Out-of-the-Monitor Flying Dove Reveal
+   - Synced 3.25s wingbeat-to-thrust choreography (poise -> dip -> 3 power beats -> glide past camera)
+   - Expanding golden-emerald takeoff ripple ring + dual starlight rays + 3D drifting feathers & sparks
+   - 100% GPU-composited (safe perspective: 1200px, max Z: 480px, zero preserve-3d flattening)
    ========================================================================== */
 .ag-pigeon-overlay {
   position: fixed;
@@ -17,19 +17,19 @@
   cursor: pointer;
   opacity: 0;
   background:
-    radial-gradient(circle at 50% 48%, rgba(16, 62, 40, 0.46) 0%, rgba(7, 24, 16, 0.76) 66%, rgba(3, 12, 8, 0.88) 100%);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+    radial-gradient(circle at 50% 46%, rgba(16, 72, 46, 0.50) 0%, rgba(6, 24, 15, 0.80) 62%, rgba(2, 10, 7, 0.92) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .ag-pigeon-overlay.is-playing {
-  animation: agIntroBackdrop 3.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: agIntroBackdrop 3.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .ag-pigeon-stage {
   position: relative;
-  width: min(490px, 90vw);
-  height: min(550px, 88vh);
+  width: min(510px, 92vw);
+  height: min(565px, 90vh);
   transform-style: preserve-3d;
   pointer-events: none;
 }
@@ -39,39 +39,77 @@
   position: absolute;
   left: 50%;
   top: 44%;
-  width: 380px;
-  height: 380px;
-  transform: translate(-50%, -50%) scale(0.4);
+  width: 410px;
+  height: 410px;
+  transform: translate(-50%, -50%) scale(0.35);
   opacity: 0;
   border-radius: 50%;
   background:
-    radial-gradient(circle, rgba(252, 211, 77, 0.4) 0%, rgba(52, 211, 153, 0.26) 38%, rgba(0, 108, 73, 0) 72%);
-  filter: blur(14px);
+    radial-gradient(circle, rgba(253, 224, 71, 0.44) 0%, rgba(52, 211, 153, 0.28) 38%, rgba(0, 108, 73, 0) 72%);
+  filter: blur(16px);
 }
 .ag-pigeon-overlay.is-playing .ag-pigeon-aura {
-  animation: agAuraPulse 2.95s ease-out forwards;
+  animation: agAuraPulse 3.15s ease-out forwards;
 }
 
-/* Subtle rotating starlight rays behind the 8-point star */
+/* Dual counter-rotating golden starlight rays */
 .ag-pigeon-rays {
   position: absolute;
   left: 50%;
   top: 19%;
-  width: 250px;
-  height: 250px;
-  transform: translate(-50%, -50%) scale(0.3);
+  width: 290px;
+  height: 290px;
+  transform: translate(-50%, -50%) scale(0.25);
   opacity: 0;
   border-radius: 50%;
   background: repeating-conic-gradient(
     from 0deg,
-    rgba(253, 224, 71, 0.22) 0deg 8deg,
-    transparent 8deg 45deg
+    rgba(253, 224, 71, 0.26) 0deg 7deg,
+    transparent 7deg 45deg
   );
   -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 0%, transparent 68%);
   mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 0%, transparent 68%);
 }
 .ag-pigeon-overlay.is-playing .ag-pigeon-rays {
-  animation: agStarRays 2.75s ease-out forwards;
+  animation: agStarRays 2.95s ease-out forwards;
+}
+
+.ag-pigeon-rays--alt {
+  width: 220px;
+  height: 220px;
+  background: repeating-conic-gradient(
+    from 22deg,
+    rgba(110, 231, 183, 0.22) 0deg 6deg,
+    transparent 6deg 45deg
+  );
+}
+.ag-pigeon-overlay.is-playing .ag-pigeon-rays--alt {
+  animation: agStarRaysAlt 2.95s ease-out forwards;
+}
+
+/* Expanding golden-emerald shockwave ring triggered at takeoff */
+.ag-pigeon-ring {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 2px solid rgba(253, 224, 71, 0.72);
+  box-shadow: 0 0 26px rgba(52, 211, 153, 0.55), inset 0 0 18px rgba(253, 224, 71, 0.35);
+  transform: translate3d(-50%, -50%, 0) scale(0.35);
+  opacity: 0;
+}
+.ag-pigeon-overlay.is-playing .ag-pigeon-ring {
+  animation: agTakeoffRing 1.45s cubic-bezier(0.16, 1, 0.3, 1) 0.78s forwards;
+}
+
+.ag-pigeon-ring--second {
+  border-color: rgba(110, 231, 183, 0.65);
+  border-width: 1.5px;
+}
+.ag-pigeon-overlay.is-playing .ag-pigeon-ring--second {
+  animation: agTakeoffRing 1.55s cubic-bezier(0.16, 1, 0.3, 1) 1.02s forwards;
 }
 
 /* Authentic extracted open emerald hands */
@@ -83,12 +121,12 @@
   height: auto;
   opacity: 0;
   transform-origin: 50% 85%;
-  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.48));
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.52));
   user-select: none;
   will-change: transform, opacity;
 }
 .ag-pigeon-overlay.is-playing .ag-pigeon-hands {
-  animation: agHandsRise 2.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: agHandsRise 3.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Authentic extracted 8-point golden star */
@@ -100,35 +138,50 @@
   height: auto;
   opacity: 0;
   transform-origin: 50% 50%;
-  filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.9));
+  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.94));
   user-select: none;
   will-change: transform, opacity;
 }
 .ag-pigeon-overlay.is-playing .ag-pigeon-star {
-  animation: agStarSparkle 2.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: agStarSparkle 2.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Crisp metallic-emerald INOVARA signature below the hands */
-.ag-pigeon-brand {
+/* Refined INOVARA signature + golden hairline */
+.ag-pigeon-brand-wrap {
   position: absolute;
   left: 50%;
-  bottom: 2%;
+  bottom: 1%;
   transform: translateX(-50%) translateY(16px);
   opacity: 0;
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: clamp(22px, 3.6vw, 30px);
-  font-weight: 800;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: #ecfdf5;
-  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.6), 0 0 24px rgba(52, 211, 153, 0.35);
+  text-align: center;
   white-space: nowrap;
 }
-.ag-pigeon-overlay.is-playing .ag-pigeon-brand {
-  animation: agBrandReveal 2.8s ease forwards;
+.ag-pigeon-overlay.is-playing .ag-pigeon-brand-wrap {
+  animation: agBrandReveal 3.0s ease forwards;
 }
 
-/* 3D Flight Wrapper — NO filter here so preserve-3d never flattens in Chromium! */
+.ag-pigeon-brand {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(22px, 3.6vw, 31px);
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #ecfdf5;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.6), 0 0 26px rgba(52, 211, 153, 0.42);
+}
+
+.ag-pigeon-brand-sub {
+  margin-top: 3px;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #fde68a;
+  opacity: 0.9;
+}
+
+/* 3D Flight Wrapper — NO filter here so preserve-3d stays 100% crisp in Chromium! */
 .ag-dove-flight {
   position: absolute;
   left: 50%;
@@ -141,7 +194,7 @@
   will-change: transform, opacity;
 }
 .ag-pigeon-overlay.is-playing .ag-dove-flight {
-  animation: agDoveOutOfMonitor 2.95s cubic-bezier(0.22, 0.1, 0.18, 1) forwards;
+  animation: agDoveOutOfMonitor 3.15s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
 }
 
 .ag-dove-rig {
@@ -163,11 +216,11 @@
   -webkit-backface-visibility: hidden;
 }
 
-/* Keep body slightly forward on Z (+12px) so 3D-flapping wings never z-fight or clip the white chest */
+/* Body stays +14px forward on Z so 3D-flapping wings never clip the white chest */
 .ag-dove-layer--body {
   z-index: 3;
-  transform: translateZ(12px);
-  filter: drop-shadow(0 12px 22px rgba(4, 18, 11, 0.5));
+  transform: translateZ(14px);
+  filter: drop-shadow(0 14px 24px rgba(4, 18, 11, 0.52));
 }
 
 .ag-dove-layer--wing-left {
@@ -176,7 +229,7 @@
   will-change: transform;
 }
 .ag-pigeon-overlay.is-playing .ag-dove-layer--wing-left {
-  animation: agWingLeft3DFlap 0.44s cubic-bezier(0.42, 0, 0.35, 1) infinite;
+  animation: agWingLeftChoreo 3.15s ease-in-out forwards;
 }
 
 .ag-dove-layer--wing-right {
@@ -185,10 +238,10 @@
   will-change: transform;
 }
 .ag-pigeon-overlay.is-playing .ag-dove-layer--wing-right {
-  animation: agWingRight3DFlap 0.44s cubic-bezier(0.42, 0, 0.35, 1) infinite;
+  animation: agWingRightChoreo 3.15s ease-in-out forwards;
 }
 
-/* Shimmering golden-emerald stardust bursting toward the screen */
+/* 3D Golden Stardust & Drifting Emerald Feather Motes */
 .ag-pigeon-particles {
   position: absolute;
   inset: 0;
@@ -204,110 +257,120 @@
   height: var(--sz, 9px);
   border-radius: 50%;
   background: radial-gradient(circle, #fef9c3 0%, #fbbf24 55%, rgba(251, 191, 36, 0) 100%);
-  box-shadow: 0 0 10px rgba(251, 191, 36, 0.8);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.85);
   opacity: 0;
   will-change: transform, opacity;
 }
 .ag-pigeon-overlay.is-playing .ag-pigeon-spark {
-  animation: agSparkBurst 2.0s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0.45s) forwards;
+  animation: agSparkBurst 2.15s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0.5s) forwards;
 }
 
-.ag-pigeon-spark--emerald {
-  border-radius: 100% 8% 100% 8%;
-  background: linear-gradient(135deg, #a7f3d0, #059669);
-  box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+.ag-pigeon-spark--feather {
+  width: var(--sz, 14px);
+  height: calc(var(--sz, 14px) * 0.45);
+  border-radius: 100% 10% 100% 10%;
+  background: linear-gradient(135deg, #a7f3d0 0%, #10b981 55%, #065f46 100%);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.72);
 }
 
 /* ==========================================================================
-   KEYFRAMES — SAFE 3D DEPTH (Z <= 480px WITH perspective: 1200px)
+   SYNCED 3.25s CINEMA CHOREOGRAPHY
    ========================================================================== */
 @keyframes agIntroBackdrop {
   0%   { opacity: 0; }
-  12%  { opacity: 1; }
-  75%  { opacity: 1; }
+  11%  { opacity: 1; }
+  76%  { opacity: 1; }
   100% { opacity: 0; }
 }
 
 @keyframes agAuraPulse {
-  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
-  22%  { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
-  60%  { opacity: 0.82; transform: translate(-50%, -50%) scale(1.4); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9); }
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+  22%  { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  52%  { opacity: 0.92; transform: translate(-50%, -50%) scale(1.38); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.05); }
 }
 
 @keyframes agStarRays {
-  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
-  22%  { opacity: 0.88; transform: translate(-50%, -50%) scale(1.05) rotate(22deg); }
-  62%  { opacity: 0.72; transform: translate(-50%, -50%) scale(1.24) rotate(58deg); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.55) rotate(92deg); }
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.25) rotate(0deg); }
+  22%  { opacity: 0.92; transform: translate(-50%, -50%) scale(1.08) rotate(24deg); }
+  62%  { opacity: 0.76; transform: translate(-50%, -50%) scale(1.3) rotate(64deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65) rotate(102deg); }
+}
+
+@keyframes agStarRaysAlt {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.25) rotate(0deg); }
+  24%  { opacity: 0.8; transform: translate(-50%, -50%) scale(1.05) rotate(-20deg); }
+  64%  { opacity: 0.65; transform: translate(-50%, -50%) scale(1.25) rotate(-56deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.6) rotate(-90deg); }
+}
+
+@keyframes agTakeoffRing {
+  0%   { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(0.35); }
+  18%  { opacity: 0.88; transform: translate3d(-50%, -50%, 60px) scale(0.95); }
+  100% { opacity: 0; transform: translate3d(-50%, -50%, 280px) scale(3.4); }
 }
 
 @keyframes agHandsRise {
-  0%   { opacity: 0; transform: translate3d(-50%, 82px, -90px) rotateX(18deg) scale(0.86); }
+  0%   { opacity: 0; transform: translate3d(-50%, 84px, -95px) rotateX(18deg) scale(0.85); }
   18%  { opacity: 1; transform: translate3d(-50%, 0px, 0px) rotateX(0deg) scale(1); }
-  34%  { opacity: 1; transform: translate3d(-50%, 6px, 12px) rotateX(-3deg) scale(1.02); }
-  58%  { opacity: 0.92; transform: translate3d(-50%, -4px, -16px) rotateX(3deg) scale(0.98); }
-  100% { opacity: 0; transform: translate3d(-50%, 58px, -100px) rotateX(15deg) scale(0.86); }
+  30%  { opacity: 1; transform: translate3d(-50%, 9px, 14px) rotateX(-5deg) scale(1.03); }
+  46%  { opacity: 1; transform: translate3d(-50%, -6px, 0px) rotateX(2deg) scale(1.0); }
+  68%  { opacity: 0.85; transform: translate3d(-50%, 10px, -28px) rotateX(6deg) scale(0.95); }
+  100% { opacity: 0; transform: translate3d(-50%, 66px, -110px) rotateX(16deg) scale(0.84); }
 }
 
 @keyframes agStarSparkle {
-  0%   { opacity: 0; transform: translate3d(-50%, 14px, -30px) scale(0.22) rotate(-30deg); }
-  18%  { opacity: 1; transform: translate3d(-50%, 0px, 10px) scale(1.1) rotate(0deg); }
-  40%  { opacity: 1; transform: translate3d(-50%, -4px, 24px) scale(1.0) rotate(12deg); }
-  62%  { opacity: 1; transform: translate3d(-50%, -16px, 70px) scale(1.24) rotate(28deg); }
-  100% { opacity: 0; transform: translate3d(-50%, -36px, 130px) scale(0.45) rotate(68deg); }
+  0%   { opacity: 0; transform: translate3d(-50%, 16px, -35px) scale(0.18) rotate(-32deg); }
+  18%  { opacity: 1; transform: translate3d(-50%, 0px, 12px) scale(1.14) rotate(0deg); }
+  34%  { opacity: 1; transform: translate3d(-50%, -4px, 26px) scale(1.0) rotate(12deg); }
+  58%  { opacity: 1; transform: translate3d(-50%, -18px, 78px) scale(1.28) rotate(32deg); }
+  100% { opacity: 0; transform: translate3d(-50%, -42px, 150px) scale(0.38) rotate(78deg); }
 }
 
 @keyframes agBrandReveal {
-  0%   { opacity: 0; transform: translateX(-50%) translateY(16px); letter-spacing: 0.4em; }
-  20%  { opacity: 1; transform: translateX(-50%) translateY(0); letter-spacing: 0.28em; }
-  68%  { opacity: 0.95; transform: translateX(-50%) translateY(0); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+  0%   { opacity: 0; transform: translateX(-50%) translateY(18px); }
+  20%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  68%  { opacity: 0.96; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
 }
 
-/* Smooth out-of-the-monitor flight without ever crossing the Z=perspective plane! */
+/* Synced Body Flight: poise (18%) -> dip (28%) -> beat 1 thrust (40%) -> beat 2 thrust (56%) -> soar OUT of monitor (76% -> 100%) */
 @keyframes agDoveOutOfMonitor {
-  0% {
-    opacity: 0;
-    transform: translate3d(-50%, 40px, -80px) rotateX(12deg) scale(0.78);
-  }
-  18% {
-    opacity: 1;
-    transform: translate3d(-50%, 8px, 0px) rotateX(0deg) scale(0.95);
-  }
-  30% {
-    opacity: 1;
-    transform: translate3d(-50%, 18px, 20px) rotateX(6deg) scale(0.99);
-  }
-  52% {
-    opacity: 1;
-    transform: translate3d(-50%, -16px, 150px) rotateX(-6deg) scale(1.42);
-  }
-  76% {
-    opacity: 1;
-    transform: translate3d(-50%, -26px, 320px) rotateX(-9deg) scale(2.55);
-  }
-  92% {
-    opacity: 0.45;
-    transform: translate3d(-50%, -34px, 440px) rotateX(-11deg) scale(4.15);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(-50%, -42px, 480px) rotateX(-12deg) scale(4.85);
-  }
+  0%   { opacity: 0; transform: translate3d(-50%, 44px, -85px) rotateX(14deg) scale(0.76); }
+  18%  { opacity: 1; transform: translate3d(-50%, 8px, 0px) rotateX(0deg) scale(0.95); }
+  28%  { opacity: 1; transform: translate3d(-50%, 20px, 18px) rotateX(7deg) scale(0.98); }
+  40%  { opacity: 1; transform: translate3d(-50%, -6px, 95px) rotateX(-4deg) scale(1.20); }
+  48%  { opacity: 1; transform: translate3d(-50%, 2px, 130px) rotateX(-2deg) scale(1.32); }
+  60%  { opacity: 1; transform: translate3d(-50%, -22px, 235px) rotateX(-8deg) scale(1.78); }
+  76%  { opacity: 1; transform: translate3d(-50%, -28px, 345px) rotateX(-10deg) scale(2.72); }
+  91%  { opacity: 0.48; transform: translate3d(-50%, -36px, 445px) rotateX(-12deg) scale(4.25); }
+  100% { opacity: 0; transform: translate3d(-50%, -44px, 480px) rotateX(-13deg) scale(4.95); }
 }
 
-/* Clean, silky 3D wingbeats staying behind the +12px body plane */
-@keyframes agWingLeft3DFlap {
-  0%   { transform: translateZ(0px) rotateY(-12deg) rotateZ(9deg) scaleX(0.97); }
-  45%  { transform: translateZ(0px) rotateY(38deg) rotateZ(-20deg) scaleX(0.86); }
-  100% { transform: translateZ(0px) rotateY(-12deg) rotateZ(9deg) scaleX(0.97); }
+/* Synced Left Wing: poised -> draw back -> 3 rhythmic power beats -> majestic wide glide past camera */
+@keyframes agWingLeftChoreo {
+  0%   { transform: translateZ(0px) rotateY(22deg) rotateZ(-8deg) scaleX(0.92); }
+  18%  { transform: translateZ(0px) rotateY(-4deg) rotateZ(4deg) scaleX(0.98); }
+  28%  { transform: translateZ(0px) rotateY(-20deg) rotateZ(15deg) scaleX(1.0); }
+  38%  { transform: translateZ(0px) rotateY(46deg) rotateZ(-24deg) scaleX(0.84); }
+  48%  { transform: translateZ(0px) rotateY(-18deg) rotateZ(13deg) scaleX(0.99); }
+  58%  { transform: translateZ(0px) rotateY(48deg) rotateZ(-26deg) scaleX(0.83); }
+  69%  { transform: translateZ(0px) rotateY(-16deg) rotateZ(12deg) scaleX(0.99); }
+  80%  { transform: translateZ(0px) rotateY(36deg) rotateZ(-16deg) scaleX(0.90); }
+  100% { transform: translateZ(0px) rotateY(-10deg) rotateZ(8deg) scaleX(1.04); }
 }
 
-@keyframes agWingRight3DFlap {
-  0%   { transform: translateZ(0px) rotateY(12deg) rotateZ(-9deg) scaleX(0.97); }
-  45%  { transform: translateZ(0px) rotateY(-38deg) rotateZ(20deg) scaleX(0.86); }
-  100% { transform: translateZ(0px) rotateY(12deg) rotateZ(-9deg) scaleX(0.97); }
+/* Synced Right Wing (exact mirror of Left Wing) */
+@keyframes agWingRightChoreo {
+  0%   { transform: translateZ(0px) rotateY(-22deg) rotateZ(8deg) scaleX(0.92); }
+  18%  { transform: translateZ(0px) rotateY(4deg) rotateZ(-4deg) scaleX(0.98); }
+  28%  { transform: translateZ(0px) rotateY(20deg) rotateZ(-15deg) scaleX(1.0); }
+  38%  { transform: translateZ(0px) rotateY(-46deg) rotateZ(24deg) scaleX(0.84); }
+  48%  { transform: translateZ(0px) rotateY(18deg) rotateZ(-13deg) scaleX(0.99); }
+  58%  { transform: translateZ(0px) rotateY(-48deg) rotateZ(26deg) scaleX(0.83); }
+  69%  { transform: translateZ(0px) rotateY(16deg) rotateZ(-12deg) scaleX(0.99); }
+  80%  { transform: translateZ(0px) rotateY(-36deg) rotateZ(16deg) scaleX(0.90); }
+  100% { transform: translateZ(0px) rotateY(10deg) rotateZ(-8deg) scaleX(1.04); }
 }
 
 @keyframes agSparkBurst {
@@ -317,11 +380,11 @@
   }
   20% {
     opacity: 1;
-    transform: translate3d(calc(var(--tx, 60px) * 0.35), calc(var(--ty, -60px) * 0.35), 90px) scale(1.15) rotate(60deg);
+    transform: translate3d(calc(var(--tx, 60px) * 0.35), calc(var(--ty, -60px) * 0.35), 95px) scale(1.15) rotate(70deg);
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--tx, 160px), var(--ty, -140px), 340px) scale(1.75) rotate(240deg);
+    transform: translate3d(var(--tx, 175px), var(--ty, -150px), 360px) scale(1.8) rotate(260deg);
   }
 }
 
