@@ -1,0 +1,493 @@
+/* ==========================================================================
+   AgriGreen — Floating Farmer Support Widget & Admin Support Inbox
+   ========================================================================== */
+.ag-support-root {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 85;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+.ag-support-fab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: linear-gradient(135deg, #006c49 0%, #133320 100%);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(19, 51, 32, 0.34);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.ag-support-fab:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 14px 34px rgba(0, 108, 73, 0.42);
+}
+
+.ag-support-fab:active {
+  transform: scale(0.95);
+}
+
+.ag-support-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.45);
+}
+
+.ag-support-badge[hidden] {
+  display: none !important;
+}
+
+.ag-support-panel {
+  position: absolute;
+  right: 0;
+  bottom: 66px;
+  width: min(370px, calc(100vw - 28px));
+  max-height: min(72vh, 520px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #d9ddd5;
+  box-shadow: 0 22px 54px rgba(19, 51, 32, 0.24);
+  overflow: hidden;
+  animation: agSupportPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ag-support-panel[hidden] {
+  display: none !important;
+}
+
+@keyframes agSupportPop {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ag-support-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #133320 0%, #006c49 100%);
+  color: #ffffff;
+}
+
+.ag-support-head-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ag-support-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.28);
+  flex-shrink: 0;
+}
+
+.ag-support-head strong {
+  display: block;
+  font-size: 14.5px;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.ag-support-head small {
+  display: block;
+  font-size: 11.5px;
+  color: rgba(236, 245, 238, 0.86);
+  margin-top: 2px;
+}
+
+.ag-support-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ag-support-close:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.ag-support-messages {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #f6faf7;
+  min-height: 200px;
+  max-height: 310px;
+}
+
+.ag-support-empty {
+  margin: auto 0;
+  padding: 18px 12px;
+  text-align: center;
+  color: #4f6356;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ag-support-bubble {
+  max-width: 86%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.48;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ag-support-bubble.is-user {
+  align-self: flex-end;
+  background: #006c49;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.ag-support-bubble.is-admin {
+  align-self: flex-start;
+  background: #ffffff;
+  color: #133320;
+  border: 1px solid #d5e2d8;
+  border-bottom-left-radius: 4px;
+}
+
+.ag-support-bubble-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  opacity: 0.82;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.ag-support-bubble-subj {
+  font-size: 11.5px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ag-support-form {
+  padding: 11px 12px 12px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8e2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ag-support-subject {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #d5ded7;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: #133320;
+  background: #fafcf9;
+}
+
+.ag-support-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.ag-support-textarea {
+  flex: 1 1 auto;
+  resize: none;
+  padding: 8px 11px;
+  border: 1px solid #d5ded7;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #133320;
+  background: #fafcf9;
+  min-height: 44px;
+}
+
+.ag-support-send {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 0;
+  background: #006c49;
+  color: #ffffff;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.ag-support-send:hover {
+  background: #059669;
+}
+
+.ag-support-send:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ag-support-status {
+  margin: 0;
+  font-size: 11.5px;
+  color: #006c49;
+  font-weight: 600;
+}
+
+.ag-support-status.is-error {
+  color: #b91c1c;
+}
+
+/* ==========================================================================
+   ADMIN SUPPORT INBOX PAGE (admin-support.php)
+   ========================================================================== */
+.ag-adm-support-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 330px) 1fr;
+  gap: 18px;
+  margin-top: 18px;
+  align-items: start;
+}
+
+.ag-adm-support-list,
+.ag-adm-support-chat {
+  padding: 18px;
+}
+
+.ag-adm-support-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line, #d9ddd5);
+}
+
+.ag-adm-support-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.ag-adm-thread-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ag-adm-thread-item {
+  display: block;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #d9ddd5);
+  background: var(--surface-soft, #f4f4ef);
+  text-decoration: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.ag-adm-thread-item:hover,
+.ag-adm-thread-item.is-active {
+  border-color: #006c49;
+  background: #e6f4ec;
+}
+
+.ag-adm-thread-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ag-adm-thread-badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+}
+
+.ag-adm-thread-item small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted, #424843);
+}
+
+.ag-adm-thread-item p {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: var(--muted, #424843);
+  line-height: 1.4;
+}
+
+.ag-adm-support-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-soft, #f4f7f5);
+  margin-bottom: 14px;
+}
+
+.ag-adm-msg {
+  max-width: 82%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ag-adm-msg.is-user {
+  align-self: flex-start;
+  background: #ffffff;
+  border: 1px solid #d5e2d8;
+}
+
+.ag-adm-msg.is-admin {
+  align-self: flex-end;
+  background: #006c49;
+  color: #ffffff;
+}
+
+.ag-adm-msg header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11.5px;
+  margin-bottom: 4px;
+  opacity: 0.85;
+}
+
+.ag-adm-msg.is-admin strong,
+.ag-adm-msg.is-admin p,
+.ag-adm-msg.is-admin time {
+  color: #ffffff !important;
+}
+
+.ag-adm-msg-subject {
+  font-weight: 800;
+  font-size: 12.5px;
+  margin-bottom: 4px;
+}
+
+.ag-adm-msg p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.ag-adm-support-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ag-adm-support-empty {
+  margin: 12px 0;
+  color: var(--muted, #424843);
+  font-size: 13.5px;
+}
+
+@media (max-width: 860px) {
+  .ag-adm-support-grid {
+    grid-template-columns: 1fr;
+  }
+  .ag-support-root {
+    right: 14px;
+    bottom: 14px;
+  }
+}
+
+/* ==========================================================================
+   DARK MODE OVERRIDES FOR SUPPORT WIDGET & ADMIN INBOX
+   ========================================================================== */
+html[data-theme="dark"] .ag-support-panel {
+  background: #122219 !important;
+  border-color: rgba(134, 239, 172, 0.24) !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56) !important;
+}
+html[data-theme="dark"] .ag-support-messages {
+  background: #0d1a13 !important;
+}
+html[data-theme="dark"] .ag-support-bubble.is-admin {
+  background: #172e21 !important;
+  color: #ecf5ee !important;
+  border-color: rgba(134, 239, 172, 0.22) !important;
+}
+html[data-theme="dark"] .ag-support-empty {
+  color: #a9c1af !important;
+}
+html[data-theme="dark"] .ag-support-form {
+  background: #122219 !important;
+  border-top-color: rgba(134, 239, 172, 0.18) !important;
+}
+html[data-theme="dark"] .ag-support-subject,
+html[data-theme="dark"] .ag-support-textarea {
+  background: #0c1812 !important;
+  border-color: rgba(134, 239, 172, 0.24) !important;
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .ag-adm-thread-item {
+  background: #162b1f !important;
+  border-color: rgba(134, 239, 172, 0.18) !important;
+}
+html[data-theme="dark"] .ag-adm-thread-item.is-active,
+html[data-theme="dark"] .ag-adm-thread-item:hover {
+  background: #1c3b2a !important;
+  border-color: #34d399 !important;
+}
+html[data-theme="dark"] .ag-adm-support-messages {
+  background: #0d1a13 !important;
+}
+html[data-theme="dark"] .ag-adm-msg.is-user {
+  background: #162b1f !important;
+  border-color: rgba(134, 239, 172, 0.22) !important;
+  color: #ecf5ee !important;
+}

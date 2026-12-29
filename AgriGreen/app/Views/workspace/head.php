@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="public/css/form-validation.css">
 <link rel="stylesheet" href="public/css/password-toggle.css">
 <link rel="stylesheet" href="public/css/notifications.css">
+<link rel="stylesheet" href="public/css/support-widget.css">
 <?php if (in_array($page ?? '', ['residus', 'admin-annonces', 'admin-residus-statistiques', 'admin-residus-impact', 'residus-recommandations'], true)): ?>
 <link rel="stylesheet" href="public/css/module-c.css">
 <link rel="stylesheet" href="public/css/residus-stock.css">

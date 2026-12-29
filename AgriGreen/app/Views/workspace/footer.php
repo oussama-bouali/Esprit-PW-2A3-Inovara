@@ -12,3 +12,4 @@
     <div class="modal-actions"><button class="ghost-btn" data-modal-close>Annuler</button><button class="danger-btn" id="modal-confirm">Supprimer</button></div>
   </div>
 </div>
+<?php require __DIR__ . '/support-widget.php'; ?>

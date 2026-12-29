@@ -23,6 +23,7 @@ $navGroups = [
     ],
     'Communauté & Contenu' => [
         ['admin-forum', 'Forum', 'M4 4h16v12H9l-5 4zM8 9h8M8 12h5'],
+        ['admin-support', 'Support & Questions', 'M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z'],
         ['admin-boutique', 'Boutique agricole', 'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0'],
         ['admin-annonces', 'Modération annonces', 'M7 19a3 3 0 1 1 0-6h10a3 3 0 1 1 0 6H7ZM4 8l4-4 4 4M20 16l-4 4-4-4'],
         ['admin-residus-statistiques', 'Statistiques résidus', 'M4 19h16M7 16V9M12 16V5M17 16v-4'],
@@ -88,6 +89,15 @@ $navGroups = [
         <h2 class="adm-topbar-title"><?= $page === 'admin' ? 'Administration' : e($title) ?></h2>
       </div>
       <div class="adm-topbar-right">
+        <div class="notification-bell" data-notification-root data-url="<?= e(route('notifications')) ?>" data-csrf="<?= e($_SESSION['csrf']) ?>">
+          <button class="notification-trigger" type="button" aria-expanded="false" aria-controls="notification-panel" title="Notifications">
+            <span class="notification-bell-icon" aria-hidden="true">🔔</span><span class="notification-count" data-notification-count hidden>0</span>
+          </button>
+          <section class="notification-panel" id="notification-panel" data-notification-panel hidden aria-label="Mes notifications">
+            <div class="notification-panel-head"><strong>Mes notifications</strong><button type="button" class="notification-mark-all" data-mark-all>Tout marquer comme lu</button></div>
+            <div data-notification-list><p class="notification-empty">Chargement…</p></div>
+          </section>
+        </div>
         <?= renderLangPill() ?>
         <a class="adm-public-link" href="<?= route('accueil') ?>">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg>

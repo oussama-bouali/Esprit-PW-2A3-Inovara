@@ -551,6 +551,26 @@ html[data-theme="dark"] .modal {
   border-color: rgba(134, 239, 172, 0.18) !important;
   color: #ecf5ee !important;
 }
+html[data-theme="dark"] .notification-panel-head {
+  background: #102017 !important;
+  border-bottom-color: rgba(134, 239, 172, 0.18) !important;
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .notification-item.is-unread {
+  background: #183223 !important;
+}
+html[data-theme="dark"] .notification-item:hover {
+  background: #1d3c2b !important;
+}
+html[data-theme="dark"] .notification-title {
+  color: #f0f8f2 !important;
+}
+html[data-theme="dark"] .notification-message {
+  color: #c6dccb !important;
+}
+html[data-theme="dark"] .notification-date {
+  color: #93b29b !important;
+}
 
 html[data-theme="dark"] .sheet p,
 html[data-theme="dark"] .sheet small,

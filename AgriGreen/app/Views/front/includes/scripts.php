@@ -5,6 +5,7 @@
 <script src="public/js/password-toggle.js" defer></script>
 <script src="public/js/custom-select.js" defer></script>
 <script src="public/js/notifications.js" defer></script>
+<script src="public/js/support-widget.js" defer></script>
 <script src="public/js/workspace-dock.js" defer></script>
 <script src="public/js/site-animations.js" defer></script>
 <?php if (($page ?? '') === 'budget-depenses'): ?>
