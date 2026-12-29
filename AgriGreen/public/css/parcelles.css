@@ -83,7 +83,7 @@ body.ma { min-height:100vh; min-height:100dvh; margin:0; padding:clamp(12px,2vw,
 .ma-logout { margin:3px 10px }
 .ma-logout button { border:0; background:none; color:var(--ma-muted); padding:11px 8px; display:flex; align-items:center; gap:8px; font-weight:650; font-size:.78rem }
 .ma-logout button:hover { color:var(--ma-deep) }
-.ma-team-credit { display:flex; align-items:center; justify-content:center; gap:9px; padding:10px 14px; border-top:1px solid var(--ma-line); background:#fcfdfb; color:var(--ma-muted); font-size:.74rem; font-weight:700; letter-spacing:.03em }
+.ma-team-credit { display:flex; align-items:center; justify-content:center; gap:9px; padding:10px 14px; border:0; background:transparent; box-shadow:none; color:var(--ma-muted); font-size:.74rem; font-weight:700; letter-spacing:.03em }
 .ma-team-credit img { height:48px; width:auto; display:block; object-fit:contain }
 
 .ma-main { min-width:0; padding:8px 0 26px }
