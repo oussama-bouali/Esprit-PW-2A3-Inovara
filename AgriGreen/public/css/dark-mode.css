@@ -804,7 +804,6 @@ html[data-theme="dark"] .ma-team-credit img.inovara-logo-dark {
 }
 
 /* Sleek dark botanical badges for the white-text dark-mode INOVARA logo */
-html[data-theme="dark"] .stitchfooter-team-credit,
 html[data-theme="dark"] .team-credit-pill,
 html[data-theme="dark"] .adm-team-credit,
 html[data-theme="dark"] .ma-team-credit {
@@ -812,11 +811,15 @@ html[data-theme="dark"] .ma-team-credit {
   border-color: rgba(134, 239, 172, 0.28) !important;
   color: #e2f2e7 !important;
 }
-html[data-theme="dark"] .stitchfooter-team-credit span,
 html[data-theme="dark"] .team-credit-pill span,
 html[data-theme="dark"] .adm-team-credit span,
 html[data-theme="dark"] .ma-team-credit span {
   color: #c5decb !important;
+}
+html[data-theme="dark"] .stitchfooter-team-credit {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 /* ==========================================================================
