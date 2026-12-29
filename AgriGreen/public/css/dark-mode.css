@@ -394,6 +394,96 @@ html[data-theme="dark"] .frm-home-section * {
   border-color: rgba(134, 239, 172, 0.16);
 }
 
+/* Homepage Module cards bottom footer strip (bg-surface-container-low/70) */
+html[data-theme="dark"] .modcard .rounded-b-2xl,
+html[data-theme="dark"] #modules [class*="bg-surface-container-low"] {
+  background: #0f1f16 !important;
+  border-top-color: rgba(134, 239, 172, 0.16) !important;
+}
+html[data-theme="dark"] .modcard .rounded-b-2xl span {
+  color: #b8d1bf !important;
+}
+html[data-theme="dark"] .modcard .rounded-b-2xl .material-symbols-outlined {
+  color: #86efac !important;
+}
+
+/* Homepage Residues Live Feed (.res-sealed-stack & rows) */
+html[data-theme="dark"] .res-sealed-stack {
+  background:
+    radial-gradient(circle at top right, rgba(251, 191, 36, 0.10), transparent 55%),
+    #13261b !important;
+  border-color: rgba(134, 239, 172, 0.2) !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42) !important;
+}
+html[data-theme="dark"] .res-stack-header {
+  color: #a9c1af !important;
+  border-bottom-color: rgba(134, 239, 172, 0.18) !important;
+}
+html[data-theme="dark"] .res-stack-header span:last-child {
+  color: #fbbf24 !important;
+}
+html[data-theme="dark"] .res-sealed-row {
+  background: #0f1f16 !important;
+  border-color: rgba(134, 239, 172, 0.16) !important;
+  border-left-color: #10b981 !important;
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .res-sealed-row:hover {
+  background: #162e21 !important;
+  border-color: rgba(251, 191, 36, 0.36) !important;
+  border-left-color: #fbbf24 !important;
+}
+html[data-theme="dark"] .res-sealed-info h3 {
+  color: #f0f8f2 !important;
+}
+html[data-theme="dark"] .res-sealed-type {
+  background: #1b3828 !important;
+  color: #86efac !important;
+}
+html[data-theme="dark"] .res-sealed-loc {
+  color: #a9c1af !important;
+}
+html[data-theme="dark"] .res-sealed-redacted {
+  color: #fbbf24 !important;
+}
+html[data-theme="dark"] .res-sealed-arrow {
+  background: #1a3626 !important;
+  color: #86efac !important;
+}
+html[data-theme="dark"] .res-sealed-row:hover .res-sealed-arrow {
+  background: #006c49 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .res-sealed-seal span {
+  background: rgba(15, 31, 22, 0.92) !important;
+  color: #86efac !important;
+}
+
+/* Homepage Forum preview cards (.frm-home-cat, .frm-home-q, .frm-home-locked-reply) */
+html[data-theme="dark"] .frm-home-cat {
+  background: #1b3828 !important;
+  color: #86efac !important;
+  border: 1px solid rgba(134, 239, 172, 0.28) !important;
+}
+html[data-theme="dark"] .frm-home-q {
+  color: #f0f8f2 !important;
+}
+html[data-theme="dark"] .frm-home-locked-reply {
+  background: #0e1e15 !important;
+  border: 1px solid rgba(134, 239, 172, 0.18) !important;
+}
+html[data-theme="dark"] .frm-home-blur-lines {
+  color: #9bb8a4 !important;
+}
+html[data-theme="dark"] .frm-home-lock-pill {
+  background: #006c49 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(134, 239, 172, 0.32) !important;
+}
+html[data-theme="dark"] .frm-home-b-foot {
+  color: #fbbf24 !important;
+}
+
 /* ==========================================================================
    WORKSPACE HEADER, DOCK, 2D OVERVIEW & SPOTLIGHT CARDS
    ========================================================================== */
