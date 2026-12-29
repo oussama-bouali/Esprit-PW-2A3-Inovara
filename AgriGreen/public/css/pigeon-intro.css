@@ -1,6 +1,7 @@
 /* ==========================================================================
-   INOVARA — 3D Out-of-the-Monitor Flying Dove Intro Animation
-   Triggers on first site open and right after sign-in.
+   INOVARA — Epic 3D Out-of-the-Monitor Flying Dove Reveal
+   Uses the authentic multi-layered INOVARA emblem:
+   open emerald hands + 8-point golden star + 3D-flapping front-facing dove.
    ========================================================================== */
 .ag-pigeon-overlay {
   position: fixed;
@@ -9,123 +10,155 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  perspective: 820px;
+  perspective: 860px;
   perspective-origin: 50% 48%;
   pointer-events: auto;
   cursor: pointer;
   background:
-    radial-gradient(circle at 50% 52%, rgba(16, 55, 36, 0.42) 0%, rgba(7, 22, 15, 0.72) 68%, rgba(4, 14, 10, 0.84) 100%);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  animation: agIntroBackdrop 2.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    radial-gradient(circle at 50% 48%, rgba(16, 62, 40, 0.48) 0%, rgba(7, 24, 16, 0.78) 65%, rgba(3, 12, 8, 0.90) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: agIntroBackdrop 3.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .ag-pigeon-stage {
   position: relative;
-  width: min(440px, 86vw);
-  height: min(440px, 86vw);
+  width: min(500px, 92vw);
+  height: min(560px, 90vh);
   transform-style: preserve-3d;
   pointer-events: none;
 }
 
-/* Soft emerald & gold radiant halo behind the hand */
+/* Radiant golden-emerald sunbeam halo behind the emblem */
 .ag-pigeon-aura {
   position: absolute;
   left: 50%;
-  top: 52%;
-  width: 320px;
-  height: 320px;
+  top: 44%;
+  width: 390px;
+  height: 390px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background:
-    radial-gradient(circle, rgba(246, 205, 107, 0.34) 0%, rgba(52, 211, 153, 0.22) 38%, rgba(0, 108, 73, 0) 72%);
-  filter: blur(12px);
-  animation: agAuraPulse 2.75s ease-out forwards;
+    radial-gradient(circle, rgba(252, 211, 77, 0.42) 0%, rgba(52, 211, 153, 0.28) 38%, rgba(0, 108, 73, 0) 72%);
+  filter: blur(14px);
+  animation: agAuraPulse 2.95s ease-out forwards;
 }
 
-/* Authentic extracted INOVARA emerald hand */
-.ag-pigeon-hand {
+/* Subtle rotating starlight rays behind the 8-point star */
+.ag-pigeon-rays {
   position: absolute;
-  right: 8%;
-  bottom: 10%;
-  width: 58%;
+  left: 50%;
+  top: 19%;
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(253, 224, 71, 0.24) 0deg 8deg,
+    transparent 8deg 45deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 0%, transparent 68%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 0%, transparent 68%);
+  animation: agStarRays 2.75s ease-out forwards;
+}
+
+/* Authentic extracted open emerald hands */
+.ag-pigeon-hands {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  width: 78%;
   height: auto;
-  transform-origin: 35% 90%;
-  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.42));
-  animation: agHandRise 2.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.5));
+  animation: agHandsRise 2.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   user-select: none;
 }
 
-/* Authentic extracted INOVARA golden 4-point star */
+/* Authentic extracted 8-point golden star */
 .ag-pigeon-star {
   position: absolute;
-  right: 17%;
-  top: 15%;
-  width: 17%;
+  left: 50%;
+  top: 6%;
+  width: 24%;
   height: auto;
   transform-origin: 50% 50%;
-  filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.85));
-  animation: agStarSparkle 2.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.92));
+  animation: agStarSparkle 2.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   user-select: none;
 }
 
-/* Subtle INOVARA brand signature below the hand */
+/* Crisp metallic-emerald INOVARA signature below the hands */
 .ag-pigeon-brand {
   position: absolute;
   left: 50%;
-  bottom: -2%;
+  bottom: 2%;
   transform: translateX(-50%);
   font-family: "Playfair Display", Georgia, serif;
-  font-size: clamp(18px, 3vw, 24px);
-  font-weight: 700;
+  font-size: clamp(22px, 3.6vw, 30px);
+  font-weight: 800;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: #ecfdf5;
-  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(180deg, #ffffff 0%, #a7f3d0 55%, #34d399 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.6));
   white-space: nowrap;
-  animation: agBrandReveal 2.6s ease forwards;
+  animation: agBrandReveal 2.8s ease forwards;
 }
 
-/* 3D Flight Wrapper — launches the dove OUT OF THE MONITOR toward the viewer */
+/* 3D Flight Wrapper — launches the front-facing dove straight OUT OF THE MONITOR */
 .ag-dove-flight {
   position: absolute;
-  left: 7%;
-  top: 6%;
-  width: 68%;
-  height: 68%;
+  left: 50%;
+  top: 10%;
+  width: 96%;
+  aspect-ratio: 620 / 531;
   transform-style: preserve-3d;
-  transform-origin: 54% 52%;
+  transform-origin: 50% 56%;
   will-change: transform, opacity, filter;
-  animation: agDoveOutOfMonitor 2.75s cubic-bezier(0.25, 0.1, 0.2, 1) forwards;
+  animation: agDoveOutOfMonitor 2.95s cubic-bezier(0.22, 0.1, 0.18, 1) forwards;
 }
 
-.ag-dove-svg {
+.ag-dove-rig {
+  position: relative;
   width: 100%;
   height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 14px 22px rgba(5, 20, 13, 0.45));
+  transform-style: preserve-3d;
 }
 
-/* Independent articulated wingbeat & tail motion */
-.ag-dove-wing-back {
-  transform-box: fill-box;
-  transform-origin: 78% 82%;
-  animation: agWingBackFlap 0.34s ease-in-out infinite;
+.ag-dove-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
 }
 
-.ag-dove-wing-front {
-  transform-box: fill-box;
-  transform-origin: 82% 84%;
-  animation: agWingFrontFlap 0.34s ease-in-out infinite;
+.ag-dove-layer--body {
+  z-index: 3;
+  filter: drop-shadow(0 14px 24px rgba(4, 18, 11, 0.55));
 }
 
-.ag-dove-tail {
-  transform-box: fill-box;
-  transform-origin: 85% 22%;
-  animation: agTailFan 0.68s ease-in-out infinite;
+.ag-dove-layer--wing-left {
+  z-index: 2;
+  transform-origin: 46% 49%;
+  filter: drop-shadow(-6px 12px 18px rgba(4, 18, 11, 0.48));
+  animation: agWingLeft3DFlap 0.42s cubic-bezier(0.42, 0, 0.35, 1) infinite;
 }
 
-/* Shimmering golden-emerald stardust & feather sparkles trailing takeoff */
+.ag-dove-layer--wing-right {
+  z-index: 2;
+  transform-origin: 54% 49%;
+  filter: drop-shadow(6px 12px 18px rgba(4, 18, 11, 0.48));
+  animation: agWingRight3DFlap 0.42s cubic-bezier(0.42, 0, 0.35, 1) infinite;
+}
+
+/* Shimmering golden-emerald stardust & energy sparks bursting toward the screen */
 .ag-pigeon-particles {
   position: absolute;
   inset: 0;
@@ -135,123 +168,125 @@
 
 .ag-pigeon-spark {
   position: absolute;
-  left: 52%;
-  top: 44%;
-  width: var(--sz, 8px);
-  height: var(--sz, 8px);
+  left: 50%;
+  top: 48%;
+  width: var(--sz, 9px);
+  height: var(--sz, 9px);
   border-radius: 50%;
-  background: radial-gradient(circle, #fef3c7 0%, #fbbf24 55%, rgba(52, 211, 153, 0) 100%);
-  box-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
+  background: radial-gradient(circle, #fef9c3 0%, #fbbf24 55%, rgba(251, 191, 36, 0) 100%);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.85);
   opacity: 0;
-  animation: agSparkBurst 1.9s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0.4s) forwards;
+  animation: agSparkBurst 2.05s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0.45s) forwards;
 }
 
 .ag-pigeon-spark--emerald {
-  border-radius: 100% 6% 100% 6%;
-  background: linear-gradient(135deg, #6ee7b7, #059669);
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
+  border-radius: 100% 8% 100% 8%;
+  background: linear-gradient(135deg, #a7f3d0, #059669);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.75);
 }
 
 /* ==========================================================================
-   KEYFRAMES — CHOREOGRAPHED 2.85s CINEMATIC FLIGHT
+   KEYFRAMES — CHOREOGRAPHED 3.05s OUT-OF-THE-MONITOR FLIGHT
    ========================================================================== */
 @keyframes agIntroBackdrop {
   0%   { opacity: 0; }
   12%  { opacity: 1; }
-  72%  { opacity: 1; }
+  74%  { opacity: 1; }
   100% { opacity: 0; }
 }
 
 @keyframes agAuraPulse {
-  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.45); }
-  22%  { opacity: 0.95; transform: translate(-50%, -50%) scale(1.05); }
-  58%  { opacity: 0.75; transform: translate(-50%, -50%) scale(1.35); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  22%  { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+  60%  { opacity: 0.82; transform: translate(-50%, -50%) scale(1.42); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.0); }
 }
 
-@keyframes agHandRise {
-  0%   { opacity: 0; transform: translate3d(0, 70px, -90px) rotate(10deg) scale(0.86); }
-  18%  { opacity: 1; transform: translate3d(0, 0px, 0px) rotate(0deg) scale(1); }
-  42%  { opacity: 1; transform: translate3d(0, -6px, 16px) rotate(-2deg) scale(1.02); }
-  66%  { opacity: 0.85; transform: translate3d(0, 10px, -30px) rotate(3deg) scale(0.96); }
-  100% { opacity: 0; transform: translate3d(0, 56px, -110px) rotate(8deg) scale(0.85); }
+@keyframes agStarRays {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+  22%  { opacity: 0.9; transform: translate(-50%, -50%) scale(1.05) rotate(22deg); }
+  62%  { opacity: 0.75; transform: translate(-50%, -50%) scale(1.25) rotate(58deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.6) rotate(95deg); }
+}
+
+@keyframes agHandsRise {
+  0%   { opacity: 0; transform: translate3d(-50%, 86px, -110px) rotateX(20deg) scale(0.84); }
+  18%  { opacity: 1; transform: translate3d(-50%, 0px, 0px) rotateX(0deg) scale(1); }
+  34%  { opacity: 1; transform: translate3d(-50%, 6px, 14px) rotateX(-4deg) scale(1.03); }
+  58%  { opacity: 0.92; transform: translate3d(-50%, -6px, -20px) rotateX(4deg) scale(0.98); }
+  100% { opacity: 0; transform: translate3d(-50%, 64px, -120px) rotateX(18deg) scale(0.85); }
 }
 
 @keyframes agStarSparkle {
-  0%   { opacity: 0; transform: scale(0.15) rotate(-45deg); }
-  18%  { opacity: 1; transform: scale(1.18) rotate(8deg); }
-  36%  { opacity: 1; transform: scale(0.95) rotate(22deg); }
-  55%  { opacity: 1; transform: scale(1.28) rotate(48deg); }
-  82%  { opacity: 0.3; transform: scale(0.6) rotate(95deg); }
-  100% { opacity: 0; transform: scale(0.1) rotate(135deg); }
+  0%   { opacity: 0; transform: translate3d(-50%, 14px, -40px) scale(0.2) rotate(-35deg); }
+  18%  { opacity: 1; transform: translate3d(-50%, 0px, 12px) scale(1.12) rotate(0deg); }
+  40%  { opacity: 1; transform: translate3d(-50%, -4px, 30px) scale(1.0) rotate(12deg); }
+  62%  { opacity: 1; transform: translate3d(-50%, -18px, 90px) scale(1.26) rotate(30deg); }
+  100% { opacity: 0; transform: translate3d(-50%, -42px, 180px) scale(0.4) rotate(72deg); }
 }
 
 @keyframes agBrandReveal {
-  0%   { opacity: 0; transform: translateX(-50%) translateY(14px); letter-spacing: 0.38em; }
-  20%  { opacity: 0.95; transform: translateX(-50%) translateY(0); letter-spacing: 0.28em; }
-  65%  { opacity: 0.9; transform: translateX(-50%) translateY(0); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+  0%   { opacity: 0; transform: translateX(-50%) translateY(16px); letter-spacing: 0.42em; }
+  20%  { opacity: 1; transform: translateX(-50%) translateY(0); letter-spacing: 0.28em; }
+  68%  { opacity: 0.95; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
 }
 
-/* The hero 3D "flying off the hand and OUT OF THE MONITOR" trajectory */
+/* Front-facing dove lifts off the open hands and flies DIRECTLY OUT OF THE MONITOR! */
 @keyframes agDoveOutOfMonitor {
   0% {
     opacity: 0;
-    transform: translate3d(-12px, 34px, -70px) rotateZ(-6deg) rotateY(-8deg) scale(0.76);
+    transform: translate3d(-50%, 42px, -90px) rotateX(14deg) scale(0.76);
     filter: blur(0px);
   }
-  16% {
-    /* Perched above the palm matching the exact INOVARA logo composition */
+  18% {
+    /* Centered above the open emerald hands, recreating the exact emblem */
     opacity: 1;
-    transform: translate3d(0px, 6px, 0px) rotateZ(0deg) rotateY(0deg) scale(0.94);
+    transform: translate3d(-50%, 8px, 0px) rotateX(0deg) scale(0.95);
     filter: blur(0px);
   }
-  28% {
-    /* Subtle dip toward palm for takeoff anticipation */
+  30% {
+    /* Anticipation dip into the hands before powerful liftoff */
     opacity: 1;
-    transform: translate3d(10px, 14px, 28px) rotateZ(5deg) rotateY(6deg) scale(0.98);
+    transform: translate3d(-50%, 20px, 24px) rotateX(7deg) scale(0.99);
     filter: blur(0px);
   }
-  48% {
-    /* Powerful lift-off from the hand, banking toward the screen */
+  52% {
+    /* Surging upward & forward toward the screen */
     opacity: 1;
-    transform: translate3d(28px, -26px, 190px) rotateZ(-10deg) rotateY(-16deg) rotateX(8deg) scale(1.38);
+    transform: translate3d(-50%, -18px, 230px) rotateX(-8deg) scale(1.42);
     filter: blur(0px);
   }
-  74% {
-    /* Surging right toward the viewer — wings expanding across the monitor */
+  76% {
+    /* Bursting toward the viewer — wide emerald wings filling the monitor */
     opacity: 1;
-    transform: translate3d(42px, -38px, 470px) rotateZ(-6deg) rotateY(-24deg) rotateX(12deg) scale(2.55);
+    transform: translate3d(-50%, -26px, 520px) rotateX(-11deg) scale(2.75);
     filter: blur(0.6px);
   }
   92% {
-    /* Flying PAST the screen / out of the monitor! */
-    opacity: 0.55;
-    transform: translate3d(78px, -64px, 740px) rotateZ(-2deg) rotateY(-28deg) rotateX(14deg) scale(4.65);
+    /* Flying straight PAST the screen out of the monitor! */
+    opacity: 0.52;
+    transform: translate3d(-50%, -34px, 760px) rotateX(-14deg) scale(4.85);
     filter: blur(3.5px);
   }
   100% {
     opacity: 0;
-    transform: translate3d(110px, -85px, 840px) rotateZ(0deg) rotateY(-30deg) rotateX(16deg) scale(5.4);
-    filter: blur(5px);
+    transform: translate3d(-50%, -42px, 860px) rotateX(-16deg) scale(5.6);
+    filter: blur(5.5px);
   }
 }
 
-@keyframes agWingFrontFlap {
-  0%   { transform: rotate(-18deg) scaleY(1.06) skewX(3deg); }
-  45%  { transform: rotate(28deg) scaleY(0.56) skewX(-8deg); }
-  100% { transform: rotate(-18deg) scaleY(1.06) skewX(3deg); }
+/* Powerful symmetrical 3D wingbeats (sweeping forward toward viewer on downstroke!) */
+@keyframes agWingLeft3DFlap {
+  0%   { transform: rotateY(-14deg) rotateZ(10deg) scaleX(0.96); }
+  45%  { transform: rotateY(46deg) rotateZ(-22deg) scaleX(0.84); }
+  100% { transform: rotateY(-14deg) rotateZ(10deg) scaleX(0.96); }
 }
 
-@keyframes agWingBackFlap {
-  0%   { transform: rotate(-12deg) scaleY(1.04) skewX(2deg); }
-  50%  { transform: rotate(24deg) scaleY(0.62) skewX(-6deg); }
-  100% { transform: rotate(-12deg) scaleY(1.04) skewX(2deg); }
-}
-
-@keyframes agTailFan {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  50%      { transform: rotate(-8deg) scale(1.05, 0.96); }
+@keyframes agWingRight3DFlap {
+  0%   { transform: rotateY(14deg) rotateZ(-10deg) scaleX(0.96); }
+  45%  { transform: rotateY(-46deg) rotateZ(22deg) scaleX(0.84); }
+  100% { transform: rotateY(14deg) rotateZ(-10deg) scaleX(0.96); }
 }
 
 @keyframes agSparkBurst {
@@ -259,13 +294,13 @@
     opacity: 0;
     transform: translate3d(0, 0, 0) scale(0.3) rotate(0deg);
   }
-  18% {
+  20% {
     opacity: 1;
-    transform: translate3d(calc(var(--tx, 40px) * 0.35), calc(var(--ty, -40px) * 0.35), 90px) scale(1.1) rotate(60deg);
+    transform: translate3d(calc(var(--tx, 60px) * 0.35), calc(var(--ty, -60px) * 0.35), 110px) scale(1.15) rotate(60deg);
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--tx, 120px), var(--ty, -120px), 420px) scale(1.8) rotate(240deg);
+    transform: translate3d(var(--tx, 160px), var(--ty, -140px), 480px) scale(1.9) rotate(240deg);
   }
 }
 
