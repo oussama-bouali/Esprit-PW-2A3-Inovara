@@ -6,6 +6,7 @@
 <script src="public/js/notifications.js" defer></script>
 <script src="public/js/support-widget.js" defer></script>
 <script src="public/js/command-palette.js" defer></script>
+<script src="public/js/module-themes.js" defer></script>
 <script src="public/js/site-animations.js" defer></script>
 <?php if (in_array(($page ?? ''), ['admin-budget', 'budget-depenses'], true)): ?>
 <script src="public/js/budget-dashboard.js" defer></script>

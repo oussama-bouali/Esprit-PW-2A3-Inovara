@@ -1,0 +1,381 @@
+/* ==========================================================================
+   AgriGreen — Per-Module Professional Themes, Animated Hero Scenes & Polish
+   Preserves 100% of existing layouts & forms while giving every module its
+   own signature visual identity, animated hero artwork, and fluid motion.
+   ========================================================================== */
+
+/* --- Per-Module Signature Accent Tokens --- */
+body[data-module-page="elevage"],
+body[data-module-page="admin-elevage"] {
+  --mod-accent: #0f766e;
+  --mod-accent-2: #d97706;
+  --mod-glow: rgba(15, 118, 110, 0.14);
+  --mod-tint: rgba(217, 119, 6, 0.10);
+}
+body[data-module-page="irrigation"],
+body[data-module-page="admin-irrigation"] {
+  --mod-accent: #0284c7;
+  --mod-accent-2: #006c49;
+  --mod-glow: rgba(2, 132, 199, 0.15);
+  --mod-tint: rgba(14, 165, 233, 0.10);
+}
+body[data-module-page="equipements"],
+body[data-module-page="admin-equipements"],
+body[data-module-page="admin-maintenance"] {
+  --mod-accent: #b45309;
+  --mod-accent-2: #133320;
+  --mod-glow: rgba(180, 83, 9, 0.14);
+  --mod-tint: rgba(245, 158, 11, 0.10);
+}
+body[data-module-page="depenses"],
+body[data-module-page="budget-depenses"],
+body[data-module-page="admin-budget"],
+body[data-module-page="admin-categories"] {
+  --mod-accent: #a16207;
+  --mod-accent-2: #006c49;
+  --mod-glow: rgba(202, 138, 4, 0.15);
+  --mod-tint: rgba(16, 185, 129, 0.10);
+}
+body[data-module-page="residus"],
+body[data-module-page="residus-recommandations"],
+body[data-module-page="admin-annonces"] {
+  --mod-accent: #15803d;
+  --mod-accent-2: #84cc16;
+  --mod-glow: rgba(21, 128, 61, 0.15);
+  --mod-tint: rgba(132, 204, 22, 0.11);
+}
+body[data-module-page="conseils"],
+body[data-module-page="conseil"],
+body[data-module-page="admin-articles"] {
+  --mod-accent: #047857;
+  --mod-accent-2: #ca8a04;
+  --mod-glow: rgba(4, 120, 87, 0.14);
+  --mod-tint: rgba(202, 138, 4, 0.10);
+}
+body[data-module-page="boutique"],
+body[data-module-page="admin-boutique"] {
+  --mod-accent: #006c49;
+  --mod-accent-2: #d97706;
+  --mod-glow: rgba(0, 108, 73, 0.15);
+  --mod-tint: rgba(245, 158, 11, 0.12);
+}
+body[data-module-page="forum"],
+body[data-module-page="admin-forum"] {
+  --mod-accent: #b5892a;
+  --mod-accent-2: #006c49;
+  --mod-glow: rgba(181, 137, 42, 0.15);
+  --mod-tint: rgba(16, 185, 129, 0.10);
+}
+body.ma {
+  --mod-accent: #006c49;
+  --mod-accent-2: #10b981;
+  --mod-glow: rgba(0, 108, 73, 0.14);
+  --mod-tint: rgba(16, 185, 129, 0.10);
+}
+
+/* --- Elevated Module Hero Banner with Signature Top Accent Bar & SVG Stage --- */
+.workspace .hero.ag-mod-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 32px 36px;
+  border: 1px solid var(--line, #d9ddd5);
+  background:
+    radial-gradient(circle at 88% 22%, var(--mod-glow, rgba(0, 108, 73, 0.12)), transparent 46%),
+    radial-gradient(circle at 12% 90%, var(--mod-tint, rgba(245, 158, 11, 0.08)), transparent 48%),
+    var(--surface, #ffffff);
+  box-shadow: 0 12px 32px rgba(19, 51, 32, 0.08);
+  transition: box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.workspace .hero.ag-mod-hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--mod-accent, #006c49) 0%, var(--mod-accent-2, #10b981) 60%, rgba(134, 239, 172, 0.6) 100%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Soften the default static photo on the right when our custom animated SVG scene is present */
+.workspace .hero.ag-mod-hero.has-mod-art::before {
+  opacity: 0.24 !important;
+}
+
+.workspace .hero.ag-mod-hero > *:not(.ag-mod-art) {
+  position: relative;
+  z-index: 2;
+  max-width: min(640px, 64%);
+}
+
+.ag-mod-art {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(190px, 24vw, 275px);
+  height: clamp(135px, 16vw, 185px);
+  pointer-events: none;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: agArtFadeIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ag-mod-art svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 10px 20px rgba(19, 51, 32, 0.14));
+}
+
+@media (max-width: 860px) {
+  .workspace .hero.ag-mod-hero > *:not(.ag-mod-art) {
+    max-width: 100%;
+  }
+  .ag-mod-art {
+    opacity: 0.22;
+    right: -12px;
+    width: 170px;
+  }
+}
+
+/* --- Staggered Entrance & Premium Micro-Interactions for Cards, KPIs & Sheets --- */
+@keyframes agArtFadeIn {
+  from { opacity: 0; transform: translateY(-42%) scale(0.92); }
+  to   { opacity: 1; transform: translateY(-50%) scale(1); }
+}
+
+@keyframes agModRise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ag-mod-stagger {
+  animation: agModRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--ag-stagger, 0ms) both;
+}
+
+/* KPI Strip & Card Signature Top Accent + Smooth Hover Lift */
+.workspace .kpi,
+.workspace .ag-kpi-card,
+.workspace .bd-kpi,
+.ma .ma-metric {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.workspace .kpi::after,
+.workspace .ag-kpi-card::after,
+.workspace .bd-kpi::after,
+.ma .ma-metric::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--mod-accent, #006c49), var(--mod-accent-2, #10b981));
+  opacity: 0;
+  transform: scaleX(0.3);
+  transform-origin: left;
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.workspace .kpi:hover,
+.workspace .ag-kpi-card:hover,
+.workspace .bd-kpi:hover,
+.ma .ma-metric:hover {
+  transform: translateY(-4px);
+  border-color: var(--mod-accent, #006c49);
+  box-shadow: 0 14px 30px rgba(19, 51, 32, 0.12);
+}
+
+.workspace .kpi:hover::after,
+.workspace .ag-kpi-card:hover::after,
+.workspace .bd-kpi:hover::after,
+.ma .ma-metric:hover::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* Module Item Cards — smooth hover elevation & crisp image zoom */
+.elv-card,
+.elv-sp-card,
+.btq-card,
+.frm-thread,
+.ce-article-card,
+.irr-plan-card,
+.residu-card,
+.ma-card {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.22s ease;
+}
+
+.elv-card:hover,
+.elv-sp-card:hover,
+.btq-card:hover,
+.frm-thread:hover,
+.ce-article-card:hover,
+.irr-plan-card:hover,
+.residu-card:hover,
+.ma-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--mod-accent, #006c49);
+  box-shadow: 0 16px 34px rgba(19, 51, 32, 0.13);
+}
+
+.btq-card img,
+.ce-article-card img,
+.elv-card img,
+.ma-card img {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btq-card:hover img,
+.ce-article-card:hover img,
+.elv-card:hover img,
+.ma-card:hover img {
+  transform: scale(1.045);
+}
+
+/* Smooth table row hover highlight across all modules */
+.workspace table tbody tr {
+  transition: background-color 0.16s ease;
+}
+
+/* ==========================================================================
+   BESPOKE SVG SCENE ANIMATIONS (PER MODULE)
+   ========================================================================== */
+
+/* 1. Livestock (Élevage): pastoral breathing cow, swaying pasture grass, gentle sun & health pulse */
+@keyframes agCowBreathe {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  50%      { transform: translateY(-2.5px) scaleY(1.018); }
+}
+@keyframes agCowTail {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(12deg); }
+}
+@keyframes agGrassSway {
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(5deg); }
+}
+@keyframes agHeartPulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  45%      { transform: scale(1.18); opacity: 1; }
+}
+.ag-svg-cow { transform-box: fill-box; transform-origin: 50% 90%; animation: agCowBreathe 3.8s ease-in-out infinite; }
+.ag-svg-cow-tail { transform-box: fill-box; transform-origin: 90% 10%; animation: agCowTail 2.4s ease-in-out infinite; }
+.ag-svg-grass { transform-box: fill-box; transform-origin: 50% 100%; animation: agGrassSway 3.4s ease-in-out infinite; }
+.ag-svg-heart { transform-box: fill-box; transform-origin: 50% 50%; animation: agHeartPulse 2.1s ease-in-out infinite; }
+
+/* 2. Irrigation: falling crystal drops, expanding water ripples & gentle wave */
+@keyframes agDropFall {
+  0%   { transform: translateY(-18px) scale(0.75); opacity: 0; }
+  20%  { opacity: 1; }
+  85%  { transform: translateY(46px) scale(1); opacity: 1; }
+  100% { transform: translateY(54px) scale(0.6); opacity: 0; }
+}
+@keyframes agRippleOut {
+  0%   { transform: scale(0.3); opacity: 0.85; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+@keyframes agWaveGlide {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(10px); }
+}
+.ag-svg-drop-1 { animation: agDropFall 2.2s ease-in infinite; }
+.ag-svg-drop-2 { animation: agDropFall 2.2s ease-in 0.75s infinite; }
+.ag-svg-drop-3 { animation: agDropFall 2.2s ease-in 1.45s infinite; }
+.ag-svg-ripple-1 { transform-box: fill-box; transform-origin: 50% 50%; animation: agRippleOut 2.2s ease-out 1.6s infinite; }
+.ag-svg-ripple-2 { transform-box: fill-box; transform-origin: 50% 50%; animation: agRippleOut 2.2s ease-out 0.6s infinite; }
+.ag-svg-wave { animation: agWaveGlide 4s ease-in-out infinite; }
+
+/* 3. Equipment (Équipements): rotating interlocking gears & subtle tractor engine idle */
+@keyframes agGearCW  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes agGearCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes agTractorIdle {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2px); }
+}
+.ag-svg-gear-cw  { transform-box: fill-box; transform-origin: 50% 50%; animation: agGearCW 12s linear infinite; }
+.ag-svg-gear-ccw { transform-box: fill-box; transform-origin: 50% 50%; animation: agGearCCW 9s linear infinite; }
+.ag-svg-tractor  { animation: agTractorIdle 0.85s ease-in-out infinite; }
+
+/* 4. Expenses & Budget (Dépenses): rising bars, coin float & trend glow */
+@keyframes agBarGrow {
+  0%, 100% { transform: scaleY(0.86); }
+  50%      { transform: scaleY(1.06); }
+}
+@keyframes agCoinFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-7px); }
+}
+.ag-svg-bar-1 { transform-box: fill-box; transform-origin: 50% 100%; animation: agBarGrow 3.2s ease-in-out infinite; }
+.ag-svg-bar-2 { transform-box: fill-box; transform-origin: 50% 100%; animation: agBarGrow 3.2s ease-in-out 0.5s infinite; }
+.ag-svg-bar-3 { transform-box: fill-box; transform-origin: 50% 100%; animation: agBarGrow 3.2s ease-in-out 1.0s infinite; }
+.ag-svg-coin  { animation: agCoinFloat 2.8s ease-in-out infinite; }
+
+/* 5. Residues (Résidus): circular eco-orbit & floating leaves */
+.ag-svg-orbit { transform-box: fill-box; transform-origin: 50% 50%; animation: agGearCW 16s linear infinite; }
+
+/* 6. Guides (Conseils): swaying olive branch & twinkling insight stars */
+@keyframes agStarTwinkle {
+  0%, 100% { transform: scale(0.82) rotate(0deg); opacity: 0.65; }
+  50%      { transform: scale(1.18) rotate(18deg); opacity: 1; }
+}
+.ag-svg-star-1 { transform-box: fill-box; transform-origin: 50% 50%; animation: agStarTwinkle 2.6s ease-in-out infinite; }
+.ag-svg-star-2 { transform-box: fill-box; transform-origin: 50% 50%; animation: agStarTwinkle 2.6s ease-in-out 1.1s infinite; }
+
+/* 7. Marketplace (Boutique) & 8. Forum: gentle bobbing stall / floating speech bubbles */
+@keyframes agBubbleFloatA {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-6px); }
+}
+@keyframes agBubbleFloatB {
+  0%, 100% { transform: translateY(-4px); }
+  50%      { transform: translateY(4px); }
+}
+.ag-svg-float-a { animation: agBubbleFloatA 3.4s ease-in-out infinite; }
+.ag-svg-float-b { animation: agBubbleFloatB 3.8s ease-in-out infinite; }
+
+/* --- Dark Mode Harmony for Module Hero Banners & Cards --- */
+html[data-theme="dark"] .workspace .hero.ag-mod-hero {
+  background:
+    radial-gradient(circle at 88% 22%, var(--mod-glow, rgba(16, 185, 129, 0.2)), transparent 48%),
+    radial-gradient(circle at 12% 90%, var(--mod-tint, rgba(251, 191, 36, 0.12)), transparent 50%),
+    #12231a !important;
+  border-color: rgba(134, 239, 172, 0.22) !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42) !important;
+}
+
+html[data-theme="dark"] .ag-mod-art svg {
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.48));
+}
+
+html[data-theme="dark"] .workspace .kpi:hover,
+html[data-theme="dark"] .workspace .ag-kpi-card:hover,
+html[data-theme="dark"] .workspace .bd-kpi:hover,
+html[data-theme="dark"] .elv-card:hover,
+html[data-theme="dark"] .btq-card:hover,
+html[data-theme="dark"] .frm-thread:hover,
+html[data-theme="dark"] .ce-article-card:hover,
+html[data-theme="dark"] .irr-plan-card:hover,
+html[data-theme="dark"] .residu-card:hover,
+html[data-theme="dark"] .ma-card:hover {
+  border-color: rgba(134, 239, 172, 0.48) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-mod-art,
+  .ag-mod-stagger,
+  .ag-mod-art * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

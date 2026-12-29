@@ -107,6 +107,7 @@ $nav = [
     <link rel="stylesheet" href="public/css/site-animations.css">
     <link rel="stylesheet" href="public/css/support-widget.css">
     <link rel="stylesheet" href="public/css/pro-polish.css">
+    <link rel="stylesheet" href="public/css/module-themes.css">
     <link rel="stylesheet" href="public/css/dark-mode.css">
     <link rel="stylesheet" href="public/css/pigeon-intro.css">
     <?php if (!empty($_SESSION['ag_play_pigeon_intro'])): unset($_SESSION['ag_play_pigeon_intro']); ?>
@@ -117,6 +118,7 @@ $nav = [
     <script type="module" src="public/js/parcelles.js"></script>
     <script src="public/js/custom-select.js" defer></script>
     <script src="public/js/support-widget.js" defer></script>
+    <script src="public/js/module-themes.js" defer></script>
     <script src="public/js/site-animations.js" defer></script>
     <?php if (function_exists('currentLang') && currentLang() === 'en'): ?><script src="public/js/i18n-en.js" defer></script><?php endif; ?>
 </head>
