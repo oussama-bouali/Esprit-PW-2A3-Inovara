@@ -96,6 +96,7 @@ return [
         'Console Admin' => 'Admin Console',
         'Admin Panel' => 'Admin Panel',
         "Console d'administration" => 'Admin Console',
+    "· Console d'administration" => '· Admin Console',
         "Console d'administration · Données en temps réel" => 'Admin Console · Real-time data',
         'Synthèse administration' => 'Admin overview',
         'Exploitations' => 'Farms',
