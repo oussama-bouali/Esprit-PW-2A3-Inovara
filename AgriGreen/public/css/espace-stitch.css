@@ -1116,3 +1116,13 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* Sign-in form: align primary button cleanly on the right under Password with spacing */
+form[data-validation-kind="login"] {
+  display: flex;
+  flex-direction: column;
+}
+form[data-validation-kind="login"] > .primary-btn {
+  align-self: flex-end;
+  margin-top: 18px;
+}
