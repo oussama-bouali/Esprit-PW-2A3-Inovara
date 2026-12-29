@@ -4,6 +4,13 @@
   document.querySelectorAll('[data-print-report]').forEach(btn => {
     btn.addEventListener('click', () => window.print());
   });
+  document.querySelectorAll('[data-open-support]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (typeof window.openAgriSupportWidget === 'function') {
+        window.openAgriSupportWidget(0);
+      }
+    });
+  });
   if (!triggerBtns.length) return;
 
   const isAdmin = document.body.classList.contains('admin-shell');

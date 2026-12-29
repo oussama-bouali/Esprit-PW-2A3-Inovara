@@ -2168,3 +2168,251 @@ body.adm-scrolled .adm-topbar {
   .adm-totals span{font-size:12px;overflow-wrap:anywhere}
   .adm-totals a{padding-inline:12px}
 }
+
+/* ============================================================
+   EXECUTIVE ADMIN UPGRADES: ACTION CENTER, DUAL CHARTS,
+   RECENT USERS, COMMUNITY PULSE & PRINTABLE PDF
+   ============================================================ */
+.dk-hero-badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dk-status-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #065f46;
+  background: #d1fae5;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.dk-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+}
+.dk-pdf-btn {
+  padding: 9px 14px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+/* Action Center Alert Strip */
+.dk-action-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.dk-alert-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1px solid var(--adm-border);
+  background: var(--adm-surface);
+  color: var(--adm-ink);
+  text-align: left;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: var(--adm-shadow);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.dk-alert-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--adm-shadow-md);
+}
+.dk-alert-chip.is-urgent {
+  border-left: 4px solid #dc2626;
+  background: linear-gradient(135deg, #fff5f5, #ffffff);
+}
+.dk-alert-chip.is-warn {
+  border-left: 4px solid #d97706;
+  background: linear-gradient(135deg, #fffbeb, #ffffff);
+}
+.dk-alert-chip.is-info {
+  border-left: 4px solid #0284c7;
+  background: linear-gradient(135deg, #f0f9ff, #ffffff);
+}
+.dk-alert-chip.is-ok {
+  border-left: 4px solid #059669;
+}
+.dk-alert-ico {
+  font-size: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.dk-alert-chip strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--adm-ink);
+}
+.dk-alert-chip small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--adm-muted);
+  margin-top: 2px;
+}
+
+.adm-total-sub {
+  font-size: 11.5px;
+  color: #a7cbb3;
+  font-weight: 600;
+}
+
+/* Side-by-side Dual Charts */
+.dk-charts-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.dk-bar-pill--gold {
+  background: linear-gradient(180deg, #f59e0b, #92400e);
+}
+
+/* Recent Accounts & Community Pulse 2-col row */
+.dk-intel-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.dk-card-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.dk-mini-link {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--adm-accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dk-mini-link:hover { text-decoration: underline; }
+
+.dk-user-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.dk-user-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--adm-surface-alt);
+  border: 1px solid var(--adm-border);
+}
+.dk-user-ini {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #006c49, #133320);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.dk-user-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dk-user-info strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--adm-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-user-info small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--adm-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-role-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.dk-role-pill.is-farmer { background: #dcfce7; color: #166534; }
+.dk-role-pill.is-admin  { background: #fef3c7; color: #92400e; }
+.dk-role-pill.is-banned { background: #fee2e2; color: #991b1b; }
+
+.dk-pulse-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.dk-pulse-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--adm-border);
+  background: var(--adm-surface-alt);
+  color: var(--adm-ink);
+  text-decoration: none;
+  transition: transform .18s ease, border-color .18s ease, background-color .18s ease;
+}
+.dk-pulse-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--adm-accent);
+  background: #eaf6ef;
+}
+.dk-pulse-ico {
+  font-size: 24px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.dk-pulse-tile strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--adm-ink);
+}
+.dk-pulse-tile small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--adm-muted);
+  margin-top: 2px;
+}
+
+@media (max-width: 1120px) {
+  .dk-action-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dk-charts-duo, .dk-intel-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .dk-action-strip, .dk-pulse-grid { grid-template-columns: 1fr; }
+}
+
+@media print {
+  .adm-sidebar, .adm-topbar, .adm-footer, .ag-support-root, .dk-hero-actions, .ambient {
+    display: none !important;
+  }
+  .adm-layout { display: block !important; }
+  .adm-main { padding: 0 !important; }
+  body.admin-shell, body.admin-shell .adm-body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

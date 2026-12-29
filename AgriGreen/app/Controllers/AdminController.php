@@ -166,15 +166,25 @@ final class AdminController extends BaseController
             $context['data']['maintenance_records'] = $equipementModel->allMaintenancesForAdmin();
             $context['data']['elevage_kpis'] = (new ElevageModel($db))->kpis(null);
             $context['data']['forum_kpis'] = (new ForumModel($db))->kpis(null);
+            $context['data']['boutique_kpis'] = (new BoutiqueModel($db))->kpis(null);
+            try {
+                $context['data']['support_unread'] = (new SupportModel($db))->unreadCountForAdmin();
+            } catch (Throwable $ignored) {
+                $context['data']['support_unread'] = 0;
+            }
             $context['data']['users_count'] = (int) $db->query('SELECT COUNT(*) FROM users')->fetchColumn();
             $context['data']['farmers_count'] = (int) $db->query("SELECT COUNT(*) FROM users WHERE role <> 'admin'")->fetchColumn();
+            $context['data']['banned_users_count'] = (int) $db->query('SELECT COUNT(*) FROM users WHERE COALESCE(is_banned, 0) = 1')->fetchColumn();
+            $context['data']['recent_users'] = $db->query(
+                'SELECT id, username, email, role, COALESCE(is_banned, 0) AS is_banned, created_at FROM users ORDER BY id DESC LIMIT 5'
+            )->fetchAll();
             $expenseSummary = $db->query('SELECT COUNT(*) AS cnt, COALESCE(SUM(montant), 0) AS total FROM depenses')->fetch() ?: ['cnt' => 0, 'total' => 0];
             $context['data']['expenses_count'] = (int) $expenseSummary['cnt'];
             $context['data']['expenses_total'] = (float) $expenseSummary['total'];
-            $context['data']['expenses_monthly'] = $db->query(
+            $context['data']['expenses_monthly'] = array_reverse($db->query(
                 "SELECT SUBSTR(date_depense, 1, 7) AS ym, COALESCE(SUM(montant), 0) AS total, COUNT(*) AS cnt
                  FROM depenses GROUP BY ym ORDER BY ym DESC LIMIT 6"
-            )->fetchAll();
+            )->fetchAll());
         }
 
         require __DIR__ . '/../Views/back/layout.php';
