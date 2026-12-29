@@ -141,18 +141,98 @@
 .ag-weather-loc-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
 }
-.ag-weather-loc-row select {
-  padding: 4px 10px;
+.ag-gov-picker {
+  position: relative;
+  display: inline-block;
+}
+.ag-gov-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px 6px 10px;
   border-radius: 999px;
-  border: 1px solid var(--line, #d9ddd5);
-  background: var(--surface, #ffffff);
-  color: var(--forest, #133320);
-  font-size: 12.5px;
+  border: 1px solid rgba(0, 108, 73, 0.28);
+  background: linear-gradient(135deg, #ffffff 0%, #eef8f2 100%);
+  color: #133320;
+  font: inherit;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 3px 10px rgba(19, 51, 32, 0.08);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.16s ease, background 0.18s ease;
+}
+.ag-gov-trigger:hover {
+  border-color: #006c49;
+  box-shadow: 0 6px 16px rgba(0, 108, 73, 0.15);
+  transform: translateY(-1px);
+}
+.ag-gov-pin {
+  font-size: 13px;
+  line-height: 1;
+}
+.ag-gov-chev {
+  color: #006c49;
+  transition: transform 0.22s ease;
+}
+.ag-gov-picker.is-open .ag-gov-chev {
+  transform: rotate(180deg);
+}
+.ag-gov-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: 268px;
+  padding: 8px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(19, 51, 32, 0.14);
+  box-shadow: 0 18px 42px rgba(19, 51, 32, 0.18);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  animation: agGovPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ag-gov-menu[hidden] {
+  display: none !important;
+}
+@keyframes agGovPop {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ag-gov-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #133320;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.ag-gov-opt:hover {
+  background: #e8f5ee;
+  color: #006c49;
+}
+.ag-gov-opt.is-selected {
+  background: #006c49;
+  color: #ffffff;
+  font-weight: 700;
+}
+.ag-gov-opt.is-selected::after {
+  content: "✓";
+  font-size: 11px;
+  font-weight: 800;
 }
 .ag-weather-stats {
   display: flex;
@@ -465,6 +545,30 @@ html[data-theme="dark"] .ag-weather-tip {
 html[data-theme="dark"] .ag-weather-tip strong,
 html[data-theme="dark"] .ag-forgot-toggle {
   color: #86efac !important;
+}
+html[data-theme="dark"] .ag-gov-trigger {
+  background: linear-gradient(135deg, #172e21 0%, #12241a 100%) !important;
+  border-color: rgba(134, 239, 172, 0.3) !important;
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .ag-gov-chev {
+  color: #86efac !important;
+}
+html[data-theme="dark"] .ag-gov-menu {
+  background: #122219 !important;
+  border-color: rgba(134, 239, 172, 0.24) !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5) !important;
+}
+html[data-theme="dark"] .ag-gov-opt {
+  color: #dcebe0 !important;
+}
+html[data-theme="dark"] .ag-gov-opt:hover {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #a7f3d0 !important;
+}
+html[data-theme="dark"] .ag-gov-opt.is-selected {
+  background: #006c49 !important;
+  color: #ffffff !important;
 }
 html[data-theme="dark"] .ag-cmd-trigger {
   background: rgba(20, 44, 31, 0.95) !important;

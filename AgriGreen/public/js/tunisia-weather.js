@@ -91,11 +91,76 @@
       });
     }
     select.value = currentGov;
-    select.addEventListener('change', () => {
-      currentGov = GOVS[select.value] ? select.value : 'tunis';
-      try { localStorage.setItem(STORAGE_KEY, currentGov); } catch (_) {}
-      fetchWeather(currentGov);
+    select.hidden = true;
+
+    // Build sleek custom governorate pill + 2-column floating menu
+    const picker = document.createElement('div');
+    picker.className = 'ag-gov-picker';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ag-gov-trigger';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<span class="ag-gov-pin" aria-hidden="true">📍</span>'
+      + '<span class="ag-gov-label"></span>'
+      + '<svg class="ag-gov-chev" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    const labelSpan = btn.querySelector('.ag-gov-label');
+    labelSpan.textContent = (GOVS[currentGov] || GOVS.tunis).name;
+
+    const menu = document.createElement('div');
+    menu.className = 'ag-gov-menu';
+    menu.setAttribute('role', 'listbox');
+    menu.hidden = true;
+
+    const closeMenu = () => {
+      menu.hidden = true;
+      picker.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+    };
+
+    const renderOptions = () => {
+      menu.replaceChildren();
+      Object.entries(GOVS).forEach(([key, g]) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'ag-gov-opt' + (key === currentGov ? ' is-selected' : '');
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', String(key === currentGov));
+        item.textContent = g.name;
+        item.addEventListener('click', () => {
+          currentGov = key;
+          select.value = key;
+          labelSpan.textContent = g.name;
+          try { localStorage.setItem(STORAGE_KEY, currentGov); } catch (_) {}
+          renderOptions();
+          closeMenu();
+          fetchWeather(currentGov);
+        });
+        menu.append(item);
+      });
+    };
+
+    renderOptions();
+
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const willOpen = menu.hidden;
+      menu.hidden = !willOpen;
+      picker.classList.toggle('is-open', willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
     });
+
+    document.addEventListener('click', e => {
+      if (!picker.contains(e.target)) closeMenu();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !menu.hidden) closeMenu();
+    });
+
+    picker.append(btn, menu);
+    select.insertAdjacentElement('afterend', picker);
   }
 
   const fetchWeather = async govKey => {
