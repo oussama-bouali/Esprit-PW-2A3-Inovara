@@ -89,6 +89,9 @@ $navGroups = [
         <h2 class="adm-topbar-title"><?= $page === 'admin' ? 'Administration' : e($title) ?></h2>
       </div>
       <div class="adm-topbar-right">
+        <button type="button" class="ag-cmd-trigger" data-cmd-open title="Recherche rapide (Ctrl+K)" aria-label="Recherche rapide">
+          <span aria-hidden="true">⌕</span><kbd>Ctrl K</kbd>
+        </button>
         <div class="notification-bell" data-notification-root data-url="<?= e(route('notifications')) ?>" data-csrf="<?= e($_SESSION['csrf']) ?>">
           <button class="notification-trigger" type="button" aria-expanded="false" aria-controls="notification-panel" title="Notifications">
             <span class="notification-bell-icon" aria-hidden="true">🔔</span><span class="notification-count" data-notification-count hidden>0</span>

@@ -96,8 +96,9 @@ $nav = [
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#133320">
+    <meta name="description" content="AgriGreen Tunisie — Gestion des parcelles agricoles et suivi des cultures.">
     <title><?= e($title) ?> · AgriGreen</title>
-    <link rel="icon" href="public/img/01_logo_agrigreen.png">
+    <link rel="icon" type="image/png" href="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png">
     <?php require __DIR__ . '/../includes/stitch/fonts.php'; ?>
     <link rel="stylesheet" href="public/css/parcelles.css">
     <link rel="stylesheet" href="public/css/form-validation.css">
@@ -105,6 +106,7 @@ $nav = [
     <link rel="stylesheet" href="public/css/module-analytics.css">
     <link rel="stylesheet" href="public/css/site-animations.css">
     <link rel="stylesheet" href="public/css/support-widget.css">
+    <link rel="stylesheet" href="public/css/pro-polish.css">
     <link rel="stylesheet" href="public/css/dark-mode.css">
     <link rel="stylesheet" href="public/css/pigeon-intro.css">
     <?php if (!empty($_SESSION['ag_play_pigeon_intro'])): unset($_SESSION['ag_play_pigeon_intro']); ?>

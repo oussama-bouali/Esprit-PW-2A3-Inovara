@@ -226,8 +226,11 @@ if ($login2d) {
 
 <div id="ag2d-fallback">
   <div class="ag2d-banner">
-    <span><strong>Mode tableau de bord classique (2D)</strong> — Toutes vos fonctionnalités agricoles restent accessibles.</span>
-    <button type="button" id="ag3d-mode-3d" class="primary-btn" hidden>Passer à la ferme 3D</button>
+    <span><strong>Mode tableau de bord classique (2D)</strong> — <span>Toutes vos fonctionnalités agricoles restent accessibles.</span></span>
+    <div class="ag2d-banner-actions">
+      <a href="<?= route('rapport-ferme') ?>" class="outline-btn ag2d-report-btn" title="Exporter ou imprimer le rapport PDF de l’exploitation">📄 Rapport PDF</a>
+      <button type="button" id="ag3d-mode-3d" class="primary-btn" hidden>Passer à la ferme 3D</button>
+    </div>
   </div>
   <?php require __DIR__ . '/../../workspace/overview.php'; ?>
 </div>

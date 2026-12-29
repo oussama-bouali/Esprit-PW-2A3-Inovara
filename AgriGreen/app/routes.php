@@ -10,6 +10,7 @@ $routes = [
  'admin-utilisateurs'=>['back','account','Gestion des utilisateurs','AccountController'],
  'accueil'=>['front','accueil','AgriGreen • Agriculture durable en Tunisie','HomeController'],
  'agriculteur'=>['front','agriculteur','Tableau de bord agriculteur','HomeController'],
+ 'rapport-ferme'=>['front','rapport-ferme','Rapport exécutif de l\'exploitation','HomeController'],
  'parcelles'=>['front','parcelles','Mes parcelles','ParcelleController'],
  'ajouter-parcelle'=>['front','form-parcelle','Ajouter une parcelle','ParcelleController'],
  'cultures'=>['front','cultures','Mes cultures','ParcelleController'],

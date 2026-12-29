@@ -705,7 +705,8 @@ $landscapes = [
                 <h3 class="frm-home-q">« <?= e($fTitle) ?> »</h3>
                 <div class="frm-home-locked-reply">
                   <span class="frm-home-blur-lines">Dans notre exploitation nous avons appliqué le protocole préventif dès les premiers signes et les résultats ont été rapides…</span>
-                  <span class="frm-home-lock-pill">🔒 <?= $fRep ?> réponse(s) d’agriculteurs · Masquées</span>
+                  <?php $frmEn = function_exists('currentLang') && currentLang() === 'en'; ?>
+                  <span class="frm-home-lock-pill">🔒 <?= $frmEn ? ($fRep . ($fRep === 1 ? ' farmer reply · Hidden' : ' farmer replies · Hidden')) : ($fRep . ' réponse(s) d’agriculteurs · Masquées') ?></span>
                 </div>
                 <div class="frm-home-b-foot">
                   <span>Lire les réponses &amp; participer</span>

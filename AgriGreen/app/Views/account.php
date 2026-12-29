@@ -66,7 +66,23 @@ $form = static function (array $row = []) use ($page, $error): void {
 <button class="danger-btn" name="action" value="delete">Confirmer la suppression</button></form></details><?php endif; ?>
 </article><?php endforeach; ?></section>
 <?php else: $form(); ?>
-<p><a class="outline-btn" href="<?= route($page === 'connexion' ? 'inscription' : 'connexion') ?>"><?= $page === 'connexion' ? 'Créer un compte agriculteur' : 'J’ai déjà un compte' ?></a></p>
+<div class="ag-account-alt-row">
+  <a class="outline-btn" href="<?= route($page === 'connexion' ? 'inscription' : 'connexion') ?>"><?= $page === 'connexion' ? 'Créer un compte agriculteur' : 'J’ai déjà un compte' ?></a>
+  <?php if ($page === 'connexion'): ?>
+  <details class="ag-forgot-box">
+    <summary class="ag-forgot-toggle">Mot de passe oublié ?</summary>
+    <form method="post" class="sheet ag-forgot-form" data-validation-kind="forgot">
+      <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
+      <input type="hidden" name="action" value="forgot_password">
+      <p class="ag-forgot-hint">Saisissez l’adresse e-mail de votre compte : une demande sera transmise immédiatement aux administrateurs AgriGreen pour réinitialiser votre accès.</p>
+      <div class="ag-forgot-row">
+        <label class="form-control">Adresse e-mail du compte<input type="email" name="email" required maxlength="150" autocomplete="email" placeholder="exemple@domaine.tn"></label>
+        <button type="submit" class="primary-btn">Demander une réinitialisation</button>
+      </div>
+    </form>
+  </details>
+  <?php endif; ?>
+</div>
 <?php endif; ?></main>
 <footer class="space-footer">
   <a href="<?= route('accueil') ?>">AgriGreen <span>· Tunisie</span></a>

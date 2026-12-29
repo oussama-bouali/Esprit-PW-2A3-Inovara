@@ -6,6 +6,7 @@
 <script src="public/js/custom-select.js" defer></script>
 <script src="public/js/notifications.js" defer></script>
 <script src="public/js/support-widget.js" defer></script>
+<script src="public/js/command-palette.js" defer></script>
 <script src="public/js/workspace-dock.js" defer></script>
 <script src="public/js/site-animations.js" defer></script>
 <?php if (($page ?? '') === 'budget-depenses'): ?>
@@ -24,6 +25,7 @@
 <script src="public/js/forum.js" defer></script>
 <?php endif; ?>
 <?php if (($page ?? '') === 'agriculteur'): ?>
+<script src="public/js/tunisia-weather.js" defer></script>
 <script type="module" src="public/js/farm3d/main.js"></script>
 <?php endif; ?>
 <?php if (function_exists('currentLang') && currentLang() === 'en'): ?>

@@ -1,8 +1,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#133320">
+<meta name="description" content="AgriGreen Tunisie — Espace de gestion agroécologique : parcelles, cultures, irrigation, élevage, équipements, dépenses, boutique et forum.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="<?= e($title) ?> · AgriGreen">
+<meta property="og:image" content="public/stitch/assets/images/Panorama agricole sous les oliviers.png">
 <title><?= e($title) ?> · AgriGreen</title>
-<link rel="icon" href="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png">
+<link rel="icon" type="image/png" href="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png">
 <?php require __DIR__ . '/../front/includes/stitch/fonts.php'; ?>
 <link rel="stylesheet" href="public/css/agrigreen.css">
 <link rel="stylesheet" href="public/css/espace-stitch.css">
@@ -21,6 +25,7 @@
 <link rel="stylesheet" href="public/css/password-toggle.css">
 <link rel="stylesheet" href="public/css/notifications.css">
 <link rel="stylesheet" href="public/css/support-widget.css">
+<link rel="stylesheet" href="public/css/pro-polish.css">
 <?php if (in_array($page ?? '', ['residus', 'admin-annonces', 'admin-residus-statistiques', 'admin-residus-impact', 'residus-recommandations'], true)): ?>
 <link rel="stylesheet" href="public/css/module-c.css">
 <link rel="stylesheet" href="public/css/residus-stock.css">

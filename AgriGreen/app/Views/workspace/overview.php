@@ -14,6 +14,33 @@
   <div><dt><?= e($label) ?></dt><dd><?= e((string)$value) ?></dd></div>
 <?php endforeach; ?>
 </dl>
+<?php $wEn = function_exists('currentLang') && currentLang() === 'en'; ?>
+<section class="ag-weather-card" data-tn-weather aria-label="<?= $wEn ? 'Live Tunisia farm weather' : 'Météo agricole Tunisie en direct' ?>">
+  <div>
+    <div class="ag-weather-loc-row">
+      <label for="ag-tn-gov-select" class="sr-only"><?= $wEn ? 'Governorate' : 'Gouvernorat' ?></label>
+      <select id="ag-tn-gov-select" data-tn-gov aria-label="<?= $wEn ? 'Select Tunisian governorate' : 'Choisir un gouvernorat tunisien' ?>"></select>
+      <span style="font-size:11.5px;font-weight:700;color:#059669">● <?= $wEn ? 'Live Weather' : 'Météo en direct' ?></span>
+    </div>
+    <div class="ag-weather-main">
+      <span class="ag-weather-ico" data-tn-ico aria-hidden="true">🌤️</span>
+      <div>
+        <div class="ag-weather-temp" data-tn-temp>--°C</div>
+        <div class="ag-weather-cond" data-tn-cond><?= $wEn ? 'Loading forecast…' : 'Chargement météo…' ?></div>
+      </div>
+    </div>
+    <div class="ag-weather-stats" style="margin-top:8px">
+      <span>💧 <?= $wEn ? 'Humidity' : 'Humidité' ?>: <strong data-tn-hum>--%</strong></span>
+      <span>💨 <?= $wEn ? 'Wind' : 'Vent' ?>: <strong data-tn-wind>-- km/h</strong></span>
+      <span>🌧️ <?= $wEn ? 'Rain' : 'Pluie' ?>: <strong data-tn-rain>--%</strong></span>
+    </div>
+  </div>
+  <div class="ag-weather-days" data-tn-days></div>
+  <div class="ag-weather-tip">
+    <strong><?= $wEn ? 'Agronomic tip' : 'Conseil agronomique' ?></strong>
+    <span data-tn-tip><?= $wEn ? 'Fetching local field conditions…' : 'Analyse des conditions locales en cours…' ?></span>
+  </div>
+</section>
 <?php if (!empty($storeSpotlight)): ?>
 <section class="store-spotlight" aria-labelledby="store-spotlight-title">
   <div class="store-spotlight-copy">

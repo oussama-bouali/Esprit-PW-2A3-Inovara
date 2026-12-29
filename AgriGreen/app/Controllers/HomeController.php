@@ -224,7 +224,7 @@ class HomeController extends BaseController
     {
         $data = parent::data($page);
 
-        if ($page === 'agriculteur') {
+        if (in_array($page, ['agriculteur', 'rapport-ferme'], true)) {
             $db = database();
             $owner = (int) ($_SESSION['user_id'] ?? 0);
             $farm = new ParcelleModel($db);

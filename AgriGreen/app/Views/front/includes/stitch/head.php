@@ -6,6 +6,16 @@
 
   <title><?= e($title) ?></title>
 
+  <meta name="description" content="AgriGreen Tunisie — Plateforme digitale d’agriculture durable : parcelles, irrigation, élevage, équipements, dépenses, boutique agricole et ferme interactive 3D." />
+
+  <meta property="og:type" content="website" />
+
+  <meta property="og:title" content="<?= e($title) ?>" />
+
+  <meta property="og:description" content="Gérez vos parcelles, cultures, irrigation, élevage et finances agricoles en Tunisie avec AgriGreen (INOVARA)." />
+
+  <meta property="og:image" content="public/stitch/assets/images/Panorama agricole sous les oliviers.png" />
+
   <link rel="icon" type="image/png" href="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png" />
 
   <?php require_once __DIR__ . '/fonts.php'; ?>

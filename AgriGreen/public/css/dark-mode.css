@@ -910,6 +910,95 @@ html[data-theme="dark"] .ma-team-credit span {
 }
 
 /* ==========================================================================
+   COMPREHENSIVE INNER-MODULE DARK MODE SWEEP
+   (Irrigation, Boutique, Forum, Élevage, Conseils, Résidus, Équipements,
+    Budget, Paramètres)
+   ========================================================================== */
+html[data-theme="dark"] .workspace .hero.irr-hero,
+html[data-theme="dark"] .irr-kpi,
+html[data-theme="dark"] .irr-chart-card,
+html[data-theme="dark"] .irr-plan-card,
+html[data-theme="dark"] .irr-history-item,
+html[data-theme="dark"] .btq-modal,
+html[data-theme="dark"] .btq-rules-list,
+html[data-theme="dark"] .btq-contact-card,
+html[data-theme="dark"] .btq-priority-sheet,
+html[data-theme="dark"] .btq-total-preview,
+html[data-theme="dark"] .btq-stock-impact,
+html[data-theme="dark"] .btq-order-card--priority,
+html[data-theme="dark"] .btq-order-card--accepted,
+html[data-theme="dark"] .frm-filter-box,
+html[data-theme="dark"] .frm-reply-card,
+html[data-theme="dark"] .frm-modal,
+html[data-theme="dark"] .frm-rules-list,
+html[data-theme="dark"] .elv-alert-sheet,
+html[data-theme="dark"] .elv-log-card,
+html[data-theme="dark"] .elv-more-fields,
+html[data-theme="dark"] .ce-kpi-card,
+html[data-theme="dark"] .ce-upload-panel,
+html[data-theme="dark"] .ce-dropzone,
+html[data-theme="dark"] .ce-preview-box,
+html[data-theme="dark"] .ce-empty-state,
+html[data-theme="dark"] .residu-card,
+html[data-theme="dark"] .residu-empty,
+html[data-theme="dark"] .residu-record,
+html[data-theme="dark"] .residu-request,
+html[data-theme="dark"] .residu-request__message,
+html[data-theme="dark"] .residu-kpi,
+html[data-theme="dark"] .residu-dialog,
+html[data-theme="dark"] .health-card,
+html[data-theme="dark"] .health-breakdown-item,
+html[data-theme="dark"] .health-disclaimer,
+html[data-theme="dark"] .bd-kpi,
+html[data-theme="dark"] .bd-kpi--wide,
+html[data-theme="dark"] .stg-dropzone,
+html[data-theme="dark"] .stg-lang-option {
+  background: #13251b !important;
+  background-image: none !important;
+  border-color: rgba(134, 239, 172, 0.2) !important;
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .irr-history-item[open],
+html[data-theme="dark"] .stg-lang-option:hover,
+html[data-theme="dark"] .residu-table tbody tr:hover,
+html[data-theme="dark"] .bd-legend-item:focus {
+  background: #183224 !important;
+}
+html[data-theme="dark"] .btq-type-pill,
+html[data-theme="dark"] .btq-modal-badge,
+html[data-theme="dark"] .frm-cat-pill,
+html[data-theme="dark"] .frm-modal-badge,
+html[data-theme="dark"] .ce-views-pill,
+html[data-theme="dark"] .elv-sell-link,
+html[data-theme="dark"] .irr-badge--due,
+html[data-theme="dark"] .residu-badge--gold,
+html[data-theme="dark"] .btq-badge--pending {
+  background: #1a3827 !important;
+  color: #a7f3d0 !important;
+  border-color: rgba(134, 239, 172, 0.28) !important;
+}
+html[data-theme="dark"] .irr-alert--error,
+html[data-theme="dark"] .ce-alert--error,
+html[data-theme="dark"] .bd-alert--error,
+html[data-theme="dark"] .stg-alert--error,
+html[data-theme="dark"] .residu-feedback--error,
+html[data-theme="dark"] .irr-badge--overdue,
+html[data-theme="dark"] .elv-alert-sheet--overdue {
+  background: rgba(153, 27, 27, 0.24) !important;
+  border-color: rgba(248, 113, 113, 0.45) !important;
+  color: #fecaca !important;
+}
+html[data-theme="dark"] .btq-accept-check,
+html[data-theme="dark"] .frm-accept-check {
+  background: #0f1f16 !important;
+  border-color: rgba(134, 239, 172, 0.22) !important;
+  color: #dcebe0 !important;
+}
+html[data-theme="dark"] .health-score::before {
+  background: #13251b !important;
+}
+
+/* ==========================================================================
    3D DRAWERS & CLASSIC STUDIO PANELS IN DARK MODE
    ========================================================================== */
 html[data-theme="dark"] .ag3d-drawer,

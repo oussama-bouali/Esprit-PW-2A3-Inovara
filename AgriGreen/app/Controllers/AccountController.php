@@ -38,6 +38,24 @@ final class AccountController extends BaseController
                 }
                 $users = new UserController(database());
                 if ($page === 'connexion') {
+                    if ($this->field('action') === 'forgot_password') {
+                        $email = strtolower(trim($this->field('email')));
+                        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
+                            throw new DomainException('Veuillez saisir une adresse e-mail valide.');
+                        }
+                        $user = $users->byEmail($email);
+                        if ($user && !empty($user['id'])) {
+                            try {
+                                (new SupportModel(database()))->sendFromUser(
+                                    (int) $user['id'],
+                                    'Demande de réinitialisation du mot de passe envoyée depuis la page de connexion pour ' . $user['name'] . ' (' . $email . ').',
+                                    'Réinitialisation de mot de passe'
+                                );
+                            } catch (Throwable $ignored) {}
+                        }
+                        $_SESSION['notice'] = 'Si un compte correspond à cette adresse e-mail, les administrateurs AgriGreen ont été notifiés pour réinitialiser votre mot de passe.';
+                        redirectPage('connexion');
+                    }
                     $email = strtolower(trim($this->field('email')));
                     $password = $this->field('password');
                     // Validation PHP indépendante de type=email du navigateur.

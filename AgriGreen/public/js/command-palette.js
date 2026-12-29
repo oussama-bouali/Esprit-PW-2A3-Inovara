@@ -1,0 +1,191 @@
+(function () {
+  'use strict';
+  const triggerBtns = document.querySelectorAll('[data-cmd-open]');
+  document.querySelectorAll('[data-print-report]').forEach(btn => {
+    btn.addEventListener('click', () => window.print());
+  });
+  if (!triggerBtns.length) return;
+
+  const isAdmin = document.body.classList.contains('admin-shell');
+  const isEn = () => document.documentElement.lang === 'en';
+
+  const getCommands = () => {
+    const en = isEn();
+    const common = [
+      {
+        title: en ? 'Toggle Dark / Light Mode' : 'Basculer Mode Sombre / Clair',
+        hint: en ? 'Appearance' : 'Apparence',
+        ico: '🌓',
+        run: () => document.querySelector('[data-theme-toggle]')?.click()
+      },
+      {
+        title: en ? 'Switch language (FR ↔ EN)' : 'Changer la langue (FR ↔ EN)',
+        hint: en ? 'Language' : 'Langue',
+        ico: '🌐',
+        run: () => {
+          const other = document.querySelector('.lang-pill a:not(.is-active)');
+          if (other) window.location.href = other.href;
+        }
+      },
+      {
+        title: en ? 'Open Support Chat' : 'Ouvrir le Support',
+        hint: en ? 'Help & Messages' : 'Aide & Messages',
+        ico: '🎧',
+        run: () => { if (typeof window.openAgriSupportWidget === 'function') window.openAgriSupportWidget(); }
+      }
+    ];
+
+    if (isAdmin) {
+      return [
+        { title: en ? 'Admin Dashboard' : 'Tableau de bord Admin', hint: 'Admin', ico: '📊', href: 'index.php?page=admin' },
+        { title: en ? 'Users & Accounts' : 'Utilisateurs & Comptes', hint: 'Admin', ico: '👥', href: 'index.php?page=admin-utilisateurs' },
+        { title: en ? 'Plots & Crops' : 'Parcelles & Cultures', hint: 'Admin', ico: '🌾', href: 'index.php?page=admin-exploitations' },
+        { title: en ? 'Livestock & Animal Health' : 'Élevage & Santé animale', hint: 'Admin', ico: '🐄', href: 'index.php?page=admin-elevage' },
+        { title: en ? 'Irrigation & Watering' : 'Irrigation & Arrosages', hint: 'Admin', ico: '💧', href: 'index.php?page=admin-irrigation' },
+        { title: en ? 'Equipment & Maintenance' : 'Équipements & Maintenance', hint: 'Admin', ico: '🚜', href: 'index.php?page=admin-equipements' },
+        { title: en ? 'Budget & Expenses' : 'Budget & Dépenses', hint: 'Admin', ico: '💰', href: 'index.php?page=admin-budget' },
+        { title: en ? 'Marketplace Moderation' : 'Modération Boutique', hint: 'Admin', ico: '🏪', href: 'index.php?page=admin-boutique' },
+        { title: en ? 'Forum Moderation' : 'Modération Forum', hint: 'Admin', ico: '💬', href: 'index.php?page=admin-forum' },
+        { title: en ? 'Residues Moderation' : 'Modération Résidus', hint: 'Admin', ico: '♻️', href: 'index.php?page=admin-annonces' },
+        { title: en ? 'Ecological Articles' : 'Articles écologiques', hint: 'Admin', ico: '🌿', href: 'index.php?page=admin-articles' },
+        { title: en ? 'Export Global Excel Report' : 'Exporter le bilan Excel global', hint: 'Excel', ico: '📥', href: 'index.php?page=admin&export=xlsx' },
+        { title: en ? 'Admin Settings' : 'Paramètres du compte', hint: 'Compte', ico: '⚙️', href: 'index.php?page=admin-parametres' },
+        ...common
+      ];
+    }
+
+    return [
+      { title: en ? '2D Farmer Dashboard' : 'Tableau de bord (2D)', hint: 'Accueil', ico: '🏡', href: 'index.php?page=agriculteur&mode=2d' },
+      { title: en ? 'Interactive 3D Farm' : 'Ferme interactive 3D', hint: '3D', ico: '🌍', href: 'index.php?page=agriculteur&mode=3d' },
+      { title: en ? 'Plots & Crops' : 'Parcelles & Cultures', hint: 'Module', ico: '🌾', href: 'index.php?page=parcelles' },
+      { title: en ? 'Irrigation Plans' : 'Plans d’irrigation', hint: 'Module', ico: '💧', href: 'index.php?page=irrigation' },
+      { title: en ? 'Livestock & Animal Health' : 'Élevage & Santé animale', hint: 'Module', ico: '🐄', href: 'index.php?page=elevage' },
+      { title: en ? 'Agricultural Equipment' : 'Équipements agricoles', hint: 'Module', ico: '🚜', href: 'index.php?page=equipements' },
+      { title: en ? 'Farm Expenses & Budget' : 'Dépenses & Budget', hint: 'Module', ico: '💰', href: 'index.php?page=depenses' },
+      { title: en ? 'Agricultural Residues' : 'Résidus agricoles', hint: 'Module', ico: '♻️', href: 'index.php?page=residus' },
+      { title: en ? 'Ecological Guides' : 'Conseils écologiques', hint: 'Module', ico: '🌿', href: 'index.php?page=conseils' },
+      { title: en ? 'AgriGreen Marketplace' : 'Boutique agricole', hint: 'Store', ico: '🏪', href: 'index.php?page=boutique' },
+      { title: en ? 'Community Forum' : 'Forum d’entraide', hint: 'Forum', ico: '💬', href: 'index.php?page=forum' },
+      { title: en ? 'Executive Farm Report (PDF)' : 'Rapport exécutif PDF', hint: 'PDF', ico: '📄', href: 'index.php?page=rapport-ferme' },
+      { title: en ? 'Account Settings' : 'Paramètres du compte', hint: 'Compte', ico: '⚙️', href: 'index.php?page=parametres' },
+      ...common
+    ];
+  };
+
+  let modal = null;
+  let input = null;
+  let listEl = null;
+  let filtered = [];
+  let activeIdx = 0;
+
+  const close = () => {
+    if (!modal) return;
+    modal.hidden = true;
+  };
+
+  const execute = item => {
+    if (!item) return;
+    close();
+    if (typeof item.run === 'function') item.run();
+    else if (item.href) window.location.href = item.href;
+  };
+
+  const renderList = () => {
+    const q = (input.value || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const all = getCommands();
+    filtered = q
+      ? all.filter(c => (c.title + ' ' + c.hint).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q))
+      : all;
+    if (activeIdx >= filtered.length) activeIdx = 0;
+
+    listEl.replaceChildren();
+    if (!filtered.length) {
+      const empty = document.createElement('p');
+      empty.className = 'ag-cmd-empty';
+      empty.textContent = isEn() ? 'No matching module or action.' : 'Aucun module ou action trouvé.';
+      listEl.append(empty);
+      return;
+    }
+
+    filtered.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ag-cmd-item' + (idx === activeIdx ? ' is-active' : '');
+      btn.innerHTML = '<span class="ag-cmd-ico" aria-hidden="true">' + item.ico + '</span>'
+        + '<span class="ag-cmd-title"></span>'
+        + '<span class="ag-cmd-hint"></span>';
+      btn.querySelector('.ag-cmd-title').textContent = item.title;
+      btn.querySelector('.ag-cmd-hint').textContent = item.hint;
+      btn.addEventListener('mouseenter', () => {
+        activeIdx = idx;
+        listEl.querySelectorAll('.ag-cmd-item').forEach((n, i) => n.classList.toggle('is-active', i === activeIdx));
+      });
+      btn.addEventListener('click', () => execute(item));
+      listEl.append(btn);
+    });
+  };
+
+  const ensureModal = () => {
+    if (modal) return;
+    modal = document.createElement('div');
+    modal.className = 'ag-cmd-backdrop';
+    modal.hidden = true;
+    modal.innerHTML =
+      '<div class="ag-cmd-dialog" role="dialog" aria-modal="true" aria-label="Quick search">'
+      + '<div class="ag-cmd-head">'
+      + '<span class="ag-cmd-search-ico" aria-hidden="true">⌕</span>'
+      + '<input type="search" class="ag-cmd-input" autocomplete="off">'
+      + '<kbd class="ag-cmd-esc">ESC</kbd>'
+      + '</div>'
+      + '<div class="ag-cmd-list"></div>'
+      + '</div>';
+    document.body.append(modal);
+
+    input = modal.querySelector('.ag-cmd-input');
+    listEl = modal.querySelector('.ag-cmd-list');
+
+    modal.addEventListener('click', e => {
+      if (e.target === modal) close();
+    });
+    input.addEventListener('input', () => {
+      activeIdx = 0;
+      renderList();
+    });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (filtered.length) { activeIdx = (activeIdx + 1) % filtered.length; renderList(); }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (filtered.length) { activeIdx = (activeIdx - 1 + filtered.length) % filtered.length; renderList(); }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        execute(filtered[activeIdx]);
+      } else if (e.key === 'Escape') {
+        close();
+      }
+    });
+  };
+
+  const open = () => {
+    ensureModal();
+    input.placeholder = isEn() ? 'Jump to a module, 3D farm, theme, support…' : 'Aller vers un module, ferme 3D, thème, support…';
+    input.value = '';
+    activeIdx = 0;
+    modal.hidden = false;
+    renderList();
+    requestAnimationFrame(() => input.focus());
+  };
+
+  triggerBtns.forEach(btn => btn.addEventListener('click', open));
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (modal && !modal.hidden) close();
+      else open();
+    } else if (e.key === 'Escape' && modal && !modal.hidden) {
+      close();
+    }
+  });
+})();
