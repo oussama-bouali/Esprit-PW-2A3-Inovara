@@ -202,36 +202,36 @@
   display: block;
   background-color: #163322;
   background-image:
-    linear-gradient(180deg, rgba(10, 28, 18, 0.08) 0%, rgba(10, 28, 18, 0.34) 100%),
-    url("../stitch/assets/images/residus-agricoles-agrigreen.jpg");
+    linear-gradient(180deg, rgba(10, 28, 18, 0.04) 0%, rgba(10, 28, 18, 0.28) 100%),
+    url("../img/residus-editorial.jpg");
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
 }
 .residu-art--paysage {
   background-image:
-    linear-gradient(180deg, rgba(10, 28, 18, 0.08) 0%, rgba(10, 28, 18, 0.34) 100%),
-    url("../stitch/assets/images/hero-slide-3-circular.jpg");
+    linear-gradient(180deg, rgba(10, 28, 18, 0.04) 0%, rgba(10, 28, 18, 0.28) 100%),
+    url("../img/residus-editorial.jpg");
 }
 .residu-art--paille {
   background-image:
-    linear-gradient(180deg, rgba(10, 28, 18, 0.06) 0%, rgba(10, 28, 18, 0.32) 100%),
+    linear-gradient(180deg, rgba(10, 28, 18, 0.06) 0%, rgba(10, 28, 18, 0.30) 100%),
     url("../stitch/assets/images/paille-ble.webp");
 }
 .residu-art--mais {
   background-image:
-    linear-gradient(180deg, rgba(10, 28, 18, 0.06) 0%, rgba(10, 28, 18, 0.32) 100%),
+    linear-gradient(180deg, rgba(10, 28, 18, 0.06) 0%, rgba(10, 28, 18, 0.30) 100%),
     url("../stitch/assets/images/residus-vegetaux.webp");
 }
 .residu-art--olivier {
   background-image:
-    linear-gradient(180deg, rgba(10, 28, 18, 0.06) 0%, rgba(10, 28, 18, 0.32) 100%),
+    linear-gradient(180deg, rgba(10, 28, 18, 0.06) 0%, rgba(10, 28, 18, 0.30) 100%),
     url("../stitch/assets/images/residus-olivier.webp");
 }
 .residu-art--compost {
   background-image:
-    linear-gradient(180deg, rgba(10, 28, 18, 0.06) 0%, rgba(10, 28, 18, 0.32) 100%),
-    url("../stitch/assets/images/Recyclage%20circulaire%20des%20r%C3%A9sidus%20agricoles.png");
+    linear-gradient(180deg, rgba(10, 28, 18, 0.04) 0%, rgba(10, 28, 18, 0.28) 100%),
+    url("../img/residus-editorial.jpg");
 }
 .residu-card__image .residu-art, .residu-detail__image .residu-art { width: 100%; height: 100%; }
 .residu-card__image .residu-art { transition: transform .45s ease; }
