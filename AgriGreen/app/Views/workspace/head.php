@@ -46,4 +46,9 @@
 <link rel="stylesheet" href="public/css/farm3d.css">
 <?php endif; ?>
 <link rel="stylesheet" href="public/css/dark-mode.css">
+<link rel="stylesheet" href="public/css/pigeon-intro.css">
+<?php if (!empty($_SESSION['ag_play_pigeon_intro'])): unset($_SESSION['ag_play_pigeon_intro']); ?>
+<meta name="ag-pigeon-trigger" content="login">
+<?php endif; ?>
 <script src="public/js/theme-toggle.js"></script>
+<script src="public/js/pigeon-intro.js" defer></script>

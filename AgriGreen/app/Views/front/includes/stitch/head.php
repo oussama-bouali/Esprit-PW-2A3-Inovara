@@ -202,4 +202,8 @@
 
   <link href="public/css/dark-mode.css" rel="stylesheet" />
 
+  <link href="public/css/pigeon-intro.css" rel="stylesheet" />
+
   <script src="public/js/theme-toggle.js"></script>
+
+  <script src="public/js/pigeon-intro.js" defer></script>
