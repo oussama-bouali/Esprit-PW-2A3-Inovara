@@ -12,6 +12,7 @@ import {
   attachConseilsModel,
   attachForumModel,
 } from './objects.js';
+import { createLivestockDiorama } from './elevageModel.js';
 
 function tagZone(group, zoneId) {
   group.userData.zoneId = zoneId;
@@ -452,221 +453,18 @@ export function createAgriculturalZones(scene, palette) {
   });
 
   // =========================================================================
-  // ZONE 9 — ÉLEVAGE & ANIMAUX (-9, 0, -17.5) — Livestock Pasture & Barn
+  // ZONE 9 — ÉLEVAGE & ANIMAUX (-9, 0, -17.5) — Full 3D Mediterranean Livestock Diorama
   // =========================================================================
   const elevageGroup = new THREE.Group();
   elevageGroup.position.set(-9, 0, -17.5);
-  elevageGroup.rotation.y = 0.25;
+  elevageGroup.rotation.y = 0.22;
 
-  const pasturePad = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.12, 6.8), palette.grass);
-  pasturePad.position.y = 0.06;
-  pasturePad.receiveShadow = true;
-  elevageGroup.add(pasturePad);
-
-  const postCoords = [
-    [-4.1, -3.2], [-2.0, -3.2], [0.1, -3.2], [2.1, -3.2], [4.1, -3.2],
-    [-4.1, -1.1], [-4.1, 1.0], [-4.1, 3.1],
-    [4.1, -1.1], [4.1, 1.0], [4.1, 3.1],
-    [-2.2, 3.1], [2.2, 3.1],
-  ];
-  postCoords.forEach(([fx, fz]) => {
-    const fPost = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.92, 0.16), palette.woodDark);
-    fPost.position.set(fx, 0.52, fz);
-    fPost.castShadow = true;
-    elevageGroup.add(fPost);
-  });
-  [0.44, 0.78].forEach((ry) => {
-    const backRail = new THREE.Mesh(new THREE.BoxGeometry(8.3, 0.08, 0.08), palette.wood);
-    backRail.position.set(0, ry, -3.2);
-    elevageGroup.add(backRail);
-
-    [-4.1, 4.1].forEach((rx) => {
-      const sideRail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 6.4), palette.wood);
-      sideRail.position.set(rx, ry, -0.05);
-      elevageGroup.add(sideRail);
-    });
-
-    [-3.15, 3.15].forEach((fx) => {
-      const frontRail = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.08, 0.08), palette.wood);
-      frontRail.position.set(fx, ry, 3.1);
-      elevageGroup.add(frontRail);
-    });
-  });
-
-  const barnBack = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.2, 0.24), palette.whitewash);
-  barnBack.position.set(-1.6, 1.22, -2.55);
-  barnBack.castShadow = true;
-  barnBack.receiveShadow = true;
-  elevageGroup.add(barnBack);
-
-  [-3.4, 0.2].forEach((bx) => {
-    const bSide = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.2, 2.1), palette.whitewash);
-    bSide.position.set(bx, 1.22, -1.6);
-    bSide.castShadow = true;
-    elevageGroup.add(bSide);
-  });
-  const barnRoof = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.2, 2.7), palette.terracotta);
-  barnRoof.position.set(-1.6, 2.48, -1.55);
-  barnRoof.rotation.x = 0.16;
-  barnRoof.castShadow = true;
-  elevageGroup.add(barnRoof);
-
-  [
-    [-2.5, 0.42, -1.6, 0],
-    [-1.4, 0.42, -1.6, 0.1],
-    [-1.95, 0.96, -1.6, -0.08],
-  ].forEach(([hx, hy, hz, rot]) => {
-    const bale = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.56, 0.72), palette.straw);
-    bale.position.set(hx, hy, hz);
-    bale.rotation.y = rot;
-    bale.castShadow = true;
-    elevageGroup.add(bale);
-  });
-
-  const troughOuter = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.42, 0.68), palette.stone);
-  troughOuter.position.set(1.9, 0.32, -2.2);
-  troughOuter.castShadow = true;
-  elevageGroup.add(troughOuter);
-  const troughWater = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.08, 0.48), palette.water);
-  troughWater.position.set(1.9, 0.5, -2.2);
-  elevageGroup.add(troughWater);
-
-  [2.95, 3.55].forEach((hx) => {
-    const hiveBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.52, 0.42), palette.wood);
-    hiveBody.position.set(hx, 0.38, -2.35);
-    hiveBody.castShadow = true;
-    elevageGroup.add(hiveBody);
-    const hiveCap = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.1, 0.48), palette.terracotta);
-    hiveCap.position.set(hx, 0.68, -2.35);
-    hiveCap.castShadow = true;
-    elevageGroup.add(hiveCap);
-  });
-
-  function createCow() {
-    const cow = new THREE.Group();
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.62, 1.32), palette.whitewash);
-    torso.position.y = 0.82;
-    torso.castShadow = true;
-    cow.add(torso);
-    const patch = new THREE.Mesh(new THREE.BoxGeometry(0.79, 0.36, 0.52), palette.soilDark);
-    patch.position.set(0, 0.86, -0.18);
-    cow.add(patch);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.54), palette.whitewash);
-    head.position.set(0, 0.98, 0.82);
-    head.castShadow = true;
-    cow.add(head);
-    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 0.22), palette.terracotta);
-    snout.position.set(0, 0.86, 1.12);
-    cow.add(snout);
-    [-0.18, 0.18].forEach((hx) => {
-      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.18, 6), palette.straw);
-      horn.position.set(hx, 1.24, 0.72);
-      cow.add(horn);
-    });
-    [[-0.24, -0.46], [0.24, -0.46], [-0.24, 0.46], [0.24, 0.46]].forEach(([lx, lz]) => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.54, 7), palette.soilDark);
-      leg.position.set(lx, 0.27, lz);
-      leg.castShadow = true;
-      cow.add(leg);
-    });
-    cow.userData.head = head;
-    return cow;
-  }
-
-  function createSheep(scale = 1) {
-    const sheep = new THREE.Group();
-    const wool = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 1), palette.whitewash);
-    wool.scale.set(0.95, 0.85, 1.25);
-    wool.position.y = 0.56;
-    wool.castShadow = true;
-    sheep.add(wool);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.36), palette.soilDark);
-    head.position.set(0, 0.66, 0.54);
-    head.castShadow = true;
-    sheep.add(head);
-    [-0.18, 0.18].forEach((ex) => {
-      const ear = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.07, 0.09), palette.soilDark);
-      ear.position.set(ex, 0.72, 0.46);
-      sheep.add(ear);
-    });
-    [[-0.16, -0.26], [0.16, -0.26], [-0.16, 0.26], [0.16, 0.26]].forEach(([lx, lz]) => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.36, 6), palette.soilDark);
-      leg.position.set(lx, 0.18, lz);
-      leg.castShadow = true;
-      sheep.add(leg);
-    });
-    sheep.scale.setScalar(scale);
-    sheep.userData.head = head;
-    return sheep;
-  }
-
-  function createChicken(bodyMat) {
-    const hen = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.19, 8, 7), bodyMat);
-    body.scale.set(0.9, 0.85, 1.25);
-    body.position.y = 0.24;
-    body.castShadow = true;
-    hen.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 7, 6), bodyMat);
-    head.position.set(0, 0.4, 0.2);
-    hen.add(head);
-    const comb = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 0.1), palette.tomatoRed);
-    comb.position.set(0, 0.5, 0.2);
-    hen.add(comb);
-    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.1, 5), palette.gold);
-    beak.rotation.x = Math.PI / 2;
-    beak.position.set(0, 0.39, 0.32);
-    hen.add(beak);
-    [-0.06, 0.06].forEach((lx) => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.14, 5), palette.gold);
-      leg.position.set(lx, 0.07, 0);
-      hen.add(leg);
-    });
-    return hen;
-  }
-
-  const livestockAnimals = [];
-  const cow = createCow();
-  cow.position.set(1.9, 0.12, 0.2);
-  cow.rotation.y = -0.55;
-  elevageGroup.add(cow);
-  livestockAnimals.push({ mesh: cow, baseY: 0.12, phase: 0, kind: 'graze' });
-
-  [
-    [-2.0, 0.9, 0.45, 1.0, 0.7],
-    [-0.5, 1.65, -0.35, 0.92, 1.9],
-    [-1.2, 0.3, 0.95, 0.68, 2.8],
-  ].forEach(([sx, sz, rot, sc, ph]) => {
-    const sheep = createSheep(sc);
-    sheep.position.set(sx, 0.12, sz);
-    sheep.rotation.y = rot;
-    elevageGroup.add(sheep);
-    livestockAnimals.push({ mesh: sheep, baseY: 0.12, phase: ph, kind: 'graze' });
-  });
-
-  [
-    [0.9, 1.95, 0.4, palette.whitewash, 0.4],
-    [1.65, 2.15, -1.1, palette.terracotta, 1.5],
-    [2.45, 1.75, -2.2, palette.straw, 2.6],
-  ].forEach(([cx, cz, rot, mat, ph]) => {
-    const hen = createChicken(mat);
-    hen.position.set(cx, 0.12, cz);
-    hen.rotation.y = rot;
-    elevageGroup.add(hen);
-    livestockAnimals.push({ mesh: hen, baseY: 0.12, phase: ph, kind: 'peck' });
-  });
-
-  const elevageStatusMat = new THREE.MeshStandardMaterial({
-    color: 0x10b981,
-    emissive: 0x10b981,
-    emissiveIntensity: 0.65,
-  });
-  const elevageOrb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), elevageStatusMat);
-  elevageOrb.position.set(-1.6, 2.95, -1.55);
-  elevageGroup.add(elevageOrb);
+  const elevageDiorama = createLivestockDiorama(palette);
+  elevageDiorama.group.scale.setScalar(1.06);
+  elevageGroup.add(elevageDiorama.group);
 
   const elevageBeacon = createBeaconRing(0x84cc16);
-  elevageBeacon.position.set(0, 0.09, 4.1);
+  elevageBeacon.position.set(0, 0.09, 5.1);
   elevageGroup.add(elevageBeacon);
   beacons.push(elevageBeacon);
 
@@ -679,9 +477,9 @@ export function createAgriculturalZones(scene, palette) {
     subtitle: t('Cheptel, santé animale & productions', 'Herds, animal health & production'),
     route: 'elevage',
     group: elevageGroup,
-    beaconWorldPos: new THREE.Vector3(-9, 3.2, -17.5),
-    cameraPos: new THREE.Vector3(-4.5, 7.0, -8.5),
-    cameraTarget: new THREE.Vector3(-9, 1.1, -17.5),
+    beaconWorldPos: new THREE.Vector3(-9, 3.6, -17.5),
+    cameraPos: new THREE.Vector3(-3.8, 7.6, -7.8),
+    cameraTarget: new THREE.Vector3(-9, 1.2, -17.5),
     badgeMetric: (d) => t(
       `${d?.elevage?.total_heads ?? 0} tête(s) · ${d?.elevage?.total_lots ?? 0} lot(s)`,
       `${d?.elevage?.total_heads ?? 0} head(s) · ${d?.elevage?.total_lots ?? 0} herd(s)`
@@ -694,13 +492,7 @@ export function createAgriculturalZones(scene, palette) {
   function updateFromData(farmData) {
     if (!farmData) return;
     const elv = farmData.elevage || {};
-    if ((elv.attention_heads ?? 0) > 0) {
-      elevageStatusMat.color.setHex(0xf59e0b);
-      elevageStatusMat.emissive.setHex(0xf59e0b);
-    } else {
-      elevageStatusMat.color.setHex(0x10b981);
-      elevageStatusMat.emissive.setHex(0x10b981);
-    }
+    elevageDiorama.setAlert((elv.attention_heads ?? 0) > 0);
   }
 
   function animate(elapsed, hoveredZoneId) {
@@ -722,20 +514,12 @@ export function createAgriculturalZones(scene, palette) {
     // Subtle tractor engine idle vibration
     fieldTractor.position.y = 0.05 + Math.sin(elapsed * 16) * 0.008;
 
-    // Gentle market sign sway & lantern pulses for Boutique & Livestock
+    // Gentle market sign sway & lantern pulses for Boutique
     marketSignGroup.rotation.z = Math.sin(elapsed * 1.6) * 0.035;
     boutiqueStatusMat.emissiveIntensity = 0.5 + Math.sin(elapsed * 3.1) * 0.25;
-    elevageStatusMat.emissiveIntensity = 0.5 + Math.sin(elapsed * 2.7 + 0.5) * 0.25;
 
-    // Gentle animal grazing & chicken pecking animations
-    for (const animal of livestockAnimals) {
-      if (animal.kind === 'peck') {
-        const peck = Math.max(0, Math.sin(elapsed * 4.5 + animal.phase));
-        animal.mesh.rotation.x = peck * 0.24;
-      } else if (animal.mesh.userData.head) {
-        animal.mesh.userData.head.rotation.x = Math.sin(elapsed * 1.5 + animal.phase) * 0.14;
-      }
-    }
+    // Living animations for the 3D Livestock Diorama (grazing, pecking, swimming ducks, lanterns)
+    elevageDiorama.animate(elapsed);
   }
 
   return { zones, updateFromData, animate };
