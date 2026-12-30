@@ -35,7 +35,7 @@
     });
 
     postForm.addEventListener('submit', (e) => {
-      if (confirmed) return;
+      if (confirmed || (acceptField.type === 'checkbox' && acceptField.checked)) return;
       const titre = postForm.elements.namedItem('titre')?.value?.trim() || '';
       const cat = postForm.elements.namedItem('categorie')?.value || '';
       const contenu = postForm.elements.namedItem('contenu')?.value?.trim() || '';
@@ -50,7 +50,8 @@
     confirmBtn.addEventListener('click', () => {
       if (!checkbox.checked) return;
       confirmed = true;
-      acceptField.value = '1';
+      if (acceptField.type === 'checkbox') acceptField.checked = true;
+      else acceptField.value = '1';
       closeModal();
       postForm.submit();
     });

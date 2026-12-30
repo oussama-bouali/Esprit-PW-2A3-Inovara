@@ -1580,6 +1580,8 @@ return [
         '🖨️ Imprimer / PDF' => '🖨️ Print / PDF',
         'Copier le lien de cet article' => 'Copy article link',
         'Imprimer ou enregistrer en PDF' => 'Print or save as PDF',
+        'J’accepte le règlement du Forum agricole (sujets 100 % agricoles, respect mutuel, aucune publicité ni contenu hors-sujet).' => 'I accept the Agricultural Forum rules (100% farming topics, mutual respect, no ads or off-topic content).',
+        'J’accepte le règlement agricole de la Boutique AgriGreen (produits agricoles réels, informations exactes et loyales).' => 'I accept the AgriGreen Marketplace rules (genuine agricultural products, accurate and fair information).',
     ],
 
     'patterns' => [

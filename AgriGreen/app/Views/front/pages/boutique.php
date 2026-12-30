@@ -271,7 +271,6 @@ $processedReceived = array_values(array_filter(
     <form method="post" action="<?= e(route('boutique')) ?>" enctype="multipart/form-data" data-btq-publish-form data-validation-kind="boutique">
       <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
       <input type="hidden" name="action" value="create">
-      <input type="hidden" name="accept_rules" value="0">
 
       <div class="btq-photo-row">
         <div class="btq-photo-preview" data-btq-photo-preview>Aperçu photo</div>
@@ -318,6 +317,10 @@ $processedReceived = array_values(array_filter(
       <label class="form-control" style="margin-top:12px">
         <span>Description détaillée (facultatif)</span>
         <textarea name="description" rows="3" maxlength="1500" placeholder="État, race, année, quantité, conditions de vente…"><?= e($pfDesc) ?></textarea>
+      </label>
+      <label class="btq-accept-check" style="margin-top:12px">
+        <input type="checkbox" name="accept_rules" value="1" required>
+        <span>J’accepte le règlement agricole de la Boutique AgriGreen (produits agricoles réels, informations exactes et loyales).</span>
       </label>
       <div class="form-foot" style="margin-top:14px">
         <button type="submit" class="primary-btn">Publier l'annonce</button>

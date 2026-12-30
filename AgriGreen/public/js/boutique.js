@@ -315,7 +315,7 @@
     });
 
     publishForm.addEventListener('submit', (e) => {
-      if (confirmed) return;
+      if (confirmed || (acceptField.type === 'checkbox' && acceptField.checked)) return;
       const nom = publishForm.elements.namedItem('nom')?.value?.trim() || '';
       const type = publishForm.elements.namedItem('type')?.value || '';
       const prix = publishForm.elements.namedItem('prix')?.value || '';
@@ -335,7 +335,8 @@
     confirmBtn.addEventListener('click', () => {
       if (!checkbox.checked) return;
       confirmed = true;
-      acceptField.value = '1';
+      if (acceptField.type === 'checkbox') acceptField.checked = true;
+      else acceptField.value = '1';
       closeModal();
       publishForm.submit();
     });
