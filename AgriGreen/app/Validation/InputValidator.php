@@ -34,8 +34,8 @@ final class InputValidator
     public static function username(string $value): string
     {
         $value = trim($value);
-        if (!preg_match('/\A[a-zA-Z0-9_-]{3,50}\z/D', $value)) {
-            throw new DomainException('Identifiant : 3 à 50 caractères (lettres, chiffres, tiret ou tiret bas).');
+        if (strlen($value) < 3 || strlen($value) > 50 || !preg_match('/\A[a-zA-Z0-9_-]+(?: [a-zA-Z0-9_-]+)*\z/D', $value)) {
+            throw new DomainException('Identifiant : 3 à 50 caractères (lettres, chiffres, tiret, tiret bas et un espace simple entre les mots).');
         }
         return $value;
     }

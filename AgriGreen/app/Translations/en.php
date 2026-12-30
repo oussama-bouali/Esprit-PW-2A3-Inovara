@@ -1582,6 +1582,16 @@ return [
         'Imprimer ou enregistrer en PDF' => 'Print or save as PDF',
         'J’accepte le règlement du Forum agricole (sujets 100 % agricoles, respect mutuel, aucune publicité ni contenu hors-sujet).' => 'I accept the Agricultural Forum rules (100% farming topics, mutual respect, no ads or off-topic content).',
         'J’accepte le règlement agricole de la Boutique AgriGreen (produits agricoles réels, informations exactes et loyales).' => 'I accept the AgriGreen Marketplace rules (genuine agricultural products, accurate and fair information).',
+        'Profil & préférences' => 'Profile & preferences',
+        'Photo, identité et langue d’interface en un seul enregistrement.' => 'Photo, identity, and interface language in one save.',
+        'Gérez votre photo de profil, vos informations personnelles, la langue d’affichage et la sécurité de votre compte.' => 'Manage your profile photo, personal information, display language, and account security.',
+        'Changer la photo' => 'Change photo',
+        'Enregistrer les modifications' => 'Save changes',
+        'Interface en français' => 'French interface',
+        'Modifiez votre mot de passe (8 caractères minimum).' => 'Update your password (minimum 8 characters).',
+        'Vos paramètres de profil ont été enregistrés.' => 'Your profile settings have been saved.',
+        'Identifiant (lettres, chiffres, tiret, tiret bas ou espace simple)' => 'Username (letters, numbers, hyphen, underscore, or single space)',
+        'Identifiant : 3 à 50 caractères (lettres, chiffres, tiret, tiret bas et un espace simple entre les mots).' => 'Username: 3 to 50 characters (letters, numbers, hyphen, underscore, and a single space between words).',
     ],
 
     'patterns' => [

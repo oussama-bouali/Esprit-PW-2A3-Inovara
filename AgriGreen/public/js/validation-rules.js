@@ -48,8 +48,8 @@
     if (!text) return required ? label + ' : champ obligatoire.' : '';
     const maxBytes = options.maxBytes;
     if (maxBytes && byteLength(text) > maxBytes) return label + ' : ' + maxBytes + ' octets maximum.';
-    if (name === 'name' && options.kind !== 'login' && !/^[A-Za-z0-9_-]{3,50}$/.test(text))
-      return 'Identifiant : 3 à 50 lettres, chiffres, tirets ou tirets bas.';
+    if (name === 'name' && options.kind !== 'login' && (text.length < 3 || text.length > 50 || !/^[A-Za-z0-9_-]+(?: [A-Za-z0-9_-]+)*$/.test(text)))
+      return 'Identifiant : 3 à 50 caractères (lettres, chiffres, tirets, tirets bas et un espace simple entre les mots).';
     if (name === 'email' && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) || byteLength(text) > 150))
       return 'Saisissez une adresse e-mail valide.';
     if ((name === 'telephone' || name === 'contact' || options.type === 'tel') && (!/^[0-9+\s\-()]{8,30}$/.test(text) || text.replace(/\D/g, '').length < 8))

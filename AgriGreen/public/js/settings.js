@@ -4,14 +4,15 @@
   if (typeof document === 'undefined') return;
 
   const form = document.querySelector('[data-avatar-form]');
-  const input = document.querySelector('[data-avatar-input]');
-  if (!form || !input) return;
+  if (!form) return;
 
+  const input = form.querySelector('[data-avatar-input]');
   const img = document.querySelector('[data-avatar-img]');
   const initials = document.querySelector('[data-avatar-initials]');
   const fileName = document.querySelector('[data-avatar-filename]');
   let previewUrl = null;
   let pending = Promise.resolve();
+  let isCompressing = false;
 
   const compressAvatar = (file) => new Promise((resolve) => {
     if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
@@ -54,27 +55,41 @@
     if (fileName) fileName.textContent = file.name;
   };
 
-  input.addEventListener('change', () => {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    showPreview(file);
-    if (typeof DataTransfer !== 'undefined') {
-      pending = compressAvatar(file).then((optimized) => {
-        if (!optimized || optimized === file) return;
-        const dt = new DataTransfer();
-        dt.items.add(optimized);
-        input.files = dt.files;
-        showPreview(optimized);
-      });
-    }
-  });
+  if (input) {
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      showPreview(file);
+      if (file && typeof DataTransfer !== 'undefined') {
+        isCompressing = true;
+        pending = compressAvatar(file).then((optimized) => {
+          if (optimized && optimized !== file) {
+            const dt = new DataTransfer();
+            dt.items.add(optimized);
+            input.files = dt.files;
+            showPreview(optimized);
+          }
+        }).finally(() => {
+          isCompressing = false;
+        });
+      }
+    });
 
-  form.addEventListener('submit', (event) => {
-    if (form.dataset.avatarReady === '1') return;
-    event.preventDefault();
-    pending.then(() => {
-      form.dataset.avatarReady = '1';
-      form.requestSubmit ? form.requestSubmit() : form.submit();
+    form.addEventListener('submit', (event) => {
+      if (event.defaultPrevented || !isCompressing || form.dataset.avatarReady === '1') return;
+      event.preventDefault();
+      pending.then(() => {
+        form.dataset.avatarReady = '1';
+        form.requestSubmit ? form.requestSubmit() : form.submit();
+      });
+    });
+  }
+
+  // Highlight selected language card immediately when clicked
+  form.querySelectorAll('.stg-lang-option input[type="radio"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      form.querySelectorAll('.stg-lang-option').forEach((lbl) => {
+        lbl.classList.toggle('is-selected', lbl.contains(radio) && radio.checked);
+      });
     });
   });
 })();

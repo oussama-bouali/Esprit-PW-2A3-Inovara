@@ -69,10 +69,27 @@ final class SettingsController extends BaseController
                 try {
                     $action = InputValidator::choice(
                         InputValidator::post('action'),
-                        ['profile', 'avatar', 'remove_avatar', 'password', 'language'],
+                        ['save_all', 'profile', 'avatar', 'remove_avatar', 'password', 'language'],
                         'Action'
                     );
-                    if ($action === 'profile') {
+                    if ($action === 'save_all') {
+                        $name = InputValidator::username(InputValidator::post('name'));
+                        $email = InputValidator::email(InputValidator::post('email'));
+                        $lang = InputValidator::choice(InputValidator::post('lang'), ['fr', 'en'], 'Langue');
+                        $users->updateProfile($userId, $name, $email);
+                        $users->updateLanguage($userId, $lang);
+                        setAppLanguage($lang);
+                        if (!empty($_FILES['avatar']['name']) && (int) ($_FILES['avatar']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                            $image = ParcelleImage::read($_FILES['avatar'] ?? null, 'Photo de profil');
+                            if ($image !== null) {
+                                $users->updateAvatar($userId, $image);
+                                $_SESSION['avatar_v'] = time();
+                            }
+                        }
+                        $_SESSION['settings_notice'] = $lang === 'en'
+                            ? 'Your profile settings have been saved.'
+                            : 'Vos paramètres de profil ont été enregistrés.';
+                    } elseif ($action === 'profile') {
                         $name = InputValidator::username(InputValidator::post('name'));
                         $email = InputValidator::email(InputValidator::post('email'));
                         $users->updateProfile($userId, $name, $email);

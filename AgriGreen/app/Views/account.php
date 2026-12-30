@@ -52,7 +52,7 @@ $form = static function (array $row = []) use ($page, $error): void {
 <?php if ($edit): ?><input type="hidden" name="id" value="<?= (int) $row['id'] ?>"><?php endif; ?>
 <?php endif; ?>
 <div class="form-grid">
-<?php if (!$login): ?><label class="form-control">Identifiant (lettres, chiffres, tiret ou tiret bas)<input name="name" minlength="3" maxlength="50" pattern="[a-zA-Z0-9_\-]{3,50}" required value="<?= e($row['name'] ?? '') ?>"></label><?php endif; ?>
+<?php if (!$login): ?><label class="form-control">Identifiant (lettres, chiffres, tiret, tiret bas ou espace simple)<input name="name" minlength="3" maxlength="50" pattern="[a-zA-Z0-9_\-]+( [a-zA-Z0-9_\-]+)*" required value="<?= e($row['name'] ?? '') ?>"></label><?php endif; ?>
 <label class="form-control">Adresse e-mail<input type="email" autocomplete="username" name="email" required maxlength="150" value="<?= e($row['email'] ?? '') ?>"></label>
 <label class="form-control"><?= $edit ? 'Nouveau mot de passe (facultatif)' : 'Mot de passe' ?>
 <input type="password" name="password" autocomplete="<?= $login ? 'current-password' : 'new-password' ?>" <?= $login ? '' : 'minlength="8" data-pw-strength' ?> <?= $edit ? '' : 'required' ?>>
