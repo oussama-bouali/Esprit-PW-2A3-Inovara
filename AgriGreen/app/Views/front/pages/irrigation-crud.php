@@ -26,7 +26,7 @@ $hasFilters = !empty($filters['parcelle_id']) || !empty($filters['plan_id']) || 
     <div class="irr-hero-actions">
       <a class="primary-btn" href="#enregistrer-arrosage">Enregistrer un arrosage</a>
       <a class="outline-btn" href="#statistiques-irrigation">Statistiques</a>
-      <a class="outline-btn" href="<?= e($xlsxUrl) ?>">Exporter en Excel (.xlsx)</a>
+      <?php $exportXlsxUrl = $xlsxUrl; require __DIR__ . '/../../partials/export-buttons.php'; ?>
     </div>
   </section>
 

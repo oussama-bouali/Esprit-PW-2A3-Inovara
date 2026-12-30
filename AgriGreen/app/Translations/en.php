@@ -1572,6 +1572,10 @@ return [
         'Utilisateur banni avec succès.' => 'User banned successfully.',
         'Utilisateur réactivé avec succès.' => 'User unbanned successfully.',
         'Vous devez accepter le règlement agricole de la Boutique avant de publier.' => 'You must accept the Marketplace agricultural rules before publishing.',
+        'Valorisez vos sous-produits agricoles, explorez le catalogue local et échangez directement entre agriculteurs.' => 'Valorize your agricultural by-products, explore the local catalog, and trade directly with fellow farmers.',
+        'Cartographiez vos parcelles agricoles, pilotez l’occupation des sols et suivez vos rendements.' => 'Map your agricultural plots, manage land occupancy, and track your yields.',
+        "Cartographiez vos parcelles agricoles, pilotez l'occupation des sols et suivez vos rendements." => 'Map your agricultural plots, manage land occupancy, and track your yields.',
+        'Suivez vos plantations, stades de croissance, superficies occupées et récoltes.' => 'Track your plantings, growth stages, occupied areas, and harvests.',
     ],
 
     'patterns' => [

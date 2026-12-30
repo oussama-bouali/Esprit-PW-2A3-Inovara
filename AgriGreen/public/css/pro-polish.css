@@ -682,7 +682,8 @@ html[data-theme="dark"] .ag-report-kpi {
   gap: 4px;
   animation: agGovPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.ag-export-menu--compact .ag-export-dropdown {
+.ag-export-menu--compact .ag-export-dropdown,
+.workspace .hero.ag-mod-hero .ag-export-dropdown {
   right: auto;
   left: 0;
 }
@@ -774,4 +775,96 @@ html[data-theme="dark"] .ag-export-ico--doc {
   background: rgba(29, 78, 216, 0.28) !important;
   color: #93c5fd !important;
   border-color: rgba(147, 197, 253, 0.35) !important;
+}
+
+/* Hover description tooltip on the Export button (hidden once dropdown opens) */
+.ag-export-trigger {
+  position: relative;
+}
+.ag-export-hover-tip {
+  position: absolute;
+  right: 0;
+  left: auto;
+  top: calc(100% + 10px);
+  width: max-content;
+  max-width: min(310px, 84vw);
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: #133320;
+  color: #f4faf6;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 14px 32px rgba(10, 28, 17, 0.28);
+  border: 1px solid rgba(134, 239, 172, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  pointer-events: none;
+  z-index: 210;
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+}
+.ag-export-hover-tip::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: 18px;
+  left: auto;
+  width: 9px;
+  height: 9px;
+  background: #133320;
+  border-top: 1px solid rgba(134, 239, 172, 0.25);
+  border-left: 1px solid rgba(134, 239, 172, 0.25);
+  transform: rotate(45deg);
+}
+.workspace .hero.ag-mod-hero .ag-export-hover-tip,
+.ag-export-menu--compact .ag-export-hover-tip {
+  left: 0;
+  right: auto;
+}
+.workspace .hero.ag-mod-hero .ag-export-hover-tip::before,
+.ag-export-menu--compact .ag-export-hover-tip::before {
+  left: 18px;
+  right: auto;
+}
+.ag-export-menu:not(.is-open) .ag-export-trigger:hover .ag-export-hover-tip,
+.ag-export-menu:not(.is-open) .ag-export-trigger:focus-visible .ag-export-hover-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.ag-export-menu.is-open .ag-export-hover-tip {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* Live hover description panel inside the Export dropdown */
+.ag-export-preview {
+  margin-top: 6px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #f3f9f5;
+  border: 1px solid rgba(0, 108, 73, 0.14);
+  color: #365242;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: normal;
+}
+html[data-theme="dark"] .ag-export-hover-tip {
+  background: #0d1d14 !important;
+  color: #ecf5ee !important;
+  border-color: rgba(134, 239, 172, 0.32) !important;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme="dark"] .ag-export-hover-tip::before {
+  background: #0d1d14 !important;
+  border-color: rgba(134, 239, 172, 0.32) !important;
+}
+html[data-theme="dark"] .ag-export-preview {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(134, 239, 172, 0.22) !important;
+  color: #cde3d3 !important;
 }

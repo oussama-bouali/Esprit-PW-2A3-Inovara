@@ -207,74 +207,125 @@ html[data-theme="dark"] .ma-unified-tab.is-active {
   color: #ffffff !important;
 }
 
-/* --- Elevated Module Hero Banner with Signature Top Accent Bar & SVG Stage --- */
+/* --- Elevated Compact Module Hero Banner with Signature Top Bar & Right-Aligned SVG --- */
 .workspace .hero.ag-mod-hero {
-  position: relative;
-  overflow: hidden;
-  border-radius: 20px;
-  padding: 32px 36px;
-  border: 1px solid var(--line, #d9ddd5);
+  position: relative !important;
+  z-index: 20 !important;
+  overflow: visible !important;
+  border-radius: 18px !important;
+  padding: 22px 28px !important;
+  min-height: 132px !important;
+  border: 1px solid var(--line, #d9ddd5) !important;
   background:
-    radial-gradient(circle at 88% 22%, var(--mod-glow, rgba(0, 108, 73, 0.12)), transparent 46%),
-    radial-gradient(circle at 12% 90%, var(--mod-tint, rgba(245, 158, 11, 0.08)), transparent 48%),
-    var(--surface, #ffffff);
-  box-shadow: 0 12px 32px rgba(19, 51, 32, 0.08);
+    radial-gradient(circle at 86% 30%, var(--mod-glow, rgba(0, 108, 73, 0.14)), transparent 46%),
+    radial-gradient(circle at 12% 90%, var(--mod-tint, rgba(245, 158, 11, 0.08)), transparent 46%),
+    #ffffff !important;
+  box-shadow: 0 10px 26px rgba(19, 51, 32, 0.07) !important;
+  color: #133320 !important;
   transition: box-shadow 0.28s ease, border-color 0.28s ease;
 }
 
 .workspace .hero.ag-mod-hero::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--mod-accent, #006c49) 0%, var(--mod-accent-2, #10b981) 60%, rgba(134, 239, 172, 0.6) 100%);
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: auto !important;
+  height: 4px !important;
+  border-radius: 18px 18px 0 0 !important;
+  background: linear-gradient(90deg, var(--mod-accent, #006c49) 0%, var(--mod-accent-2, #10b981) 60%, rgba(134, 239, 172, 0.65) 100%) !important;
   pointer-events: none;
   z-index: 3;
 }
 
-/* Soften the default static photo on the right when our custom animated SVG scene is present */
+/* Soften static photo on right so our animated SVG art stands out cleanly */
 .workspace .hero.ag-mod-hero.has-mod-art::before {
-  opacity: 0.24 !important;
+  opacity: 0.14 !important;
+  border-radius: 0 18px 18px 0 !important;
 }
 
+/* Enforce crisp high-contrast typography on EVERY module hero (incl. Conseils, Forum, Boutique, Elevage) */
+.workspace .hero.ag-mod-hero .eyebrow,
+.workspace .hero.ag-mod-hero .space-kicker {
+  color: var(--mod-accent, #006c49) !important;
+  text-shadow: none !important;
+}
+.workspace .hero.ag-mod-hero h1 {
+  color: #133320 !important;
+  text-shadow: none !important;
+  margin: 6px 0 6px !important;
+  font-size: clamp(24px, 2.7vw, 32px) !important;
+  line-height: 1.18 !important;
+}
+.workspace .hero.ag-mod-hero > p {
+  color: #415548 !important;
+  text-shadow: none !important;
+  margin: 0 !important;
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+.workspace .hero.ag-mod-hero .outline-btn {
+  background: #ffffff !important;
+  color: #133320 !important;
+  border: 1px solid #cbd6ce !important;
+}
+.workspace .hero.ag-mod-hero .outline-btn:hover {
+  background: #eef7f1 !important;
+  border-color: var(--mod-accent, #006c49) !important;
+  color: #006c49 !important;
+}
+.workspace .hero.ag-mod-hero .ag-export-bar {
+  display: flex;
+  justify-content: flex-start !important;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px !important;
+}
+.workspace .hero.ag-mod-hero .ag-export-bar > span:empty {
+  display: none !important;
+}
+
+/* Keep left text column clear of the right-side animated artwork */
 .workspace .hero.ag-mod-hero > *:not(.ag-mod-art) {
   position: relative;
   z-index: 2;
-  max-width: min(640px, 64%);
+  max-width: min(620px, calc(100% - 245px)) !important;
 }
 
-.ag-mod-art {
-  position: absolute;
-  right: 22px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: clamp(190px, 24vw, 275px);
-  height: clamp(135px, 16vw, 185px);
+/* Higher specificity than `.workspace .hero > *` so SVG ALWAYS stays pinned cleanly on the RIGHT */
+.workspace .hero.ag-mod-hero > .ag-mod-art {
+  position: absolute !important;
+  right: 24px !important;
+  left: auto !important;
+  top: 50% !important;
+  bottom: auto !important;
+  transform: translateY(-50%) !important;
+  width: 215px !important;
+  height: 126px !important;
+  max-width: none !important;
+  margin: 0 !important;
   pointer-events: none;
   z-index: 1;
-  display: flex;
+  display: flex !important;
   align-items: center;
   justify-content: center;
-  animation: agArtFadeIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: agArtFadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.ag-mod-art svg {
+.workspace .hero.ag-mod-hero > .ag-mod-art svg {
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 10px 20px rgba(19, 51, 32, 0.14));
+  filter: drop-shadow(0 8px 16px rgba(19, 51, 32, 0.14));
 }
 
 @media (max-width: 860px) {
   .workspace .hero.ag-mod-hero > *:not(.ag-mod-art) {
-    max-width: 100%;
+    max-width: 100% !important;
   }
-  .ag-mod-art {
-    opacity: 0.22;
-    right: -12px;
-    width: 170px;
+  .workspace .hero.ag-mod-hero > .ag-mod-art {
+    display: none !important;
   }
 }
 
@@ -480,11 +531,32 @@ html[data-theme="dark"] .ma-unified-tab.is-active {
 /* --- Dark Mode Harmony for Module Hero Banners & Cards --- */
 html[data-theme="dark"] .workspace .hero.ag-mod-hero {
   background:
-    radial-gradient(circle at 88% 22%, var(--mod-glow, rgba(16, 185, 129, 0.2)), transparent 48%),
+    radial-gradient(circle at 88% 26%, var(--mod-glow, rgba(16, 185, 129, 0.22)), transparent 48%),
     radial-gradient(circle at 12% 90%, var(--mod-tint, rgba(251, 191, 36, 0.12)), transparent 50%),
     #12231a !important;
   border-color: rgba(134, 239, 172, 0.22) !important;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42) !important;
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .workspace .hero.ag-mod-hero h1 {
+  color: #f0f8f2 !important;
+}
+html[data-theme="dark"] .workspace .hero.ag-mod-hero > p {
+  color: #b7cebd !important;
+}
+html[data-theme="dark"] .workspace .hero.ag-mod-hero .eyebrow,
+html[data-theme="dark"] .workspace .hero.ag-mod-hero .space-kicker {
+  color: #86efac !important;
+}
+html[data-theme="dark"] .workspace .hero.ag-mod-hero .outline-btn {
+  background: #183123 !important;
+  color: #ecf5ee !important;
+  border-color: rgba(134, 239, 172, 0.28) !important;
+}
+html[data-theme="dark"] .workspace .hero.ag-mod-hero .outline-btn:hover {
+  background: #1f422f !important;
+  border-color: #34d399 !important;
+  color: #ffffff !important;
 }
 
 html[data-theme="dark"] .ag-mod-art svg {

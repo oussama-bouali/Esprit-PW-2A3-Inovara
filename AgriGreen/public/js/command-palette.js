@@ -49,6 +49,19 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeAllExports(null);
   });
+  document.addEventListener('mouseover', e => {
+    const opt = e.target.closest('[data-export-desc]');
+    if (!opt) return;
+    const dd = opt.closest('[data-export-dropdown]');
+    const box = dd?.querySelector('[data-export-preview]');
+    if (box) box.textContent = opt.dataset.exportDesc || box.dataset.defaultDesc || '';
+  });
+  document.addEventListener('mouseout', e => {
+    const dd = e.target.closest('[data-export-dropdown]');
+    if (!dd || dd.contains(e.relatedTarget)) return;
+    const box = dd.querySelector('[data-export-preview]');
+    if (box && box.dataset.defaultDesc) box.textContent = box.dataset.defaultDesc;
+  });
   if (!triggerBtns.length) return;
 
   const isAdmin = document.body.classList.contains('admin-shell');

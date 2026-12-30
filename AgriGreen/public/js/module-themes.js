@@ -281,15 +281,15 @@
     const heroAttr = hero ? (hero.dataset.hero || '') : '';
     const map = {
       'elevage': 'elevage', 'admin-elevage': 'elevage',
-      'irrigation': 'irrigation', 'admin-irrigation': 'irrigation',
+      'irrigation': 'irrigation', 'admin-irrigation': 'irrigation', 'admin-suivi-modules': 'irrigation',
       'equipements': 'equipements', 'admin-equipements': 'equipements', 'admin-maintenance': 'equipements',
       'depenses': 'depenses', 'budget-depenses': 'depenses', 'admin-budget': 'depenses', 'admin-categories': 'depenses',
-      'residus': 'residus', 'residus-recommandations': 'residus', 'admin-annonces': 'residus',
+      'residus': 'residus', 'residus-recommandations': 'residus', 'admin-annonces': 'residus', 'admin-residus-statistiques': 'residus',
       'conseils': 'conseils', 'conseil': 'conseils', 'admin-articles': 'conseils',
       'boutique': 'boutique', 'admin-boutique': 'boutique',
       'forum': 'forum', 'admin-forum': 'forum',
       'parcelles': 'parcelles', 'cultures': 'parcelles', 'ajouter-parcelle': 'parcelles',
-      'ajouter-culture': 'parcelles', 'statistiques': 'parcelles', 'archives': 'parcelles'
+      'ajouter-culture': 'parcelles', 'statistiques': 'parcelles', 'archives': 'parcelles', 'admin-exploitations': 'parcelles'
     };
     return map[page] || map[heroAttr] || '';
   };

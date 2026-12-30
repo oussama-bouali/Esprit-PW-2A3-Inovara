@@ -36,7 +36,10 @@ $parcelOptions = static function (int $selected = 0, ?int $ownerId = null) use (
     <div class="irr-hero-actions">
       <a class="primary-btn" href="#bo-ajouter-arrosage">Enregistrer un arrosage</a>
       <a class="outline-btn" href="#statistiques-irrigation">Statistiques globales</a>
-      <a class="outline-btn" href="<?= e($xlsxUrl) ?>">Exporter en Excel (.xlsx)</a>
+      <?php
+        $exportXlsxUrl = $xlsxUrl;
+        require __DIR__ . '/../../partials/export-buttons.php';
+      ?>
     </div>
   </section>
 
