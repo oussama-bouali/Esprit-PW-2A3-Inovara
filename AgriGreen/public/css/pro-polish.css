@@ -1241,6 +1241,12 @@ html[data-theme="dark"] .adm-main table tbody tr:hover {
 .map-spotlight-media img {
   filter: saturate(1.06) contrast(1.04) brightness(0.84);
 }
+.intel-spotlight-media img {
+  filter: brightness(1.16) contrast(1.06) saturate(1.14) !important;
+}
+.intel-spotlight-media .map-spot-overlay {
+  background: linear-gradient(180deg, rgba(10, 32, 20, 0.06) 0%, transparent 48%, rgba(10, 32, 20, 0.12) 100%) !important;
+}
 .map-spot-overlay {
   position: absolute;
   inset: 0;
