@@ -148,6 +148,39 @@
   <?php endif; ?>
 </section>
 <?php endif; ?>
+<?php if (!empty($mapSpotlight)): ?>
+<section class="store-spotlight map-spotlight" aria-labelledby="map-spotlight-title">
+  <div class="store-spotlight-copy">
+    <span class="store-spotlight-badge"><span></span>AgriMap · Carte GPS &amp; Services Agricoles en Tunisie</span>
+    <h2 id="map-spotlight-title">Carte des services agricoles &amp; itinéraires GPS</h2>
+    <p>Un espace cartographique indépendant pour trouver autour de votre ferme où acheter matériel, médicaments vétérinaires, semences, irrigation solaire, aliments de bétail ou contacter votre CRDA — avec itinéraire routier GPS en un clic.</p>
+    <div class="store-spotlight-tags" aria-hidden="true">
+      <span>🚜 Matériel &amp; Pièces</span>
+      <span>💊 Vétérinaires &amp; Vaccins</span>
+      <span>🌱 Semences &amp; Engrais</span>
+      <span>💧 Irrigation Solaire</span>
+      <span>🏛️ CRDA &amp; Marchés</span>
+    </div>
+    <a class="store-spotlight-cta" href="<?= route('carte') ?>">
+      <span>Ouvrir la carte GPS</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+    </a>
+  </div>
+  <figure class="store-spotlight-media map-spotlight-media intel-spotlight-media">
+    <img src="<?= e(asset('public/stitch/assets/images/agrimap-agrigreen.gif')) ?>" alt="AgriMap — Carte GPS des services agricoles en Tunisie" loading="eager">
+    <div class="map-spot-overlay" aria-hidden="true">
+      <svg class="map-spot-route" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M46 156 C92 146 112 96 164 102 C214 108 232 62 276 48" stroke="#34d399" stroke-width="10" stroke-linecap="round" opacity="0.28"/>
+        <path class="map-spot-dash" d="M46 156 C92 146 112 96 164 102 C214 108 232 62 276 48" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="8 7"/>
+        <circle cx="46" cy="156" r="11" fill="#0284c7" stroke="#ffffff" stroke-width="3"/>
+        <circle cx="276" cy="48" r="12" fill="#10b981" stroke="#ffffff" stroke-width="3"/>
+      </svg>
+      <span class="map-spot-chip map-spot-chip--top">🧭 <?= $wEn ? 'Live GPS Route · 12 min' : 'Itinéraire GPS · 12 min' ?></span>
+      <span class="map-spot-chip map-spot-chip--bot">📍 <?= $wEn ? '50+ Services across Tunisia' : '50+ Points partout en Tunisie' ?></span>
+    </div>
+  </figure>
+</section>
+<?php endif; ?>
 <?php if (!empty($intelSpotlight)): ?>
 <section class="store-spotlight map-spotlight" aria-labelledby="intel-spotlight-title">
   <div class="store-spotlight-copy">
@@ -173,39 +206,6 @@
     <div class="map-spot-overlay" aria-hidden="true">
       <span class="map-spot-chip map-spot-chip--top">🧠 <?= $wEn ? 'FAO-56 · OLS · Z-Score · HSV' : 'FAO-56 · OLS · Z-Score · HSV' ?></span>
       <span class="map-spot-chip map-spot-chip--bot">🔬 <?= $wEn ? 'Real-Time Leaf Vision Scanner' : 'Scanner Foliaire en Temps Réel' ?></span>
-    </div>
-  </figure>
-</section>
-<?php endif; ?>
-<?php if (!empty($mapSpotlight)): ?>
-<section class="store-spotlight map-spotlight" aria-labelledby="map-spotlight-title">
-  <div class="store-spotlight-copy">
-    <span class="store-spotlight-badge"><span></span>AgriMap · Carte GPS &amp; Services Agricoles en Tunisie</span>
-    <h2 id="map-spotlight-title">Carte des services agricoles &amp; itinéraires GPS</h2>
-    <p>Un espace cartographique indépendant pour trouver autour de votre ferme où acheter matériel, médicaments vétérinaires, semences, irrigation solaire, aliments de bétail ou contacter votre CRDA — avec itinéraire routier GPS en un clic.</p>
-    <div class="store-spotlight-tags" aria-hidden="true">
-      <span>🚜 Matériel &amp; Pièces</span>
-      <span>💊 Vétérinaires &amp; Vaccins</span>
-      <span>🌱 Semences &amp; Engrais</span>
-      <span>💧 Irrigation Solaire</span>
-      <span>🏛️ CRDA &amp; Marchés</span>
-    </div>
-    <a class="store-spotlight-cta" href="<?= route('carte') ?>">
-      <span>Ouvrir la carte GPS</span>
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-    </a>
-  </div>
-  <figure class="store-spotlight-media map-spotlight-media">
-    <img src="<?= e(asset('public/stitch/assets/images/agrimap-agrigreen.jpg')) ?>" alt="AgriMap — Carte GPS des services agricoles en Tunisie" loading="lazy">
-    <div class="map-spot-overlay" aria-hidden="true">
-      <svg class="map-spot-route" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M46 156 C92 146 112 96 164 102 C214 108 232 62 276 48" stroke="#34d399" stroke-width="10" stroke-linecap="round" opacity="0.28"/>
-        <path class="map-spot-dash" d="M46 156 C92 146 112 96 164 102 C214 108 232 62 276 48" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="8 7"/>
-        <circle cx="46" cy="156" r="11" fill="#0284c7" stroke="#ffffff" stroke-width="3"/>
-        <circle cx="276" cy="48" r="12" fill="#10b981" stroke="#ffffff" stroke-width="3"/>
-      </svg>
-      <span class="map-spot-chip map-spot-chip--top">🧭 <?= $wEn ? 'Live GPS Route · 12 min' : 'Itinéraire GPS · 12 min' ?></span>
-      <span class="map-spot-chip map-spot-chip--bot">📍 <?= $wEn ? '50+ Services across Tunisia' : '50+ Points partout en Tunisie' ?></span>
     </div>
   </figure>
 </section>
