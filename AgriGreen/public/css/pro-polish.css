@@ -1238,6 +1238,26 @@ html[data-theme="dark"] .adm-main table tbody tr:hover {
   overflow: hidden;
   border-radius: 16px;
 }
+.spot-media-link {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+.spot-media-link img {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease;
+}
+.spot-media-link:hover img,
+.spot-media-link:focus-visible img {
+  transform: scale(1.04);
+}
+.spot-media-link:hover .map-spot-chip,
+.spot-media-link:focus-visible .map-spot-chip {
+  border-color: #4ade80;
+  background: rgba(0, 108, 73, 0.9);
+}
 .map-spotlight-media img {
   filter: saturate(1.06) contrast(1.04) brightness(0.84);
 }

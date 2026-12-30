@@ -167,17 +167,19 @@
     </a>
   </div>
   <figure class="store-spotlight-media map-spotlight-media intel-spotlight-media">
-    <img src="<?= e(asset('public/stitch/assets/images/agrimap-agrigreen.gif')) ?>" alt="AgriMap — Carte GPS des services agricoles en Tunisie" loading="eager">
-    <div class="map-spot-overlay" aria-hidden="true">
-      <svg class="map-spot-route" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M46 156 C92 146 112 96 164 102 C214 108 232 62 276 48" stroke="#34d399" stroke-width="10" stroke-linecap="round" opacity="0.28"/>
-        <path class="map-spot-dash" d="M46 156 C92 146 112 96 164 102 C214 108 232 62 276 48" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="8 7"/>
-        <circle cx="46" cy="156" r="11" fill="#0284c7" stroke="#ffffff" stroke-width="3"/>
-        <circle cx="276" cy="48" r="12" fill="#10b981" stroke="#ffffff" stroke-width="3"/>
-      </svg>
-      <span class="map-spot-chip map-spot-chip--top">🧭 <?= $wEn ? 'Live GPS Route · 12 min' : 'Itinéraire GPS · 12 min' ?></span>
-      <span class="map-spot-chip map-spot-chip--bot">📍 <?= $wEn ? '50+ Services across Tunisia' : '50+ Points partout en Tunisie' ?></span>
-    </div>
+    <a class="spot-media-link" href="<?= route('carte') ?>" aria-label="<?= $wEn ? 'Open Agri-Services Map & GPS' : 'Ouvrir la carte des services agricoles et GPS' ?>">
+      <img src="<?= e(asset('public/stitch/assets/images/agrimap-agrigreen.gif')) ?>" alt="AgriMap — Carte GPS des services agricoles en Tunisie" loading="eager">
+      <div class="map-spot-overlay" aria-hidden="true">
+        <svg class="map-spot-route" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M46 156 C92 146 112 96 164 102 C214 108 232 62 276 48" stroke="#34d399" stroke-width="10" stroke-linecap="round" opacity="0.28"/>
+          <path class="map-spot-dash" d="M46 156 C92 146 112 96 164 102 C214 108 232 62 276 48" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="8 7"/>
+          <circle cx="46" cy="156" r="11" fill="#0284c7" stroke="#ffffff" stroke-width="3"/>
+          <circle cx="276" cy="48" r="12" fill="#10b981" stroke="#ffffff" stroke-width="3"/>
+        </svg>
+        <span class="map-spot-chip map-spot-chip--top">🧭 <?= $wEn ? 'Live GPS Route · 12 min' : 'Itinéraire GPS · 12 min' ?></span>
+        <span class="map-spot-chip map-spot-chip--bot">📍 <?= $wEn ? '50+ Services across Tunisia' : '50+ Points partout en Tunisie' ?></span>
+      </div>
+    </a>
   </figure>
 </section>
 <?php endif; ?>
@@ -202,12 +204,14 @@
     </a>
   </div>
   <figure class="store-spotlight-media map-spotlight-media intel-spotlight-media intel-lab-card-media">
-    <img src="<?= e(asset('public/stitch/assets/images/intelligence-lab-agrigreen.gif')) ?>" alt="AgriGreen AI — Agronomic Intelligence & Leaf Vision Lab" loading="eager">
-    <div class="map-spot-overlay" aria-hidden="true">
-      <span class="intel-scan-beam"></span>
-      <span class="map-spot-chip map-spot-chip--top intel-live-chip"><i></i>🧠 FAO-56 · OLS · Z-Score · HSV</span>
-      <span class="map-spot-chip map-spot-chip--bot">🔬 <?= $wEn ? 'Real-Time Leaf Vision Scanner' : 'Scanner Foliaire en Temps Réel' ?></span>
-    </div>
+    <a class="spot-media-link" href="<?= route('intelligence') ?>" aria-label="<?= $wEn ? 'Open Agronomic Intelligence & Leaf Vision Lab' : 'Ouvrir le Labo Intelligence Agronomique et Vision IA' ?>">
+      <img src="<?= e(asset('public/stitch/assets/images/intelligence-lab-agrigreen.gif')) ?>" alt="AgriGreen AI — Agronomic Intelligence & Leaf Vision Lab" loading="eager">
+      <div class="map-spot-overlay" aria-hidden="true">
+        <span class="intel-scan-beam"></span>
+        <span class="map-spot-chip map-spot-chip--top intel-live-chip"><i></i>🧠 FAO-56 · OLS · Z-Score · HSV</span>
+        <span class="map-spot-chip map-spot-chip--bot">🔬 <?= $wEn ? 'Real-Time Leaf Vision Scanner' : 'Scanner Foliaire en Temps Réel' ?></span>
+      </div>
+    </a>
   </figure>
 </section>
 <?php endif; ?>
