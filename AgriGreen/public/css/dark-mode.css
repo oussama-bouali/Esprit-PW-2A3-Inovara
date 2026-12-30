@@ -1448,3 +1448,45 @@ html[data-theme="dark"] .bd-toggle a.is-active {
   color: #ffffff !important;
   box-shadow: 0 2px 8px rgba(0, 108, 73, 0.35) !important;
 }
+
+/* 8. Complete Sweep of Counter Pills, Date Chips & Module Badges in Dark Mode */
+html[data-theme="dark"] .irr-count-pill,
+html[data-theme="dark"] .irr-date-chip,
+html[data-theme="dark"] .irr-water-pill,
+html[data-theme="dark"] .cat-badge,
+html[data-theme="dark"] .cat-badge--frequent,
+html[data-theme="dark"] .btq-badge--accepted,
+html[data-theme="dark"] .btq-unit-pill,
+html[data-theme="dark"] .btq-phone-pill,
+html[data-theme="dark"] .btq-status-tag,
+html[data-theme="dark"] .elv-code-tag,
+html[data-theme="dark"] .elv-unit-pill,
+html[data-theme="dark"] .frm-cat-badge,
+html[data-theme="dark"] .frm-status-badge,
+html[data-theme="dark"] .frm-best-pill,
+html[data-theme="dark"] .adm-role-pill,
+html[data-theme="dark"] .stg-role-badge,
+html[data-theme="dark"] .health-badge,
+html[data-theme="dark"] .notification-tag {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #a7f3d0 !important;
+  border: 1px solid rgba(134, 239, 172, 0.32) !important;
+}
+html[data-theme="dark"] .cat-badge--rare,
+html[data-theme="dark"] .btq-priority-pill {
+  background: rgba(245, 158, 11, 0.22) !important;
+  color: #fde68a !important;
+  border: 1px solid rgba(251, 191, 36, 0.36) !important;
+}
+html[data-theme="dark"] .cat-badge--unused,
+html[data-theme="dark"] .muted-pill {
+  background: rgba(148, 163, 184, 0.2) !important;
+  color: #d6e4da !important;
+  border: 1px solid rgba(148, 163, 184, 0.32) !important;
+}
+html[data-theme="dark"] .btq-badge--rejected,
+html[data-theme="dark"] .btq-status-tag--banned {
+  background: rgba(239, 68, 68, 0.22) !important;
+  color: #fecaca !important;
+  border: 1px solid rgba(248, 113, 113, 0.4) !important;
+}
