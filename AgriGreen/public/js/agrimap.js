@@ -586,11 +586,8 @@
   }
 
   // --- GPS Location (always snaps directly to ESPRIT — El Ghazala, Ariana) ---
-  function requestLiveGps(silent = false) {
+  function requestLiveGps() {
     setOrigin(ESPRIT_ORIGIN.lat, ESPRIT_ORIGIN.lng, ESPRIT_ORIGIN.label, 'exact', 35, true);
-    if (!silent) {
-      notify(isEn() ? 'Location set to ESPRIT (El Ghazala, Ariana)!' : 'Position fixée à ESPRIT (El Ghazala, Ariana) !', 'success');
-    }
   }
 
   // --- Pick on Map Mode ---
