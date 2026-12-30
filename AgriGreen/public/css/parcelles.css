@@ -13,7 +13,7 @@ body.ma { min-height:100vh; min-height:100dvh; margin:0; padding:clamp(12px,2vw,
   background:radial-gradient(ellipse at 5% 3%,rgba(0,108,73,.055) 0,transparent 38%),var(--ma-bg);
   color:var(--ma-ink); font-size:.875rem; line-height:1.55;
 }
-.ma a { color:inherit; text-decoration:none }
+.ma-unified-main a, .ma-shell a { color:inherit; text-decoration:none }
 .ma button,.ma input,.ma select,.ma textarea { font:inherit }
 .ma button { cursor:pointer }
 .ma img { max-width:100%; display:block }
