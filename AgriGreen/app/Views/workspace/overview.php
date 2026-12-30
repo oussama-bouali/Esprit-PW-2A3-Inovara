@@ -205,7 +205,7 @@
     </a>
   </div>
   <figure class="store-spotlight-media map-spotlight-media">
-    <img src="public/stitch/assets/images/Panorama agricole sous les oliviers.png" alt="AgriMap — Carte GPS des services agricoles en Tunisie" loading="lazy">
+    <img src="<?= e(asset('public/stitch/assets/images/agrimap-agrigreen.jpg')) ?>" alt="AgriMap — Carte GPS des services agricoles en Tunisie" loading="lazy">
     <div class="map-spot-overlay" aria-hidden="true">
       <svg class="map-spot-route" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M46 156 C92 146 112 96 164 102 C214 108 232 62 276 48" stroke="#34d399" stroke-width="10" stroke-linecap="round" opacity="0.28"/>
