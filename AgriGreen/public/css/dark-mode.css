@@ -1382,3 +1382,69 @@ html[data-theme="dark"] .elv-health--treat {
   color: #fecaca !important;
   border: 1px solid rgba(248, 113, 113, 0.4) !important;
 }
+
+/* 7. Irrigation & Budget/Categories Dark Mode Badges, Toggles & Chart Labels */
+html[data-theme="dark"] .irr-badge--active,
+html[data-theme="dark"] .irr-badge--ok,
+html[data-theme="dark"] .irr-alert--notice,
+html[data-theme="dark"] .bd-alert--notice,
+html[data-theme="dark"] .cat-alert--notice,
+html[data-theme="dark"] .cat-badge--ok {
+  background: rgba(16, 185, 129, 0.22) !important;
+  color: #a7f3d0 !important;
+  border-color: rgba(134, 239, 172, 0.34) !important;
+}
+html[data-theme="dark"] .irr-badge--inactive,
+html[data-theme="dark"] .irr-badge--pending,
+html[data-theme="dark"] .cat-badge--muted {
+  background: rgba(148, 163, 184, 0.2) !important;
+  color: #d6e4da !important;
+  border-color: rgba(148, 163, 184, 0.32) !important;
+}
+html[data-theme="dark"] .irr-badge--due,
+html[data-theme="dark"] .cat-badge--warn {
+  background: rgba(245, 158, 11, 0.22) !important;
+  color: #fde68a !important;
+  border-color: rgba(251, 191, 36, 0.38) !important;
+}
+html[data-theme="dark"] .irr-kpi-icon,
+html[data-theme="dark"] .irr-stat-icon {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #86efac !important;
+}
+html[data-theme="dark"] .irr-plan-title,
+html[data-theme="dark"] .irr-plan-card strong,
+html[data-theme="dark"] .bd-legend-label {
+  color: #f0f8f2 !important;
+}
+html[data-theme="dark"] .bd-center-val {
+  fill: #f0f8f2 !important;
+}
+html[data-theme="dark"] .bd-center-label {
+  fill: #a9c1af !important;
+}
+html[data-theme="dark"] .bd-legend-value,
+html[data-theme="dark"] .bd-note,
+html[data-theme="dark"] .bd-loading {
+  color: #b7cebd !important;
+}
+html[data-theme="dark"] .bd-legend-item:hover {
+  background: rgba(16, 185, 129, 0.16) !important;
+}
+html[data-theme="dark"] .bd-toggle {
+  background: #0f1f16 !important;
+  border: 1px solid rgba(134, 239, 172, 0.24) !important;
+}
+html[data-theme="dark"] .bd-toggle a {
+  color: #cfe3d4 !important;
+  background: transparent !important;
+}
+html[data-theme="dark"] .bd-toggle a:hover {
+  color: #ffffff !important;
+  background: rgba(16, 185, 129, 0.16) !important;
+}
+html[data-theme="dark"] .bd-toggle a.is-active {
+  background: #006c49 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(0, 108, 73, 0.35) !important;
+}
