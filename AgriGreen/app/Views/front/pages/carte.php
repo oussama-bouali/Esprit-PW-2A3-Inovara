@@ -88,7 +88,7 @@ $payload = [
         <div class="agmap-origin-head">
           <span class="agmap-origin-dot" aria-hidden="true"></span>
           <div class="agmap-origin-copy">
-            <small><?= $en ? 'Your exact departure point (drag blue pin or search)' : 'Votre position exacte (glissez le point bleu ou recherchez)' ?></small>
+            <small><?= $en ? 'Your departure point' : 'Votre point de départ' ?></small>
             <strong data-agmap-origin-label><?= $en ? 'ESPRIT — El Ghazala Technopark, Ariana' : 'ESPRIT — Pôle Technologique El Ghazala, Ariana' ?></strong>
           </div>
         </div>

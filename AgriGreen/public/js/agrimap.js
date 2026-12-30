@@ -242,7 +242,7 @@
 
     originMarker = L.marker([origin.lat, origin.lng], { icon, zIndexOffset: 900, draggable: true })
       .addTo(map)
-      .bindPopup(`<strong>📍 ${esc(isEn() ? 'Your exact departure point' : 'Votre point de départ exact')}</strong><br><small>${esc(origin.label)}</small><br><small style="opacity:.75">${esc(isEn() ? 'Drag this blue pin to adjust' : 'Glissez ce point bleu pour ajuster')}</small>`);
+      .bindPopup(`<strong>📍 ${esc(isEn() ? 'Your exact departure point' : 'Votre point de départ exact')}</strong><br><small>${esc(origin.label)}</small>`);
 
     originMarker.on('dragend', async () => {
       const pos = originMarker.getLatLng();
