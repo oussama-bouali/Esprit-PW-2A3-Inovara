@@ -201,10 +201,11 @@
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
     </a>
   </div>
-  <figure class="store-spotlight-media map-spotlight-media intel-spotlight-media">
+  <figure class="store-spotlight-media map-spotlight-media intel-spotlight-media intel-lab-card-media">
     <img src="<?= e(asset('public/stitch/assets/images/intelligence-lab-agrigreen.gif')) ?>" alt="AgriGreen AI — Agronomic Intelligence & Leaf Vision Lab" loading="eager">
     <div class="map-spot-overlay" aria-hidden="true">
-      <span class="map-spot-chip map-spot-chip--top">🧠 <?= $wEn ? 'FAO-56 · OLS · Z-Score · HSV' : 'FAO-56 · OLS · Z-Score · HSV' ?></span>
+      <span class="intel-scan-beam"></span>
+      <span class="map-spot-chip map-spot-chip--top intel-live-chip"><i></i>🧠 FAO-56 · OLS · Z-Score · HSV</span>
       <span class="map-spot-chip map-spot-chip--bot">🔬 <?= $wEn ? 'Real-Time Leaf Vision Scanner' : 'Scanner Foliaire en Temps Réel' ?></span>
     </div>
   </figure>

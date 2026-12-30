@@ -1247,6 +1247,44 @@ html[data-theme="dark"] .adm-main table tbody tr:hover {
 .intel-spotlight-media .map-spot-overlay {
   background: linear-gradient(180deg, rgba(10, 32, 20, 0.06) 0%, transparent 48%, rgba(10, 32, 20, 0.12) 100%) !important;
 }
+.intel-lab-card-media {
+  box-shadow: 0 12px 32px rgba(0, 108, 73, 0.22), inset 0 0 0 1px rgba(134, 239, 172, 0.35);
+}
+.intel-scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, rgba(52, 211, 153, 0.78) 50%, transparent 100%);
+  box-shadow: 0 0 16px 3px rgba(52, 211, 153, 0.35);
+  opacity: 0.75;
+  animation: intelScanSweep 6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes intelScanSweep {
+  0%   { transform: translateY(8px); opacity: 0; }
+  12%  { opacity: 0.8; }
+  88%  { opacity: 0.8; }
+  100% { transform: translateY(230px); opacity: 0; }
+}
+.intel-live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.intel-live-chip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.32);
+  animation: intelLivePulse 2.2s ease-in-out infinite;
+}
+@keyframes intelLivePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.65; }
+}
 .map-spot-overlay {
   position: absolute;
   inset: 0;
