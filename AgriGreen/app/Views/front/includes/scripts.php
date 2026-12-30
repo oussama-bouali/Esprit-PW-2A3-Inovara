@@ -25,6 +25,10 @@
 <?php if (($page ?? '') === 'forum'): ?>
 <script src="<?= e(asset('public/js/forum.js')) ?>" defer></script>
 <?php endif; ?>
+<?php if (($page ?? '') === 'carte'): ?>
+<script src="<?= e(asset('public/vendor/leaflet/leaflet.js')) ?>" defer></script>
+<script src="<?= e(asset('public/js/agrimap.js')) ?>" defer></script>
+<?php endif; ?>
 <?php if (($page ?? '') === 'agriculteur'): ?>
 <script src="<?= e(asset('public/js/tunisia-weather.js')) ?>" defer></script>
 <script type="module" src="<?= e(asset('public/js/farm3d/main.js')) ?>"></script>

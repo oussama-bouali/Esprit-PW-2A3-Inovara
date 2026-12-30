@@ -23,6 +23,10 @@
 <?php if (($page ?? '') === 'admin-elevage'): ?>
 <script src="<?= e(asset('public/js/elevage.js')) ?>" defer></script>
 <?php endif; ?>
+<?php if (($page ?? '') === 'admin-carte'): ?>
+<script src="<?= e(asset('public/vendor/leaflet/leaflet.js')) ?>" defer></script>
+<script src="<?= e(asset('public/js/agrimap.js')) ?>" defer></script>
+<?php endif; ?>
 <?php if (function_exists('currentLang') && currentLang() === 'en'): ?>
 <script src="<?= e(asset('public/js/i18n-en.js')) ?>" defer></script>
 <?php endif; ?>

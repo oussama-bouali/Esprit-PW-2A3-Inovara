@@ -33,6 +33,7 @@ $cards = [
     ['conseils', 'Conseils écologiques', 'Parcourir les conseils publiés sur les sols, l’eau et les cultures.', 'conseils-ecologiques-agrigreen.jpg'],
     ['equipements', 'Équipements agricoles', count($equipements) > 0 ? count($equipements) . ' équipement(s) suivi(s) dans votre parc.' : 'Enregistrez votre matériel et son calendrier de maintenance.', 'Atelier agricole sous l’olivier.png'],
     ['depenses', 'Dépenses agricoles', count($depenses) > 0 ? number_format($totalDepenses, 2, ',', ' ') . ' DT sur ' . count($depenses) . ' dépense(s).' : 'Suivez vos charges agricoles et votre budget mensuel.', 'Gestion des dépenses agricoles au champ.png'],
+    ['carte', 'Carte des services agricoles', 'Localisez matériel, pharmacies vétérinaires, semences, irrigation et CRDA avec itinéraire GPS.', 'Carte agricole et climatique de Tunisie.png'],
 ];
 $storeSpotlight = true;
 $livestockSpotlight = [

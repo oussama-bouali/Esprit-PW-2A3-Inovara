@@ -1592,6 +1592,11 @@ return [
         'Vos paramètres de profil ont été enregistrés.' => 'Your profile settings have been saved.',
         'Identifiant (lettres, chiffres, tiret, tiret bas ou espace simple)' => 'Username (letters, numbers, hyphen, underscore, or single space)',
         'Identifiant : 3 à 50 caractères (lettres, chiffres, tiret, tiret bas et un espace simple entre les mots).' => 'Username: 3 to 50 characters (letters, numbers, hyphen, underscore, and a single space between words).',
+        'Carte' => 'Map',
+        'Carte agricole' => 'Agri Map',
+        'Carte des services' => 'Services Map',
+        'Carte des services agricoles' => 'Agri-Services Map',
+        'Localisez matériel, pharmacies vétérinaires, semences, irrigation et CRDA avec itinéraire GPS.' => 'Locate equipment dealers, vet pharmacies, seeds, irrigation suppliers, and CRDA offices with GPS directions.',
     ],
 
     'patterns' => [

@@ -1,0 +1,246 @@
+<?php
+/** Carte interactive des services agricoles en Tunisie (AgriMap) — Matériel, Vétérinaires, Intrants, Irrigation, CRDA, Aliments & Marchés. */
+$d = $context['data'] ?? [];
+$places = $d['places'] ?? [];
+$categories = $d['categories'] ?? AgriPlaceModel::CATEGORIES;
+$governorates = $d['governorates'] ?? AgriPlaceModel::GOVERNORATES;
+$counts = $d['counts'] ?? [];
+$csrf = $context['csrf'] ?? '';
+$pageRoute = $context['page'] ?? 'carte';
+$isAdmin = !empty($d['is_admin']);
+$userId = (int) ($d['user_id'] ?? 0);
+$en = function_exists('currentLang') && currentLang() === 'en';
+
+$payload = [
+    'places' => $places,
+    'categories' => $categories,
+    'governorates' => $governorates,
+    'userId' => $userId,
+    'isAdmin' => $isAdmin,
+    'csrf' => $csrf,
+    'route' => route($pageRoute),
+];
+?>
+<div class="agmap-page" id="agmap-app" data-agmap-payload="<?= e(json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP)) ?>">
+  <!-- Compact executive hero banner -->
+  <section class="hero ag-mod-hero agmap-hero" data-hero="carte">
+    <div class="eyebrow"><?= $isAdmin ? ($en ? 'Administration › Tunisia Agri-Services Map' : 'Administration › Carte des services agricoles') : ($en ? 'AgriGreen › Tunisia Agri-Services Map' : 'AgriGreen › Carte des services agricoles') ?></div>
+    <h1><?= $en ? 'Agri-Services Map & GPS Directions' : 'Carte des services agricoles & itinéraires GPS' ?></h1>
+    <p><?= $en
+      ? 'Locate equipment dealers, veterinary pharmacies, certified seeds, solar irrigation suppliers, livestock feed depots, CRDA offices, and wholesale markets across Tunisia — with live GPS road directions from your farm.'
+      : 'Trouvez instantanément matériel agricole, pharmacies vétérinaires, semences & engrais, irrigation solaire, aliments de bétail, CRDA et marchés de gros partout en Tunisie — avec itinéraire routier GPS depuis votre position.' ?></p>
+    <div class="agmap-hero-actions">
+      <button type="button" class="primary-btn agmap-gps-btn" data-agmap-gps>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+        <span><?= $en ? 'Use my live GPS' : 'Ma position GPS' ?></span>
+      </button>
+      <button type="button" class="outline-btn" data-agmap-pick-origin>
+        <span>📌 <?= $en ? 'Set my farm on map' : 'Placer ma ferme sur la carte' ?></span>
+      </button>
+      <button type="button" class="outline-btn" data-agmap-open-add>
+        <span>+ <?= $en ? 'Add a local place' : 'Ajouter un point agricole' ?></span>
+      </button>
+    </div>
+  </section>
+
+  <?php if (!empty($context['error'])): ?>
+    <section class="sheet ag-flash-banner ag-flash-banner--error" role="alert"><?= e($context['error']) ?></section>
+  <?php endif; ?>
+  <?php if (!empty($context['notice'])): ?>
+    <section class="sheet ag-flash-banner ag-flash-banner--notice" role="status"><?= e($context['notice']) ?></section>
+  <?php endif; ?>
+
+  <!-- Quick "Find Nearest" Smart Bar -->
+  <section class="agmap-nearest-bar" aria-label="<?= $en ? 'Quick find nearest service' : 'Trouver le service le plus proche' ?>">
+    <span class="agmap-nearest-title">⚡ <?= $en ? 'Fast route to nearest:' : 'Itinéraire rapide vers le plus proche :' ?></span>
+    <div class="agmap-nearest-chips">
+      <button type="button" class="agmap-near-chip" data-agmap-nearest="veterinaire">💊 <?= $en ? 'Nearest Vet / Medicine' : 'Vétérinaire / Médicaments' ?></button>
+      <button type="button" class="agmap-near-chip" data-agmap-nearest="equipement">🚜 <?= $en ? 'Nearest Equipment' : 'Matériel & Pièces' ?></button>
+      <button type="button" class="agmap-near-chip" data-agmap-nearest="intrants">🌱 <?= $en ? 'Seeds & Fertilizer' : 'Semences & Engrais' ?></button>
+      <button type="button" class="agmap-near-chip" data-agmap-nearest="irrigation">💧 <?= $en ? 'Irrigation & Solar' : 'Irrigation & Solaire' ?></button>
+      <button type="button" class="agmap-near-chip" data-agmap-nearest="aliments">🌾 <?= $en ? 'Livestock Feed' : 'Aliments Bétail' ?></button>
+      <button type="button" class="agmap-near-chip" data-agmap-nearest="crda">🏛️ <?= $en ? 'Nearest CRDA' : 'CRDA le plus proche' ?></button>
+    </div>
+  </section>
+
+  <!-- Main Interactive Split-Screen Workbench -->
+  <section class="agmap-workbench" aria-label="<?= $en ? 'Interactive Tunisia Agricultural Map' : 'Carte agricole interactive de Tunisie' ?>">
+    <!-- Left Panel: Controls, Origin, Category Filters, Route Panel & Directory -->
+    <aside class="agmap-sidebar">
+      <!-- Origin / Location Bar -->
+      <div class="agmap-origin-card">
+        <div class="agmap-origin-head">
+          <span class="agmap-origin-dot" aria-hidden="true"></span>
+          <div class="agmap-origin-copy">
+            <small><?= $en ? 'Your departure point' : 'Votre point de départ' ?></small>
+            <strong data-agmap-origin-label><?= $en ? 'Tunis (default) — Click GPS or pick governorate' : 'Tunis (par défaut) — Cliquez GPS ou choisissez' ?></strong>
+          </div>
+        </div>
+        <div class="agmap-origin-controls">
+          <select class="agmap-select" data-agmap-gov-origin data-native-select aria-label="<?= $en ? 'Choose your governorate' : 'Choisir votre gouvernorat' ?>">
+            <?php foreach ($governorates as $govName => $coords): ?>
+              <option value="<?= e($govName) ?>" <?= $govName === 'Tunis' ? 'selected' : '' ?>><?= e($govName) ?></option>
+            <?php endforeach; ?>
+          </select>
+          <select class="agmap-select agmap-select--radius" data-agmap-radius data-native-select aria-label="<?= $en ? 'Distance radius' : 'Rayon de recherche' ?>">
+            <option value="0"><?= $en ? 'All Tunisia' : 'Toute la Tunisie' ?></option>
+            <option value="25">&lt; 25 km</option>
+            <option value="50">&lt; 50 km</option>
+            <option value="100">&lt; 100 km</option>
+            <option value="200">&lt; 200 km</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Active Turn-by-Turn Route Card (hidden until a route is requested) -->
+      <div class="agmap-route-card" data-agmap-route-card hidden>
+        <div class="agmap-route-head">
+          <div>
+            <span class="agmap-route-kicker">🧭 <?= $en ? 'Active Route' : 'Itinéraire actif' ?></span>
+            <h3 data-agmap-route-dest>—</h3>
+          </div>
+          <button type="button" class="agmap-route-clear" data-agmap-route-clear aria-label="<?= $en ? 'Clear route' : 'Effacer l’itinéraire' ?>">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="agmap-route-stats">
+          <div>
+            <small><?= $en ? 'Road distance' : 'Distance route' ?></small>
+            <strong data-agmap-route-dist>—</strong>
+          </div>
+          <div>
+            <small data-agmap-route-mode-lbl><?= $en ? 'Car / Pickup' : 'Voiture / Pick-up' ?></small>
+            <strong data-agmap-route-time>—</strong>
+          </div>
+          <div class="agmap-vehicle-switch" role="group" aria-label="<?= $en ? 'Vehicle type' : 'Type de véhicule' ?>">
+            <button type="button" class="is-active" data-agmap-vehicle="car" title="<?= $en ? 'Car / Pickup' : 'Voiture / Pick-up' ?>">🚗</button>
+            <button type="button" data-agmap-vehicle="tractor" title="<?= $en ? 'Tractor (~28 km/h)' : 'Tracteur (~28 km/h)' ?>">🚜</button>
+          </div>
+        </div>
+        <div class="agmap-route-ext">
+          <a class="primary-btn agmap-ext-btn" href="#" target="_blank" rel="noopener" data-agmap-gmaps>
+            <span>🗺️ <?= $en ? 'Open in Google Maps' : 'Ouvrir dans Google Maps' ?></span>
+          </a>
+          <a class="outline-btn agmap-ext-btn" href="#" data-agmap-call hidden>
+            <span>📞 <?= $en ? 'Call' : 'Appeler' ?></span>
+          </a>
+        </div>
+        <details class="agmap-steps-box" open>
+          <summary><?= $en ? 'Turn-by-turn directions' : 'Étapes détaillées du trajet' ?> (<span data-agmap-steps-count>0</span>)</summary>
+          <ol class="agmap-steps-list" data-agmap-steps></ol>
+        </details>
+      </div>
+
+      <!-- Search + Category Filter Pills -->
+      <div class="agmap-search-wrap">
+        <input type="search" class="agmap-search" data-agmap-search placeholder="<?= $en ? 'Search tractor, vaccine, seeds, Sfax, Nabeul…' : 'Rechercher tracteur, vaccin, semences, Sfax, Nabeul…' ?>" aria-label="<?= $en ? 'Search places' : 'Rechercher un point agricole' ?>">
+      </div>
+
+      <div class="agmap-cat-pills" role="tablist" aria-label="<?= $en ? 'Filter by category' : 'Filtrer par catégorie' ?>">
+        <button type="button" class="agmap-cat-pill is-active" data-agmap-cat="all">
+          <span><?= $en ? 'All' : 'Tous' ?></span>
+          <small><?= count($places) ?></small>
+        </button>
+        <?php foreach ($categories as $catKey => $meta): ?>
+          <button type="button" class="agmap-cat-pill" data-agmap-cat="<?= e($catKey) ?>" style="--cat-col: <?= e($meta['color']) ?>">
+            <span aria-hidden="true"><?= e($meta['ico']) ?></span>
+            <span><?= e($en ? $meta['label_en'] : $meta['label_fr']) ?></span>
+            <small><?= (int) ($counts[$catKey] ?? 0) ?></small>
+          </button>
+        <?php endforeach; ?>
+      </div>
+
+      <div class="agmap-list-meta">
+        <span data-agmap-count><?= count($places) ?> <?= $en ? 'locations found · sorted by distance' : 'points trouvés · triés du plus proche' ?></span>
+      </div>
+
+      <!-- Scrollable Place Cards -->
+      <div class="agmap-list" data-agmap-list></div>
+    </aside>
+
+    <!-- Right Panel: Live Interactive Leaflet Map -->
+    <div class="agmap-canvas-wrap">
+      <div class="agmap-pick-banner" data-agmap-pick-banner hidden>
+        <span data-agmap-pick-msg><?= $en ? 'Click anywhere on the map to place your farm location' : 'Cliquez n’importe où sur la carte pour placer votre ferme' ?></span>
+        <button type="button" class="outline-btn" data-agmap-pick-cancel><?= $en ? 'Cancel' : 'Annuler' ?></button>
+      </div>
+      <div id="agmap-canvas" class="agmap-canvas" aria-label="<?= $en ? 'Interactive Tunisia Map' : 'Carte interactive de Tunisie' ?>"></div>
+      <div class="agmap-map-controls">
+        <button type="button" class="agmap-ctrl-btn" data-agmap-fit-all title="<?= $en ? 'View all Tunisia' : 'Voir toute la Tunisie' ?>">🇹🇳 <?= $en ? 'Tunisia' : 'Tunisie' ?></button>
+        <button type="button" class="agmap-ctrl-btn" data-agmap-center-me title="<?= $en ? 'Center on my position' : 'Centrer sur ma position' ?>">📍 <?= $en ? 'Me' : 'Moi' ?></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: Add / Suggest a New Agricultural Place -->
+  <div class="agmap-modal-backdrop" data-agmap-add-modal hidden role="dialog" aria-modal="true" aria-labelledby="agmap-add-title">
+    <div class="agmap-modal">
+      <div class="agmap-modal-head">
+        <div>
+          <h2 id="agmap-add-title"><?= $en ? 'Add an agricultural service point' : 'Ajouter un point de service agricole' ?></h2>
+          <p><?= $en ? 'Share a useful equipment dealer, vet pharmacy, seed store, or olive mill with the Tunisian farming community.' : 'Partagez un fournisseur de matériel, une pharmacie vétérinaire, un point semences ou une huilerie avec les agriculteurs.' ?></p>
+        </div>
+        <button type="button" class="agmap-route-clear" data-agmap-add-close aria-label="<?= $en ? 'Close' : 'Fermer' ?>">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form method="post" action="<?= e(route($pageRoute)) ?>" class="agmap-add-form">
+        <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+        <input type="hidden" name="action" value="create_place">
+        <div class="form-grid">
+          <label class="form-control">
+            <span><?= $en ? 'Place name *' : 'Nom du lieu *' ?></span>
+            <input name="nom" maxlength="140" required placeholder="<?= $en ? 'e.g. Agri-Comptoir Soliman' : 'Ex. Comptoir Agricole Soliman' ?>">
+          </label>
+          <label class="form-control">
+            <span><?= $en ? 'Category *' : 'Catégorie *' ?></span>
+            <select name="categorie" required>
+              <?php foreach ($categories as $catKey => $meta): ?>
+                <option value="<?= e($catKey) ?>"><?= e($meta['ico'] . ' ' . ($en ? $meta['label_en'] : $meta['label_fr'])) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </label>
+          <label class="form-control">
+            <span><?= $en ? 'Governorate *' : 'Gouvernorat *' ?></span>
+            <select name="gouvernorat" required data-agmap-add-gov>
+              <?php foreach ($governorates as $govName => $coords): ?>
+                <option value="<?= e($govName) ?>"><?= e($govName) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </label>
+          <label class="form-control">
+            <span><?= $en ? 'Phone number' : 'Téléphone' ?></span>
+            <input type="tel" name="telephone" maxlength="60" placeholder="+216 72 000 000">
+          </label>
+          <label class="form-control">
+            <span><?= $en ? 'Address *' : 'Adresse *' ?></span>
+            <input name="adresse" maxlength="200" required placeholder="<?= $en ? 'Road / Street / City' : 'Route / Rue / Ville' ?>">
+          </label>
+          <label class="form-control">
+            <span><?= $en ? 'Opening hours' : 'Horaires' ?></span>
+            <input name="horaires" maxlength="100" value="Lun–Sam · 08h00–17h30">
+          </label>
+          <label class="form-control">
+            <span><?= $en ? 'Latitude (auto or map click)' : 'Latitude (auto ou clic carte)' ?></span>
+            <input type="number" step="0.000001" name="lat" value="36.806500" data-agmap-add-lat>
+          </label>
+          <label class="form-control">
+            <span><?= $en ? 'Longitude (auto or map click)' : 'Longitude (auto ou clic carte)' ?></span>
+            <input type="number" step="0.000001" name="lng" value="10.181500" data-agmap-add-lng>
+          </label>
+        </div>
+        <label class="form-control" style="margin-top:10px">
+          <span><?= $en ? 'Available equipment / medicines / services *' : 'Équipements / médicaments / services disponibles *' ?></span>
+          <input name="services" maxlength="300" required placeholder="<?= $en ? 'e.g. Vaccines, drip irrigation kits, spare parts, certified seeds…' : 'Ex. Vaccins ovins, pièces tracteur, kits goutte-à-goutte, semences…' ?>">
+        </label>
+        <div class="agmap-modal-actions">
+          <button type="button" class="outline-btn" data-agmap-pick-for-add>📍 <?= $en ? 'Pick exact spot on map' : 'Choisir le point sur la carte' ?></button>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="outline-btn" data-agmap-add-close><?= $en ? 'Cancel' : 'Annuler' ?></button>
+            <button type="submit" class="primary-btn"><?= $en ? 'Add to map' : 'Ajouter sur la carte' ?></button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

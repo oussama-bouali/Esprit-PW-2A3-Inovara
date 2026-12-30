@@ -43,6 +43,10 @@
 <?php if (in_array($page ?? '', ['forum', 'admin-forum'], true)): ?>
 <link rel="stylesheet" href="<?= e(asset('public/css/forum.css')) ?>">
 <?php endif; ?>
+<?php if (in_array($page ?? '', ['carte', 'admin-carte'], true)): ?>
+<link rel="stylesheet" href="<?= e(asset('public/vendor/leaflet/leaflet.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/agrimap.css')) ?>">
+<?php endif; ?>
 <link rel="stylesheet" href="<?= e(asset('public/css/settings.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('public/css/module-analytics.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('public/stitch/assets/css/home-morph-nav.css')) ?>">

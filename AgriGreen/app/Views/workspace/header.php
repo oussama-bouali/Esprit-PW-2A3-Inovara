@@ -21,6 +21,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
         <?php if (!$isLoggedAdmin): ?>
           <a href="<?= route('elevage') ?>" <?= $page === 'elevage' ? 'aria-current="page"' : '' ?>>Élevage</a>
           <a href="<?= route('forum') ?>" <?= $page === 'forum' ? 'aria-current="page"' : '' ?>>Forum</a>
+          <a href="<?= route('carte') ?>" <?= $page === 'carte' ? 'aria-current="page"' : '' ?>>Carte</a>
           <a class="space-btq-link" href="<?= route('boutique') ?>" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>Boutique<span class="nav-btq-badge" data-btq-nav-badge hidden>0</span></a>
         <?php else: ?>
           <a href="<?= route('admin-utilisateurs') ?>">Utilisateurs</a>
@@ -77,6 +78,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
       ['conseils', 'eco', 'Conseils écologiques'],
       ['equipements', 'construction', 'Équipements agricoles'],
       ['depenses', 'account_balance_wallet', 'Dépenses agricoles'],
+      ['carte', 'map', 'Carte des services'],
     ];
   } elseif ($loggedIn && $loggedAccount && $isLoggedAdmin) {
     $dockBrandRoute = 'admin';
@@ -88,6 +90,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
       ['admin-irrigation', 'water_drop', 'Irrigation & Arrosages'],
       ['admin-boutique', 'storefront', 'Boutique agricole'],
       ['admin-forum', 'forum', 'Modération Forum'],
+      ['admin-carte', 'map', 'Carte agricole'],
       ['admin-articles', 'eco', 'Articles écologiques'],
       ['admin-utilisateurs', 'group', 'Utilisateurs'],
     ];
