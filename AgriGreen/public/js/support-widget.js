@@ -101,6 +101,9 @@
 
   // --- Web Speech API: Persistent Toggle Microphone (stays ON until clicked again!) ---
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let sendPendingAfterStop = false;
+  let stopFallbackTimer = null;
+  let networkErrorCount = 0;
 
   const setMicUi = active => {
     isListening = active;
@@ -113,19 +116,51 @@
     }
   };
 
+  const finalizeAndSendVoice = shouldSend => {
+    if (stopFallbackTimer) { clearTimeout(stopFallbackTimer); stopFallbackTimer = null; }
+    sendPendingAfterStop = false;
+    setMicUi(false);
+    const captured = (msgInput?.value || committedTranscript || '').trim();
+    committedTranscript = '';
+    if (shouldSend && !isAdmin && activeTab === 'ai') {
+      if (captured) {
+        setStatus('', false);
+        if (msgInput) msgInput.value = '';
+        sendAiQuestion(captured);
+      } else {
+        setStatus(
+          isEn()
+            ? 'No speech captured — check your microphone or try Chrome/Edge.'
+            : 'Aucune voix capturée — vérifiez votre micro ou utilisez Chrome/Edge.',
+          true
+        );
+        setTimeout(() => setStatus('', false), 4000);
+      }
+    } else {
+      setStatus('', false);
+    }
+  };
+
   const stopListening = (sendIfAi = false) => {
     micWanted = false;
     if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
-    setMicUi(false);
     const rec = recognition;
     recognition = null;
-    try { rec?.stop(); } catch (_) {}
-    setStatus('', false);
-    const captured = (msgInput?.value || committedTranscript || '').trim();
-    committedTranscript = '';
-    if (sendIfAi && captured && !isAdmin && activeTab === 'ai') {
-      if (msgInput) msgInput.value = '';
-      sendAiQuestion(captured);
+    if (rec && sendIfAi) {
+      // Let browser flush final onresult before sending
+      sendPendingAfterStop = true;
+      setMicUi(false);
+      setStatus(isEn() ? '⏳ Finishing transcription…' : '⏳ Finalisation de la dictée…', false);
+      try { rec.stop(); } catch (_) { finalizeAndSendVoice(true); return; }
+      stopFallbackTimer = setTimeout(() => {
+        if (sendPendingAfterStop) finalizeAndSendVoice(true);
+      }, 450);
+    } else {
+      sendPendingAfterStop = false;
+      setMicUi(false);
+      try { rec?.stop(); } catch (_) {}
+      committedTranscript = '';
+      setStatus('', false);
     }
   };
 
@@ -147,14 +182,24 @@
         setMicUi(true);
         setStatus(
           isEn()
-            ? '🎙️ Mic ON — speak freely, click mic again to stop'
-            : '🎙️ Micro ACTIF — parlez librement, recliquez pour arrêter',
+            ? '🎙️ Mic ON — speak now, click mic again to send'
+            : '🎙️ Micro ACTIF — parlez maintenant, recliquez pour envoyer',
+          false
+        );
+      };
+
+      rec.onspeechstart = () => {
+        if (!micWanted) return;
+        networkErrorCount = 0;
+        setStatus(
+          isEn() ? '🎙️ Listening to your voice…' : '🎙️ Voix détectée, transcription en cours…',
           false
         );
       };
 
       rec.onresult = ev => {
-        if (!micWanted) return;
+        if (!micWanted && !sendPendingAfterStop) return;
+        networkErrorCount = 0;
         let interim = '';
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
           const piece = ev.results[i][0]?.transcript || '';
@@ -175,24 +220,40 @@
           stopListening(false);
           setStatus(
             code === 'audio-capture'
-              ? (isEn() ? 'No microphone detected.' : 'Aucun microphone détecté.')
-              : (isEn() ? 'Microphone permission blocked by browser.' : 'Permission microphone refusée par le navigateur.'),
+              ? (isEn() ? 'No microphone detected on this device.' : 'Aucun microphone détecté sur cet appareil.')
+              : (isEn() ? 'Microphone permission blocked — allow mic in browser address bar.' : 'Permission micro bloquée — autorisez le micro dans la barre d’adresse.'),
             true
           );
+          return;
         }
-        // For 'no-speech' or transient 'network'/'aborted', keep micWanted = true so onend restarts seamlessly!
+        if (code === 'network') {
+          networkErrorCount++;
+          if (networkErrorCount >= 2) {
+            stopListening(false);
+            setStatus(
+              isEn()
+                ? 'Speech recognition service blocked by browser (works best in Google Chrome with internet).'
+                : 'Service vocal bloqué par ce navigateur (utilisez Google Chrome connecté à internet).',
+              true
+            );
+          }
+        }
       };
 
       rec.onend = () => {
+        if (sendPendingAfterStop) {
+          finalizeAndSendVoice(true);
+          return;
+        }
         if (!micWanted) {
           setMicUi(false);
           return;
         }
-        // Auto-keepalive: restart recognition cleanly so the mic NEVER shuts off until the user clicks it again!
+        // Auto-keepalive: restart recognition cleanly so the mic stays ON until clicked again
         if (restartTimer) clearTimeout(restartTimer);
         restartTimer = setTimeout(() => {
           if (micWanted) startRecognitionSession();
-        }, 120);
+        }, 180);
       };
 
       rec.start();
@@ -212,6 +273,7 @@
           return;
         }
         stopSpeaking();
+        networkErrorCount = 0;
         committedTranscript = (msgInput?.value || '').trim();
         micWanted = true;
         setMicUi(true);
