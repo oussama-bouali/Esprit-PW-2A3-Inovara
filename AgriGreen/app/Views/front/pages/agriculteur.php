@@ -222,6 +222,20 @@ if ($login2d) {
     </header>
     <div class="ag3d-drawer-body ag3d-irr-body" data-frm-body></div>
   </aside>
+
+  <aside id="ag3d-elv-panel" class="ag3d-drawer ag3d-irr-panel ag3d-elv-panel" hidden role="dialog" aria-modal="true" aria-labelledby="ag3d-elv-title">
+    <header class="ag3d-drawer-head">
+      <div>
+        <span class="ag3d-irr-kicker">Atelier élevage 3D</span>
+        <h2 id="ag3d-elv-title" data-elv-title>Élevage &amp; animaux</h2>
+        <p data-elv-subtitle></p>
+      </div>
+      <div class="ag3d-drawer-head-actions">
+        <button type="button" class="ag3d-drawer-close" data-elv-close>← Modèle</button>
+      </div>
+    </header>
+    <div class="ag3d-drawer-body ag3d-irr-body" data-elv-body></div>
+  </aside>
 </section>
 
 <div id="ag2d-fallback">

@@ -392,6 +392,13 @@ export function createAgriculturalZones(scene, palette) {
       `${d?.elevage?.total_heads ?? 0} tête(s) · ${d?.elevage?.total_lots ?? 0} lot(s)`,
       `${d?.elevage?.total_heads ?? 0} head(s) · ${d?.elevage?.total_lots ?? 0} herd(s)`
     ),
+    actions: [
+      { id: 'add', position: new THREE.Vector3(-11.4, 1.4, -14.8) },
+      { id: 'herd', position: new THREE.Vector3(-6.6, 1.4, -14.8) },
+      { id: 'vet', position: new THREE.Vector3(-11.2, 2.7, -17.0) },
+      { id: 'production', position: new THREE.Vector3(-6.8, 2.7, -17.0) },
+      { id: 'stats', position: new THREE.Vector3(-9.0, 4.1, -17.5) },
+    ],
   });
 
   // =========================================================================

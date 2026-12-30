@@ -2074,3 +2074,34 @@ body.ag3d-drawer-open .ag3d-zone-actions {
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+
+/* ==========================================================================
+   Atelier Élevage 3D — thème émeraude / sauge
+   ========================================================================== */
+#ag3d-elevage-actions .ag3d-action-icon {
+  background: linear-gradient(135deg, #a7f3d0, #0d9488);
+  color: #052e16;
+}
+
+#ag3d-elevage-actions .ag3d-action:hover,
+#ag3d-elevage-actions .ag3d-action:focus-visible {
+  background: #0f766e;
+  border-color: #a7f3d0;
+  box-shadow: 0 12px 30px rgba(6, 46, 25, 0.45);
+}
+
+#ag3d-elevage-actions .ag3d-action.is-active {
+  background: #0d9488;
+}
+
+.ag3d-elv-panel .ag3d-drawer-head {
+  background: linear-gradient(135deg, #0d3b32 0%, #0f766e 58%, #3f6212 100%);
+}
+
+.ag3d-elv-panel .ag3d-irr-kicker {
+  color: #a7f3d0;
+}
+
+.ag3d-elv-panel .ag3d-drawer-head p {
+  color: #ccfbf1;
+}

@@ -1232,3 +1232,43 @@ html[data-theme="dark"] .adm-main code {
   padding: 1px 6px;
   border-radius: 6px;
 }
+
+/* 4. 3D Farm Floating Module Hotspot Pills in Dark Mode */
+html[data-theme="dark"] .ag3d-hotspot {
+  background: rgba(14, 30, 21, 0.92) !important;
+  border-color: rgba(134, 239, 172, 0.36) !important;
+  color: #f0f8f2 !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(8px);
+}
+html[data-theme="dark"] .ag3d-hotspot-text strong {
+  color: #f4faf6 !important;
+}
+html[data-theme="dark"] .ag3d-hotspot-text small {
+  color: #b7d6c0 !important;
+  opacity: 0.95 !important;
+}
+html[data-theme="dark"] .ag3d-hotspot-dot {
+  background: #34d399 !important;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.26) !important;
+}
+html[data-theme="dark"] .ag3d-hotspot-key {
+  background: rgba(134, 239, 172, 0.16) !important;
+  color: #a7f3d0 !important;
+}
+html[data-theme="dark"] .ag3d-hotspot.is-hovered,
+html[data-theme="dark"] .ag3d-hotspot:hover,
+html[data-theme="dark"] .ag3d-hotspot:focus-visible {
+  background: #006c49 !important;
+  border-color: #fde68a !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .ag3d-hotspot:hover .ag3d-hotspot-text small,
+html[data-theme="dark"] .ag3d-hotspot.is-hovered .ag3d-hotspot-text small {
+  color: #e6f9ee !important;
+}
+html[data-theme="dark"] .ag3d-hotspot:hover .ag3d-hotspot-key,
+html[data-theme="dark"] .ag3d-hotspot.is-hovered .ag3d-hotspot-key {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}

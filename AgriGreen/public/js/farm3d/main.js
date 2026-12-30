@@ -13,6 +13,7 @@ import { createEquipementsStudio } from './equipements3d.js';
 import { createConseilsStudio } from './conseils3d.js';
 import { createBoutiqueStudio } from './boutique3d.js';
 import { createForumStudio } from './forum3d.js';
+import { createElevageStudio } from './elevage3d.js';
 import { playZoneSound, stopZoneSound } from './sounds.js';
 import { t } from './i18n.js';
 
@@ -34,6 +35,7 @@ const eqpPanelEl = document.getElementById('ag3d-eqp-panel');
 const conPanelEl = document.getElementById('ag3d-con-panel');
 const btqPanelEl = document.getElementById('ag3d-btq-panel');
 const frmPanelEl = document.getElementById('ag3d-frm-panel');
+const elvPanelEl = document.getElementById('ag3d-elv-panel');
 const resetCamBtn = document.getElementById('ag3d-reset-cam');
 const zoneNavBtns = document.querySelectorAll('[data-ag3d-zone]');
 
@@ -191,7 +193,12 @@ if (rootEl && stageEl && fallbackEl) {
       panelEl: frmPanelEl,
       onDataMutated: refreshFarmData,
     });
-    const allStudios = [studio, resStudio, parStudio, depStudio, eqpStudio, conStudio, btqStudio, frmStudio];
+    const elvStudio = createElevageStudio({
+      rootEl,
+      panelEl: elvPanelEl,
+      onDataMutated: refreshFarmData,
+    });
+    const allStudios = [studio, resStudio, parStudio, depStudio, eqpStudio, conStudio, btqStudio, frmStudio, elvStudio];
     const studioByZone = {
       parcelles: parStudio,
       irrigation: studio,
@@ -201,6 +208,7 @@ if (rootEl && stageEl && fallbackEl) {
       conseils: conStudio,
       boutique: btqStudio,
       forum: frmStudio,
+      elevage: elvStudio,
     };
 
     interactions = createFarmInteractions({
