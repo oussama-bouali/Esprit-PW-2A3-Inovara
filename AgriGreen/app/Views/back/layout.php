@@ -38,11 +38,11 @@ $navGroups = [
 ];
 ?>
 <!doctype html>
-<html lang="fr">
+<html lang="<?= e(currentLang()) ?>">
 <head>
   <?php require __DIR__ . '/partials/head.php'; ?>
-  <link rel="stylesheet" href="public/css/admin-shell.css">
-  <link rel="stylesheet" href="public/css/dark-mode.css">
+  <link rel="stylesheet" href="<?= e(asset('public/css/admin-shell.css')) ?>">
+  <link rel="stylesheet" href="<?= e(asset('public/css/dark-mode.css')) ?>">
 </head>
 <body class="workspace admin-shell" id="haut" data-adm-page="<?= e($page) ?>" data-module-page="<?= e($page) ?>">
 <?php require __DIR__ . '/../front/includes/stitch/ambient.php'; ?>
@@ -136,6 +136,6 @@ $navGroups = [
 
 <?php require __DIR__ . '/../workspace/support-widget.php'; ?>
 <?php require __DIR__ . '/partials/scripts.php'; ?>
-<script src="public/js/admin-shell.js" defer></script>
+<script src="<?= e(asset('public/js/admin-shell.js')) ?>" defer></script>
 </body>
 </html>

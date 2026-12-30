@@ -91,12 +91,12 @@ $nav = [
 ];
 ?>
 <!doctype html>
-<html lang="fr">
+<html lang="<?= e(currentLang()) ?>">
 <head>
     <?php require __DIR__ . '/../../workspace/head.php'; ?>
-    <link rel="stylesheet" href="public/css/parcelles.css">
-    <link rel="stylesheet" href="public/css/module-themes.css">
-    <link rel="stylesheet" href="public/css/dark-mode.css">
+    <link rel="stylesheet" href="<?= e(asset('public/css/parcelles.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('public/css/module-themes.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('public/css/dark-mode.css')) ?>">
 </head>
 <body class="workspace ma<?= $isCrop ? ' ma-crop-page' : '' ?>" id="haut" data-module-page="<?= e($page) ?>">
 <?php require __DIR__ . '/../includes/stitch/ambient.php'; ?>
@@ -138,7 +138,7 @@ $nav = [
 </main>
 
 <?php require __DIR__ . '/../../workspace/footer.php'; ?>
-<script type="module" src="public/js/parcelles.js"></script>
+<script type="module" src="<?= e(asset('public/js/parcelles.js')) ?>"></script>
 <?php require __DIR__ . '/../includes/scripts.php'; ?>
 </body>
 </html>

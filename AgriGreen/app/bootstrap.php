@@ -37,3 +37,9 @@ foreach (['User','Account','Settings','Home','Parcelle','Irrigation','Residu','R
 }
 function e(?string $text): string { return htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8'); }
 function route(string $page): string { return 'index.php?page=' . rawurlencode($page); }
+function asset(string $path): string {
+    $clean = ltrim($path, '/');
+    $abs = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $clean);
+    $ver = is_file($abs) ? (int) filemtime($abs) : 1;
+    return $clean . '?v=' . $ver;
+}

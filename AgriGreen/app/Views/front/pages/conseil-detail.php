@@ -34,12 +34,14 @@ $categoryFallbacks = [
 
   <div class="ce-detail-topbar">
     <a class="outline-btn" href="<?= e(route('conseils')) ?>">← Retour aux articles</a>
-    <?php if ($isAdmin): ?>
-      <div class="ce-detail-admin-actions">
+    <div class="ce-detail-admin-actions">
+      <button type="button" class="outline-btn" data-copy-link title="Copier le lien de cet article">🔗 Copier le lien</button>
+      <button type="button" class="outline-btn" data-print-page title="Imprimer ou enregistrer en PDF">🖨️ Imprimer / PDF</button>
+      <?php if ($isAdmin): ?>
         <a class="ghost-btn" href="<?= e(route('admin-articles')) ?>">Liste administration</a>
         <a class="primary-btn" href="<?= e(route('admin-articles') . '&edit=' . $aid . '#article-form') ?>">Modifier cet article</a>
-      </div>
-    <?php endif; ?>
+      <?php endif; ?>
+    </div>
   </div>
 
   <?php if ($isDraftPreview): ?>

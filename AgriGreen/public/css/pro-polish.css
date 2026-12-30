@@ -868,3 +868,339 @@ html[data-theme="dark"] .ag-export-preview {
   border-color: rgba(134, 239, 172, 0.22) !important;
   color: #cde3d3 !important;
 }
+
+/* ==========================================================================
+   AgriGreen — Executive Global UX Polish (Progress Bar, Toasts, Back-to-Top,
+   Password Strength, Dismissible Alerts, Tabular Numbers, Focus Rings & Print)
+   ========================================================================== */
+
+/* 1. Tabular numerals on all metrics, KPIs, prices & data tables */
+.kpi strong,
+.ag-kpi-val,
+.bd-kpi strong,
+.dk-kpi strong,
+.ma-metric strong,
+.space-metrics dd,
+.ag-weather-temp,
+.workspace table td,
+.workspace table th,
+.adm-main table td,
+.adm-main table th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2. Crisp keyboard focus rings for accessibility */
+.workspace a:focus-visible,
+.workspace button:focus-visible,
+.workspace input:focus-visible,
+.workspace select:focus-visible,
+.workspace textarea:focus-visible,
+.workspace summary:focus-visible {
+  outline: 2px solid #10b981;
+  outline-offset: 2px;
+}
+
+/* 3. Subtle emerald scrollbar styling in Workspace & Admin */
+body.workspace {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 108, 73, 0.38) transparent;
+}
+html[data-theme="dark"] body.workspace {
+  scrollbar-color: rgba(134, 239, 172, 0.32) transparent;
+}
+
+/* 4. Top Scroll / Reading Progress Bar */
+.ag-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #006c49 0%, #10b981 55%, #f59e0b 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9990;
+  transition: opacity 0.25s ease;
+}
+.ag-scroll-progress.is-active {
+  opacity: 1;
+}
+
+/* 5. Sticky Header Frosted Glass Elevation */
+.space-bar.is-scrolled {
+  box-shadow: 0 10px 28px rgba(19, 51, 32, 0.1) !important;
+  backdrop-filter: blur(14px);
+}
+.adm-topbar.is-scrolled {
+  box-shadow: 0 10px 26px rgba(19, 51, 32, 0.09) !important;
+  backdrop-filter: blur(14px);
+}
+html[data-theme="dark"] .space-bar.is-scrolled,
+html[data-theme="dark"] .adm-topbar.is-scrolled {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48) !important;
+}
+
+/* 6. Floating Back-to-Top Pill */
+.ag-back-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 108, 73, 0.24);
+  background: rgba(255, 255, 255, 0.92);
+  color: #133320;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(19, 51, 32, 0.16);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.92);
+  z-index: 920;
+  transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.ag-back-top.has-support-fab {
+  right: 90px;
+  bottom: 26px;
+}
+.ag-back-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+.ag-back-top:hover {
+  background: #006c49;
+  color: #ffffff;
+  border-color: #006c49;
+  transform: translateY(-3px) scale(1.04);
+}
+html[data-theme="dark"] .ag-back-top {
+  background: rgba(18, 34, 25, 0.92);
+  color: #e6f4ea;
+  border-color: rgba(134, 239, 172, 0.3);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+}
+html[data-theme="dark"] .ag-back-top:hover {
+  background: #10b981;
+  color: #081810;
+  border-color: #34d399;
+}
+
+/* 7. Global Floating Toast Notifications */
+.ag-ux-toast-stack {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 9995;
+  pointer-events: none;
+}
+.ag-ux-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #133320;
+  color: #f4faf6;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 16px 38px rgba(10, 28, 17, 0.32);
+  border: 1px solid rgba(134, 239, 172, 0.3);
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: auto;
+  max-width: min(440px, 90vw);
+}
+.ag-ux-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.ag-ux-toast-ico {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 900;
+  background: rgba(16, 185, 129, 0.26);
+  color: #86efac;
+  flex-shrink: 0;
+}
+.ag-ux-toast--info .ag-ux-toast-ico {
+  background: rgba(56, 189, 248, 0.24);
+  color: #7dd3fc;
+}
+.ag-ux-toast--error .ag-ux-toast-ico {
+  background: rgba(248, 113, 113, 0.26);
+  color: #fca5a5;
+}
+
+/* 8. Password Strength Meter (Account Sign-up) */
+.ag-pw-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+.ag-pw-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.ag-pw-bars i {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(19, 51, 32, 0.12);
+  transition: background-color 0.22s ease, transform 0.22s ease;
+}
+html[data-theme="dark"] .ag-pw-bars i {
+  background: rgba(255, 255, 255, 0.14);
+}
+.ag-pw-meter[data-level="1"] .ag-pw-bars i:nth-child(1) { background: #dc2626; }
+.ag-pw-meter[data-level="2"] .ag-pw-bars i:nth-child(-n+2) { background: #d97706; }
+.ag-pw-meter[data-level="3"] .ag-pw-bars i:nth-child(-n+3) { background: #0d9488; }
+.ag-pw-meter[data-level="4"] .ag-pw-bars i:nth-child(-n+4) { background: #059669; }
+.ag-pw-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #4b6154;
+}
+.ag-pw-meter[data-level="1"] .ag-pw-label { color: #dc2626; }
+.ag-pw-meter[data-level="2"] .ag-pw-label { color: #b45309; }
+.ag-pw-meter[data-level="3"] .ag-pw-label { color: #0f766e; }
+.ag-pw-meter[data-level="4"] .ag-pw-label { color: #047857; }
+html[data-theme="dark"] .ag-pw-meter[data-level="1"] .ag-pw-label { color: #fca5a5; }
+html[data-theme="dark"] .ag-pw-meter[data-level="2"] .ag-pw-label { color: #fcd34d; }
+html[data-theme="dark"] .ag-pw-meter[data-level="3"] .ag-pw-label { color: #5eead4; }
+html[data-theme="dark"] .ag-pw-meter[data-level="4"] .ag-pw-label { color: #86efac; }
+
+/* 9. Dismissible Flash Banners */
+.ag-flash-banner--error {
+  border-left: 4px solid #b91c1c !important;
+  color: #991b1b !important;
+  font-weight: 600;
+}
+.ag-flash-banner--notice {
+  border-left: 4px solid #006c49 !important;
+  color: #133320 !important;
+  font-weight: 600;
+}
+.ag-dismissible {
+  position: relative;
+  padding-right: 42px !important;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.ag-dismissible.is-dismissing {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.ag-dismiss-btn {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(19, 51, 32, 0.08);
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+.ag-dismiss-btn:hover {
+  background: rgba(19, 51, 32, 0.16);
+  transform: translateY(-50%) scale(1.08);
+}
+html[data-theme="dark"] .ag-dismiss-btn {
+  background: rgba(255, 255, 255, 0.1);
+}
+html[data-theme="dark"] .ag-dismiss-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* 10. Tactile Submit Button Loading Spinner */
+@keyframes agBtnSpin {
+  to { transform: rotate(360deg); }
+}
+button.is-loading {
+  pointer-events: none;
+  opacity: 0.85;
+  position: relative;
+}
+button.is-loading::after {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-left: 8px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  vertical-align: -2px;
+  animation: agBtnSpin 0.65s linear infinite;
+}
+
+/* 11. Responsive Table Scroll Wrapper & Refined Row Hover */
+.ag-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 14px;
+}
+.workspace .sheet table tbody tr,
+.adm-main table tbody tr {
+  transition: background-color 0.15s ease;
+}
+.workspace .sheet table tbody tr:hover {
+  background: rgba(0, 108, 73, 0.045);
+}
+html[data-theme="dark"] .workspace .sheet table tbody tr:hover,
+html[data-theme="dark"] .adm-main table tbody tr:hover {
+  background: rgba(134, 239, 172, 0.07) !important;
+}
+
+/* 12. Clean Print / PDF Mode for Guides & Workspace Pages */
+@media print {
+  .ag-scroll-progress,
+  .ag-back-top,
+  .ag-ux-toast-stack,
+  .space-bar,
+  .hm-dock,
+  .adm-sidebar,
+  .adm-topbar,
+  .ag-support-fab,
+  .ag-support-panel,
+  .ce-detail-topbar,
+  .ag-export-menu,
+  .space-footer,
+  .adm-footer {
+    display: none !important;
+  }
+  body.workspace,
+  .space-main,
+  .adm-main {
+    background: #ffffff !important;
+    color: #111111 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+}

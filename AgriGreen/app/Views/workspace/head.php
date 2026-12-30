@@ -8,53 +8,53 @@
 <title><?= e($title) ?> · AgriGreen</title>
 <link rel="icon" type="image/png" href="public/stitch/assets/images/Emblème circulaire éco-agricole tunisien.png">
 <?php require __DIR__ . '/../front/includes/stitch/fonts.php'; ?>
-<link rel="stylesheet" href="public/css/agrigreen.css">
-<link rel="stylesheet" href="public/css/espace-stitch.css">
-<link rel="stylesheet" href="public/css/custom-select.css">
+<link rel="stylesheet" href="<?= e(asset('public/css/agrigreen.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/espace-stitch.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/custom-select.css')) ?>">
 <?php if (in_array($page ?? '', ['irrigation', 'admin-irrigation'], true)): ?>
-<link rel="stylesheet" href="public/css/irrigation.css">
+<link rel="stylesheet" href="<?= e(asset('public/css/irrigation.css')) ?>">
 <?php endif; ?>
 <?php if (in_array(($page ?? ''), ['admin-budget', 'budget-depenses'], true)): ?>
-<link rel="stylesheet" href="public/css/budget.css">
+<link rel="stylesheet" href="<?= e(asset('public/css/budget.css')) ?>">
 <?php endif; ?>
 <?php if (($page ?? '') === 'admin-categories'): ?>
-<link rel="stylesheet" href="public/css/category-dashboard.css">
+<link rel="stylesheet" href="<?= e(asset('public/css/category-dashboard.css')) ?>">
 <?php endif; ?>
-<link rel="stylesheet" href="public/css/conseils.css">
-<link rel="stylesheet" href="public/css/form-validation.css">
-<link rel="stylesheet" href="public/css/password-toggle.css">
-<link rel="stylesheet" href="public/css/notifications.css">
-<link rel="stylesheet" href="public/css/support-widget.css">
-<link rel="stylesheet" href="public/css/pro-polish.css">
-<link rel="stylesheet" href="public/css/module-themes.css">
+<link rel="stylesheet" href="<?= e(asset('public/css/conseils.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/form-validation.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/password-toggle.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/notifications.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/support-widget.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/pro-polish.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/module-themes.css')) ?>">
 <?php if (in_array($page ?? '', ['residus', 'admin-annonces', 'admin-residus-statistiques', 'admin-residus-impact', 'residus-recommandations'], true)): ?>
-<link rel="stylesheet" href="public/css/module-c.css">
-<link rel="stylesheet" href="public/css/residus-stock.css">
+<link rel="stylesheet" href="<?= e(asset('public/css/module-c.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/residus-stock.css')) ?>">
 <?php endif; ?>
 <?php if (in_array($page ?? '', ['equipements', 'admin-equipements', 'admin-maintenance'], true)): ?>
-<link rel="stylesheet" href="public/css/equipment-health.css">
+<link rel="stylesheet" href="<?= e(asset('public/css/equipment-health.css')) ?>">
 <?php endif; ?>
 <?php if (in_array($page ?? '', ['boutique', 'admin-boutique'], true)): ?>
-<link rel="stylesheet" href="public/css/boutique.css">
+<link rel="stylesheet" href="<?= e(asset('public/css/boutique.css')) ?>">
 <?php endif; ?>
 <?php if (in_array($page ?? '', ['elevage', 'admin-elevage'], true)): ?>
-<link rel="stylesheet" href="public/css/elevage.css">
+<link rel="stylesheet" href="<?= e(asset('public/css/elevage.css')) ?>">
 <?php endif; ?>
 <?php if (in_array($page ?? '', ['forum', 'admin-forum'], true)): ?>
-<link rel="stylesheet" href="public/css/forum.css">
+<link rel="stylesheet" href="<?= e(asset('public/css/forum.css')) ?>">
 <?php endif; ?>
-<link rel="stylesheet" href="public/css/settings.css">
-<link rel="stylesheet" href="public/css/module-analytics.css">
-<link rel="stylesheet" href="public/stitch/assets/css/home-morph-nav.css">
-<link rel="stylesheet" href="public/css/site-animations.css">
+<link rel="stylesheet" href="<?= e(asset('public/css/settings.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/module-analytics.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/stitch/assets/css/home-morph-nav.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/site-animations.css')) ?>">
 <?php if (($page ?? '') === 'agriculteur'): ?>
-<link rel="stylesheet" href="public/css/parcelles.css">
-<link rel="stylesheet" href="public/css/farm3d.css">
+<link rel="stylesheet" href="<?= e(asset('public/css/parcelles.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/farm3d.css')) ?>">
 <?php endif; ?>
-<link rel="stylesheet" href="public/css/dark-mode.css">
-<link rel="stylesheet" href="public/css/pigeon-intro.css">
+<link rel="stylesheet" href="<?= e(asset('public/css/dark-mode.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/pigeon-intro.css')) ?>">
 <?php if (!empty($_SESSION['ag_play_pigeon_intro'])): unset($_SESSION['ag_play_pigeon_intro']); ?>
 <meta name="ag-pigeon-trigger" content="login">
 <?php endif; ?>
-<script src="public/js/theme-toggle.js"></script>
-<script src="public/js/pigeon-intro.js" defer></script>
+<script src="<?= e(asset('public/js/theme-toggle.js')) ?>"></script>
+<script src="<?= e(asset('public/js/pigeon-intro.js')) ?>" defer></script>

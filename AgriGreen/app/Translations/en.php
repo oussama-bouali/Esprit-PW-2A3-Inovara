@@ -1576,6 +1576,10 @@ return [
         'Cartographiez vos parcelles agricoles, pilotez l’occupation des sols et suivez vos rendements.' => 'Map your agricultural plots, manage land occupancy, and track your yields.',
         "Cartographiez vos parcelles agricoles, pilotez l'occupation des sols et suivez vos rendements." => 'Map your agricultural plots, manage land occupancy, and track your yields.',
         'Suivez vos plantations, stades de croissance, superficies occupées et récoltes.' => 'Track your plantings, growth stages, occupied areas, and harvests.',
+        '🔗 Copier le lien' => '🔗 Copy link',
+        '🖨️ Imprimer / PDF' => '🖨️ Print / PDF',
+        'Copier le lien de cet article' => 'Copy article link',
+        'Imprimer ou enregistrer en PDF' => 'Print or save as PDF',
     ],
 
     'patterns' => [

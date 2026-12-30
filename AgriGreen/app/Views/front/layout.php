@@ -10,7 +10,7 @@ if ($page !== 'accueil') {
 $includes = __DIR__ . '/includes/stitch';
 ?>
 <!doctype html>
-<html lang="fr" class="scroll-smooth">
+<html lang="<?= e(currentLang()) ?>" class="scroll-smooth">
 <head><?php require_once $includes . '/head.php'; ?></head>
 <body class="bg-surface font-body-md text-on-surface antialiased selection:bg-secondary-container selection:text-on-secondary-container">
 <?php

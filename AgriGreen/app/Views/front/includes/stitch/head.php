@@ -200,20 +200,22 @@
 
   <meta content="#133320" name="theme-color" />
 
-  <link href="public/stitch/assets/css/stitch-utilities.css" rel="stylesheet" />
+  <link href="<?= e(asset('public/stitch/assets/css/stitch-utilities.css')) ?>" rel="stylesheet" />
 
-  <link href="public/stitch/assets/css/agrigreen-premium.css" rel="stylesheet" />
+  <link href="<?= e(asset('public/stitch/assets/css/agrigreen-premium.css')) ?>" rel="stylesheet" />
 
-  <link href="public/css/module-analytics.css" rel="stylesheet" />
+  <link href="<?= e(asset('public/css/module-analytics.css')) ?>" rel="stylesheet" />
 
-  <link href="public/css/valley.css" rel="stylesheet" />
+  <link href="<?= e(asset('public/css/valley.css')) ?>" rel="stylesheet" />
 
-  <link href="public/css/boutique-teaser.css" rel="stylesheet" />
+  <link href="<?= e(asset('public/css/boutique-teaser.css')) ?>" rel="stylesheet" />
 
-  <link href="public/css/dark-mode.css" rel="stylesheet" />
+  <link href="<?= e(asset('public/css/pro-polish.css')) ?>" rel="stylesheet" />
 
-  <link href="public/css/pigeon-intro.css" rel="stylesheet" />
+  <link href="<?= e(asset('public/css/dark-mode.css')) ?>" rel="stylesheet" />
 
-  <script src="public/js/theme-toggle.js"></script>
+  <link href="<?= e(asset('public/css/pigeon-intro.css')) ?>" rel="stylesheet" />
 
-  <script src="public/js/pigeon-intro.js" defer></script>
+  <script src="<?= e(asset('public/js/theme-toggle.js')) ?>"></script>
+
+  <script src="<?= e(asset('public/js/pigeon-intro.js')) ?>" defer></script>
