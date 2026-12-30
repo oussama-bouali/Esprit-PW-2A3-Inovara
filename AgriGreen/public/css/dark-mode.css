@@ -1272,3 +1272,78 @@ html[data-theme="dark"] .ag3d-hotspot.is-hovered .ag3d-hotspot-key {
   background: rgba(255, 255, 255, 0.22) !important;
   color: #ffffff !important;
 }
+
+/* 5. Residues Module (.residu-ui) & Admin Dark-Green Link Readability */
+html[data-theme="dark"] .residu-ui {
+  --c-forest: #86efac;
+  --c-green: #34d399;
+  --c-ink: #ecf5ee;
+  --c-muted: #b7cebd;
+  --c-leaf: #34d399;
+  --c-earth: #fcd34d;
+  --c-paper: #13251b;
+  --c-mist: #102017;
+  --c-line: rgba(134, 239, 172, 0.22);
+  --c-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .residu-ui .primary-btn {
+  background: #006c49 !important;
+  border-color: #10b981 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .residu-ui .primary-btn:hover {
+  background: #059669 !important;
+  border-color: #34d399 !important;
+}
+html[data-theme="dark"] .residu-ui .residu-search,
+html[data-theme="dark"] .residu-ui .residu-period {
+  background: #0f1f16 !important;
+  border: 1px solid rgba(134, 239, 172, 0.22) !important;
+  border-radius: 16px;
+  padding: 14px;
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .residu-ui h1,
+html[data-theme="dark"] .residu-ui h2,
+html[data-theme="dark"] .residu-ui h3 {
+  color: #f0f8f2 !important;
+}
+html[data-theme="dark"] .residu-ui a:not(.primary-btn):not(.outline-btn):not(.danger-btn),
+html[data-theme="dark"] .adm-main a:not(.primary-btn):not(.outline-btn):not(.danger-btn):not(.ghost-btn):not(.adm-nav-link):not(.dk-alert-chip):not(.dk-pulse-tile):not(.dk-export-chip):not(.dk-quick-link):not(.ag-export-opt) {
+  color: #86efac !important;
+}
+html[data-theme="dark"] .residu-ui a:not(.primary-btn):not(.outline-btn):not(.danger-btn):hover,
+html[data-theme="dark"] .adm-main a:not(.primary-btn):not(.outline-btn):not(.danger-btn):not(.ghost-btn):not(.adm-nav-link):not(.dk-alert-chip):not(.dk-pulse-tile):not(.dk-export-chip):not(.dk-quick-link):not(.ag-export-opt):hover {
+  color: #bbf7d0 !important;
+}
+html[data-theme="dark"] .residu-ui .residu-kpi span,
+html[data-theme="dark"] .residu-ui .residu-note,
+html[data-theme="dark"] .residu-ui .residu-live,
+html[data-theme="dark"] .residu-ui .residu-heading p,
+html[data-theme="dark"] .residu-ui .residu-legend li {
+  color: #b7cebd !important;
+}
+html[data-theme="dark"] .residu-ui .residu-kpi strong {
+  color: #f4faf6 !important;
+}
+html[data-theme="dark"] .residu-ui .residu-kpi__mark {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #86efac !important;
+  border: 1px solid rgba(134, 239, 172, 0.25) !important;
+}
+html[data-theme="dark"] .residu-ui .residu-count,
+html[data-theme="dark"] .residu-ui .residu-badge {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #a7f3d0 !important;
+  border-color: rgba(134, 239, 172, 0.28) !important;
+}
+html[data-theme="dark"] .residu-ui .residu-filter-details summary,
+html[data-theme="dark"] .residu-ui .residu-result-count,
+html[data-theme="dark"] .residu-ui .residu-search__input > span {
+  color: #a7f3d0 !important;
+}
+html[data-theme="dark"] .residu-ui .residu-table th[scope="row"],
+html[data-theme="dark"] .residu-ui .residu-table td {
+  color: #e6f3ea !important;
+}
