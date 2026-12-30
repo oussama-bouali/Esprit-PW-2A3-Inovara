@@ -89,7 +89,7 @@ $payload = [
           <span class="agmap-origin-dot" aria-hidden="true"></span>
           <div class="agmap-origin-copy">
             <small><?= $en ? 'Your exact departure point (drag blue pin or search)' : 'Votre position exacte (glissez le point bleu ou recherchez)' ?></small>
-            <strong data-agmap-origin-label><?= $en ? 'Tunis (default) — Search your town or drag pin' : 'Tunis (par défaut) — Recherchez votre ville ou glissez le point' ?></strong>
+            <strong data-agmap-origin-label><?= $en ? 'ESPRIT — El Ghazala Technopark, Ariana' : 'ESPRIT — Pôle Technologique El Ghazala, Ariana' ?></strong>
           </div>
         </div>
         <div class="agmap-addr-row">
@@ -100,7 +100,7 @@ $payload = [
         <div class="agmap-origin-controls">
           <select class="agmap-select" data-agmap-gov-origin data-native-select aria-label="<?= $en ? 'Choose your governorate' : 'Choisir votre gouvernorat' ?>">
             <?php foreach ($governorates as $govName => $coords): ?>
-              <option value="<?= e($govName) ?>" <?= $govName === 'Tunis' ? 'selected' : '' ?>><?= e($govName) ?></option>
+              <option value="<?= e($govName) ?>" <?= $govName === 'Ariana' ? 'selected' : '' ?>><?= e($govName) ?></option>
             <?php endforeach; ?>
           </select>
           <select class="agmap-select agmap-select--radius" data-agmap-radius data-native-select aria-label="<?= $en ? 'Distance radius' : 'Rayon de recherche' ?>">

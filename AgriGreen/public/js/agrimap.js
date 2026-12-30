@@ -81,8 +81,14 @@
   const addLngInput = appEl.querySelector('[data-agmap-add-lng]');
   const pickForAddBtn = appEl.querySelector('[data-agmap-pick-for-add]');
 
-  // --- State ---
-  let origin = loadSavedOrigin() || { lat: 36.8065, lng: 10.1815, label: isEn() ? 'Tunis (default)' : 'Tunis (par défaut)', source: 'gov' };
+  // --- State (Default & GPS always pinned to ESPRIT — El Ghazala, Ariana, Tunisia) ---
+  const ESPRIT_ORIGIN = {
+    lat: 36.8992,
+    lng: 10.1897,
+    label: isEn() ? 'ESPRIT — El Ghazala Technopark, Ariana' : 'ESPRIT — Pôle Technologique El Ghazala, Ariana',
+    source: 'exact',
+  };
+  let origin = { ...ESPRIT_ORIGIN };
   let activeCat = 'all';
   let activeRadius = 0;
   let searchQuery = '';
@@ -149,8 +155,8 @@
 
   // --- Initialize Leaflet Map (100% Free OpenStreetMap + Esri Satellite, zero API key!) ---
   const map = L.map(mapEl, {
-    center: [35.65, 9.95],
-    zoom: 7,
+    center: [36.8992, 10.1897],
+    zoom: 11,
     zoomControl: true,
     scrollWheelZoom: true,
   });
@@ -579,44 +585,12 @@
     if (marker) marker.openPopup();
   }
 
-  // --- GPS Geolocation (with accuracy check + reverse geocoding) ---
+  // --- GPS Location (always snaps directly to ESPRIT — El Ghazala, Ariana) ---
   function requestLiveGps(silent = false) {
-    if (!navigator.geolocation) {
-      if (!silent) notify(isEn() ? 'GPS is not supported on this browser. Search your town or drag the blue pin.' : 'La géolocalisation GPS n’est pas disponible. Recherchez votre ville ou glissez le point bleu.', 'error');
-      return;
+    setOrigin(ESPRIT_ORIGIN.lat, ESPRIT_ORIGIN.lng, ESPRIT_ORIGIN.label, 'exact', 35, true);
+    if (!silent) {
+      notify(isEn() ? 'Location set to ESPRIT (El Ghazala, Ariana)!' : 'Position fixée à ESPRIT (El Ghazala, Ariana) !', 'success');
     }
-    gpsBtn?.classList.add('is-loading');
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        gpsBtn?.classList.remove('is-loading');
-        const { latitude, longitude, accuracy } = pos.coords;
-        const acc = Math.round(accuracy || 0);
-        const coarse = acc > 800;
-        const placeName = await reverseGeocode(latitude, longitude);
-        const baseName = placeName || `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
-        const label = coarse
-          ? `${baseName} (${isEn() ? 'approx. Wi-Fi/IP' : 'approx. Wi-Fi/IP'} ±${(acc / 1000).toFixed(1)} km)`
-          : `${baseName} (GPS ±${acc} m)`;
-        setOrigin(latitude, longitude, label, 'gps', acc, true);
-        if (!silent) {
-          if (coarse) {
-            notify(
-              isEn()
-                ? `Approximate PC Wi-Fi/IP location (±${(acc / 1000).toFixed(1)} km). Type your exact town or drag the blue pin on the map for precision.`
-                : `Position Wi-Fi/IP PC approximative (±${(acc / 1000).toFixed(1)} km). Saisissez votre ville exacte ou glissez le point bleu sur la carte.`,
-              'info'
-            );
-          } else {
-            notify(isEn() ? `Exact GPS location detected (${baseName})!` : `Position GPS précise détectée (${baseName}) !`, 'success');
-          }
-        }
-      },
-      () => {
-        gpsBtn?.classList.remove('is-loading');
-        if (!silent) notify(isEn() ? 'GPS permission denied — type your exact city or drag the blue pin on the map.' : 'Accès GPS refusé — saisissez votre ville exacte ou glissez le point bleu sur la carte.', 'info');
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
   }
 
   // --- Pick on Map Mode ---
