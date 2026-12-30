@@ -15,7 +15,10 @@ body.ag3d-active .space-footer {
 
 .ag3d-hud-btn[hidden],
 .ag3d-drawer[hidden],
-.ag3d-root[hidden] {
+.ag3d-root[hidden],
+.ag3d-preloader[hidden],
+#ag2d-fallback[hidden],
+#ag3d-mode-3d[hidden] {
   display: none !important;
 }
 

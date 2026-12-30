@@ -2,7 +2,7 @@ import * as THREE from '../vendor/three.module.js';
 import { isEn, t } from './i18n.js';
 
 export function isWebGLAvailable() {
-  return Boolean(window.WebGL2RenderingContext);
+  return Boolean(window.WebGL2RenderingContext || window.WebGLRenderingContext);
 }
 
 /**
@@ -20,11 +20,20 @@ export function createFarmScene(container) {
   const camera = new THREE.PerspectiveCamera(44, width / height, 0.5, 260);
   camera.position.set(0, 42, 62);
 
-  const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    powerPreference: 'high-performance',
-    alpha: false,
-  });
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      alpha: false,
+    });
+  } catch {
+    renderer = new THREE.WebGLRenderer({
+      antialias: false,
+      powerPreference: 'default',
+      alpha: false,
+    });
+  }
   let currentPixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(currentPixelRatio);
   renderer.setSize(width, height);

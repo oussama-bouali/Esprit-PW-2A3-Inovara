@@ -54,6 +54,7 @@ if (rootEl && stageEl && fallbackEl) {
   const want3D = modeParam === '3d' || (modeParam !== '2d' && !login2D && localStorage.getItem('agrigreen_view_mode') === '3d');
   let farmState = null;
   let engine = null;
+  let initializing = false;
   let animFrameId = null;
 
   function setProgress(pct) {
@@ -101,8 +102,12 @@ if (rootEl && stageEl && fallbackEl) {
   }
 
   async function init3D() {
+    if (initializing) return;
     if (!isWebGLAvailable()) {
       show2DMode('webgl-unavailable');
+      if (typeof window.agToast === 'function') {
+        window.agToast(t('WebGL est désactivé dans votre navigateur.', 'WebGL is disabled in your browser.'), 'error');
+      }
       return;
     }
 
@@ -110,18 +115,22 @@ if (rootEl && stageEl && fallbackEl) {
     fallbackEl.hidden = true;
     rootEl.hidden = false;
     document.body.classList.add('ag3d-active');
+    window.scrollTo({ top: 0, behavior: 'auto' });
 
     if (engine) {
       engine.resume();
+      requestAnimationFrame(() => engine?.resume());
       return;
     }
 
-    if (preloaderEl) {
-      preloaderEl.hidden = false;
-      preloaderEl.classList.remove('is-done');
-    }
-    setProgress(20);
-    const farmScene = createFarmScene(stageEl);
+    initializing = true;
+    try {
+      if (preloaderEl) {
+        preloaderEl.hidden = false;
+        preloaderEl.classList.remove('is-done');
+      }
+      setProgress(20);
+      const farmScene = createFarmScene(stageEl);
     farmScene.bindLight(document.getElementById('ag3d-light'));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const palette = createPalette();
@@ -346,12 +355,22 @@ if (rootEl && stageEl && fallbackEl) {
     };
 
     resume();
+    requestAnimationFrame(() => farmScene.resize());
+    } finally {
+      initializing = false;
+    }
   }
 
   function start() {
-    init3D().catch(error=>{
-      console.error(error);
-      show2DMode('webgl-unavailable');
+    init3D().catch((error) => {
+      console.error('AgriGreen 3D error:', error);
+      show2DMode('user');
+      if (typeof window.agToast === 'function') {
+        window.agToast(
+          t('Impossible de lancer la vue 3D (WebGL) : ', 'Unable to launch 3D view (WebGL): ') + (error?.message || 'error'),
+          'error'
+        );
+      }
     });
   }
 
@@ -361,9 +380,12 @@ if (rootEl && stageEl && fallbackEl) {
       show2DMode('user');
     });
   }
-  if (toggle3dBtn) {
-    toggle3dBtn.addEventListener('click', start);
-  }
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#ag3d-mode-3d')) {
+      e.preventDefault();
+      start();
+    }
+  });
 
   if (!want3D || !isWebGLAvailable()) {
     show2DMode(want3D ? 'webgl-unavailable' : 'user');
