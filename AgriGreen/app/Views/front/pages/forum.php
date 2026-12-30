@@ -60,10 +60,11 @@ $hasFilters = ($filters['q'] !== '' || $filters['categorie'] !== '' || $filters[
     <form method="post" action="<?= e(route('forum')) ?>" data-frm-post-form>
       <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
       <input type="hidden" name="action" value="create_topic">
+      <input type="hidden" name="accept_rules" value="0">
       <div class="form-grid">
         <label class="form-control">
           <span>Titre de votre question *</span>
-          <input name="titre" minlength="5" maxlength="160" required placeholder="Ex. Symptômes langue bleue chez mes brebis : quelles mesures ?">
+          <input name="titre" maxlength="160" required placeholder="Ex. Symptômes langue bleue chez mes brebis : quelles mesures ?">
         </label>
         <label class="form-control">
           <span>Catégorie agricole *</span>
@@ -77,11 +78,7 @@ $hasFilters = ($filters['q'] !== '' || $filters['categorie'] !== '' || $filters[
       </div>
       <label class="form-control" style="margin-top:12px">
         <span>Détails de votre question *</span>
-        <textarea name="contenu" rows="4" minlength="10" maxlength="3000" required placeholder="Indiquez votre région, l'espèce ou la culture concernée, les symptômes observés et ce que vous avez déjà essayé…"></textarea>
-      </label>
-      <label class="frm-accept-check" style="margin-top:12px">
-        <input type="checkbox" name="accept_rules" value="1" required>
-        <span>J’accepte le règlement du Forum agricole (sujets 100 % agricoles, respect mutuel, aucune publicité ni contenu hors-sujet).</span>
+        <textarea name="contenu" rows="4" maxlength="3000" required placeholder="Indiquez votre région, l'espèce ou la culture concernée, les symptômes observés et ce que vous avez déjà essayé…"></textarea>
       </label>
       <div class="form-foot" style="margin-top:14px">
         <button type="submit" class="primary-btn">Publier ma question</button>

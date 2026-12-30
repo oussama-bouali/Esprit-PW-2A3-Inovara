@@ -99,14 +99,8 @@ final class ForumController extends BaseController
                 throw new DomainException('Vous devez accepter le règlement du Forum agricole avant de publier.');
             }
             $titre = InputValidator::text(InputValidator::post('titre'), 'Titre de la question', 160, true);
-            if (mb_strlen($titre, 'UTF-8') < 5) {
-                throw new DomainException('Titre de la question : au moins 5 caractères requis.');
-            }
             $categorie = InputValidator::choice(InputValidator::post('categorie'), ForumModel::CATEGORIES, 'Catégorie');
             $contenu = InputValidator::text(InputValidator::post('contenu'), 'Détails de la question', 3000, true);
-            if (mb_strlen($contenu, 'UTF-8') < 10) {
-                throw new DomainException('Détails de la question : au moins 10 caractères requis.');
-            }
             $model->createTopic($userId, $titre, $categorie, $contenu);
             $_SESSION['forum_notice'] = 'Votre question a été publiée sur le Forum d’entraide agricole.';
             return;

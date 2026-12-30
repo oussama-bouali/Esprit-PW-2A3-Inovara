@@ -156,6 +156,38 @@ export function createClassicStudio({
   }
 
   function wire(container, host, baseUrl) {
+    // Wire rules confirmation modals (Forum & Boutique) inside 3D studio panels
+    [
+      ['[data-frm-post-form]', '[data-frm-rules-modal]', '[data-frm-rules-check]', '[data-frm-rules-confirm]', '[data-frm-rules-cancel]'],
+      ['[data-btq-publish-form]', '[data-btq-rules-modal]', '[data-btq-rules-check]', '[data-btq-rules-confirm]', '[data-btq-rules-cancel]'],
+    ].forEach(([fSel, mSel, cSel, okSel, noSel]) => {
+      const pf = container.querySelector(fSel);
+      const md = container.querySelector(mSel);
+      const ck = md?.querySelector(cSel);
+      const ok = md?.querySelector(okSel);
+      const af = pf?.querySelector('input[name="accept_rules"]');
+      if (!pf || !md || !ck || !ok || !af) return;
+      const closeM = () => { md.hidden = true; };
+      ck.addEventListener('change', () => { ok.disabled = !ck.checked; });
+      md.querySelectorAll(noSel).forEach((b) => b.addEventListener('click', closeM));
+      md.addEventListener('click', (ev) => { if (ev.target === md) closeM(); });
+      pf.addEventListener('submit', (ev) => {
+        if (af.value === '1') return;
+        if (typeof pf.checkValidity === 'function' && !pf.checkValidity()) return;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        ck.checked = false;
+        ok.disabled = true;
+        md.hidden = false;
+      });
+      ok.addEventListener('click', () => {
+        if (!ck.checked) return;
+        af.value = '1';
+        closeM();
+        pf.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      });
+    });
+
     container.querySelectorAll('form').forEach((form) => {
       form.addEventListener('submit', async (e) => {
         if (e.defaultPrevented) return;

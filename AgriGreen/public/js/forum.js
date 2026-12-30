@@ -35,12 +35,12 @@
     });
 
     postForm.addEventListener('submit', (e) => {
-      if (confirmed || (acceptField.type === 'checkbox' && acceptField.checked)) return;
+      if (confirmed) return;
       const titre = postForm.elements.namedItem('titre')?.value?.trim() || '';
       const cat = postForm.elements.namedItem('categorie')?.value || '';
       const contenu = postForm.elements.namedItem('contenu')?.value?.trim() || '';
-      if (titre.length < 5 || !cat || contenu.length < 10) {
-        return; // laisser form-validation.js afficher les erreurs inline en rouge
+      if (!titre || !cat || !contenu) {
+        return; // laisser form-validation.js afficher les erreurs inline sous chaque champ
       }
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -50,8 +50,7 @@
     confirmBtn.addEventListener('click', () => {
       if (!checkbox.checked) return;
       confirmed = true;
-      if (acceptField.type === 'checkbox') acceptField.checked = true;
-      else acceptField.value = '1';
+      acceptField.value = '1';
       closeModal();
       postForm.submit();
     });
