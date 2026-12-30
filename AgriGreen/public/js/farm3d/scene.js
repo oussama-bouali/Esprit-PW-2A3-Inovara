@@ -20,20 +20,51 @@ export function createFarmScene(container) {
   const camera = new THREE.PerspectiveCamera(44, width / height, 0.5, 260);
   camera.position.set(0, 42, 62);
 
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({
+  let renderer = null;
+  const attempts = [
+    () => new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: 'high-performance',
       alpha: false,
-    });
-  } catch {
-    renderer = new THREE.WebGLRenderer({
+      failIfMajorPerformanceCaveat: false,
+    }),
+    () => new THREE.WebGLRenderer({
       antialias: false,
-      powerPreference: 'default',
+      powerPreference: 'low-power',
       alpha: false,
-    });
+      failIfMajorPerformanceCaveat: false,
+    }),
+    () => {
+      const canvas = document.createElement('canvas');
+      const opts = { alpha: false, antialias: false, failIfMajorPerformanceCaveat: false };
+      const ctx = canvas.getContext('webgl2', opts)
+        || canvas.getContext('webgl', opts)
+        || canvas.getContext('experimental-webgl', opts);
+      if (!ctx) {
+        throw new Error('WebGL context unavailable (GPU process / hardware acceleration).');
+      }
+      return new THREE.WebGLRenderer({ canvas, context: ctx, alpha: false, antialias: false });
+    },
+  ];
+  let lastErr = null;
+  for (const make of attempts) {
+    try {
+      renderer = make();
+      break;
+    } catch (err) {
+      lastErr = err;
+    }
   }
+  if (!renderer) {
+    throw lastErr || new Error('THREE.WebGLRenderer: Error creating WebGL context.');
+  }
+  renderer.domElement.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+  });
+  const onPageHide = () => {
+    try { renderer.dispose(); } catch {}
+  };
+  window.addEventListener('pagehide', onPageHide);
   let currentPixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(currentPixelRatio);
   renderer.setSize(width, height);
@@ -284,6 +315,7 @@ export function createFarmScene(container) {
   function dispose() {
     if (typeof window !== 'undefined') {
       window.removeEventListener('agrigreen:theme-change', onThemeChange);
+      window.removeEventListener('pagehide', onPageHide);
     }
     scene.traverse((obj) => {
       if (obj.geometry) obj.geometry.dispose();
