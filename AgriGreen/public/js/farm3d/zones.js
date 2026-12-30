@@ -11,6 +11,7 @@ import {
   attachEquipementsModel,
   attachConseilsModel,
   attachForumModel,
+  attachBoutiqueModel,
 } from './objects.js';
 import { createLivestockDiorama } from './elevageModel.js';
 
@@ -281,110 +282,17 @@ export function createAgriculturalZones(scene, palette) {
   });
 
   // =========================================================================
-  // ZONE 7 — BOUTIQUE AGRICOLE (9.5, 0, 17.5) — Mediterranean Market Stand
+  // ZONE 7 — BOUTIQUE AGRICOLE (9.5, 0, 17.5) — Custom GLB model (boutique.glb = Model.glb)
   // =========================================================================
   const boutiqueGroup = new THREE.Group();
   boutiqueGroup.position.set(9.5, 0, 17.5);
   boutiqueGroup.rotation.y = -0.35;
 
-  const marketPad = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.14, 5.2), palette.stone);
-  marketPad.position.y = 0.07;
-  marketPad.receiveShadow = true;
-  boutiqueGroup.add(marketPad);
-
-  [[-2.7, -1.6], [2.7, -1.6], [-2.7, 1.4], [2.7, 1.4]].forEach(([px, pz]) => {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.9, 0.2), palette.woodDark);
-    post.position.set(px, 1.52, pz);
-    post.castShadow = true;
-    boutiqueGroup.add(post);
-  });
-
-  for (let i = 0; i < 7; i++) {
-    const slat = new THREE.Mesh(
-      new THREE.BoxGeometry(0.86, 0.12, 3.8),
-      i % 2 === 0 ? palette.terracotta : palette.whitewash
-    );
-    slat.position.set(-2.58 + i * 0.86, 3.05, -0.05);
-    slat.rotation.x = 0.24;
-    slat.castShadow = true;
-    slat.receiveShadow = true;
-    boutiqueGroup.add(slat);
-  }
-
-  const counterBase = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.95, 1.15), palette.wood);
-  counterBase.position.set(0, 0.62, 0.55);
-  counterBase.castShadow = true;
-  counterBase.receiveShadow = true;
-  boutiqueGroup.add(counterBase);
-
-  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(5.25, 0.12, 1.35), palette.woodDark);
-  counterTop.position.set(0, 1.14, 0.55);
-  counterTop.castShadow = true;
-  boutiqueGroup.add(counterTop);
-
-  [
-    [-1.65, palette.tomatoRed],
-    [-0.45, palette.pepperGreen],
-    [0.75, palette.wheat],
-  ].forEach(([cx, cropMat]) => {
-    const crate = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.32, 0.72), palette.woodDark);
-    crate.position.set(cx, 0.44, 1.55);
-    crate.rotation.x = 0.22;
-    crate.castShadow = true;
-    boutiqueGroup.add(crate);
-
-    for (let k = 0; k < 4; k++) {
-      const item = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 7), cropMat);
-      item.position.set(cx - 0.22 + (k % 2) * 0.44, 0.63, 1.44 + Math.floor(k / 2) * 0.24);
-      item.castShadow = true;
-      boutiqueGroup.add(item);
-    }
-  });
-
-  [[-1.7, palette.terracotta], [-1.25, palette.agriGreen]].forEach(([jx, mat]) => {
-    const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.18, 0.46, 10), mat);
-    jar.position.set(jx, 1.43, 0.55);
-    jar.castShadow = true;
-    boutiqueGroup.add(jar);
-  });
-  const scalePedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.35, 8), palette.gold);
-  scalePedestal.position.set(1.85, 1.37, 0.55);
-  boutiqueGroup.add(scalePedestal);
-  const scalePan = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.06, 10), palette.gold);
-  scalePan.position.set(1.85, 1.56, 0.55);
-  boutiqueGroup.add(scalePan);
-
-  const grainSack = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.82, 10), palette.straw);
-  grainSack.position.set(2.35, 0.55, 1.55);
-  grainSack.castShadow = true;
-  boutiqueGroup.add(grainSack);
-
-  const marketBale = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.72, 0.85), palette.straw);
-  marketBale.position.set(-2.45, 0.5, -0.75);
-  marketBale.castShadow = true;
-  boutiqueGroup.add(marketBale);
-
-  const marketSignGroup = new THREE.Group();
-  marketSignGroup.position.set(0, 2.48, 1.42);
-  const marketSign = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.56, 0.1), palette.agriDark);
-  marketSign.castShadow = true;
-  marketSignGroup.add(marketSign);
-  const marketSignTrim = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.14, 0.12), palette.gold);
-  marketSignTrim.position.y = 0.12;
-  marketSignGroup.add(marketSignTrim);
-  boutiqueGroup.add(marketSignGroup);
-
-  const boutiqueStatusMat = new THREE.MeshStandardMaterial({
-    color: 0xf59e0b,
-    emissive: 0xf59e0b,
-    emissiveIntensity: 0.65,
-  });
-  const boutiqueOrb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), boutiqueStatusMat);
-  boutiqueOrb.position.set(2.7, 3.25, 1.4);
-  boutiqueGroup.add(boutiqueOrb);
+  // Custom GLB model (Model.glb = boutique.glb) replaces the old procedural market stand
+  attachBoutiqueModel(boutiqueGroup, 'boutique', 8.6, 8.6);
 
   const boutiqueBeacon = createBeaconRing(0xea580c);
-  boutiqueBeacon.position.set(0, 0.09, 3.5);
+  boutiqueBeacon.position.set(0, 0.09, 3.8);
   boutiqueGroup.add(boutiqueBeacon);
   beacons.push(boutiqueBeacon);
 
@@ -513,10 +421,6 @@ export function createAgriculturalZones(scene, palette) {
 
     // Subtle tractor engine idle vibration
     fieldTractor.position.y = 0.05 + Math.sin(elapsed * 16) * 0.008;
-
-    // Gentle market sign sway & lantern pulses for Boutique
-    marketSignGroup.rotation.z = Math.sin(elapsed * 1.6) * 0.035;
-    boutiqueStatusMat.emissiveIntensity = 0.5 + Math.sin(elapsed * 3.1) * 0.25;
 
     // Living animations for the 3D Livestock Diorama (grazing, pecking, swimming ducks, lanterns)
     elevageDiorama.animate(elapsed);

@@ -11,6 +11,7 @@ let cachedDepensesPromise = null;
 let cachedEquipementsPromise = null;
 let cachedConseilsPromise = null;
 let cachedForumPromise = null;
+let cachedBoutiquePromise = null;
 
 /**
  * Loads and normalizes the custom 3D Tractor OBJ + texture once and caches it.
@@ -458,6 +459,56 @@ export function attachForumModel(anchorGroup, zoneId, targetWidth = 8.4, targetD
     })
     .catch((err) => {
       console.warn('Forum GLB load failed:', err);
+    });
+}
+
+/**
+ * Loads the boutique agricole GLB model (Model.glb) once and caches the parsed template.
+ */
+function loadBoutiqueTemplate() {
+  if (cachedBoutiquePromise) return cachedBoutiquePromise;
+  cachedBoutiquePromise = new Promise((resolve, reject) => {
+    const loader = new GLTFLoader();
+    loader.load(
+      'public/assets/3d/boutique.glb',
+      (gltf) => resolve(gltf.scene),
+      undefined,
+      reject
+    );
+  }).catch((err) => {
+    cachedBoutiquePromise = null;
+    throw err;
+  });
+  return cachedBoutiquePromise;
+}
+
+/**
+ * Attaches the boutique GLB model into the Boutique Agricole zone and fits its footprint.
+ */
+export function attachBoutiqueModel(anchorGroup, zoneId, targetWidth = 8.6, targetDepth = 8.6) {
+  loadBoutiqueTemplate()
+    .then((template) => {
+      const box = computeSkinnedBounds(template);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const model = cloneSkeleton(template);
+      const scale = Math.min(targetWidth / (size.x || 1), targetDepth / (size.z || 1));
+      model.scale.setScalar(scale);
+      model.position.set(-center.x * scale, -box.min.y * scale + 0.04, -center.z * scale);
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          child.userData.zoneId = zoneId;
+        }
+      });
+      anchorGroup.add(model);
+    })
+    .catch((err) => {
+      console.warn('Boutique GLB load failed:', err);
     });
 }
 
