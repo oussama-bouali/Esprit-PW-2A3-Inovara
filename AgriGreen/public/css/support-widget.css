@@ -790,3 +790,91 @@ html[data-theme="dark"] .ag-ai-chip:hover {
   border-color: #34d399 !important;
   color: #ffffff !important;
 }
+
+/* ==========================================================================
+   VOICE-ENABLED AI AGRONOMIST (WEB SPEECH API MIC & TTS CONTROLS)
+   ========================================================================== */
+.ag-support-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.ag-voice-tts {
+  width: 32px;
+  height: 32px;
+  padding: 0 !important;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.16s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+.ag-voice-tts:hover {
+  background: rgba(255, 255, 255, 0.26);
+  transform: scale(1.06);
+}
+.ag-voice-tts.is-on {
+  background: #10b981;
+  border-color: #86efac;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35);
+}
+.ag-voice-mic {
+  width: 40px;
+  height: 40px;
+  padding: 0 !important;
+  border-radius: 12px;
+  border: 1px solid #c5d6cb;
+  background: #f0f8f3;
+  color: #006c49;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+.ag-voice-mic:hover {
+  background: #dcfce7;
+  border-color: #059669;
+}
+.ag-voice-mic.is-listening {
+  background: #dc2626 !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+  animation: agVoicePulse 1.3s ease-out infinite;
+}
+@keyframes agVoicePulse {
+  0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+  70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+.ag-bubble-speak {
+  border: 0;
+  background: rgba(0, 108, 73, 0.1);
+  color: inherit;
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 11px;
+  cursor: pointer;
+  line-height: 1.4;
+}
+.ag-bubble-speak:hover {
+  background: rgba(0, 108, 73, 0.22);
+}
+html[data-theme="dark"] .ag-voice-mic {
+  background: #162c20 !important;
+  border-color: rgba(134, 239, 172, 0.28) !important;
+  color: #86efac !important;
+}
+html[data-theme="dark"] .ag-voice-mic:hover {
+  background: #1e3e2d !important;
+  border-color: #34d399 !important;
+}
+html[data-theme="dark"] .ag-bubble-speak {
+  background: rgba(134, 239, 172, 0.16) !important;
+}

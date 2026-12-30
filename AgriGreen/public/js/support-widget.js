@@ -20,6 +20,8 @@
   const subjectInput = root.querySelector('[data-support-subject]');
   const msgInput = root.querySelector('[data-support-textarea]');
   const sendBtn = root.querySelector('[data-support-send]');
+  const micBtn = root.querySelector('[data-ai-mic]');
+  const ttsToggleBtn = root.querySelector('[data-ai-tts-toggle]');
   const statusEl = root.querySelector('[data-support-status]');
   const popupEl = root.querySelector('[data-support-popup]');
   const popupOpenEl = root.querySelector('[data-support-popup-open]');
@@ -41,6 +43,132 @@
   let popupTargetUserId = 0;
   let popupTimer = null;
   let initialized = false;
+  let ttsEnabled = false;
+  let recognition = null;
+  let isListening = false;
+
+  // --- Web Speech API: Text-to-Speech (TTS) ---
+  const stopSpeaking = () => {
+    try {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    } catch (_) {}
+  };
+
+  const speakText = raw => {
+    if (!('speechSynthesis' in window)) return;
+    const clean = String(raw || '')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+      .replace(/[*_`#•→←]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!clean) return;
+    stopSpeaking();
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = isEn() ? 'en-US' : 'fr-FR';
+    utter.rate = 1.03;
+    const voices = window.speechSynthesis.getVoices();
+    const targetPrefix = isEn() ? 'en' : 'fr';
+    const match = voices.find(v => (v.lang || '').toLowerCase().startsWith(targetPrefix));
+    if (match) utter.voice = match;
+    window.speechSynthesis.speak(utter);
+  };
+
+  if (ttsToggleBtn) {
+    if (!('speechSynthesis' in window)) {
+      ttsToggleBtn.hidden = true;
+    } else {
+      ttsToggleBtn.addEventListener('click', () => {
+        ttsEnabled = !ttsEnabled;
+        ttsToggleBtn.classList.toggle('is-on', ttsEnabled);
+        ttsToggleBtn.setAttribute('aria-pressed', String(ttsEnabled));
+        ttsToggleBtn.textContent = ttsEnabled ? '🔊' : '🔇';
+        if (!ttsEnabled) {
+          stopSpeaking();
+          setStatus(isEn() ? 'Voice read-aloud muted.' : 'Lecture vocale désactivée.', false);
+        } else {
+          const lastAi = [...aiHistory].reverse().find(m => m.role === 'ai');
+          setStatus(isEn() ? 'AI Voice read-aloud enabled.' : 'Lecture vocale IA activée.', false);
+          speakText(lastAi ? lastAi.text : (isEn() ? 'Voice mode active. Ask me about your farm.' : 'Mode vocal activé. Posez votre question agricole.'));
+        }
+        setTimeout(() => setStatus('', false), 2400);
+      });
+    }
+  }
+
+  // --- Web Speech API: Voice Recognition (Microphone FR / EN) ---
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const stopListening = () => {
+    isListening = false;
+    if (micBtn) {
+      micBtn.classList.remove('is-listening');
+      micBtn.setAttribute('aria-pressed', 'false');
+    }
+    try { recognition?.stop(); } catch (_) {}
+  };
+
+  if (micBtn) {
+    if (!SpeechRec) {
+      micBtn.hidden = true;
+    } else {
+      micBtn.addEventListener('click', () => {
+        if (isListening) {
+          stopListening();
+          setStatus('', false);
+          return;
+        }
+        stopSpeaking();
+        try {
+          recognition = new SpeechRec();
+          recognition.lang = isEn() ? 'en-US' : 'fr-FR';
+          recognition.interimResults = true;
+          recognition.maxAlternatives = 1;
+          recognition.continuous = false;
+
+          let finalTranscript = '';
+          recognition.onstart = () => {
+            isListening = true;
+            micBtn.classList.add('is-listening');
+            micBtn.setAttribute('aria-pressed', 'true');
+            setStatus(isEn() ? '🎙️ Listening… speak now' : '🎙️ Écoute active… parlez maintenant', false);
+          };
+          recognition.onresult = ev => {
+            let interim = '';
+            finalTranscript = '';
+            for (let i = 0; i < ev.results.length; i++) {
+              const part = ev.results[i][0]?.transcript || '';
+              if (ev.results[i].isFinal) finalTranscript += part;
+              else interim += part;
+            }
+            if (msgInput) msgInput.value = (finalTranscript || interim).trim();
+          };
+          recognition.onerror = ev => {
+            stopListening();
+            const code = ev?.error || '';
+            if (code === 'not-allowed') {
+              setStatus(isEn() ? 'Microphone permission blocked by browser.' : 'Permission microphone refusée par le navigateur.', true);
+            } else if (code !== 'aborted' && code !== 'no-speech') {
+              setStatus(isEn() ? 'Voice recognition interrupted.' : 'Dictée vocale interrompue.', true);
+            } else {
+              setStatus('', false);
+            }
+          };
+          recognition.onend = () => {
+            const spoken = (finalTranscript || msgInput?.value || '').trim();
+            stopListening();
+            setStatus('', false);
+            if (spoken && !isAdmin && activeTab === 'ai') {
+              if (msgInput) msgInput.value = '';
+              sendAiQuestion(spoken);
+            }
+          };
+          recognition.start();
+        } catch (_) {
+          stopListening();
+          setStatus(isEn() ? 'Unable to start microphone.' : 'Impossible de démarrer le microphone.', true);
+        }
+      });
+    }
+  }
 
   const loadAiHistory = () => {
     try {
@@ -156,6 +284,15 @@
         ? (isEn() ? 'You' : 'Vous')
         : (item.mode === 'gemini' ? '✨ Gemini AI' : '🤖 AgriGreen AI');
       meta.append(who);
+      if (item.role !== 'user' && 'speechSynthesis' in window) {
+        const spk = document.createElement('button');
+        spk.type = 'button';
+        spk.className = 'ag-bubble-speak';
+        spk.textContent = '🔊';
+        spk.title = isEn() ? 'Read aloud' : 'Écouter';
+        spk.addEventListener('click', () => speakText(item.text || ''));
+        meta.append(spk);
+      }
       bubble.append(meta);
       const body = document.createElement('div');
       body.textContent = item.text || '';
@@ -197,6 +334,7 @@
       aiHistory.push({ role: 'ai', text: data.reply || '', mode: data.mode || 'local' });
       saveAiHistory(aiHistory);
       renderAiChat(false);
+      if (ttsEnabled && data.reply) speakText(data.reply);
       if (Array.isArray(data.suggestions)) renderAiChips(data.suggestions);
     } catch (err) {
       aiHistory.push({
@@ -422,6 +560,8 @@
       b.setAttribute('aria-selected', String(on));
     });
     setStatus('', false);
+    stopSpeaking();
+    stopListening();
     if (activeTab === 'ai') {
       renderAiChat(false);
     } else {
@@ -451,6 +591,8 @@
     isOpen = false;
     panel.hidden = true;
     toggleBtn.setAttribute('aria-expanded', 'false');
+    stopSpeaking();
+    stopListening();
   };
 
   // Opening from notification bell defaults to Admin Support tab for farmers

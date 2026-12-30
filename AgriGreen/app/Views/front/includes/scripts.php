@@ -29,6 +29,9 @@
 <script src="<?= e(asset('public/vendor/leaflet/leaflet.js')) ?>" defer></script>
 <script src="<?= e(asset('public/js/agrimap.js')) ?>" defer></script>
 <?php endif; ?>
+<?php if (($page ?? '') === 'intelligence'): ?>
+<script src="<?= e(asset('public/js/intelligence.js')) ?>" defer></script>
+<?php endif; ?>
 <?php if (($page ?? '') === 'agriculteur'): ?>
 <script src="<?= e(asset('public/js/tunisia-weather.js')) ?>" defer></script>
 <script type="module" src="<?= e(asset('public/js/farm3d/main.js')) ?>"></script>

@@ -35,6 +35,7 @@ $cards = [
     ['depenses', 'Dépenses agricoles', count($depenses) > 0 ? number_format($totalDepenses, 2, ',', ' ') . ' DT sur ' . count($depenses) . ' dépense(s).' : 'Suivez vos charges agricoles et votre budget mensuel.', 'Gestion des dépenses agricoles au champ.png'],
 ];
 $storeSpotlight = true;
+$intelSpotlight = true;
 $mapSpotlight = true;
 $livestockSpotlight = [
     'heads' => $totalHeads,

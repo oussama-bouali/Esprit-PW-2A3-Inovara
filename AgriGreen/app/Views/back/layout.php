@@ -12,6 +12,7 @@ $initials = strtoupper(substr(preg_replace('/[^a-zA-Z0-9]/', '', $adminName) ?: 
 $navGroups = [
     'Navigation' => [
         ['admin', 'Tableau de bord', 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z'],
+        ['admin-intelligence', 'Intelligence IA & Vision', 'M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2Zm-2 19h4'],
         ['admin-suivi-modules', 'Suivi des modules', 'M4 6h16M4 12h16M4 18h10'],
     ],
     'Exploitations' => [
@@ -33,6 +34,7 @@ $navGroups = [
     'Finances & Système' => [
         ['admin-budget', 'Budget & Dépenses', 'M3 7h18v12H3zM16 13h2M3 10h18'],
         ['admin-categories', 'Catégories dépenses', 'M20 12 12 20 4 12V4h8l8 8ZM8.5 8.5h.01'],
+        ['admin-audit', 'Audit & Sécurité', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Zm-3-10 2 2 4-4'],
         ['admin-utilisateurs', 'Utilisateurs', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'],
         ['admin-parametres', 'Paramètres', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1l2-1.5-2-3.5-2.3.9a7.3 7.3 0 0 0-1.7-1L15 3.5h-4l-.3 2.4a7.3 7.3 0 0 0-1.7 1l-2.3-.9-2 3.5 2 1.5a7.4 7.4 0 0 0 0 2l-2 1.5 2 3.5 2.3-.9a7.3 7.3 0 0 0 1.7 1l.3 2.4h4l.3-2.4a7.3 7.3 0 0 0 1.7-1l2.3.9 2-3.5-2-1.5c.1-.3.1-.7.1-1Z'],
     ],

@@ -148,6 +148,44 @@
   <?php endif; ?>
 </section>
 <?php endif; ?>
+<?php if (!empty($intelSpotlight)): ?>
+<section class="store-spotlight map-spotlight" aria-labelledby="intel-spotlight-title">
+  <div class="store-spotlight-copy">
+    <span class="store-spotlight-badge"><span></span>AgriGreen AI · <?= $wEn ? 'Predictive Analytics & Computer Vision Lab' : 'Intelligence Prédictive & Vision IA' ?></span>
+    <h2 id="intel-spotlight-title"><?= $wEn ? 'Agronomic Intelligence & Leaf Vision Lab' : 'Intelligence agronomique & Diagnostic foliaire IA' ?></h2>
+    <p><?= $wEn
+      ? 'Calculate FAO-56 Penman-Monteith water needs, forecast farm expenses with OLS linear regression, detect spending anomalies (Z-score), compute your IPCC CO₂ offset, and scan leaf photos for plant diseases in real time.'
+      : 'Simulez vos besoins hydriques FAO-56 (ET₀ → ETc), prévoyez vos dépenses par régression linéaire OLS, détectez les anomalies budgétaires (Z-score), calculez votre bilan carbone CO₂ et diagnostiquez les maladies foliaires par vision IA.' ?></p>
+    <div class="store-spotlight-tags" aria-hidden="true">
+      <span>🧠 <?= $wEn ? '5-Axis Sustainability Radar' : 'Radar Durabilité 5 Axes' ?></span>
+      <span>💧 <?= $wEn ? 'FAO-56 Climate Simulator' : 'Simulateur Hydrique FAO-56' ?></span>
+      <span>📈 <?= $wEn ? 'OLS Forecast & Z-Score' : 'Prévision OLS & Z-Score' ?></span>
+      <span>🔬 <?= $wEn ? 'HSV Leaf Disease Scanner' : 'Vision Foliaire HSV' ?></span>
+      <span>🌍 <?= $wEn ? 'Carbon Offset CO₂e' : 'Bilan Carbone CO₂e' ?></span>
+    </div>
+    <a class="store-spotlight-cta" href="<?= route('intelligence') ?>">
+      <span><?= $wEn ? 'Open AI & Vision Lab' : 'Ouvrir le Labo IA & Vision' ?></span>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+    </a>
+  </div>
+  <figure class="store-spotlight-media map-spotlight-media">
+    <img src="public/stitch/assets/images/Vallée agricole et oliveraie ensoleillée.png" alt="AgriGreen AI — Intelligence prédictive & Vision foliaire" loading="lazy">
+    <div class="map-spot-overlay" aria-hidden="true">
+      <svg class="map-spot-route" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="160,26 228,74 202,154 118,154 92,74" stroke="rgba(167,243,208,0.45)" stroke-width="1.5" fill="rgba(16,185,129,0.12)"/>
+        <polygon points="160,46 210,82 190,140 130,140 110,82" stroke="#34d399" stroke-width="2.5" fill="rgba(52,211,153,0.28)"/>
+        <circle cx="160" cy="46" r="5" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
+        <circle cx="210" cy="82" r="5" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
+        <circle cx="190" cy="140" r="5" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
+        <circle cx="130" cy="140" r="5" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
+        <circle cx="110" cy="82" r="5" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
+      </svg>
+      <span class="map-spot-chip map-spot-chip--top">🧠 <?= $wEn ? 'FAO-56 · OLS · Z-Score · HSV' : 'FAO-56 · OLS · Z-Score · HSV' ?></span>
+      <span class="map-spot-chip map-spot-chip--bot">🔬 <?= $wEn ? 'Real-Time Leaf Vision Scanner' : 'Scanner Foliaire en Temps Réel' ?></span>
+    </div>
+  </figure>
+</section>
+<?php endif; ?>
 <?php if (!empty($mapSpotlight)): ?>
 <section class="store-spotlight map-spotlight" aria-labelledby="map-spotlight-title">
   <div class="store-spotlight-copy">

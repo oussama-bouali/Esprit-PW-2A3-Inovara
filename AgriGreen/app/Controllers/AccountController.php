@@ -32,7 +32,11 @@ final class AccountController extends BaseController
                 stopPage(403, 'Formulaire expiré. Rechargez la page.');
             }
             try {
+                $audit = class_exists('AuditLogModel') ? new AuditLogModel(database()) : null;
                 if ($page === 'deconnexion') {
+                    if ($audit && $account) {
+                        $audit->log('auth.logout', 'Authentification', 'Déconnexion volontaire du compte ' . ($account['name'] ?? ''), 'info', $account);
+                    }
                     clearIdentity();
                     redirectPage('accueil');
                 }
@@ -53,6 +57,7 @@ final class AccountController extends BaseController
                                 );
                             } catch (Throwable $ignored) {}
                         }
+                        $audit?->log('auth.password_reset_request', 'Authentification', 'Demande de réinitialisation de mot de passe pour ' . $email, 'warning', $user ?: ['name' => $email, 'role' => 'guest']);
                         $_SESSION['notice'] = 'Si un compte correspond à cette adresse e-mail, les administrateurs AgriGreen ont été notifiés pour réinitialiser votre mot de passe.';
                         redirectPage('connexion');
                     }
@@ -64,10 +69,12 @@ final class AccountController extends BaseController
                     }
                     $user = $users->byEmail($email);
                     if (!$user || $password === '' || strlen($password) > 72 || !password_verify($password, $user['password_hash'])) {
+                        $audit?->log('auth.login.failed', 'Authentification', 'Échec de connexion pour ' . $email, 'warning', ['name' => $email, 'role' => 'guest']);
                         throw new DomainException('Adresse e-mail ou mot de passe incorrect.');
                     }
                     if (!empty($user['is_banned'])) {
                         $reason = trim((string) ($user['ban_reason'] ?? ''));
+                        $audit?->log('auth.login.blocked', 'Authentification', 'Tentative bloquée (compte banni) : ' . $email, 'critical', $user);
                         throw new DomainException(
                             'Votre compte a été banni par un administrateur.' . ($reason !== '' ? ' Motif : ' . $reason : '')
                         );
@@ -78,6 +85,7 @@ final class AccountController extends BaseController
                     $_SESSION['last_seen'] = time();
                     $_SESSION['ag_play_pigeon_intro'] = true;
                     setAppLanguage((string) ($user['preferred_lang'] ?? 'fr'));
+                    $audit?->log('auth.login', 'Authentification', 'Connexion réussie (' . ($user['role'] === 'admin' ? 'Administrateur' : 'Agriculteur') . ')', 'info', $user);
                     if ($user['role'] !== 'admin') {
                         (new NotificationModel(database()))->syncBudgetStatus((int)$user['id']);
                         $_SESSION['ag_login_2d'] = true;
@@ -93,7 +101,9 @@ final class AccountController extends BaseController
                     if (($_POST['accept_terms'] ?? '') !== '1') {
                         throw new DomainException('Vous devez accepter les conditions d’utilisation et la politique de confidentialité pour créer un compte.');
                     }
-                    $users->create($this->details(false, true));
+                    $newUser = $this->details(false, true);
+                    $users->create($newUser);
+                    $audit?->log('auth.register', 'Authentification', 'Nouveau compte agriculteur créé : ' . $newUser->name . ' (' . $newUser->email . ')', 'info', ['name' => $newUser->name, 'role' => 'user']);
                     $_SESSION['notice'] = 'Votre compte agriculteur est créé. Connectez-vous.';
                     redirectPage('connexion');
                 }
@@ -108,13 +118,16 @@ final class AccountController extends BaseController
                     }
                     if ($action === 'ban') {
                         $users->banUser((int) $account['id'], (int) $target, $this->field('ban_reason'));
+                        $audit?->log('admin.user.ban', 'Utilisateurs', 'Bannissement du compte #' . $target . ' · Motif : ' . trim($this->field('ban_reason')), 'critical', $account);
                         $_SESSION['notice'] = 'Utilisateur banni avec succès.';
                     } elseif ($action === 'unban') {
                         $users->unbanUser((int) $target);
+                        $audit?->log('admin.user.unban', 'Utilisateurs', 'Réactivation du compte #' . $target, 'warning', $account);
                         $_SESSION['notice'] = 'Utilisateur réactivé avec succès.';
                     } else {
                         $values = $action === 'delete' ? null : $this->details(true, $action === 'create');
                         $users->manage((int) $account['id'], (int) $account['session_version'], $target ?: 0, $action, $values);
+                        $audit?->log('admin.user.' . $action, 'Utilisateurs', 'Action « ' . $action . ' » exécutée sur compte #' . ($target ?: 0), $action === 'delete' ? 'critical' : 'info', $account);
                         $_SESSION['notice'] = 'Modification enregistrée.';
                     }
                     redirectPage('admin-utilisateurs');

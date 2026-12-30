@@ -47,6 +47,9 @@
 <link rel="stylesheet" href="<?= e(asset('public/vendor/leaflet/leaflet.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('public/css/agrimap.css')) ?>">
 <?php endif; ?>
+<?php if (in_array($page ?? '', ['intelligence', 'admin-intelligence', 'admin-audit', 'verifier-rapport'], true)): ?>
+<link rel="stylesheet" href="<?= e(asset('public/css/intelligence.css')) ?>">
+<?php endif; ?>
 <link rel="stylesheet" href="<?= e(asset('public/css/settings.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('public/css/module-analytics.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('public/stitch/assets/css/home-morph-nav.css')) ?>">

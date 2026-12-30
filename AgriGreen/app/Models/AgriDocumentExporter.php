@@ -144,6 +144,51 @@ final class AgriDocumentExporter
 
         $scriptTag = $forWord ? '' : '<script src="public/js/pdf-print.js" defer></script>';
 
+        // Cryptographic SHA-256 Certificate + Deterministic QR Matrix Seal
+        $certBlock = '';
+        try {
+            if (function_exists('database') && class_exists('ReportCertificateModel')) {
+                $totalRows = 0;
+                foreach ($sheets as $sh) {
+                    if (!empty($sh['rows']) && is_array($sh['rows'])) {
+                        $totalRows += count($sh['rows']);
+                    } elseif (!empty($sh['sections']) && is_array($sh['sections'])) {
+                        foreach ($sh['sections'] as $ss) {
+                            $totalRows += is_array($ss['rows'] ?? null) ? count($ss['rows']) : 0;
+                        }
+                    }
+                }
+                $canonical = json_encode($sheets, JSON_UNESCAPED_UNICODE) ?: $mainTitle;
+                $fmt = $forWord ? 'word' : 'pdf';
+                $db = database();
+                $cert = (new ReportCertificateModel($db))->issue($mainTitle, $canonical, $fmt, null, $totalRows);
+                if (class_exists('AuditLogModel')) {
+                    (new AuditLogModel($db))->log(
+                        'report.export.' . $fmt,
+                        'Certification ' . strtoupper($fmt),
+                        sprintf('Rapport certifié %s (%s · %d lignes)', $cert['code'], $mainTitle, $totalRows),
+                        'info',
+                        null,
+                        ['code' => $cert['code'], 'format' => $fmt]
+                    );
+                }
+                $svgQr = ReportCertificateModel::renderSvgMatrix((string) $cert['sha256_hash'], 84);
+                $verifyHref = (string) $cert['verify_url'];
+                $certBlock = '<div class="cert-seal">'
+                    . ($forWord ? '' : '<div class="cert-qr">' . $svgQr . '</div>')
+                    . '<div class="cert-meta">'
+                    . '<div class="cert-kicker">🔐 ' . $h($isEn ? 'CRYPTOGRAPHIC INTEGRITY SEAL · SHA-256 VERIFIED' : 'SCEAU D’INTÉGRITÉ CRYPTOGRAPHIQUE · CERTIFIÉ SHA-256') . '</div>'
+                    . '<div class="cert-row"><strong>' . $h($isEn ? 'Certificate ID:' : 'Code Certificat :') . '</strong> <code>' . $h($cert['code']) . '</code>'
+                    . ' &nbsp;·&nbsp; <strong>' . $h($isEn ? 'Issuer:' : 'Émetteur :') . '</strong> ' . $h($cert['issuer_name'])
+                    . ' &nbsp;·&nbsp; <strong>' . $h($isEn ? 'Timestamp:' : 'Horodatage :') . '</strong> ' . $h($cert['created_at']) . '</div>'
+                    . '<div class="cert-hash"><strong>SHA-256:</strong> <code>' . $h($cert['sha256_hash']) . '</code></div>'
+                    . '<div class="cert-verify">' . $h($isEn ? 'Verify authenticity online:' : 'Vérifier l’authenticité en ligne :') . ' <a href="' . $h($verifyHref) . '">' . $h($verifyHref) . '</a></div>'
+                    . '</div></div>';
+            }
+        } catch (Throwable) {
+            $certBlock = '';
+        }
+
         return '<!doctype html><html lang="' . ($isEn ? 'en' : 'fr') . '"' . $nsAttrs . '><head>'
             . '<meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -172,7 +217,15 @@ final class AgriDocumentExporter
             . '.data-tbl tr.tot td { background: #e6f4ec; font-weight: 800; color: #0d3a24; border-top: 2px solid #006c49; }'
             . '.num { text-align: right; white-space: nowrap; }'
             . '.ctr { text-align: center; }'
-            . '.doc-foot { margin-top: 24px; padding-top: 10px; border-top: 1px solid #d7e3da; font-size: 8.5pt; color: #5c7265; display: flex; justify-content: space-between; }'
+            . '.cert-seal { margin-top: 22px; padding: 14px 16px; border-radius: 10px; background: #f2faf5; border: 1.5px solid #059669; display: flex; align-items: center; gap: 16px; page-break-inside: avoid; }'
+            . '.cert-qr { flex: none; padding: 4px; background: #ffffff; border: 1px solid #cce0d3; border-radius: 8px; line-height: 0; }'
+            . '.cert-meta { flex: 1 1 auto; min-width: 0; font-size: 8.5pt; color: #1c3a28; line-height: 1.5; }'
+            . '.cert-kicker { font-size: 8pt; font-weight: 800; letter-spacing: 0.08em; color: #047857; margin-bottom: 4px; }'
+            . '.cert-row code { background: #dcfce7; color: #065f46; padding: 1px 6px; border-radius: 4px; font-weight: 800; }'
+            . '.cert-hash { margin-top: 3px; word-break: break-all; font-size: 7.8pt; color: #365242; }'
+            . '.cert-verify { margin-top: 4px; font-size: 8pt; }'
+            . '.cert-verify a { color: #006c49; font-weight: 700; text-decoration: underline; }'
+            . '.doc-foot { margin-top: 16px; padding-top: 10px; border-top: 1px solid #d7e3da; font-size: 8.5pt; color: #5c7265; display: flex; justify-content: space-between; }'
             . '.pdf-toolbar { max-width: 1120px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #133320; color: #ffffff; padding: 12px 18px; border-radius: 14px; box-shadow: 0 10px 26px rgba(19,51,32,0.2); }'
             . '.pdf-tb-left { display: flex; align-items: center; gap: 10px; font-size: 13px; }'
             . '.pdf-tb-left span { color: #a7f3d0; font-size: 12px; }'
@@ -188,6 +241,7 @@ final class AgriDocumentExporter
             . '<div class="doc-sheet">'
             . '<div class="banner"><div class="banner-brand">AgriGreen Tunisie · INOVARA</div><h1>' . $h($mainTitle) . '</h1><p>' . $h($mainSub) . '</p></div>'
             . $body
+            . $certBlock
             . '<div class="doc-foot"><span>AgriGreen Tunisie — Plateforme d’agriculture durable</span><span>' . $h($isEn ? 'Generated on ' : 'Généré le ') . date('d/m/Y H:i') . ' · INOVARA</span></div>'
             . '</div>'
             . $scriptTag

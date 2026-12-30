@@ -34,6 +34,9 @@ $payload = [
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
         <span><?= $en ? 'Use my live GPS' : 'Ma position GPS' ?></span>
       </button>
+      <button type="button" class="outline-btn agmap-poly-hero-btn" data-agmap-poly-toggle>
+        <span>📐 <?= $en ? 'Draw Satellite Field (ha)' : 'Mesurer une parcelle (Satellite)' ?></span>
+      </button>
       <button type="button" class="outline-btn" data-agmap-pick-origin>
         <span>📌 <?= $en ? 'Set my farm on map' : 'Placer ma ferme sur la carte' ?></span>
       </button>
@@ -47,7 +50,14 @@ $payload = [
     <section class="sheet ag-flash-banner ag-flash-banner--error" role="alert"><?= e($context['error']) ?></section>
   <?php endif; ?>
   <?php if (!empty($context['notice'])): ?>
-    <section class="sheet ag-flash-banner ag-flash-banner--notice" role="status"><?= e($context['notice']) ?></section>
+    <section class="sheet ag-flash-banner ag-flash-banner--notice agmap-notice-row" role="status">
+      <span><?= e($context['notice']) ?></span>
+      <?php if (!empty($context['created_parcel_id'])): ?>
+        <a class="primary-btn agmap-notice-cta" href="<?= e(route($isAdmin ? 'admin-exploitations' : 'parcelles')) ?>">
+          <?= $en ? 'Open My Plots →' : 'Voir mes Parcelles →' ?>
+        </a>
+      <?php endif; ?>
+    </section>
   <?php endif; ?>
 
   <!-- Quick "Find Nearest" + Category Filter Bar (full width above workbench so left sidebar has full room!) -->
@@ -111,6 +121,66 @@ $payload = [
             <option value="200">&lt; 200 km</option>
           </select>
         </div>
+      </div>
+
+      <!-- Satellite Geodesic Field Polygon Drawer Card (hidden until activated) -->
+      <div class="agmap-poly-card" data-agmap-poly-card hidden>
+        <div class="agmap-route-head">
+          <div>
+            <span class="agmap-route-kicker">🛰️ <?= $en ? 'Satellite Geodesic Measurer · WGS84' : 'Mesure Satellite Géodésique · WGS84' ?></span>
+            <h3><?= $en ? 'Draw your field boundary' : 'Tracez les sommets de votre parcelle' ?></h3>
+          </div>
+          <button type="button" class="agmap-route-clear" data-agmap-poly-close aria-label="<?= $en ? 'Exit drawing mode' : 'Quitter le mode mesure' ?>">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <p class="agmap-poly-hint" data-agmap-poly-hint>
+          <?= $en
+            ? 'Click corners of your field on the satellite view (min. 3 points). Drag any green handle to fine-tune.'
+            : 'Cliquez les coins de votre parcelle sur la vue satellite (min. 3 points). Glissez un sommet vert pour ajuster.' ?>
+        </p>
+        <div class="agmap-poly-stats">
+          <div class="agmap-poly-stat">
+            <small><?= $en ? 'Area (ha)' : 'Superficie (ha)' ?></small>
+            <strong data-agmap-poly-ha>0,00 ha</strong>
+          </div>
+          <div class="agmap-poly-stat">
+            <small><?= $en ? 'Area (m²)' : 'Surface (m²)' ?></small>
+            <strong data-agmap-poly-m2>0 m²</strong>
+          </div>
+          <div class="agmap-poly-stat">
+            <small><?= $en ? 'Perimeter' : 'Périmètre' ?></small>
+            <strong data-agmap-poly-perim>0 m</strong>
+          </div>
+          <div class="agmap-poly-stat">
+            <small><?= $en ? 'Olives (7×7m) / Drip' : 'Oliviers / Goutte-à-g.' ?></small>
+            <strong data-agmap-poly-agro>0 / 0 m</strong>
+          </div>
+        </div>
+        <div class="agmap-poly-tools">
+          <button type="button" class="agmap-card-btn" data-agmap-poly-demo>⚡ <?= $en ? 'Demo plot' : 'Démo 1,8 ha' ?></button>
+          <button type="button" class="agmap-card-btn" data-agmap-poly-undo>↩ <?= $en ? 'Undo' : 'Annuler' ?></button>
+          <button type="button" class="agmap-card-btn" data-agmap-poly-clear>🗑️ <?= $en ? 'Clear' : 'Effacer' ?></button>
+        </div>
+        <form method="post" action="<?= e(route($pageRoute)) ?>" class="agmap-poly-form" data-agmap-poly-form>
+          <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+          <input type="hidden" name="action" value="create_parcel_from_map">
+          <input type="hidden" name="superficie" value="" data-agmap-poly-ha-input>
+          <input type="hidden" name="description" value="" data-agmap-poly-desc-input>
+          <input type="text" name="nom" maxlength="100" required class="agmap-addr-input" data-agmap-poly-name placeholder="<?= $en ? 'Plot name (e.g. North Olive Grove)' : 'Nom de la parcelle (ex. Oliveraie Nord)' ?>">
+          <div class="agmap-poly-form-row">
+            <input type="text" name="localisation" maxlength="150" required class="agmap-addr-input" data-agmap-poly-loc placeholder="<?= $en ? 'Location (auto-detected)' : 'Localisation (détectée auto)' ?>">
+            <select name="sol" class="agmap-select" data-native-select aria-label="<?= $en ? 'Soil type' : 'Type de sol' ?>">
+              <option value="Argilo-calcaire"><?= $en ? 'Clay-limestone' : 'Argilo-calcaire' ?></option>
+              <option value="Limoneux"><?= $en ? 'Loamy' : 'Limoneux' ?></option>
+              <option value="Sablonneux"><?= $en ? 'Sandy' : 'Sablonneux' ?></option>
+              <option value="Alluvial"><?= $en ? 'Alluvial' : 'Alluvial' ?></option>
+            </select>
+          </div>
+          <button type="submit" class="primary-btn agmap-poly-save" data-agmap-poly-submit disabled>
+            <span>💾 <?= $en ? 'Save directly into My Plots' : 'Enregistrer dans Mes Parcelles' ?></span>
+          </button>
+        </form>
       </div>
 
       <!-- Active Turn-by-Turn Route Card (hidden until a route is requested) -->

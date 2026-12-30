@@ -102,6 +102,9 @@
     if (isAdmin) {
       return [
         { title: en ? 'Admin Dashboard' : 'Tableau de bord Admin', hint: 'Admin', ico: '📊', href: 'index.php?page=admin' },
+        { title: en ? 'AI Intelligence & Vision Lab' : 'Intelligence IA & Vision', hint: 'AI', ico: '🧠', href: 'index.php?page=admin-intelligence' },
+        { title: en ? 'Security Audit Trail & SHA-256' : 'Journal d’audit & Sécurité SHA-256', hint: 'Audit', ico: '🔐', href: 'index.php?page=admin-audit' },
+        { title: en ? 'Verify Report Certificate' : 'Vérifier un certificat PDF (SHA-256)', hint: 'SHA-256', ico: '✅', href: 'index.php?page=verifier-rapport' },
         { title: en ? 'Users & Accounts' : 'Utilisateurs & Comptes', hint: 'Admin', ico: '👥', href: 'index.php?page=admin-utilisateurs' },
         { title: en ? 'Plots & Crops' : 'Parcelles & Cultures', hint: 'Admin', ico: '🌾', href: 'index.php?page=admin-exploitations' },
         { title: en ? 'Livestock & Animal Health' : 'Élevage & Santé animale', hint: 'Admin', ico: '🐄', href: 'index.php?page=admin-elevage' },
@@ -128,6 +131,8 @@
     return [
       { title: en ? '2D Farmer Dashboard' : 'Tableau de bord (2D)', hint: en ? 'Home' : 'Accueil', ico: '🏡', href: 'index.php?page=agriculteur&mode=2d' },
       { title: en ? 'Interactive 3D Farm' : 'Ferme interactive 3D', hint: '3D', ico: '🌍', href: 'index.php?page=agriculteur&mode=3d' },
+      { title: en ? 'AI Intelligence & Leaf Vision Lab' : 'Labo IA & Diagnostic foliaire', hint: 'AI', ico: '🧠', href: 'index.php?page=intelligence' },
+      { title: en ? 'Verify Report Certificate (SHA-256)' : 'Vérifier un certificat PDF (SHA-256)', hint: 'SHA-256', ico: '🔐', href: 'index.php?page=verifier-rapport' },
       { title: en ? 'My Plots' : 'Mes parcelles', hint: 'Module', ico: '🌾', href: 'index.php?page=parcelles' },
       { title: en ? 'My Crops' : 'Mes cultures', hint: 'Module', ico: '🌱', href: 'index.php?page=cultures' },
       { title: en ? 'Irrigation Plans' : 'Plans d’irrigation', hint: 'Module', ico: '💧', href: 'index.php?page=irrigation' },

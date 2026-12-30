@@ -12,13 +12,13 @@ header("Content-Security-Policy: script-src 'self'$chartSource; object-src 'none
 header('Referrer-Policy: strict-origin-when-cross-origin');
 try {
     beginSession();
-    $public = in_array($page, ['accueil', '404', 'connexion', 'inscription', 'conseils', 'conseil', 'langue'], true);
+    $public = in_array($page, ['accueil', '404', 'connexion', 'inscription', 'conseils', 'conseil', 'langue', 'verifier-rapport'], true);
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $allowed = match (true) {
         $page === 'deconnexion' => ['POST'],
         $page === 'avatar' || $page === 'boutique-media' || $page === 'elevage-media' => ['GET'],
         in_array($page, ['residus', 'admin-annonces'], true) => ['GET', 'POST'],
-        $controllerClass === 'SettingsController' || $controllerClass === 'BoutiqueController' || $controllerClass === 'ElevageController' || $controllerClass === 'ForumController' || $controllerClass === 'SupportController' || $controllerClass === 'AiAssistantController' || $controllerClass === 'AdminParcelleController' || $controllerClass === 'AdminIrrigationController' || $controllerClass === 'AdminEquipementController' || $controllerClass === 'AdminBudgetController' || $controllerClass === 'UserBudgetController' || $controllerClass === 'NotificationController' || $controllerClass === 'IrrigationController' => ['GET', 'POST'],
+        $controllerClass === 'SettingsController' || $controllerClass === 'BoutiqueController' || $controllerClass === 'ElevageController' || $controllerClass === 'ForumController' || $controllerClass === 'SupportController' || $controllerClass === 'AiAssistantController' || $controllerClass === 'CarteController' || $controllerClass === 'AdminParcelleController' || $controllerClass === 'AdminIrrigationController' || $controllerClass === 'AdminEquipementController' || $controllerClass === 'AdminBudgetController' || $controllerClass === 'UserBudgetController' || $controllerClass === 'NotificationController' || $controllerClass === 'IrrigationController' => ['GET', 'POST'],
         ($controllerClass === 'AdminController' && in_array($page, ['admin-articles','admin-categories'], true)) || $controllerClass === 'AccountController' || $controllerClass === 'TeamModuleController' || is_subclass_of($controllerClass, 'TeamModuleController') || ($controllerClass === 'ParcelleController' && !in_array($page, ['statistiques', 'fiche-media'], true)) => ['GET', 'POST'],
         default => ['GET'],
     };

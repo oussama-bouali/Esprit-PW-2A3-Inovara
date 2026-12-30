@@ -19,6 +19,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
       <?php if ($loggedIn && $loggedAccount): ?>
         <a href="<?= route($effectiveDashboard) ?>" <?= $page === $effectiveDashboard ? 'aria-current="page"' : '' ?>>Tableau de bord</a>
         <?php if (!$isLoggedAdmin): ?>
+          <a href="<?= route('intelligence') ?>" <?= $page === 'intelligence' ? 'aria-current="page"' : '' ?>>Labo IA</a>
           <a href="<?= route('elevage') ?>" <?= $page === 'elevage' ? 'aria-current="page"' : '' ?>>Élevage</a>
           <a href="<?= route('forum') ?>" <?= $page === 'forum' ? 'aria-current="page"' : '' ?>>Forum</a>
           <a href="<?= route('carte') ?>" <?= $page === 'carte' ? 'aria-current="page"' : '' ?>>Carte</a>
@@ -84,6 +85,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
     $dockBrandSub = 'Admin';
     $dockItems = [
       ['admin', 'dashboard', 'Tableau de bord'],
+      ['admin-intelligence', 'psychology', 'Intelligence IA & Vision'],
       ['admin-exploitations', 'landscape', 'Parcelles & Cultures'],
       ['admin-elevage', 'pets', 'Élevage & Santé animale'],
       ['admin-irrigation', 'water_drop', 'Irrigation & Arrosages'],
@@ -91,6 +93,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
       ['admin-forum', 'forum', 'Modération Forum'],
       ['admin-carte', 'map', 'Carte agricole'],
       ['admin-articles', 'eco', 'Articles écologiques'],
+      ['admin-audit', 'verified_user', 'Audit & Sécurité'],
       ['admin-utilisateurs', 'group', 'Utilisateurs'],
     ];
   } else {
@@ -141,6 +144,10 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
       <a class="hm-dock-item <?= $page === 'boutique' ? 'is-current' : '' ?>" href="<?= route('boutique') ?>" title="Boutique agricole" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>
         <span class="hm-dock-ico hm-dock-ico--badge"><span class="material-symbols-outlined" aria-hidden="true">storefront</span><span class="dock-btq-badge" data-btq-nav-badge hidden>0</span></span>
         <span class="hm-dock-lbl">Boutique agricole</span>
+      </a>
+      <a class="hm-dock-item <?= $page === 'intelligence' ? 'is-current' : '' ?>" href="<?= route('intelligence') ?>" title="Intelligence agronomique & Vision IA" <?= $page === 'intelligence' ? 'aria-current="page"' : '' ?>>
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">psychology</span></span>
+        <span class="hm-dock-lbl">Labo IA &amp; Vision</span>
       </a>
       <a class="hm-dock-item <?= $page === 'carte' ? 'is-current' : '' ?>" href="<?= route('carte') ?>" title="Carte des services agricoles" <?= $page === 'carte' ? 'aria-current="page"' : '' ?>>
         <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">map</span></span>

@@ -35,9 +35,16 @@ if ($supLogged !== null):
           <small data-support-subtitle><?= $supIsAdmin ? ($supEn ? 'Reply to farmer questions' : 'Répondez aux questions des agriculteurs') : ($supEn ? 'AI Agronomist & Admin Help' : 'IA Agronome & Support Admin') ?></small>
         </div>
       </div>
-      <button type="button" class="ag-support-close" data-support-close aria-label="<?= $supEn ? 'Close' : 'Fermer' ?>">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
+      <div class="ag-support-head-actions">
+        <?php if (!$supIsAdmin): ?>
+        <button type="button" class="ag-voice-tts" data-ai-tts-toggle aria-pressed="false"
+          aria-label="<?= $supEn ? 'Toggle AI voice read-aloud' : 'Activer la lecture vocale IA' ?>"
+          title="<?= $supEn ? 'Read AI replies aloud (TTS)' : 'Lire les réponses IA à voix haute (TTS)' ?>">🔇</button>
+        <?php endif; ?>
+        <button type="button" class="ag-support-close" data-support-close aria-label="<?= $supEn ? 'Close' : 'Fermer' ?>">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
     </header>
 
     <?php if (!$supIsAdmin): ?>
@@ -67,7 +74,16 @@ if ($supLogged !== null):
       <?php endif; ?>
       <div class="ag-support-input-row">
         <textarea name="message" rows="2" required maxlength="2000" class="ag-support-textarea" data-support-textarea
-          placeholder="<?= $supIsAdmin ? ($supEn ? 'Write your reply to this farmer…' : 'Écrivez votre réponse à cet agriculteur…') : ($supEn ? 'Ask the AI Agronomist about your farm…' : 'Posez une question à l’IA Agronome…') ?>"></textarea>
+          placeholder="<?= $supIsAdmin ? ($supEn ? 'Write your reply to this farmer…' : 'Écrivez votre réponse à cet agriculteur…') : ($supEn ? 'Ask or speak to the AI Agronomist…' : 'Écrivez ou parlez à l’IA Agronome…') ?>"></textarea>
+        <button type="button" class="ag-voice-mic" data-ai-mic aria-pressed="false"
+          aria-label="<?= $supEn ? 'Voice input (microphone)' : 'Dictée vocale (microphone)' ?>"
+          title="<?= $supEn ? 'Speak with your microphone (FR / EN)' : 'Parler au microphone (FR / EN)' ?>">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3"/>
+            <path d="M5 10a7 7 0 0 0 14 0"/>
+            <path d="M12 17v5M8 22h8"/>
+          </svg>
+        </button>
         <button type="submit" class="ag-support-send" data-support-send aria-label="<?= $supEn ? 'Send' : 'Envoyer' ?>" title="<?= $supEn ? 'Send' : 'Envoyer' ?>">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M22 2 11 13"/>

@@ -81,6 +81,23 @@
   const addLngInput = appEl.querySelector('[data-agmap-add-lng]');
   const pickForAddBtn = appEl.querySelector('[data-agmap-pick-for-add]');
 
+  // Satellite Field Polygon Drawer DOM
+  const polyToggleBtn = appEl.querySelector('[data-agmap-poly-toggle]');
+  const polyCard = appEl.querySelector('[data-agmap-poly-card]');
+  const polyCloseBtn = appEl.querySelector('[data-agmap-poly-close]');
+  const polyHaEl = appEl.querySelector('[data-agmap-poly-ha]');
+  const polyM2El = appEl.querySelector('[data-agmap-poly-m2]');
+  const polyPerimEl = appEl.querySelector('[data-agmap-poly-perim]');
+  const polyAgroEl = appEl.querySelector('[data-agmap-poly-agro]');
+  const polyDemoBtn = appEl.querySelector('[data-agmap-poly-demo]');
+  const polyUndoBtn = appEl.querySelector('[data-agmap-poly-undo]');
+  const polyClearBtn = appEl.querySelector('[data-agmap-poly-clear]');
+  const polyHaInput = appEl.querySelector('[data-agmap-poly-ha-input]');
+  const polyDescInput = appEl.querySelector('[data-agmap-poly-desc-input]');
+  const polyLocInput = appEl.querySelector('[data-agmap-poly-loc]');
+  const polyNameInput = appEl.querySelector('[data-agmap-poly-name]');
+  const polySubmitBtn = appEl.querySelector('[data-agmap-poly-submit]');
+
   // --- State (Default & GPS always pinned to ESPRIT — El Ghazala, Ariana, Tunisia) ---
   const ESPRIT_ORIGIN = {
     lat: 36.8992,
@@ -173,20 +190,23 @@
   let mapLayerMode = 'street';
   osmTiles.addTo(map);
   const layerToggleBtn = appEl.querySelector('[data-agmap-layer-toggle]');
-  layerToggleBtn?.addEventListener('click', () => {
-    if (mapLayerMode === 'street') {
+  function setMapLayer(mode) {
+    if (mode === 'satellite' && mapLayerMode !== 'satellite') {
       map.removeLayer(osmTiles);
       satTiles.addTo(map);
       mapLayerMode = 'satellite';
       mapEl.classList.add('is-satellite');
-      layerToggleBtn.textContent = isEn() ? '🗺️ Street' : '🗺️ Plan';
-    } else {
+      if (layerToggleBtn) layerToggleBtn.textContent = isEn() ? '🗺️ Street' : '🗺️ Plan';
+    } else if (mode === 'street' && mapLayerMode !== 'street') {
       map.removeLayer(satTiles);
       osmTiles.addTo(map);
       mapLayerMode = 'street';
       mapEl.classList.remove('is-satellite');
-      layerToggleBtn.textContent = isEn() ? '🛰️ Satellite' : '🛰️ Satellite';
+      if (layerToggleBtn) layerToggleBtn.textContent = isEn() ? '🛰️ Satellite' : '🛰️ Satellite';
     }
+  }
+  layerToggleBtn?.addEventListener('click', () => {
+    setMapLayer(mapLayerMode === 'street' ? 'satellite' : 'street');
   });
 
   // --- Reverse Geocode (coords -> real Tunisian town/street name via OpenStreetMap Nominatim) ---
@@ -590,8 +610,221 @@
     setOrigin(ESPRIT_ORIGIN.lat, ESPRIT_ORIGIN.lng, ESPRIT_ORIGIN.label, 'exact', 35, true);
   }
 
+  // --- Satellite Field Polygon Drawer & WGS84 Geodesic Calculator ---
+  let polyActive = false;
+  let polyPoints = []; // Array<[lat, lng]>
+  let polyVertexMarkers = [];
+  let polyShape = null;
+  let polyLabelMarker = null;
+  let polyGeocodeTimer = null;
+
+  /** Exact WGS84 spherical-excess geodesic polygon area in m² (Chamberlain & Duquette). */
+  function geodesicAreaM2(pts) {
+    if (!pts || pts.length < 3) return 0;
+    const R = 6378137.0;
+    const rad = Math.PI / 180;
+    let total = 0;
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const p1 = pts[i];
+      const p2 = pts[(i + 1) % n];
+      total += ((p2[1] - p1[1]) * rad) * (2 + Math.sin(p1[0] * rad) + Math.sin(p2[0] * rad));
+    }
+    return Math.abs((total * R * R) / 2);
+  }
+
+  function geodesicPerimeterM(pts) {
+    if (!pts || pts.length < 2) return 0;
+    let sum = 0;
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % n];
+      if (n === 2 && i === 1) break;
+      sum += haversineKm(a[0], a[1], b[0], b[1]) * 1000;
+    }
+    return sum;
+  }
+
+  function clearPolyLayers() {
+    polyVertexMarkers.forEach((m) => map.removeLayer(m));
+    polyVertexMarkers = [];
+    if (polyShape) { map.removeLayer(polyShape); polyShape = null; }
+    if (polyLabelMarker) { map.removeLayer(polyLabelMarker); polyLabelMarker = null; }
+  }
+
+  function refreshPolyMetrics() {
+    clearPolyLayers();
+    const n = polyPoints.length;
+
+    polyPoints.forEach((pt, idx) => {
+      const icon = L.divIcon({
+        className: 'agmap-poly-vtx-wrap',
+        html: `<div class="agmap-poly-vtx"><span>${idx + 1}</span></div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+      });
+      const marker = L.marker(pt, { icon, draggable: true, zIndexOffset: 950 }).addTo(map);
+      marker.on('drag', (ev) => {
+        const ll = ev.target.getLatLng();
+        polyPoints[idx] = [ll.lat, ll.lng];
+        updatePolyGeometryOnly();
+      });
+      marker.on('dragend', () => {
+        schedulePolyReverseGeocode();
+      });
+      polyVertexMarkers.push(marker);
+    });
+
+    updatePolyGeometryOnly();
+    if (n >= 3) schedulePolyReverseGeocode();
+  }
+
+  function updatePolyGeometryOnly() {
+    if (polyShape) { map.removeLayer(polyShape); polyShape = null; }
+    if (polyLabelMarker) { map.removeLayer(polyLabelMarker); polyLabelMarker = null; }
+
+    const n = polyPoints.length;
+    if (n >= 3) {
+      polyShape = L.polygon(polyPoints, {
+        color: '#34d399',
+        weight: 3,
+        fillColor: '#10b981',
+        fillOpacity: 0.28,
+        dashArray: '6 4',
+      }).addTo(map);
+    } else if (n === 2) {
+      polyShape = L.polyline(polyPoints, {
+        color: '#34d399',
+        weight: 3,
+        dashArray: '6 4',
+      }).addTo(map);
+    }
+
+    const areaM2 = geodesicAreaM2(polyPoints);
+    const areaHa = areaM2 / 10000;
+    const perimM = geodesicPerimeterM(polyPoints);
+    const olives = Math.round(areaM2 / 49); // 7m x 7m standard Tunisian spacing
+    const dripM = Math.round(areaM2 / 4);   // 4m drip-line row spacing
+    const decSep = isEn() ? '.' : ',';
+
+    if (polyHaEl) polyHaEl.textContent = `${areaHa.toFixed(2).replace('.', decSep)} ha`;
+    if (polyM2El) polyM2El.textContent = `${Math.round(areaM2).toLocaleString(isEn() ? 'en-US' : 'fr-FR')} m²`;
+    if (polyPerimEl) polyPerimEl.textContent = `${Math.round(perimM).toLocaleString(isEn() ? 'en-US' : 'fr-FR')} m`;
+    if (polyAgroEl) polyAgroEl.textContent = `${olives.toLocaleString(isEn() ? 'en-US' : 'fr-FR')} / ${dripM.toLocaleString(isEn() ? 'en-US' : 'fr-FR')} m`;
+
+    const valid = n >= 3 && areaHa >= 0.01;
+    if (polySubmitBtn) polySubmitBtn.disabled = !valid;
+    if (polyHaInput) polyHaInput.value = valid ? areaHa.toFixed(2) : '';
+    if (polyDescInput && valid) {
+      const cLat = polyPoints.reduce((s, p) => s + p[0], 0) / n;
+      const cLng = polyPoints.reduce((s, p) => s + p[1], 0) / n;
+      polyDescInput.value = isEn()
+        ? `Satellite GPS parcel (${n} vertices · ${cLat.toFixed(5)}, ${cLng.toFixed(5)}) — Perimeter: ${Math.round(perimM)} m · Est. capacity: ~${olives} olive trees (7×7m) or ${dripM} m drip tubing.`
+        : `Parcelle mesurée par satellite (${n} sommets · ${cLat.toFixed(5)}, ${cLng.toFixed(5)}) — Périmètre : ${Math.round(perimM)} m · Capacité estimée : ~${olives} oliviers (7×7m) ou ${dripM} m de goutte-à-goutte.`;
+    }
+
+    if (n >= 3) {
+      const cLat = polyPoints.reduce((s, p) => s + p[0], 0) / n;
+      const cLng = polyPoints.reduce((s, p) => s + p[1], 0) / n;
+      const lblIcon = L.divIcon({
+        className: 'agmap-poly-lbl-wrap',
+        html: `<div class="agmap-poly-lbl">${esc(areaHa.toFixed(2).replace('.', decSep))} ha · ${Math.round(perimM)} m</div>`,
+        iconSize: [140, 28],
+        iconAnchor: [70, 14],
+      });
+      polyLabelMarker = L.marker([cLat, cLng], { icon: lblIcon, interactive: false, zIndexOffset: 940 }).addTo(map);
+    }
+  }
+
+  function schedulePolyReverseGeocode() {
+    if (polyGeocodeTimer) window.clearTimeout(polyGeocodeTimer);
+    polyGeocodeTimer = window.setTimeout(async () => {
+      if (polyPoints.length < 3 || !polyLocInput) return;
+      const cLat = polyPoints.reduce((s, p) => s + p[0], 0) / polyPoints.length;
+      const cLng = polyPoints.reduce((s, p) => s + p[1], 0) / polyPoints.length;
+      const place = await reverseGeocode(cLat, cLng);
+      if (place && (!polyLocInput.value || polyLocInput.dataset.autoFilled === '1')) {
+        polyLocInput.value = place;
+        polyLocInput.dataset.autoFilled = '1';
+      } else if (!polyLocInput.value) {
+        polyLocInput.value = `${cLat.toFixed(4)}, ${cLng.toFixed(4)} (Tunisie)`;
+        polyLocInput.dataset.autoFilled = '1';
+      }
+    }, 350);
+  }
+
+  function enterPolyMode() {
+    if (pickMode) exitPickMode();
+    polyActive = true;
+    if (polyCard) polyCard.hidden = false;
+    polyToggleBtn?.classList.add('is-active');
+    mapEl.classList.add('is-picking');
+    setMapLayer('satellite');
+    if (map.getZoom() < 15) {
+      map.flyTo([origin.lat, origin.lng], 16, { duration: 0.75 });
+    }
+    if (pickBanner) pickBanner.hidden = false;
+    if (pickMsg) {
+      pickMsg.textContent = isEn()
+        ? '🛰️ Satellite Plot Mode: click corners of your field to measure hectares (WGS84)'
+        : '🛰️ Mode Parcelle Satellite : cliquez les coins de votre terrain pour mesurer la surface (ha)';
+    }
+  }
+
+  function exitPolyMode() {
+    polyActive = false;
+    if (polyCard) polyCard.hidden = true;
+    polyToggleBtn?.classList.remove('is-active');
+    mapEl.classList.remove('is-picking');
+    if (pickBanner && !pickMode) pickBanner.hidden = true;
+    polyPoints = [];
+    clearPolyLayers();
+  }
+
+  polyToggleBtn?.addEventListener('click', () => {
+    if (polyActive) exitPolyMode();
+    else enterPolyMode();
+  });
+  polyCloseBtn?.addEventListener('click', exitPolyMode);
+  polyUndoBtn?.addEventListener('click', () => {
+    if (!polyPoints.length) return;
+    polyPoints.pop();
+    refreshPolyMetrics();
+  });
+  polyClearBtn?.addEventListener('click', () => {
+    polyPoints = [];
+    refreshPolyMetrics();
+  });
+  polyDemoBtn?.addEventListener('click', () => {
+    // Draw a realistic ~1.85 ha agricultural field polygon near Esprit / Raoued agricultural belt
+    const baseLat = 36.9125;
+    const baseLng = 10.1780;
+    polyPoints = [
+      [baseLat + 0.00072, baseLng - 0.00085],
+      [baseLat + 0.00082, baseLng + 0.00075],
+      [baseLat - 0.00038, baseLng + 0.00095],
+      [baseLat - 0.00068, baseLng - 0.00018],
+      [baseLat - 0.00032, baseLng - 0.00096],
+    ];
+    setMapLayer('satellite');
+    refreshPolyMetrics();
+    if (polyShape) map.fitBounds(polyShape.getBounds(), { padding: [55, 55], maxZoom: 17 });
+    if (polyNameInput && !polyNameInput.value) {
+      polyNameInput.value = isEn() ? 'El Ghazala North Olive Plot' : 'Oliveraie Nord El Ghazala';
+    }
+    if (polyLocInput) {
+      polyLocInput.value = 'Raoued / El Ghazala, Ariana';
+      polyLocInput.dataset.autoFilled = '1';
+    }
+  });
+  polyLocInput?.addEventListener('input', () => {
+    polyLocInput.dataset.autoFilled = '0';
+  });
+
   // --- Pick on Map Mode ---
   function enterPickMode(mode) {
+    if (polyActive) exitPolyMode();
     pickMode = mode;
     mapEl.classList.add('is-picking');
     if (pickBanner) pickBanner.hidden = false;
@@ -609,6 +842,11 @@
   }
 
   map.on('click', async (e) => {
+    if (polyActive) {
+      polyPoints.push([e.latlng.lat, e.latlng.lng]);
+      refreshPolyMetrics();
+      return;
+    }
     if (!pickMode) return;
     const { lat, lng } = e.latlng;
     if (pickMode === 'origin') {
@@ -656,6 +894,10 @@
   });
   pickOriginBtn?.addEventListener('click', () => enterPickMode('origin'));
   pickCancelBtn?.addEventListener('click', () => {
+    if (polyActive) {
+      exitPolyMode();
+      return;
+    }
     const wasAdd = pickMode === 'add';
     exitPickMode();
     if (wasAdd && addModal) addModal.hidden = false;
@@ -759,7 +1001,8 @@
   addModal?.addEventListener('click', (e) => { if (e.target === addModal) addModal.hidden = true; });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (pickMode) exitPickMode();
+      if (polyActive) exitPolyMode();
+      else if (pickMode) exitPickMode();
       else if (addModal && !addModal.hidden) addModal.hidden = true;
     }
   });
