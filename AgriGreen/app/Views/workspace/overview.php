@@ -166,8 +166,18 @@
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
     </a>
   </div>
-  <figure class="store-spotlight-media">
-    <img src="public/stitch/assets/images/Carte agricole et climatique de Tunisie.png" alt="AgriMap — Carte des services agricoles en Tunisie" loading="lazy">
+  <figure class="store-spotlight-media map-spotlight-media">
+    <img src="public/stitch/assets/images/Panorama agricole sous les oliviers.png" alt="AgriMap — Carte GPS des services agricoles en Tunisie" loading="lazy">
+    <div class="map-spot-overlay" aria-hidden="true">
+      <svg class="map-spot-route" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M46 156 C92 146 112 96 164 102 C214 108 232 62 276 48" stroke="#34d399" stroke-width="10" stroke-linecap="round" opacity="0.28"/>
+        <path class="map-spot-dash" d="M46 156 C92 146 112 96 164 102 C214 108 232 62 276 48" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="8 7"/>
+        <circle cx="46" cy="156" r="11" fill="#0284c7" stroke="#ffffff" stroke-width="3"/>
+        <circle cx="276" cy="48" r="12" fill="#10b981" stroke="#ffffff" stroke-width="3"/>
+      </svg>
+      <span class="map-spot-chip map-spot-chip--top">🧭 <?= $wEn ? 'Live GPS Route · 12 min' : 'Itinéraire GPS · 12 min' ?></span>
+      <span class="map-spot-chip map-spot-chip--bot">📍 <?= $wEn ? '50+ Services across Tunisia' : '50+ Points partout en Tunisie' ?></span>
+    </div>
   </figure>
 </section>
 <?php endif; ?>

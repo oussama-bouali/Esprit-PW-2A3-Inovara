@@ -44,6 +44,9 @@
   const pickOriginBtn = appEl.querySelector('[data-agmap-pick-origin]');
   const openAddBtn = appEl.querySelector('[data-agmap-open-add]');
   const originLabelEl = appEl.querySelector('[data-agmap-origin-label]');
+  const addrInput = appEl.querySelector('[data-agmap-addr-input]');
+  const addrGoBtn = appEl.querySelector('[data-agmap-addr-go]');
+  const addrResultsEl = appEl.querySelector('[data-agmap-addr-results]');
   const govOriginSel = appEl.querySelector('[data-agmap-gov-origin]');
   const radiusSel = appEl.querySelector('[data-agmap-radius]');
   const searchInput = appEl.querySelector('[data-agmap-search]');
@@ -180,7 +183,46 @@
     }
   });
 
-  // --- Origin Marker ---
+  // --- Reverse Geocode (coords -> real Tunisian town/street name via OpenStreetMap Nominatim) ---
+  async function reverseGeocode(lat, lng) {
+    try {
+      const lang = isEn() ? 'en' : 'fr';
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}&accept-language=${lang}`);
+      if (!res.ok) return null;
+      const d = await res.json();
+      const a = d?.address || {};
+      const parts = [a.road || a.neighbourhood || a.suburb, a.village || a.town || a.city || a.county, a.state].filter(Boolean);
+      return parts.slice(0, 2).join(', ') || (d.display_name ? d.display_name.split(',').slice(0, 2).join(', ') : null);
+    } catch {
+      return null;
+    }
+  }
+
+  // --- Forward Geocode (search exact Tunisian city, village or street) ---
+  async function searchTunisianAddress() {
+    const q = (addrInput?.value || '').trim();
+    if (q.length < 2 || !addrResultsEl) return;
+    addrResultsEl.hidden = false;
+    addrResultsEl.innerHTML = `<div class="agmap-addr-loading">${esc(isEn() ? 'Searching in Tunisia…' : 'Recherche en Tunisie…')}</div>`;
+    try {
+      const lang = isEn() ? 'en' : 'fr';
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=tn&limit=5&accept-language=${lang}&q=${encodeURIComponent(q)}`);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const items = await res.json();
+      if (!Array.isArray(items) || !items.length) {
+        addrResultsEl.innerHTML = `<div class="agmap-addr-loading">${esc(isEn() ? 'No matching address found in Tunisia.' : 'Aucune adresse trouvée en Tunisie.')}</div>`;
+        return;
+      }
+      addrResultsEl.innerHTML = items.map((it) => {
+        const shortName = String(it.display_name || '').split(',').slice(0, 3).join(', ');
+        return `<button type="button" class="agmap-addr-item" data-addr-lat="${esc(it.lat)}" data-addr-lng="${esc(it.lon)}" data-addr-lbl="${esc(shortName)}">📍 ${esc(shortName)}</button>`;
+      }).join('');
+    } catch {
+      addrResultsEl.innerHTML = `<div class="agmap-addr-loading">${esc(isEn() ? 'Address lookup unavailable. Drag the blue pin on the map.' : 'Recherche indisponible. Glissez le point bleu sur la carte.')}</div>`;
+    }
+  }
+
+  // --- Origin Marker (Draggable for meter-accurate farm placement!) ---
   function renderOriginMarker(accuracyMeters = 0) {
     if (originMarker) map.removeLayer(originMarker);
     if (originHalo) map.removeLayer(originHalo);
@@ -192,9 +234,23 @@
       iconAnchor: [14, 14],
     });
 
-    originMarker = L.marker([origin.lat, origin.lng], { icon, zIndexOffset: 900 })
+    originMarker = L.marker([origin.lat, origin.lng], { icon, zIndexOffset: 900, draggable: true })
       .addTo(map)
-      .bindPopup(`<strong>📍 ${esc(isEn() ? 'Your departure position' : 'Votre position de départ')}</strong><br><small>${esc(origin.label)}</small>`);
+      .bindPopup(`<strong>📍 ${esc(isEn() ? 'Your exact departure point' : 'Votre point de départ exact')}</strong><br><small>${esc(origin.label)}</small><br><small style="opacity:.75">${esc(isEn() ? 'Drag this blue pin to adjust' : 'Glissez ce point bleu pour ajuster')}</small>`);
+
+    originMarker.on('dragend', async () => {
+      const pos = originMarker.getLatLng();
+      const fallbackLbl = `${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)}`;
+      setOrigin(pos.lat, pos.lng, fallbackLbl, 'manual', 0, false);
+      const realName = await reverseGeocode(pos.lat, pos.lng);
+      if (realName) {
+        origin.label = realName;
+        saveOrigin(origin);
+        if (originLabelEl) originLabelEl.textContent = realName;
+        originMarker.setPopupContent(`<strong>📍 ${esc(isEn() ? 'Your exact departure point' : 'Votre point de départ exact')}</strong><br><small>${esc(realName)}</small>`);
+      }
+      notify(isEn() ? 'Exact departure position updated!' : 'Position exacte mise à jour !', 'success');
+    });
 
     if (accuracyMeters > 0 && accuracyMeters < 20000) {
       originHalo = L.circle([origin.lat, origin.lng], {
@@ -214,7 +270,8 @@
     saveOrigin(origin);
     renderOriginMarker(accuracy);
     if (fly) {
-      map.flyTo([lat, lng], source === 'gps' ? 11 : 9, { duration: 0.9 });
+      const z = source === 'exact' ? 14 : (source === 'gps' ? (accuracy > 1000 ? 11 : 14) : 10);
+      map.flyTo([lat, lng], z, { duration: 0.85 });
     }
     renderAll();
     if (activeRouteInfo) {
@@ -522,28 +579,43 @@
     if (marker) marker.openPopup();
   }
 
-  // --- GPS Geolocation ---
+  // --- GPS Geolocation (with accuracy check + reverse geocoding) ---
   function requestLiveGps(silent = false) {
     if (!navigator.geolocation) {
-      if (!silent) notify(isEn() ? 'GPS is not supported on this browser. Choose your governorate instead.' : 'La géolocalisation GPS n’est pas disponible. Choisissez votre gouvernorat.', 'error');
+      if (!silent) notify(isEn() ? 'GPS is not supported on this browser. Search your town or drag the blue pin.' : 'La géolocalisation GPS n’est pas disponible. Recherchez votre ville ou glissez le point bleu.', 'error');
       return;
     }
     gpsBtn?.classList.add('is-loading');
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
+      async (pos) => {
         gpsBtn?.classList.remove('is-loading');
         const { latitude, longitude, accuracy } = pos.coords;
-        const label = isEn()
-          ? `My live GPS (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`
-          : `Ma position GPS (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`;
-        setOrigin(latitude, longitude, label, 'gps', accuracy || 0, true);
-        if (!silent) notify(isEn() ? 'GPS location detected! Places sorted by nearest.' : 'Position GPS détectée ! Lieux triés du plus proche.', 'success');
+        const acc = Math.round(accuracy || 0);
+        const coarse = acc > 800;
+        const placeName = await reverseGeocode(latitude, longitude);
+        const baseName = placeName || `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+        const label = coarse
+          ? `${baseName} (${isEn() ? 'approx. Wi-Fi/IP' : 'approx. Wi-Fi/IP'} ±${(acc / 1000).toFixed(1)} km)`
+          : `${baseName} (GPS ±${acc} m)`;
+        setOrigin(latitude, longitude, label, 'gps', acc, true);
+        if (!silent) {
+          if (coarse) {
+            notify(
+              isEn()
+                ? `Approximate PC Wi-Fi/IP location (±${(acc / 1000).toFixed(1)} km). Type your exact town or drag the blue pin on the map for precision.`
+                : `Position Wi-Fi/IP PC approximative (±${(acc / 1000).toFixed(1)} km). Saisissez votre ville exacte ou glissez le point bleu sur la carte.`,
+              'info'
+            );
+          } else {
+            notify(isEn() ? `Exact GPS location detected (${baseName})!` : `Position GPS précise détectée (${baseName}) !`, 'success');
+          }
+        }
       },
       () => {
         gpsBtn?.classList.remove('is-loading');
-        if (!silent) notify(isEn() ? 'GPS permission denied — select your governorate or click on the map.' : 'Accès GPS refusé — sélectionnez votre gouvernorat ou cliquez sur la carte.', 'info');
+        if (!silent) notify(isEn() ? 'GPS permission denied — type your exact city or drag the blue pin on the map.' : 'Accès GPS refusé — saisissez votre ville exacte ou glissez le point bleu sur la carte.', 'info');
       },
-      { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
   }
 
@@ -565,16 +637,20 @@
     if (pickBanner) pickBanner.hidden = true;
   }
 
-  map.on('click', (e) => {
+  map.on('click', async (e) => {
     if (!pickMode) return;
     const { lat, lng } = e.latlng;
     if (pickMode === 'origin') {
-      const label = isEn()
-        ? `My farm (${lat.toFixed(4)}, ${lng.toFixed(4)})`
-        : `Ma ferme (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-      setOrigin(lat, lng, label, 'manual', 0, false);
+      const fallbackLbl = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+      setOrigin(lat, lng, fallbackLbl, 'exact', 0, false);
       exitPickMode();
-      notify(isEn() ? 'Farm location updated!' : 'Position de votre ferme mise à jour !', 'success');
+      const realName = await reverseGeocode(lat, lng);
+      if (realName) {
+        origin.label = realName;
+        saveOrigin(origin);
+        if (originLabelEl) originLabelEl.textContent = realName;
+      }
+      notify(isEn() ? 'Exact farm location set!' : 'Position exacte de votre ferme enregistrée !', 'success');
     } else if (pickMode === 'add') {
       if (addLatInput) addLatInput.value = lat.toFixed(6);
       if (addLngInput) addLngInput.value = lng.toFixed(6);
@@ -586,6 +662,27 @@
 
   // --- Event Listeners ---
   gpsBtn?.addEventListener('click', () => requestLiveGps(false));
+  addrGoBtn?.addEventListener('click', searchTunisianAddress);
+  addrInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      searchTunisianAddress();
+    }
+  });
+  addrInput?.addEventListener('input', () => {
+    if (!(addrInput.value || '').trim() && addrResultsEl) addrResultsEl.hidden = true;
+  });
+  addrResultsEl?.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-addr-lat]');
+    if (!item) return;
+    const lat = Number(item.dataset.addrLat);
+    const lng = Number(item.dataset.addrLng);
+    const lbl = item.dataset.addrLbl || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    if (addrInput) addrInput.value = lbl;
+    addrResultsEl.hidden = true;
+    setOrigin(lat, lng, lbl, 'exact', 0, true);
+    notify(isEn() ? `Departure set to ${lbl}` : `Départ fixé à ${lbl}`, 'success');
+  });
   pickOriginBtn?.addEventListener('click', () => enterPickMode('origin'));
   pickCancelBtn?.addEventListener('click', () => {
     const wasAdd = pickMode === 'add';

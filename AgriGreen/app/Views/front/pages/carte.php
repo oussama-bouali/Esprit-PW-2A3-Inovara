@@ -88,10 +88,15 @@ $payload = [
         <div class="agmap-origin-head">
           <span class="agmap-origin-dot" aria-hidden="true"></span>
           <div class="agmap-origin-copy">
-            <small><?= $en ? 'Your departure point' : 'Votre point de départ' ?></small>
-            <strong data-agmap-origin-label><?= $en ? 'Tunis (default) — Click GPS or pick governorate' : 'Tunis (par défaut) — Cliquez GPS ou choisissez' ?></strong>
+            <small><?= $en ? 'Your exact departure point (drag blue pin or search)' : 'Votre position exacte (glissez le point bleu ou recherchez)' ?></small>
+            <strong data-agmap-origin-label><?= $en ? 'Tunis (default) — Search your town or drag pin' : 'Tunis (par défaut) — Recherchez votre ville ou glissez le point' ?></strong>
           </div>
         </div>
+        <div class="agmap-addr-row">
+          <input type="search" class="agmap-addr-input" data-agmap-addr-input placeholder="<?= $en ? 'Enter your exact city, street or village (e.g. Ariana, Soliman…)' : 'Saisissez votre ville, rue ou village exact (ex. Ariana, Soliman…)' ?>" aria-label="<?= $en ? 'Search exact departure address' : 'Rechercher votre adresse exacte' ?>">
+          <button type="button" class="agmap-addr-go" data-agmap-addr-go title="<?= $en ? 'Set exact location' : 'Localiser' ?>">📍</button>
+        </div>
+        <div class="agmap-addr-results" data-agmap-addr-results hidden></div>
         <div class="agmap-origin-controls">
           <select class="agmap-select" data-agmap-gov-origin data-native-select aria-label="<?= $en ? 'Choose your governorate' : 'Choisir votre gouvernorat' ?>">
             <?php foreach ($governorates as $govName => $coords): ?>
