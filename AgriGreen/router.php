@@ -10,6 +10,7 @@ $mimeTypes = [
     'css' => 'text/css; charset=UTF-8',
     'js' => 'application/javascript; charset=UTF-8',
     'png' => 'image/png',
+    'gif' => 'image/gif',
     'svg' => 'image/svg+xml',
     'webp' => 'image/webp',
     'jpg' => 'image/jpeg',

@@ -169,17 +169,8 @@
     </a>
   </div>
   <figure class="store-spotlight-media map-spotlight-media">
-    <img src="public/stitch/assets/images/Vallée agricole et oliveraie ensoleillée.png" alt="AgriGreen AI — Intelligence prédictive & Vision foliaire" loading="lazy">
+    <img src="<?= e(asset('public/stitch/assets/images/intelligence-lab-agrigreen.gif')) ?>" alt="AgriGreen AI — Agronomic Intelligence & Leaf Vision Lab" loading="eager">
     <div class="map-spot-overlay" aria-hidden="true">
-      <svg class="map-spot-route" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="160,26 228,74 202,154 118,154 92,74" stroke="rgba(167,243,208,0.45)" stroke-width="1.5" fill="rgba(16,185,129,0.12)"/>
-        <polygon points="160,46 210,82 190,140 130,140 110,82" stroke="#34d399" stroke-width="2.5" fill="rgba(52,211,153,0.28)"/>
-        <circle cx="160" cy="46" r="5" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
-        <circle cx="210" cy="82" r="5" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
-        <circle cx="190" cy="140" r="5" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
-        <circle cx="130" cy="140" r="5" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
-        <circle cx="110" cy="82" r="5" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
-      </svg>
       <span class="map-spot-chip map-spot-chip--top">🧠 <?= $wEn ? 'FAO-56 · OLS · Z-Score · HSV' : 'FAO-56 · OLS · Z-Score · HSV' ?></span>
       <span class="map-spot-chip map-spot-chip--bot">🔬 <?= $wEn ? 'Real-Time Leaf Vision Scanner' : 'Scanner Foliaire en Temps Réel' ?></span>
     </div>
