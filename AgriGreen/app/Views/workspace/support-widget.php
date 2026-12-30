@@ -10,7 +10,9 @@ if ($supLogged !== null):
       <strong data-support-popup-title></strong>
       <p data-support-popup-text></p>
     </div>
-    <button type="button" class="ag-support-popup-close" data-support-popup-close aria-label="<?= $supEn ? 'Dismiss' : 'Fermer' ?>">×</button>
+    <button type="button" class="ag-support-popup-close" data-support-popup-close aria-label="<?= $supEn ? 'Dismiss' : 'Fermer' ?>">
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
   </div>
 
   <button type="button" class="ag-support-fab" data-support-toggle aria-expanded="false" aria-controls="ag-support-panel"

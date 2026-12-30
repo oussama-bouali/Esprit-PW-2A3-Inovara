@@ -1112,18 +1112,45 @@ html[data-theme="dark"] .ag-pw-meter[data-level="4"] .ag-pw-label { color: #86ef
   top: 50%;
   right: 12px;
   transform: translateY(-50%);
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
+  padding: 0 !important;
+  min-width: 28px;
+  min-height: 28px;
   border-radius: 999px;
   border: 0;
   background: rgba(19, 51, 32, 0.08);
   color: inherit;
-  font-size: 16px;
-  line-height: 1;
+  font-size: 14px;
+  line-height: 0 !important;
   cursor: pointer;
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+/* Global mathematical centering for EVERY icon close button site-wide */
+.ag-dismiss-btn,
+.ag-support-close,
+.ag-support-popup-close,
+.notification-live-toast-close,
+[data-residu-dismiss],
+.closebtn {
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 0 !important;
+}
+.ag-dismiss-btn svg,
+.ag-support-close svg,
+.ag-support-popup-close svg,
+.notification-live-toast-close svg,
+[data-residu-dismiss] svg,
+.closebtn svg {
+  display: block;
+  flex-shrink: 0;
 }
 .ag-dismiss-btn:hover {
   background: rgba(19, 51, 32, 0.16);

@@ -105,7 +105,7 @@
     closeBtn.type = 'button';
     closeBtn.className = 'notification-live-toast-close';
     closeBtn.setAttribute('aria-label', isEn() ? 'Dismiss' : 'Fermer');
-    closeBtn.textContent = '×';
+    closeBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
     closeBtn.addEventListener('click', e => {
       e.stopPropagation();
       toast.remove();
