@@ -33,7 +33,9 @@ if ($supLogged !== null):
           <small data-support-subtitle><?= $supIsAdmin ? ($supEn ? 'Reply to farmer questions' : 'Répondez aux questions des agriculteurs') : ($supEn ? 'AI Agronomist & Admin Help' : 'IA Agronome & Support Admin') ?></small>
         </div>
       </div>
-      <button type="button" class="ag-support-close" data-support-close aria-label="<?= $supEn ? 'Close' : 'Fermer' ?>">×</button>
+      <button type="button" class="ag-support-close" data-support-close aria-label="<?= $supEn ? 'Close' : 'Fermer' ?>">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </header>
 
     <?php if (!$supIsAdmin): ?>

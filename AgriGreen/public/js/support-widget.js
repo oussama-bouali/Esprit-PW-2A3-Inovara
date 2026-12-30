@@ -479,6 +479,17 @@
     if (e.key === 'Escape' && isOpen) closePanel();
   });
 
+  // Enter sends message; Shift + Enter inserts a new line
+  msgInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      if ((msgInput.value || '').trim() && !sendBtn.disabled) {
+        if (typeof form.requestSubmit === 'function') form.requestSubmit();
+        else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      }
+    }
+  });
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const msg = (msgInput.value || '').trim();
