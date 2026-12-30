@@ -49,7 +49,67 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeAllExports(null);
   });
+
+  // Body-mounted fixed green tooltip portal for Export buttons (never covered by cards & zero white duplicate)
+  let exportTipEl = null;
+  let activeExportTipTrigger = null;
+  const ensureExportTip = () => {
+    if (exportTipEl) return exportTipEl;
+    exportTipEl = document.createElement('div');
+    exportTipEl.className = 'ag-export-float-tip';
+    exportTipEl.setAttribute('role', 'tooltip');
+    exportTipEl.hidden = true;
+    document.body.appendChild(exportTipEl);
+    return exportTipEl;
+  };
+  const hideExportTip = () => {
+    activeExportTipTrigger = null;
+    if (exportTipEl) {
+      exportTipEl.hidden = true;
+      exportTipEl.classList.remove('is-visible', 'is-above');
+    }
+  };
+  const showExportTip = trigger => {
+    const menu = trigger.closest('[data-export-menu]');
+    if (menu && menu.classList.contains('is-open')) {
+      hideExportTip();
+      return;
+    }
+    const text = trigger.getAttribute('data-export-tip');
+    if (!text) return;
+    const tip = ensureExportTip();
+    activeExportTipTrigger = trigger;
+    tip.textContent = text;
+    tip.hidden = false;
+    tip.classList.remove('is-above');
+
+    const r = trigger.getBoundingClientRect();
+    const tw = tip.offsetWidth || 280;
+    const th = tip.offsetHeight || 54;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    let left = r.right - tw;
+    if (left < 12) left = Math.max(12, r.left);
+    if (left + tw > vw - 12) left = Math.max(12, vw - tw - 12);
+
+    const placeAbove = (r.bottom + 12 + th > vh - 12) && (r.top - 12 - th >= 12);
+    const top = placeAbove ? (r.top - th - 10) : (r.bottom + 10);
+    const arrowLeft = Math.max(14, Math.min(tw - 22, (r.left + r.width / 2) - left - 5));
+
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+    tip.style.setProperty('--tip-arrow-x', Math.round(arrowLeft) + 'px');
+    tip.classList.toggle('is-above', placeAbove);
+    tip.classList.add('is-visible');
+  };
+
   document.addEventListener('mouseover', e => {
+    const trig = e.target.closest('[data-export-tip]');
+    if (trig) {
+      showExportTip(trig);
+      return;
+    }
     const opt = e.target.closest('[data-export-desc]');
     if (!opt) return;
     const dd = opt.closest('[data-export-dropdown]');
@@ -57,11 +117,29 @@
     if (box) box.textContent = opt.dataset.exportDesc || box.dataset.defaultDesc || '';
   });
   document.addEventListener('mouseout', e => {
+    const trig = e.target.closest('[data-export-tip]');
+    if (trig && !trig.contains(e.relatedTarget)) {
+      hideExportTip();
+    }
     const dd = e.target.closest('[data-export-dropdown]');
     if (!dd || dd.contains(e.relatedTarget)) return;
     const box = dd.querySelector('[data-export-preview]');
     if (box && box.dataset.defaultDesc) box.textContent = box.dataset.defaultDesc;
   });
+  document.addEventListener('focusin', e => {
+    const trig = e.target.closest('[data-export-tip]');
+    if (trig) showExportTip(trig);
+  });
+  document.addEventListener('focusout', e => {
+    if (activeExportTipTrigger && e.target.closest('[data-export-tip]') === activeExportTipTrigger) {
+      hideExportTip();
+    }
+  });
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-export-trigger]')) hideExportTip();
+  }, true);
+  window.addEventListener('scroll', hideExportTip, { passive: true, capture: true });
+  window.addEventListener('resize', hideExportTip, { passive: true });
   if (!triggerBtns.length) return;
 
   const isAdmin = document.body.classList.contains('admin-shell');

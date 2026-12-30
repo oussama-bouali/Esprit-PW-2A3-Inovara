@@ -53,7 +53,7 @@ $docHover = ($expEn ? 'Word (.doc) — Styled editable document with tables. ' :
 ?>
 <div class="ag-export-actions ag-export-menu<?= $isCompact ? ' ag-export-menu--compact' : '' ?>" data-export-menu>
   <button type="button" class="<?= $isCompact ? 'dk-export-chip ag-export-trigger' : 'ag-btn-excel ag-export-trigger' ?>"
-    data-export-trigger aria-expanded="false" aria-haspopup="menu" title="<?= e($exportContents) ?>">
+    data-export-trigger data-export-tip="<?= e($exportContents) ?>" aria-expanded="false" aria-haspopup="menu">
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
       <polyline points="7 10 12 15 17 10"/>
@@ -63,25 +63,24 @@ $docHover = ($expEn ? 'Word (.doc) — Styled editable document with tables. ' :
     <svg class="ag-export-chev" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M5.5 7.5 10 12l4.5-4.5"/>
     </svg>
-    <span class="ag-export-hover-tip" role="tooltip"><?= e($exportContents) ?></span>
   </button>
 
   <div class="ag-export-dropdown" data-export-dropdown role="menu" hidden>
-    <a class="ag-export-opt" role="menuitem" href="<?= e($xlsxUrl) ?>" data-export-desc="<?= e($xlsHover) ?>" title="<?= e($xlsHover) ?>">
+    <a class="ag-export-opt" role="menuitem" href="<?= e($xlsxUrl) ?>" data-export-desc="<?= e($xlsHover) ?>">
       <span class="ag-export-ico ag-export-ico--xls" aria-hidden="true">XLS</span>
       <span>
         <strong>Excel (.xlsx)</strong>
         <small><?= $expEn ? 'Styled multi-sheet workbook' : 'Classeur stylisé multi-onglets' ?></small>
       </span>
     </a>
-    <a class="ag-export-opt" role="menuitem" href="<?= e($pdfUrl) ?>" target="_blank" rel="noopener" data-export-desc="<?= e($pdfHover) ?>" title="<?= e($pdfHover) ?>">
+    <a class="ag-export-opt" role="menuitem" href="<?= e($pdfUrl) ?>" target="_blank" rel="noopener" data-export-desc="<?= e($pdfHover) ?>">
       <span class="ag-export-ico ag-export-ico--pdf" aria-hidden="true">PDF</span>
       <span>
         <strong>PDF (.pdf)</strong>
         <small><?= $expEn ? 'A4 executive print report' : 'Rapport A4 mis en page' ?></small>
       </span>
     </a>
-    <a class="ag-export-opt" role="menuitem" href="<?= e($wordUrl) ?>" data-export-desc="<?= e($docHover) ?>" title="<?= e($docHover) ?>">
+    <a class="ag-export-opt" role="menuitem" href="<?= e($wordUrl) ?>" data-export-desc="<?= e($docHover) ?>">
       <span class="ag-export-ico ag-export-ico--doc" aria-hidden="true">DOC</span>
       <span>
         <strong>Word (.doc)</strong>

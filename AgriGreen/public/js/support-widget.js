@@ -22,6 +22,7 @@
   const sendBtn = root.querySelector('[data-support-send]');
   const micBtn = root.querySelector('[data-ai-mic]');
   const ttsToggleBtn = root.querySelector('[data-ai-tts-toggle]');
+  const clearAiBtn = root.querySelector('[data-ai-clear]');
   const statusEl = root.querySelector('[data-support-status]');
   const popupEl = root.querySelector('[data-support-popup]');
   const popupOpenEl = root.querySelector('[data-support-popup-open]');
@@ -46,6 +47,9 @@
   let ttsEnabled = false;
   let recognition = null;
   let isListening = false;
+  let micWanted = false;
+  let committedTranscript = '';
+  let restartTimer = null;
 
   // --- Web Speech API: Text-to-Speech (TTS) ---
   const stopSpeaking = () => {
@@ -95,15 +99,107 @@
     }
   }
 
-  // --- Web Speech API: Voice Recognition (Microphone FR / EN) ---
+  // --- Web Speech API: Persistent Toggle Microphone (stays ON until clicked again!) ---
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const stopListening = () => {
-    isListening = false;
+
+  const setMicUi = active => {
+    isListening = active;
     if (micBtn) {
-      micBtn.classList.remove('is-listening');
-      micBtn.setAttribute('aria-pressed', 'false');
+      micBtn.classList.toggle('is-listening', active);
+      micBtn.setAttribute('aria-pressed', String(active));
+      micBtn.title = active
+        ? (isEn() ? 'Click again to stop & send' : 'Cliquez à nouveau pour arrêter et envoyer')
+        : (isEn() ? 'Click to start speaking (stays on until clicked again)' : 'Cliquez pour parler (reste actif jusqu’au 2e clic)');
     }
-    try { recognition?.stop(); } catch (_) {}
+  };
+
+  const stopListening = (sendIfAi = false) => {
+    micWanted = false;
+    if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
+    setMicUi(false);
+    const rec = recognition;
+    recognition = null;
+    try { rec?.stop(); } catch (_) {}
+    setStatus('', false);
+    const captured = (msgInput?.value || committedTranscript || '').trim();
+    committedTranscript = '';
+    if (sendIfAi && captured && !isAdmin && activeTab === 'ai') {
+      if (msgInput) msgInput.value = '';
+      sendAiQuestion(captured);
+    }
+  };
+
+  const startRecognitionSession = () => {
+    if (!micWanted || !SpeechRec) return;
+    try {
+      const rec = new SpeechRec();
+      recognition = rec;
+      rec.lang = isEn() ? 'en-US' : 'fr-FR';
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.continuous = true;
+
+      rec.onstart = () => {
+        if (!micWanted) {
+          try { rec.stop(); } catch (_) {}
+          return;
+        }
+        setMicUi(true);
+        setStatus(
+          isEn()
+            ? '🎙️ Mic ON — speak freely, click mic again to stop'
+            : '🎙️ Micro ACTIF — parlez librement, recliquez pour arrêter',
+          false
+        );
+      };
+
+      rec.onresult = ev => {
+        if (!micWanted) return;
+        let interim = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const piece = ev.results[i][0]?.transcript || '';
+          if (ev.results[i].isFinal) {
+            committedTranscript = (committedTranscript + ' ' + piece).replace(/\s+/g, ' ').trim();
+          } else {
+            interim += piece;
+          }
+        }
+        if (msgInput) {
+          msgInput.value = (committedTranscript + (interim ? ' ' + interim : '')).trim();
+        }
+      };
+
+      rec.onerror = ev => {
+        const code = ev?.error || '';
+        if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') {
+          stopListening(false);
+          setStatus(
+            code === 'audio-capture'
+              ? (isEn() ? 'No microphone detected.' : 'Aucun microphone détecté.')
+              : (isEn() ? 'Microphone permission blocked by browser.' : 'Permission microphone refusée par le navigateur.'),
+            true
+          );
+        }
+        // For 'no-speech' or transient 'network'/'aborted', keep micWanted = true so onend restarts seamlessly!
+      };
+
+      rec.onend = () => {
+        if (!micWanted) {
+          setMicUi(false);
+          return;
+        }
+        // Auto-keepalive: restart recognition cleanly so the mic NEVER shuts off until the user clicks it again!
+        if (restartTimer) clearTimeout(restartTimer);
+        restartTimer = setTimeout(() => {
+          if (micWanted) startRecognitionSession();
+        }, 120);
+      };
+
+      rec.start();
+    } catch (_) {
+      stopListening(false);
+      setStatus(isEn() ? 'Unable to start microphone.' : 'Impossible de démarrer le microphone.', true);
+    }
   };
 
   if (micBtn) {
@@ -111,63 +207,28 @@
       micBtn.hidden = true;
     } else {
       micBtn.addEventListener('click', () => {
-        if (isListening) {
-          stopListening();
-          setStatus('', false);
+        if (micWanted || isListening) {
+          stopListening(true);
           return;
         }
         stopSpeaking();
-        try {
-          recognition = new SpeechRec();
-          recognition.lang = isEn() ? 'en-US' : 'fr-FR';
-          recognition.interimResults = true;
-          recognition.maxAlternatives = 1;
-          recognition.continuous = false;
-
-          let finalTranscript = '';
-          recognition.onstart = () => {
-            isListening = true;
-            micBtn.classList.add('is-listening');
-            micBtn.setAttribute('aria-pressed', 'true');
-            setStatus(isEn() ? '🎙️ Listening… speak now' : '🎙️ Écoute active… parlez maintenant', false);
-          };
-          recognition.onresult = ev => {
-            let interim = '';
-            finalTranscript = '';
-            for (let i = 0; i < ev.results.length; i++) {
-              const part = ev.results[i][0]?.transcript || '';
-              if (ev.results[i].isFinal) finalTranscript += part;
-              else interim += part;
-            }
-            if (msgInput) msgInput.value = (finalTranscript || interim).trim();
-          };
-          recognition.onerror = ev => {
-            stopListening();
-            const code = ev?.error || '';
-            if (code === 'not-allowed') {
-              setStatus(isEn() ? 'Microphone permission blocked by browser.' : 'Permission microphone refusée par le navigateur.', true);
-            } else if (code !== 'aborted' && code !== 'no-speech') {
-              setStatus(isEn() ? 'Voice recognition interrupted.' : 'Dictée vocale interrompue.', true);
-            } else {
-              setStatus('', false);
-            }
-          };
-          recognition.onend = () => {
-            const spoken = (finalTranscript || msgInput?.value || '').trim();
-            stopListening();
-            setStatus('', false);
-            if (spoken && !isAdmin && activeTab === 'ai') {
-              if (msgInput) msgInput.value = '';
-              sendAiQuestion(spoken);
-            }
-          };
-          recognition.start();
-        } catch (_) {
-          stopListening();
-          setStatus(isEn() ? 'Unable to start microphone.' : 'Impossible de démarrer le microphone.', true);
-        }
+        committedTranscript = (msgInput?.value || '').trim();
+        micWanted = true;
+        setMicUi(true);
+        startRecognitionSession();
       });
     }
+  }
+
+  if (clearAiBtn) {
+    clearAiBtn.addEventListener('click', () => {
+      stopSpeaking();
+      aiHistory = [];
+      saveAiHistory(aiHistory);
+      renderAiChat(false);
+      setStatus(isEn() ? 'Started a fresh AI conversation.' : 'Nouvelle conversation IA démarrée.', false);
+      setTimeout(() => setStatus('', false), 2000);
+    });
   }
 
   const loadAiHistory = () => {
@@ -248,28 +309,55 @@
     });
   };
 
+  // Safe formatted text renderer (**bold** + line breaks, 100% XSS-free)
+  const renderRichText = (container, text) => {
+    const lines = String(text || '').split('\n');
+    lines.forEach((line, idx) => {
+      if (idx > 0) container.append(document.createElement('br'));
+      const parts = line.split(/(\*\*[^*]+\*\*)/g);
+      parts.forEach(part => {
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          const strong = document.createElement('strong');
+          strong.textContent = part.slice(2, -2);
+          container.append(strong);
+        } else if (part) {
+          container.append(document.createTextNode(part));
+        }
+      });
+    });
+  };
+
   const renderAiChat = (thinking = false) => {
     if (backBtn) backBtn.hidden = true;
     if (subjectInput) subjectInput.hidden = true;
+    if (clearAiBtn) clearAiBtn.hidden = false;
     form.hidden = false;
     if (msgInput) {
       msgInput.placeholder = isEn()
-        ? 'Ask the AI Agronomist about your farm…'
-        : 'Posez une question à l’IA Agronome…';
+        ? 'Ask or speak to your AI Farm Agent…'
+        : 'Écrivez ou parlez à votre Agent IA…';
     }
-    titleEl.textContent = isEn() ? 'AgriGreen AI Agronomist' : 'IA Agronome AgriGreen';
-    subtitleEl.textContent = isEn() ? 'Connected to your live farm data' : 'Connecté aux données de votre ferme';
+    titleEl.textContent = isEn() ? 'AgriGreen AI Agent' : 'Agent IA AgriGreen';
+    subtitleEl.textContent = isEn() ? 'Live MySQL · FAO-56 · OLS · AgriMap' : 'MySQL en direct · FAO-56 · OLS · AgriMap';
     renderAiChips();
 
     messagesEl.replaceChildren();
     if (aiHistory.length === 0) {
       const welcome = document.createElement('div');
       welcome.className = 'ag-support-bubble is-admin is-ai';
-      welcome.innerHTML = '<div class="ag-support-bubble-meta"><span>🤖 AgriGreen AI</span></div>';
+      const meta = document.createElement('div');
+      meta.className = 'ag-support-bubble-meta';
+      const badge = document.createElement('span');
+      badge.textContent = isEn() ? '🤖 AgriGreen AI Agent · Online' : '🤖 Agent IA AgriGreen · Actif';
+      meta.append(badge);
+      welcome.append(meta);
       const p = document.createElement('div');
-      p.textContent = isEn()
-        ? 'Hello! I am your AgriGreen AI Agronomist. Ask me about your plots, irrigation, olive/crop care, livestock health, or expenses — or tap a quick suggestion below.'
-        : 'Bonjour ! Je suis votre IA Agronome AgriGreen. Posez-moi vos questions sur vos parcelles, l’irrigation, l’olivier, votre élevage ou vos dépenses — ou choisissez une suggestion ci-dessous.';
+      renderRichText(
+        p,
+        isEn()
+          ? 'Hello! I am your **AgriGreen AI Agent**, connected to your live farm data.\nAsk me for your **5-axis farm score**, **FAO-56 water needs**, **budget forecast & anomalies**, **leaf disease help**, or **nearest vet/suppliers** — by text or **🎙️ voice**!'
+          : 'Bonjour ! Je suis votre **Agent IA AgriGreen**, connecté en direct à vos données.\nDemandez-moi votre **score de ferme**, vos **besoins eau FAO-56**, une **prévision budgétaire**, un **diagnostic maladie** ou le **vétérinaire le plus proche** — par texte ou **🎙️ micro** !'
+      );
       welcome.append(p);
       messagesEl.append(welcome);
     }
@@ -282,7 +370,7 @@
       const who = document.createElement('span');
       who.textContent = item.role === 'user'
         ? (isEn() ? 'You' : 'Vous')
-        : (item.mode === 'gemini' ? '✨ Gemini AI' : '🤖 AgriGreen AI');
+        : (item.mode === 'gemini' ? '✨ Gemini AI Agent' : '🤖 AgriGreen Agent');
       meta.append(who);
       if (item.role !== 'user' && 'speechSynthesis' in window) {
         const spk = document.createElement('button');
@@ -294,16 +382,52 @@
         meta.append(spk);
       }
       bubble.append(meta);
+
+      // Agent reasoning / tools trace chips
+      if (item.role !== 'user' && Array.isArray(item.steps) && item.steps.length) {
+        const stepsWrap = document.createElement('div');
+        stepsWrap.className = 'ag-ai-steps';
+        item.steps.forEach(st => {
+          const pill = document.createElement('span');
+          pill.className = 'ag-ai-step';
+          pill.textContent = st;
+          stepsWrap.append(pill);
+        });
+        bubble.append(stepsWrap);
+      }
+
       const body = document.createElement('div');
-      body.textContent = item.text || '';
+      body.className = 'ag-ai-body';
+      renderRichText(body, item.text || '');
       bubble.append(body);
+
+      // Clickable Agent Action Buttons
+      if (item.role !== 'user' && Array.isArray(item.actions) && item.actions.length) {
+        const actWrap = document.createElement('div');
+        actWrap.className = 'ag-ai-actions';
+        item.actions.forEach(act => {
+          if (!act?.href || !act?.label) return;
+          const a = document.createElement('a');
+          a.className = 'ag-ai-action-btn';
+          a.href = act.href;
+          a.textContent = (act.icon ? act.icon + ' ' : '') + act.label + ' →';
+          actWrap.append(a);
+        });
+        bubble.append(actWrap);
+      }
+
       messagesEl.append(bubble);
     });
 
     if (thinking) {
       const dots = document.createElement('div');
       dots.className = 'ag-support-bubble is-admin is-ai ag-ai-typing';
-      dots.textContent = isEn() ? 'Thinking…' : 'Analyse en cours…';
+      const label = document.createElement('span');
+      label.textContent = isEn() ? 'Agent analyzing live farm data' : 'Agent en cours d’analyse';
+      const dotWrap = document.createElement('span');
+      dotWrap.className = 'ag-ai-dots';
+      dotWrap.innerHTML = '<i></i><i></i><i></i>';
+      dots.append(label, dotWrap);
       messagesEl.append(dots);
     }
 
@@ -313,6 +437,7 @@
   const sendAiQuestion = async rawText => {
     const q = (rawText || '').trim();
     if (!q) return;
+    const prevTurns = aiHistory.slice(-6).map(m => ({ role: m.role, text: m.text }));
     aiHistory.push({ role: 'user', text: q });
     saveAiHistory(aiHistory);
     renderAiChat(true);
@@ -327,11 +452,21 @@
           'X-CSRF-Token': csrf,
           Accept: 'application/json'
         },
-        body: new URLSearchParams({ message: q, lang: isEn() ? 'en' : 'fr' })
+        body: new URLSearchParams({
+          message: q,
+          lang: isEn() ? 'en' : 'fr',
+          history: JSON.stringify(prevTurns)
+        })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'AI error');
-      aiHistory.push({ role: 'ai', text: data.reply || '', mode: data.mode || 'local' });
+      aiHistory.push({
+        role: 'ai',
+        text: data.reply || '',
+        mode: data.mode || 'agent',
+        steps: Array.isArray(data.steps) ? data.steps : [],
+        actions: Array.isArray(data.actions) ? data.actions : []
+      });
       saveAiHistory(aiHistory);
       renderAiChat(false);
       if (ttsEnabled && data.reply) speakText(data.reply);
@@ -339,8 +474,8 @@
     } catch (err) {
       aiHistory.push({
         role: 'ai',
-        text: err.message || (isEn() ? 'AI Assistant temporarily unavailable.' : 'Assistant IA temporairement indisponible.'),
-        mode: 'local'
+        text: err.message || (isEn() ? 'AI Agent temporarily unavailable.' : 'Agent IA temporairement indisponible.'),
+        mode: 'agent'
       });
       renderAiChat(false);
     } finally {
@@ -561,7 +696,8 @@
     });
     setStatus('', false);
     stopSpeaking();
-    stopListening();
+    stopListening(false);
+    if (clearAiBtn) clearAiBtn.hidden = activeTab !== 'ai';
     if (activeTab === 'ai') {
       renderAiChat(false);
     } else {
@@ -592,7 +728,7 @@
     panel.hidden = true;
     toggleBtn.setAttribute('aria-expanded', 'false');
     stopSpeaking();
-    stopListening();
+    stopListening(false);
   };
 
   // Opening from notification bell defaults to Admin Support tab for farmers
@@ -634,6 +770,7 @@
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
+    if (micWanted || isListening) stopListening(false);
     const msg = (msgInput.value || '').trim();
     if (!msg) return;
 

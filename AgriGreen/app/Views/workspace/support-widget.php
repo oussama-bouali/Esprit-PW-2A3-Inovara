@@ -37,6 +37,9 @@ if ($supLogged !== null):
       </div>
       <div class="ag-support-head-actions">
         <?php if (!$supIsAdmin): ?>
+        <button type="button" class="ag-voice-clear" data-ai-clear
+          aria-label="<?= $supEn ? 'New AI conversation' : 'Nouvelle conversation IA' ?>"
+          title="<?= $supEn ? 'New conversation' : 'Nouvelle conversation' ?>">↻</button>
         <button type="button" class="ag-voice-tts" data-ai-tts-toggle aria-pressed="false"
           aria-label="<?= $supEn ? 'Toggle AI voice read-aloud' : 'Activer la lecture vocale IA' ?>"
           title="<?= $supEn ? 'Read AI replies aloud (TTS)' : 'Lire les réponses IA à voix haute (TTS)' ?>">🔇</button>
