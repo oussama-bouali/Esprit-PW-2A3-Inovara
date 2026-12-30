@@ -637,3 +637,141 @@ html[data-theme="dark"] .ag-report-kpi {
     padding: 16px;
   }
 }
+
+/* --- 7. Unified Export Dropdown (Excel / PDF / Word) --- */
+.dk-hero-bar,
+.workspace .hero.ag-mod-hero {
+  overflow: visible;
+}
+.workspace .hero.ag-mod-hero::after {
+  border-radius: 20px 20px 0 0;
+}
+.workspace .hero.ag-mod-hero::before {
+  border-radius: 0 20px 20px 0;
+}
+.ag-export-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.ag-export-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.ag-export-chev {
+  transition: transform 0.2s ease;
+}
+.ag-export-menu.is-open .ag-export-chev {
+  transform: rotate(180deg);
+}
+.ag-export-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 90;
+  min-width: 245px;
+  padding: 7px;
+  border-radius: 15px;
+  background: #ffffff;
+  border: 1px solid rgba(19, 51, 32, 0.14);
+  box-shadow: 0 20px 48px rgba(19, 51, 32, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: agGovPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ag-export-menu--compact .ag-export-dropdown {
+  right: auto;
+  left: 0;
+}
+.ag-export-dropdown[hidden] {
+  display: none !important;
+}
+.ag-export-opt {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  text-decoration: none;
+  color: #133320;
+  transition: background-color 0.15s ease, transform 0.14s ease;
+}
+.ag-export-opt:hover {
+  background: #edf7f1;
+  transform: translateX(2px);
+}
+.ag-export-opt strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: #133320;
+  line-height: 1.2;
+}
+.ag-export-opt small {
+  display: block;
+  font-size: 11px;
+  color: #556b5e;
+  margin-top: 2px;
+}
+.ag-export-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+.ag-export-ico--xls {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+.ag-export-ico--pdf {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+.ag-export-ico--doc {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border: 1px solid #93c5fd;
+}
+
+html[data-theme="dark"] .ag-export-dropdown {
+  background: #122219 !important;
+  border-color: rgba(134, 239, 172, 0.24) !important;
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.52) !important;
+}
+html[data-theme="dark"] .ag-export-opt {
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .ag-export-opt:hover {
+  background: rgba(16, 185, 129, 0.2) !important;
+}
+html[data-theme="dark"] .ag-export-opt strong {
+  color: #f0f8f2 !important;
+}
+html[data-theme="dark"] .ag-export-opt small {
+  color: #a9c1af !important;
+}
+html[data-theme="dark"] .ag-export-ico--xls {
+  background: rgba(21, 128, 61, 0.28) !important;
+  color: #86efac !important;
+  border-color: rgba(134, 239, 172, 0.35) !important;
+}
+html[data-theme="dark"] .ag-export-ico--pdf {
+  background: rgba(185, 28, 28, 0.28) !important;
+  color: #fca5a5 !important;
+  border-color: rgba(252, 165, 165, 0.35) !important;
+}
+html[data-theme="dark"] .ag-export-ico--doc {
+  background: rgba(29, 78, 216, 0.28) !important;
+  color: #93c5fd !important;
+  border-color: rgba(147, 197, 253, 0.35) !important;
+}

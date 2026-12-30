@@ -18,7 +18,7 @@ final class AdminIrrigationController extends BaseController
 
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
             $export = $_GET['export'] ?? '';
-            if ($export === 'xlsx') {
+            if (in_array($export, ['xlsx', 'pdf', 'word', 'doc'], true)) {
                 $rows = $model->arrosages(null, $filters);
                 $kpis = $model->kpis(null);
                 IrrigationExcelExporter::sendXlsxResponse(

@@ -67,9 +67,16 @@ final class AgriExcelExporter
         return self::packZip($files);
     }
 
-    /** Envoie le fichier .xlsx en téléchargement direct. */
+    /** Envoie le fichier .xlsx (ou .pdf / .doc selon ?export=) en téléchargement direct. */
     public static function sendXlsx(array $sheets, string $filename): never
     {
+        $reqFmt = is_string($_GET['export'] ?? null) ? strtolower($_GET['export']) : 'xlsx';
+        if ($reqFmt === 'pdf') {
+            AgriDocumentExporter::sendPdf($sheets, $filename);
+        }
+        if ($reqFmt === 'word' || $reqFmt === 'doc') {
+            AgriDocumentExporter::sendWord($sheets, $filename);
+        }
         $binary = self::buildWorkbook($sheets);
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment; filename="' . $filename . '"');

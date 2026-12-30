@@ -5,6 +5,9 @@ class HomeController extends BaseController
 {
     public function render(string $zone, string $file, string $title, string $page): void
     {
+        if ($page === 'agriculteur' && !empty($_GET['export'])) {
+            ModuleExportService::handleExportIfRequested(database(), 'farmer-global', (int) ($_SESSION['user_id'] ?? 0), false);
+        }
         if ($page === 'agriculteur' && (($_GET['format'] ?? '') === 'json')) {
             $data = $this->data($page);
             $payload = $this->buildFarmJson($data);

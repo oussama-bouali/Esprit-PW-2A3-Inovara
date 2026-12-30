@@ -29,7 +29,7 @@ final class IrrigationController extends BaseController
         // Export Excel (.xlsx) ou CSV des arrosages de l'agriculteur (filtrés).
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
             $export = $_GET['export'] ?? '';
-            if ($export === 'xlsx') {
+            if (in_array($export, ['xlsx', 'pdf', 'word', 'doc'], true)) {
                 $rows = $model->arrosages($ownerId, $filters);
                 $kpis = $model->kpis($ownerId);
                 IrrigationExcelExporter::sendXlsxResponse(

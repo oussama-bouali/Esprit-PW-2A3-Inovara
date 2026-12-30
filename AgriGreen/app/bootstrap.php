@@ -23,6 +23,7 @@ require_once __DIR__ . '/Models/IrrigationModel.php';
 require_once __DIR__ . '/Models/BudgetModel.php';
 require_once __DIR__ . '/Models/NotificationModel.php';
 require_once __DIR__ . '/Models/IrrigationExcelExporter.php';
+require_once __DIR__ . '/Models/AgriDocumentExporter.php';
 require_once __DIR__ . '/Models/AgriExcelExporter.php';
 require_once __DIR__ . '/Models/ModuleExportService.php';
 require_once __DIR__ . '/Models/EquipementModel.php';

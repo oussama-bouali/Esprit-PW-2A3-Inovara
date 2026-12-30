@@ -311,7 +311,7 @@ $hasFilters = !empty($filters['parcelle_id']) || !empty($filters['plan_id']) || 
           <?php endif; ?>
         </div>
         <div class="irr-btn-group">
-          <a class="ag-btn-excel" href="<?= e($xlsxUrl) ?>">Exporter en Excel (.xlsx)</a>
+          <?php $exportXlsxUrl = $xlsxUrl; require __DIR__ . '/../../partials/export-buttons.php'; ?>
         </div>
       </div>
     </form>

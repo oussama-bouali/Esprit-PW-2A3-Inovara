@@ -19,7 +19,7 @@ $totalHeads = (int) ($elevageKpis['total_heads'] ?? 0);
 <div class="ag-report-shell">
   <div class="ag-report-toolbar">
     <a class="outline-btn" href="<?= e(route('agriculteur') . '&mode=2d') ?>">← <?= $repEn ? 'Back to dashboard' : 'Retour au tableau de bord' ?></a>
-    <button type="button" class="primary-btn" data-print-report>🖨️ <?= $repEn ? 'Print / Save as PDF' : 'Imprimer / Enregistrer en PDF' ?></button>
+    <?php $exportXlsxUrl = route('agriculteur') . '&export=xlsx'; require __DIR__ . '/../../partials/export-buttons.php'; ?>
   </div>
 
   <article class="sheet ag-report-paper">

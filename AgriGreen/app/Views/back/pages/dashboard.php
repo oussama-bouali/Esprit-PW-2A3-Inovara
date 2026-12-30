@@ -74,13 +74,11 @@ $totalAttention = $supportUnread + $overduePlans + $equipAlerts + $pendingListin
       <p>Vue d’ensemble en temps réel des exploitations, modules et indicateurs AgriGreen.</p>
     </div>
     <div class="dk-hero-actions">
-      <button type="button" class="outline-btn dk-pdf-btn" data-print-report>
-        <span>🖨️ <?= $admEn ? 'Print / PDF' : 'Imprimer / PDF' ?></span>
-      </button>
-      <a class="ag-btn-excel" href="<?= e(route('admin') . '&export=xlsx') ?>">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13l4 5m0-5-4 5m8-5v5"/></svg>
-        <span>Exporter le bilan</span>
-      </a>
+      <?php
+        $exportXlsxUrl = route('admin') . '&export=xlsx';
+        $exportLabel = $admEn ? 'Export Report' : 'Exporter le bilan';
+        require __DIR__ . '/../../partials/export-buttons.php';
+      ?>
     </div>
   </section>
 
@@ -383,19 +381,26 @@ $totalAttention = $supportUnread + $overduePlans + $equipAlerts + $pendingListin
     </section>
   </div>
 
-  <!-- Accès rapides & Exports Excel harmonisés pour tous les modules -->
+  <!-- Accès rapides & Exports harmonisés (Excel, PDF, Word) pour tous les modules -->
   <section id="exports" class="dk-card">
-    <h2 class="dk-card-title">Exports Excel</h2>
-    <div class="dk-export-strip" aria-label="Exports Excel rapides par module">
-      <a class="dk-export-chip" href="<?= e(route('admin-exploitations') . '&export=xlsx') ?>">Excel Parcelles</a>
-      <a class="dk-export-chip" href="<?= e(route('admin-elevage') . '&export=xlsx') ?>">Excel Élevage</a>
-      <a class="dk-export-chip" href="<?= e(route('admin-irrigation') . '&export=xlsx') ?>">Excel Irrigation</a>
-      <a class="dk-export-chip" href="<?= e(route('admin-annonces') . '&export=xlsx') ?>">Excel Résidus</a>
-      <a class="dk-export-chip" href="<?= e(route('admin-articles') . '&export=xlsx') ?>">Excel Conseils</a>
-      <a class="dk-export-chip" href="<?= e(route('admin-equipements') . '&export=xlsx') ?>">Excel Équipements</a>
-      <a class="dk-export-chip" href="<?= e(route('admin-budget') . '&export=xlsx') ?>">Excel Dépenses</a>
-      <a class="dk-export-chip" href="<?= e(route('admin-boutique') . '&export=xlsx') ?>">Excel Boutique</a>
-      <a class="dk-export-chip" href="<?= e(route('admin-forum') . '&export=xlsx') ?>">Excel Forum</a>
+    <h2 class="dk-card-title"><?= $admEn ? 'Exports' : 'Exports par module' ?></h2>
+    <div class="dk-export-strip" aria-label="<?= $admEn ? 'Quick module exports' : 'Exports rapides par module' ?>">
+      <?php foreach ([
+        ['admin-exploitations', 'Parcelles'],
+        ['admin-elevage', 'Élevage'],
+        ['admin-irrigation', 'Irrigation'],
+        ['admin-annonces', 'Résidus'],
+        ['admin-articles', 'Conseils'],
+        ['admin-equipements', 'Équipements'],
+        ['admin-budget', 'Dépenses'],
+        ['admin-boutique', 'Boutique'],
+        ['admin-forum', 'Forum'],
+      ] as [$expRoute, $expName]):
+        $exportXlsxUrl = route($expRoute) . '&export=xlsx';
+        $exportLabel = $expName;
+        $exportCompact = true;
+        require __DIR__ . '/../../partials/export-buttons.php';
+      endforeach; ?>
     </div>
   </section>
 </div>

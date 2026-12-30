@@ -9,7 +9,7 @@ final class AdminSuiviController extends BaseController
         $irrigation = new IrrigationModel($db);
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
             $export = $_GET['export'] ?? '';
-            if ($export === 'irrigation-xlsx') {
+            if (in_array($export, ['irrigation-xlsx', 'irrigation-pdf', 'irrigation-word'], true)) {
                 $rows = $irrigation->arrosages(null);
                 $kpis = $irrigation->kpis(null);
                 IrrigationExcelExporter::sendXlsxResponse(

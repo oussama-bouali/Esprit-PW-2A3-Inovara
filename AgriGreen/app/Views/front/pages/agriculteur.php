@@ -228,7 +228,7 @@ if ($login2d) {
   <div class="ag2d-banner">
     <span><strong>Mode tableau de bord classique (2D)</strong> — <span>Toutes vos fonctionnalités agricoles restent accessibles.</span></span>
     <div class="ag2d-banner-actions">
-      <a href="<?= route('rapport-ferme') ?>" class="outline-btn ag2d-report-btn" title="Exporter ou imprimer le rapport PDF de l’exploitation">📄 Rapport PDF</a>
+      <?php $exportXlsxUrl = route('agriculteur') . '&export=xlsx'; require __DIR__ . '/../../partials/export-buttons.php'; ?>
       <button type="button" id="ag3d-mode-3d" class="primary-btn" hidden>Passer à la ferme 3D</button>
     </div>
   </div>

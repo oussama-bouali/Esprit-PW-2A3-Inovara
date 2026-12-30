@@ -9,9 +9,10 @@ final class ModuleExportService
     public static function handleExportIfRequested(PDO $db, string $module, ?int $ownerId, bool $isAdmin = false): void
     {
         $fmt = $_GET['export'] ?? '';
-        if (!is_string($fmt) || $fmt !== 'xlsx') {
+        if (!is_string($fmt) || !in_array(strtolower($fmt), ['xlsx', 'pdf', 'word', 'doc'], true)) {
             return;
         }
+        $fmt = strtolower($fmt);
         $date = date('Y-m-d');
         $prefix = $isAdmin ? 'agrigreen_admin_' : 'agrigreen_';
         match ($module) {
@@ -24,8 +25,91 @@ final class ModuleExportService
             'elevage' => self::exportElevage($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'elevage_sante_' . $date),
             'forum' => self::exportForum($db, $isAdmin ? null : $ownerId, $fmt, $prefix . 'forum_' . $date),
             'admin-global' => self::exportAdminGlobal($db, $fmt, 'agrigreen_rapport_global_' . $date),
+            'farmer-global' => self::exportFarmerGlobal($db, (int) $ownerId, $fmt, 'agrigreen_mon_exploitation_' . $date),
             default => null,
         };
+    }
+
+    /** Synthèse globale de l'exploitation (Agriculteur) */
+    public static function exportFarmerGlobal(PDO $db, int $ownerId, string $format, string $baseName): never
+    {
+        $farm = new ParcelleModel($db);
+        $parcelles = $farm->list('parcelles', $ownerId, false);
+        $cultures = $farm->list('cultures', $ownerId, false);
+        $team = new TeamModuleModel($db);
+        $depenses = $team->rows('depenses', $ownerId);
+        $equipements = $team->rows('equipements', $ownerId);
+        $ik = (new IrrigationModel($db))->kpis($ownerId);
+        $ek = (new ElevageModel($db))->kpis($ownerId);
+        $animals = (new ElevageModel($db))->listAnimals($ownerId);
+
+        $totalHa = array_sum(array_map(static fn(array $p): float => (float) ($p['superficie'] ?? 0), $parcelles));
+        $totalDep = array_sum(array_map(static fn(array $d): float => (float) ($d['montant'] ?? 0), $depenses));
+        $totalWater = (float) ($ik['total_water'] ?? 0);
+        $totalHeads = (int) ($ek['total_heads'] ?? 0);
+        $sub = 'Espace Agriculteur | Généré le ' . date('d/m/Y à H:i');
+
+        $pRows = array_map(static fn(array $p): array => [
+            (int) ($p['id'] ?? 0),
+            (string) ($p['nom'] ?? ''),
+            (string) ($p['localisation'] ?? ''),
+            (float) ($p['superficie'] ?? 0),
+            (string) ($p['statut'] ?? 'Active'),
+        ], $parcelles);
+
+        $aRows = array_map(static fn(array $a): array => [
+            (int) ($a['id'] ?? 0),
+            (string) ($a['nom'] ?? ''),
+            (string) ($a['espece'] ?? ''),
+            (int) ($a['effectif'] ?? 0),
+            (string) ($a['etat_sante'] ?? 'Sain'),
+        ], $animals);
+
+        $dRows = array_map(static fn(array $d): array => [
+            (int) ($d['id'] ?? 0),
+            (string) ($d['date_depense'] ?? ''),
+            (string) ($d['categorie'] ?? ''),
+            (string) ($d['description'] ?? $d['titre'] ?? ''),
+            (float) ($d['montant'] ?? 0),
+        ], $depenses);
+
+        AgriExcelExporter::sendXlsx([
+            [
+                'name' => 'Synthèse & Parcelles',
+                'title' => 'AgriGreen — Rapport Global de l’Exploitation',
+                'subtitle' => $sub,
+                'kpis' => [
+                    ['Parcelles', count($parcelles) . ' (' . number_format($totalHa, 2, ',', ' ') . ' ha)'],
+                    ['Cultures', (string) count($cultures)],
+                    ['Élevage', $totalHeads . ' têtes'],
+                    ['Eau irriguée', number_format($totalWater, 1, ',', ' ') . ' m³'],
+                    ['Équipements', (string) count($equipements)],
+                    ['Dépenses', number_format($totalDep, 2, ',', ' ') . ' DT'],
+                ],
+                'headers' => ['ID', 'Parcelle', 'Localisation', 'Superficie (ha)', 'Statut'],
+                'types' => ['id', 'text', 'text', 'dec', 'center'],
+                'rows' => $pRows,
+                'totals' => ['', 'TOTAL', count($parcelles) . ' parcelle(s)', $totalHa, ''],
+            ],
+            [
+                'name' => 'Élevage',
+                'title' => 'Cheptel & Santé Animale',
+                'subtitle' => $sub,
+                'headers' => ['ID', 'Lot / Animal', 'Espèce', 'Effectif', 'État sanitaire'],
+                'types' => ['id', 'text', 'text', 'int', 'center'],
+                'rows' => $aRows,
+                'totals' => ['', 'TOTAL', count($animals) . ' lot(s)', $totalHeads, ''],
+            ],
+            [
+                'name' => 'Dépenses',
+                'title' => 'Journal des Dépenses Agricoles',
+                'subtitle' => $sub,
+                'headers' => ['ID', 'Date', 'Catégorie', 'Libellé', 'Montant (DT)'],
+                'types' => ['id', 'date', 'text', 'text', 'dec'],
+                'rows' => $dRows,
+                'totals' => ['', 'TOTAL', count($depenses) . ' dépense(s)', '', $totalDep],
+            ],
+        ], $baseName . '.xlsx');
     }
 
     /** Module A — Parcelles & Cultures */

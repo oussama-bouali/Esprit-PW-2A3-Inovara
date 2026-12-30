@@ -38,7 +38,7 @@ final class IrrigationExcelExporter
         return self::packZip($files);
     }
 
-    /** Envoie la réponse HTTP .xlsx en téléchargement direct. */
+    /** Envoie la réponse HTTP .xlsx (ou .pdf / .doc) en téléchargement direct. */
     public static function sendXlsxResponse(
         array $rows,
         array $kpis,
@@ -47,6 +47,61 @@ final class IrrigationExcelExporter
         array $filters = [],
         string $scopeLabel = 'Espace Agriculteur'
     ): never {
+        $reqFmt = is_string($_GET['export'] ?? null) ? strtolower($_GET['export']) : 'xlsx';
+        if (str_ends_with($reqFmt, 'pdf') || str_ends_with($reqFmt, 'word') || str_ends_with($reqFmt, 'doc')) {
+            $headers = $includeOwner
+                ? ['ID', 'Agriculteur', 'Date', 'Parcelle', 'Plan', 'Eau (m³)', 'Durée (min)', 'Notes']
+                : ['ID', 'Date', 'Parcelle', 'Plan', 'Eau (m³)', 'Durée (min)', 'Notes'];
+            $types = $includeOwner
+                ? ['id', 'text', 'date', 'text', 'text', 'dec', 'int', 'text']
+                : ['id', 'date', 'text', 'text', 'dec', 'int', 'text'];
+            $outRows = [];
+            $sumWater = 0.0;
+            $sumDur = 0;
+            foreach ($rows as $r) {
+                $w = (float) ($r['quantite_eau'] ?? 0);
+                $d = (int) ($r['duree_minutes'] ?? 0);
+                $sumWater += $w;
+                $sumDur += $d;
+                $line = [(int) ($r['id'] ?? 0)];
+                if ($includeOwner) {
+                    $line[] = (string) ($r['agriculteur'] ?? $r['username'] ?? '');
+                }
+                array_push(
+                    $line,
+                    (string) ($r['date_arrosage'] ?? ''),
+                    (string) ($r['parcelle_nom'] ?? $r['parcelle'] ?? ''),
+                    (string) ($r['plan_nom'] ?? $r['type_irrigation'] ?? ''),
+                    $w,
+                    $d,
+                    (string) ($r['notes'] ?? '')
+                );
+                $outRows[] = $line;
+            }
+            $totals = $includeOwner
+                ? ['', 'TOTAL', count($rows) . ' arrosage(s)', '', '', $sumWater, $sumDur, '']
+                : ['', 'TOTAL', count($rows) . ' arrosage(s)', '', $sumWater, $sumDur, ''];
+            $sheets = [[
+                'name' => 'Irrigation',
+                'title' => 'AgriGreen — Rapport Irrigation & Arrosages',
+                'subtitle' => $scopeLabel . ' | Généré le ' . date('d/m/Y à H:i'),
+                'kpis' => [
+                    ['Plans actifs', (string) ($kpis['total_plans'] ?? 0)],
+                    ['Arrosages', (string) ($kpis['total_arrosages'] ?? count($rows))],
+                    ['Volume total', number_format((float) ($kpis['total_water'] ?? $sumWater), 1, ',', ' ') . ' m³'],
+                    ['En retard', (string) ($kpis['overdue_plans'] ?? 0)],
+                ],
+                'headers' => $headers,
+                'types' => $types,
+                'rows' => $outRows,
+                'totals' => $totals,
+            ]];
+            if (str_ends_with($reqFmt, 'pdf')) {
+                AgriDocumentExporter::sendPdf($sheets, $filename);
+            }
+            AgriDocumentExporter::sendWord($sheets, $filename);
+        }
+
         $binary = self::buildXlsx($rows, $kpis, $includeOwner, $filters, $scopeLabel);
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment; filename="' . $filename . '"');

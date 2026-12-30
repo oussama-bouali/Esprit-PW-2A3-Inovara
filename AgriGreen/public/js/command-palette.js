@@ -11,6 +11,44 @@
       }
     });
   });
+
+  // Unified Export dropdown menus (Excel / PDF / Word)
+  const closeAllExports = except => {
+    document.querySelectorAll('[data-export-menu].is-open').forEach(menu => {
+      if (menu === except) return;
+      menu.classList.remove('is-open');
+      const dd = menu.querySelector('[data-export-dropdown]');
+      const tr = menu.querySelector('[data-export-trigger]');
+      if (dd) dd.hidden = true;
+      if (tr) tr.setAttribute('aria-expanded', 'false');
+    });
+  };
+  document.addEventListener('click', e => {
+    const trigger = e.target.closest('[data-export-trigger]');
+    if (trigger) {
+      e.preventDefault();
+      e.stopPropagation();
+      const menu = trigger.closest('[data-export-menu]');
+      const dd = menu?.querySelector('[data-export-dropdown]');
+      if (!menu || !dd) return;
+      const willOpen = dd.hidden;
+      closeAllExports(menu);
+      dd.hidden = !willOpen;
+      menu.classList.toggle('is-open', willOpen);
+      trigger.setAttribute('aria-expanded', String(willOpen));
+      return;
+    }
+    if (e.target.closest('[data-export-dropdown] a')) {
+      closeAllExports(null);
+      return;
+    }
+    if (!e.target.closest('[data-export-menu]')) {
+      closeAllExports(null);
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeAllExports(null);
+  });
   if (!triggerBtns.length) return;
 
   const isAdmin = document.body.classList.contains('admin-shell');
