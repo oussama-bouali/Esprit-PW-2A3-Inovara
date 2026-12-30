@@ -1347,3 +1347,38 @@ html[data-theme="dark"] .residu-ui .residu-table th[scope="row"],
 html[data-theme="dark"] .residu-ui .residu-table td {
   color: #e6f3ea !important;
 }
+
+/* 6. Tag, Status & Category Pills in Dark Mode (fix light-green text on pale pills) */
+html[data-theme="dark"] .tag,
+html[data-theme="dark"] .status,
+html[data-theme="dark"] .adm-badge,
+html[data-theme="dark"] .adm-badge--emerald,
+html[data-theme="dark"] .badge,
+html[data-theme="dark"] .pill,
+html[data-theme="dark"] .ma-status,
+html[data-theme="dark"] .elv-health--ok {
+  background: rgba(16, 185, 129, 0.22) !important;
+  color: #a7f3d0 !important;
+  border: 1px solid rgba(134, 239, 172, 0.34) !important;
+}
+html[data-theme="dark"] .status.warning,
+html[data-theme="dark"] .adm-badge--gold,
+html[data-theme="dark"] .elv-health--gest,
+html[data-theme="dark"] .elv-health--watch,
+html[data-theme="dark"] .ma-status--preparation {
+  background: rgba(245, 158, 11, 0.22) !important;
+  color: #fde68a !important;
+  border: 1px solid rgba(251, 191, 36, 0.38) !important;
+}
+html[data-theme="dark"] .status.muted,
+html[data-theme="dark"] .ma-status--jachere {
+  background: rgba(148, 163, 184, 0.18) !important;
+  color: #d6e4da !important;
+  border: 1px solid rgba(148, 163, 184, 0.3) !important;
+}
+html[data-theme="dark"] .status.danger,
+html[data-theme="dark"] .elv-health--treat {
+  background: rgba(239, 68, 68, 0.22) !important;
+  color: #fecaca !important;
+  border: 1px solid rgba(248, 113, 113, 0.4) !important;
+}
