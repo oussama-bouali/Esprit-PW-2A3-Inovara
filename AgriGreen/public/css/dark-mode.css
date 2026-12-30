@@ -1076,3 +1076,159 @@ html[data-theme="dark"] .irr3d-dock-btn.is-active {
   color: #ffffff !important;
   border-color: #10b981 !important;
 }
+
+/* ==========================================================================
+   ADMIN CONSOLE & SHARED DARK MODE FIXES
+   (Tables, Custom .ag-select Dropdowns, Breakdown Charts, KPIs & Accordions)
+   ========================================================================== */
+
+/* 1. Analytics breakdown & progress-bar cards (e.g. Occupation par parcelle active) */
+html[data-theme="dark"] .ag-breakdown-card,
+html[data-theme="dark"] .ag-kpi-card,
+html[data-theme="dark"] .cat-kpi,
+html[data-theme="dark"] .cat-card,
+html[data-theme="dark"] .cat-panel,
+html[data-theme="dark"] .cat-chart-card,
+html[data-theme="dark"] .bd-panel,
+html[data-theme="dark"] .bd-card,
+html[data-theme="dark"] .ce-panel,
+html[data-theme="dark"] .ce-chart-card,
+html[data-theme="dark"] .adm-main .kpi,
+html[data-theme="dark"] .mini-item,
+html[data-theme="dark"] details.mini-item {
+  background: #13251b !important;
+  background-image: none !important;
+  border-color: rgba(134, 239, 172, 0.2) !important;
+  color: #ecf5ee !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28) !important;
+}
+html[data-theme="dark"] .ag-breakdown-card h3,
+html[data-theme="dark"] .ag-bar-meta strong,
+html[data-theme="dark"] .ag-kpi-val,
+html[data-theme="dark"] .adm-main .kpi strong,
+html[data-theme="dark"] details.mini-item > summary,
+html[data-theme="dark"] details.mini-item > summary strong {
+  color: #f0f8f2 !important;
+}
+html[data-theme="dark"] .ag-bar-meta,
+html[data-theme="dark"] .ag-bar-meta span,
+html[data-theme="dark"] .ag-kpi-label,
+html[data-theme="dark"] .ag-kpi-sub,
+html[data-theme="dark"] .adm-main .kpi span {
+  color: #b7cebd !important;
+}
+html[data-theme="dark"] .ag-bar-track,
+html[data-theme="dark"] .bd-bar-track,
+html[data-theme="dark"] .irr-bar-track,
+html[data-theme="dark"] .cat-bar-track {
+  background: rgba(134, 239, 172, 0.14) !important;
+}
+
+/* 2. Custom Select Dropdowns (.ag-select-* from custom-select.css) */
+html[data-theme="dark"] .ag-select-trigger {
+  background: #0e1d15 !important;
+  border-color: rgba(134, 239, 172, 0.26) !important;
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .ag-select-trigger:hover,
+html[data-theme="dark"] .ag-select.is-open .ag-select-trigger,
+html[data-theme="dark"] .ag-select-trigger:focus-visible {
+  background: #13281d !important;
+  border-color: #34d399 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22) !important;
+}
+html[data-theme="dark"] .ag-select-value {
+  color: #ecf5ee !important;
+}
+html[data-theme="dark"] .ag-select-trigger.is-placeholder .ag-select-value {
+  color: #8aa893 !important;
+}
+html[data-theme="dark"] .ag-select-chevron {
+  stroke: #6ee7b7 !important;
+}
+html[data-theme="dark"] .ag-select-menu {
+  background: #122219 !important;
+  border-color: rgba(134, 239, 172, 0.24) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme="dark"] .ag-select-option {
+  background: transparent !important;
+  color: #e2f2e7 !important;
+}
+html[data-theme="dark"] .ag-select-option:hover {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .ag-select-option.is-selected {
+  background: rgba(16, 185, 129, 0.28) !important;
+  color: #a7f3d0 !important;
+}
+html[data-theme="dark"] .ag-select-option.is-placeholder-opt {
+  color: #8aa893 !important;
+}
+html[data-theme="dark"] .ag-select-pill.is-active {
+  background: rgba(16, 185, 129, 0.25) !important;
+  color: #86efac !important;
+}
+html[data-theme="dark"] .ag-select-pill.is-inactive {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #b7cebd !important;
+}
+html[data-theme="dark"] .ag-select-check {
+  stroke: #6ee7b7 !important;
+}
+
+/* 3. All Admin & Workspace Tables (fix white tbody background with light text) */
+html[data-theme="dark"] .table-wrap,
+html[data-theme="dark"] .ag-table-scroll,
+html[data-theme="dark"] .adm-table-wrap,
+html[data-theme="dark"] .irr-table-wrap,
+html[data-theme="dark"] .bd-table-wrap,
+html[data-theme="dark"] .ce-table-wrap {
+  background: #102017 !important;
+  border-color: rgba(134, 239, 172, 0.2) !important;
+}
+html[data-theme="dark"] .workspace table,
+html[data-theme="dark"] .adm-main table,
+html[data-theme="dark"] .admin-shell table {
+  background: #102017 !important;
+  color: #e6f3ea !important;
+  border-color: rgba(134, 239, 172, 0.18) !important;
+}
+html[data-theme="dark"] .workspace table thead th,
+html[data-theme="dark"] .adm-main table thead th,
+html[data-theme="dark"] .admin-shell table thead th {
+  background: #172f21 !important;
+  color: #a7f3d0 !important;
+  border-bottom-color: rgba(134, 239, 172, 0.22) !important;
+}
+html[data-theme="dark"] .workspace table tbody tr,
+html[data-theme="dark"] .adm-main table tbody tr,
+html[data-theme="dark"] .admin-shell table tbody tr {
+  background: #102017 !important;
+}
+html[data-theme="dark"] .workspace table tbody tr:nth-child(even),
+html[data-theme="dark"] .adm-main table tbody tr:nth-child(even),
+html[data-theme="dark"] .admin-shell table tbody tr:nth-child(even) {
+  background: #13261b !important;
+}
+html[data-theme="dark"] .workspace table tbody td,
+html[data-theme="dark"] .adm-main table tbody td,
+html[data-theme="dark"] .admin-shell table tbody td {
+  background: transparent !important;
+  color: #e6f3ea !important;
+  border-color: rgba(134, 239, 172, 0.12) !important;
+}
+html[data-theme="dark"] .workspace table tbody tr:hover,
+html[data-theme="dark"] .adm-main table tbody tr:hover,
+html[data-theme="dark"] .admin-shell table tbody tr:hover {
+  background: rgba(16, 185, 129, 0.14) !important;
+}
+html[data-theme="dark"] .workspace code,
+html[data-theme="dark"] .adm-main code {
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #86efac !important;
+  border: 1px solid rgba(134, 239, 172, 0.22) !important;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
