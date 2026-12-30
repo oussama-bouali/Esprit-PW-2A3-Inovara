@@ -163,7 +163,7 @@ $en = function_exists('currentLang') && currentLang() === 'en';
             <?php foreach ($certs as $c): ?>
               <tr>
                 <td><strong class="ag-cert-code-pill"><?= e((string) $c['code']) ?></strong></td>
-                <td><?= e((string) $c['title']) ?> <small>(<?= e(strtoupper((string) $c['doc_format'])) ?> · <?= (int) $c['rows_count'] ?> lig.)</small></td>
+                <td><?= e((string) $c['title']) ?> <small>(<?= e(strtoupper((string) $c['doc_format'])) ?> · <?= (int) $c['rows_count'] ?> <?= $en ? 'rows' : 'lig.' ?>)</small></td>
                 <td><?= e((string) $c['issuer_name']) ?></td>
                 <td><code class="ag-hash-short" title="<?= e((string) $c['sha256_hash']) ?>"><?= e(substr((string) $c['sha256_hash'], 0, 20)) ?>…</code></td>
                 <td style="white-space:nowrap"><?= e((string) $c['created_at']) ?></td>

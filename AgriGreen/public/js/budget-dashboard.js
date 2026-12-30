@@ -9,7 +9,9 @@
   const NS = 'http://www.w3.org/2000/svg';
   const COLORS = ['#14803d', '#8ddc39', '#f5b63d', '#5ecbe8', '#8264e6', '#e0592a', '#103c31', '#c0a96b', '#e86fa3'];
   const OTHER_COLOR = '#9fb3aa';
-  const fmt = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const isEn = () => document.documentElement.lang === 'en';
+  const t = (fr, en) => (isEn() ? en : fr);
+  const fmt = new Intl.NumberFormat(isEn() ? 'en-US' : 'fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const money = v => fmt.format(v) + ' DT';
 
   const el = (name, attrs, text) => {
@@ -65,7 +67,7 @@
     const points = data.evolution || [];
     const hasData = points.some(p => p.total > 0 || p.budget);
     if (!points.length || !hasData) {
-      emptyState(container, 'Aucune dépense enregistrée sur les 12 derniers mois.');
+      emptyState(container, t('Aucune dépense enregistrée sur les 12 derniers mois.', 'No expenses recorded over the last 12 months.'));
       return;
     }
     const width = Math.max(280, container.clientWidth || 600);
@@ -108,7 +110,7 @@
         svg.appendChild(el('text', { x: cx, y: height - 14, class: 'bd-axis' + (selected ? ' is-selected' : ''), 'text-anchor': 'middle' }, p.label));
       }
       const show = () => tooltip.show(
-        [p.full, 'Dépenses : ' + money(p.total), p.budget ? 'Budget : ' + money(p.budget) : 'Aucun budget défini'],
+        [p.full, t('Dépenses : ', 'Expenses: ') + money(p.total), p.budget ? 'Budget: ' + money(p.budget) : t('Aucun budget défini', 'No budget set')],
         cx, y(Math.max(p.total, p.budget || 0)));
       group.addEventListener('mouseenter', show);
       group.addEventListener('focus', show);
@@ -126,7 +128,7 @@
     const rest = sorted.slice(COLORS.length - 1);
     const total = rest.reduce((sum, c) => sum + c.total, 0);
     const all = sorted.reduce((sum, c) => sum + c.total, 0);
-    head.push({ label: 'Autres (' + rest.length + ')', total: total, percent: Math.round(total * 1000 / all) / 10, color: OTHER_COLOR });
+    head.push({ label: t('Autres', 'Other') + ' (' + rest.length + ')', total: total, percent: Math.round(total * 1000 / all) / 10, color: OTHER_COLOR });
     return head;
   };
 
@@ -142,8 +144,8 @@
     const total = items.reduce((sum, c) => sum + c.total, 0);
     if (!items.length || total <= 0) {
       emptyState(container, data.scope === 'total'
-        ? 'Aucune dépense enregistrée.'
-        : 'Aucune dépense enregistrée pour ce mois.');
+        ? t('Aucune dépense enregistrée.', 'No expenses recorded.')
+        : t('Aucune dépense enregistrée pour ce mois.', 'No expenses recorded for this month.'));
       return;
     }
     const size = 220;
@@ -197,7 +199,7 @@
         const sr = svg.getBoundingClientRect();
         const cr = container.getBoundingClientRect();
         const scale = sr.width / size;
-        tooltip.show([item.label, money(item.total), (share * 100).toFixed(1).replace('.', ',') + ' % du total'],
+        tooltip.show([item.label, money(item.total), (share * 100).toFixed(1).replace('.', isEn() ? '.' : ',') + t(' % du total', '% of total')],
           sr.left - cr.left + (c + (radius + stroke / 2) * Math.cos(mid)) * scale,
           sr.top - cr.top + (c + (radius + stroke / 2) * Math.sin(mid)) * scale);
       };
@@ -246,27 +248,27 @@
     const fail = (field, message) => { setError(field, message); if (!first) first = field; };
 
     const month = f('mois');
-    if (!/^(?:[1-9]|1[0-2])$/.test(month.value)) fail(month, 'Mois invalide.'); else setError(month, '');
+    if (!/^(?:[1-9]|1[0-2])$/.test(month.value)) fail(month, t('Mois invalide.', 'Invalid month.')); else setError(month, '');
 
     const year = f('annee');
     const min = Number(year.min) || 2000;
     const max = Number(year.max) || 2100;
     if (!/^\d{4}$/.test(year.value.trim()) || Number(year.value) < min || Number(year.value) > max) {
-      fail(year, 'Année : entre ' + min + ' et ' + max + '.');
+      fail(year, t('Année : entre ' + min + ' et ' + max + '.', 'Year: between ' + min + ' and ' + max + '.'));
     } else setError(year, '');
 
     const amount = f('montant');
     const amountValue = toNumber(amount.value, 9);
-    if (!(amountValue > 0)) fail(amount, 'Budget : nombre strictement positif (2 décimales maximum).');
+    if (!(amountValue > 0)) fail(amount, t('Budget : nombre strictement positif (2 décimales maximum).', 'Budget: strictly positive number (max 2 decimals).'));
     else setError(amount, '');
 
     const alert = f('seuil_alerte');
     const critical = f('seuil_critique');
     const a = toNumber(alert.value || '70', 3);
     const c = toNumber(critical.value || '90', 3);
-    if (!(a > 0 && a <= 100)) fail(alert, 'Seuil d’alerte : entre 0 (exclu) et 100.'); else setError(alert, '');
-    if (!(c > 0 && c <= 100)) fail(critical, 'Seuil critique : entre 0 (exclu) et 100.'); else setError(critical, '');
-    if (a > 0 && c > 0 && a >= c) fail(alert, 'Le seuil d’alerte doit être inférieur au seuil critique.');
+    if (!(a > 0 && a <= 100)) fail(alert, t('Seuil d’alerte : entre 0 (exclu) et 100.', 'Warning threshold: between 0 (excluded) and 100.')); else setError(alert, '');
+    if (!(c > 0 && c <= 100)) fail(critical, t('Seuil critique : entre 0 (exclu) et 100.', 'Critical threshold: between 0 (excluded) and 100.')); else setError(critical, '');
+    if (a > 0 && c > 0 && a >= c) fail(alert, t('Le seuil d’alerte doit être inférieur au seuil critique.', 'Warning threshold must be lower than critical threshold.'));
 
     if (first) first.focus();
     return !first;
@@ -293,7 +295,7 @@
     initForm();
     const data = readData();
     if (!data) {
-      document.querySelectorAll('.bd-loading').forEach(node => { node.textContent = 'Graphiques indisponibles.'; });
+      document.querySelectorAll('.bd-loading').forEach(node => { node.textContent = t('Graphiques indisponibles.', 'Charts unavailable.'); });
       return;
     }
     draw(data);

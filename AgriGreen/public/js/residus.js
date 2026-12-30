@@ -227,43 +227,57 @@ if (stats) {
         rows.forEach((row, index) => {
             const y = 12 + index * rowHeight;
             const length = 165 * values[index] / max;
-            context.fillStyle = '#26382f';
+            const ink = document.documentElement.getAttribute('data-theme') === 'dark' ? '#e6f4ea' : '#26382f';
+            context.fillStyle = ink;
             context.fillText(row.label, 6, y + 12, 122);
             context.fillStyle = colors[index % colors.length];
             context.fillRect(132, y, length, 16);
-            context.fillStyle = '#26382f';
+            context.fillStyle = ink;
             context.fillText(String(values[index]), 138 + length, y + 12, 54);
         });
     }
 
+    const isEn = document.documentElement.lang === 'en';
+    const trLabel = lbl => {
+        if (!isEn) return lbl;
+        const map = {
+            'En attente': 'Pending', 'Acceptée': 'Accepted', 'Refusée': 'Rejected', 'Annulée': 'Cancelled',
+            'Fumier composté': 'Composted manure', 'Marc végétal': 'Plant pomace', 'Paille de blé': 'Wheat straw',
+            'Palmes broyées': 'Shredded palm fronds', 'Résidus de verger': 'Orchard prunings',
+            'Tailles d’olivier': 'Olive prunings', "Grignons d'olive": 'Olive pomace', 'Grignons d’olive': 'Olive pomace',
+        };
+        return map[lbl] || lbl;
+    };
+
     function updateSeries(key, rows, type) {
         const list = document.querySelector('[data-residus-series="' + key + '"]');
         list.replaceChildren();
-        for (const row of rows.length ? rows : [{ label: 'Aucune donnée.', total: null }]) {
+        const mapped = rows.map(row => ({ ...row, rawLabel: row.label, label: trLabel(row.label) }));
+        for (const row of mapped.length ? mapped : [{ label: isEn ? 'No data.' : 'Aucune donnée.', total: null }]) {
             const entry = document.createElement('li');
             entry.textContent = row.total === null ? row.label : row.label + ' · ' + row.total;
             if (type === 'pie' && row.total !== null) {
-                entry.style.color = demandColors[row.label] || colors[list.children.length % colors.length];
+                entry.style.color = demandColors[row.rawLabel] || colors[list.children.length % colors.length];
             }
             list.append(entry);
         }
         const canvas = document.querySelector('[data-residus-chart="' + key + '"]');
         charts.get(key)?.destroy();
         charts.delete(key);
-        canvas.hidden = !rows.some(row => Number(row.total) > 0);
+        canvas.hidden = !mapped.some(row => Number(row.total) > 0);
         if (canvas.hidden) return;
         if (!window.Chart) {
-            drawOffline(canvas, rows, type);
+            drawOffline(canvas, mapped, type);
             if (!reduceMotion.matches) canvas.animate([{ opacity: .15 }, { opacity: 1 }], 310);
             return;
         }
         const chart = new window.Chart(canvas, {
             type,
             data: {
-                labels: rows.map(row => row.label),
+                labels: mapped.map(row => row.label),
                 datasets: [{
-                    data: rows.map(row => Number(row.total)),
-                    backgroundColor: rows.map((row, index) => (type === 'pie' && demandColors[row.label]) || colors[index % colors.length])
+                    data: mapped.map(row => Number(row.total)),
+                    backgroundColor: mapped.map((row, index) => (type === 'pie' && demandColors[row.rawLabel]) || colors[index % colors.length])
                 }]
             },
             options: {
@@ -281,7 +295,7 @@ if (stats) {
             for (const [key, value] of Object.entries(data.totals)) {
                 const unit = key === 'taux' ? ' %' : ' kg';
                 stats.querySelector('[data-metric="' + key + '"]').textContent =
-                    value === null ? '—' : Number(value).toLocaleString('fr-FR') + unit;
+                    value === null ? '—' : Number(value).toLocaleString(isEn ? 'en-US' : 'fr-FR') + unit;
             }
             for (const key of ['types', 'months']) {
                 updateSeries(key, data[key].map(row => ({ label: row.label, total: Number(row.publie) })), 'bar');
@@ -291,16 +305,19 @@ if (stats) {
                     const line = table.insertRow();
                     const heading = document.createElement('th');
                     heading.scope = 'row';
-                    heading.textContent = row.label;
+                    heading.textContent = trLabel(row.label);
                     line.append(heading);
-                    for (const [field, label] of [['publie','Publiée (kg)'], ['attribue','Attribuée (kg)'], ['disponible','Disponible (kg)']]) {
+                    const cols = isEn
+                        ? [['publie','Published (kg)'], ['attribue','Allocated (kg)'], ['disponible','Available (kg)']]
+                        : [['publie','Publiée (kg)'], ['attribue','Attribuée (kg)'], ['disponible','Disponible (kg)']];
+                    for (const [field, label] of cols) {
                         const cell = line.insertCell();
                         cell.dataset.label = label;
-                        cell.textContent = Number(row[field]).toLocaleString('fr-FR');
+                        cell.textContent = Number(row[field]).toLocaleString(isEn ? 'en-US' : 'fr-FR');
                     }
                 }
             }
-            status.textContent = 'Graphiques des masses publiées en kg.';
+            status.textContent = isEn ? 'Published mass charts in kg.' : 'Graphiques des masses publiées en kg.';
             return;
         }
         const metrics = {
@@ -315,7 +332,7 @@ if (stats) {
         updateSeries('demandes', Object.entries(data.dem).map(([label, total]) => ({ label, total })), 'pie');
         updateSeries('monthly', data.monthly, 'bar');
         updateSeries('types', data.types, 'bar');
-        status.textContent = window.Chart ? '' : 'Graphiques affichés en mode hors ligne.';
+        status.textContent = window.Chart ? '' : (isEn ? 'Charts rendered in offline mode.' : 'Graphiques affichés en mode hors ligne.');
     }
 
     const initial = JSON.parse(stats.dataset.initial);

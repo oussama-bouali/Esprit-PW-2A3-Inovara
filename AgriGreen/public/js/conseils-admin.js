@@ -4,6 +4,8 @@
 
   const form = document.querySelector('[data-ce-article-form]');
   if (!form) return;
+  const isEn = () => document.documentElement.lang === 'en';
+  const t = (fr, en) => (isEn() ? en : fr);
 
   // Compteurs de caractères en direct
   form.querySelectorAll('[data-ce-counter]').forEach(field => {
@@ -18,7 +20,9 @@
         display.classList.toggle('is-warning', len >= max - 20 && len < max);
         display.classList.toggle('is-limit', len >= max);
       } else {
-        display.textContent = `${len} caractère${len > 1 ? 's' : ''}`;
+        display.textContent = isEn()
+          ? `${len} character${len > 1 ? 's' : ''}`
+          : `${len} caractère${len > 1 ? 's' : ''}`;
       }
     };
     field.addEventListener('input', refreshCount);
@@ -41,8 +45,8 @@
   let objectUrl = null;
 
   const formatBytes = bytes => {
-    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2).replace('.', ',') + ' Mo';
-    return Math.max(1, Math.round(bytes / 1024)) + ' Ko';
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2).replace('.', isEn() ? '.' : ',') + (isEn() ? ' MB' : ' Mo');
+    return Math.max(1, Math.round(bytes / 1024)) + (isEn() ? ' KB' : ' Ko');
   };
 
   const resetPreview = () => {
@@ -57,11 +61,11 @@
     }
     if (fileNameLabel) {
       if (removeCheck && removeCheck.checked) {
-        fileNameLabel.textContent = 'L’image actuelle sera supprimée à l’enregistrement.';
+        fileNameLabel.textContent = t('L’image actuelle sera supprimée à l’enregistrement.', 'The current image will be removed upon saving.');
       } else if (originalSrc) {
-        fileNameLabel.textContent = 'Image actuelle enregistrée';
+        fileNameLabel.textContent = t('Image actuelle enregistrée', 'Current saved image');
       } else {
-        fileNameLabel.textContent = 'Aucune image sélectionnée (visuel par défaut utilisé)';
+        fileNameLabel.textContent = t('Aucune image sélectionnée (visuel par défaut utilisé)', 'No image selected (default visual used)');
       }
     }
     if (clearBtn) clearBtn.hidden = true;
@@ -78,7 +82,7 @@
     const error = validator && validator.validateImageFile ? validator.validateImageFile(file) : '';
     if (error) {
       resetPreview();
-      if (fileNameLabel) fileNameLabel.textContent = file.name + ' (fichier non valide)';
+      if (fileNameLabel) fileNameLabel.textContent = file.name + t(' (fichier non valide)', ' (invalid file)');
       return;
     }
 

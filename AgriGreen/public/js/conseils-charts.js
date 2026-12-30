@@ -5,6 +5,13 @@
   const container = document.querySelector('[data-ce-charts]');
   if (!container) return;
 
+  const isEn = () => document.documentElement.lang === 'en';
+  const t = (fr, en) => (isEn() ? en : fr);
+  const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+  const themeColors = () => isDark()
+    ? { ink: '#ecf5ee', muted: '#a9c1af', grid: 'rgba(134, 239, 172, 0.16)', line: '#34d399', dotBg: '#122219' }
+    : { ink: '#133320', muted: '#424843', grid: '#e7ece6', line: '#006c49', dotBg: '#ffffff' };
+
   const parseJsonAttr = (name, fallback) => {
     try {
       const raw = container.getAttribute(name);
@@ -46,7 +53,7 @@
   };
 
   const drawEmpty = (ctx, width, height, message) => {
-    ctx.fillStyle = '#62786c';
+    ctx.fillStyle = themeColors().muted;
     ctx.font = '600 13px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -58,13 +65,14 @@
     const legend = document.getElementById('ce-legend-status');
     if (!canvas) return;
     const { ctx, width, height } = setupCanvas(canvas);
+    const tc = themeColors();
     const published = Number(statusData.published || 0);
     const draft = Number(statusData.draft || 0);
     const total = published + draft;
 
     const slices = [
-      { label: 'Publiés', value: published, color: '#006c49' },
-      { label: 'Brouillons', value: draft, color: '#c9982c' },
+      { label: t('Publiés', 'Published'), value: published, color: '#006c49' },
+      { label: t('Brouillons', 'Drafts'), value: draft, color: '#c9982c' },
     ];
 
     if (legend) {
@@ -82,7 +90,7 @@
     }
 
     if (total === 0) {
-      drawEmpty(ctx, width, height, 'Aucun article enregistré');
+      drawEmpty(ctx, width, height, t('Aucun article enregistré', 'No articles recorded'));
       return;
     }
 
@@ -106,12 +114,12 @@
       angle += span;
     });
 
-    ctx.fillStyle = '#133320';
+    ctx.fillStyle = tc.ink;
     ctx.font = '700 24px "Playfair Display", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(total), cx, cy - 8);
-    ctx.fillStyle = '#424843';
+    ctx.fillStyle = tc.muted;
     ctx.font = '600 11px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.fillText(total > 1 ? 'articles' : 'article', cx, cy + 13);
 
@@ -141,8 +149,9 @@
     const canvas = document.getElementById('ce-chart-categories');
     if (!canvas) return;
     const { ctx, width, height } = setupCanvas(canvas);
+    const tc = themeColors();
     if (!Array.isArray(categoryData) || categoryData.length === 0) {
-      drawEmpty(ctx, width, height, 'Aucune catégorie disponible');
+      drawEmpty(ctx, width, height, t('Aucune catégorie disponible', 'No categories available'));
       return;
     }
 
@@ -151,7 +160,7 @@
     const plotH = height - pad.top - pad.bottom;
     const maxVal = Math.max(1, ...categoryData.map(d => Number(d.total || 0)));
 
-    ctx.strokeStyle = '#e7ece6';
+    ctx.strokeStyle = tc.grid;
     ctx.lineWidth = 1;
     const steps = Math.min(4, maxVal);
     for (let i = 0; i <= steps; i++) {
@@ -161,7 +170,7 @@
       ctx.lineTo(width - pad.right, y);
       ctx.stroke();
 
-      ctx.fillStyle = '#62786c';
+      ctx.fillStyle = tc.muted;
       ctx.font = '600 10.5px "Plus Jakarta Sans", system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
@@ -193,7 +202,7 @@
         ctx.fill();
       }
 
-      ctx.fillStyle = '#133320';
+      ctx.fillStyle = tc.ink;
       ctx.font = '700 11px "Plus Jakarta Sans", system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
@@ -201,7 +210,7 @@
 
       const label = String(item.nom || '');
       const short = label.length > 11 ? label.slice(0, 10) + '…' : label;
-      ctx.fillStyle = '#424843';
+      ctx.fillStyle = tc.muted;
       ctx.font = '600 10.5px "Plus Jakarta Sans", system-ui, sans-serif';
       ctx.textBaseline = 'top';
       ctx.fillText(short, x + barW / 2, pad.top + plotH + 8);
@@ -227,8 +236,9 @@
     const canvas = document.getElementById('ce-chart-timeline');
     if (!canvas) return;
     const { ctx, width, height } = setupCanvas(canvas);
+    const tc = themeColors();
     if (!Array.isArray(timelineData) || timelineData.length === 0) {
-      drawEmpty(ctx, width, height, 'Aucune publication datée');
+      drawEmpty(ctx, width, height, t('Aucune publication datée', 'No dated publications'));
       return;
     }
 
@@ -237,7 +247,7 @@
     const plotH = height - pad.top - pad.bottom;
     const maxVal = Math.max(1, ...timelineData.map(d => Number(d.total || 0)));
 
-    ctx.strokeStyle = '#e7ece6';
+    ctx.strokeStyle = tc.grid;
     ctx.lineWidth = 1;
     const steps = Math.min(4, maxVal);
     for (let i = 0; i <= steps; i++) {
@@ -247,7 +257,7 @@
       ctx.lineTo(width - pad.right, y);
       ctx.stroke();
 
-      ctx.fillStyle = '#62786c';
+      ctx.fillStyle = tc.muted;
       ctx.font = '600 10.5px "Plus Jakarta Sans", system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
@@ -264,7 +274,7 @@
 
     if (points.length >= 2) {
       const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
-      grad.addColorStop(0, 'rgba(0, 108, 73, 0.25)');
+      grad.addColorStop(0, isDark() ? 'rgba(52, 211, 153, 0.28)' : 'rgba(0, 108, 73, 0.25)');
       grad.addColorStop(1, 'rgba(0, 108, 73, 0.01)');
 
       ctx.beginPath();
@@ -278,7 +288,7 @@
       ctx.beginPath();
       ctx.moveTo(points[0].x, points[0].y);
       points.forEach(p => ctx.lineTo(p.x, p.y));
-      ctx.strokeStyle = '#006c49';
+      ctx.strokeStyle = tc.line;
       ctx.lineWidth = 2.5;
       ctx.stroke();
     }
@@ -287,14 +297,14 @@
     points.forEach((p, idx) => {
       ctx.beginPath();
       ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = tc.dotBg;
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#006c49';
+      ctx.strokeStyle = tc.line;
       ctx.stroke();
 
       if (idx % labelStep === 0 || idx === points.length - 1) {
-        ctx.fillStyle = '#424843';
+        ctx.fillStyle = tc.muted;
         ctx.font = '600 10.5px "Plus Jakarta Sans", system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
@@ -328,4 +338,5 @@
     renderAll();
   }
   window.addEventListener('resize', renderAll);
+  window.addEventListener('agrigreen:theme-change', renderAll);
 })();

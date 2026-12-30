@@ -4,11 +4,13 @@
   if (!dataNode) return;
   let data;
   try { data = JSON.parse(dataNode.textContent); } catch (_) { return; }
+  const isEn = document.documentElement.lang === 'en';
+  const t = (fr, en) => (isEn ? en : fr);
   const NS = 'http://www.w3.org/2000/svg';
   const colors = ['#14803d','#8ddc39','#f5b63d','#5ecbe8','#8264e6','#e0592a','#103c31','#c0a96b','#e86fa3','#4c8fcb'];
-  const money = new Intl.NumberFormat('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const money = new Intl.NumberFormat(isEn ? 'en-US' : 'fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
   const svg = (tag,attrs={},text) => { const node=document.createElementNS(NS,tag); for(const [key,value] of Object.entries(attrs)) node.setAttribute(key,value); if(text!==undefined) node.textContent=text; return node; };
-  const empty = node => { node.replaceChildren(); const p=document.createElement('p'); p.className='cat-empty'; p.textContent='Aucune donnée à afficher.'; node.append(p); };
+  const empty = node => { node.replaceChildren(); const p=document.createElement('p'); p.className='cat-empty'; p.textContent=t('Aucune donnée à afficher.','No data to display.'); node.append(p); };
 
   function drawDonut(id,items,valueKey,centerLabel,formatter) {
     const host=document.getElementById(id); if(!host)return;
@@ -44,9 +46,9 @@
     host.replaceChildren(root);
   }
 
-  drawDonut('category-distribution',data.categories,'total','Total dépensé',v=>money.format(v)+' DT');
+  drawDonut('category-distribution',data.categories,'total',t('Total dépensé','Total spent'),v=>money.format(v)+' DT');
   drawBars('category-amounts',data.categories.slice().sort((a,b)=>b.total-a.total),'total',v=>money.format(v),' DT');
-  drawBars('category-ranking',data.categories.slice().sort((a,b)=>b.count-a.count),'count',v=>String(Math.round(v)),' dépense(s)');
-  drawDonut('category-usage',data.usage,'total','Catégories',v=>String(Math.round(v)));
-  drawBars('category-detail-evolution',data.detail,'expense_count',v=>String(Math.round(v)),' dépense(s)');
+  drawBars('category-ranking',data.categories.slice().sort((a,b)=>b.count-a.count),'count',v=>String(Math.round(v)),t(' dépense(s)',' expense(s)'));
+  drawDonut('category-usage',data.usage,'total',t('Catégories','Categories'),v=>String(Math.round(v)));
+  drawBars('category-detail-evolution',data.detail,'expense_count',v=>String(Math.round(v)),t(' dépense(s)',' expense(s)'));
 })();
