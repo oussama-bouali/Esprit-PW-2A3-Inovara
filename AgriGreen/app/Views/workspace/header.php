@@ -78,7 +78,6 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
       ['conseils', 'eco', 'Conseils écologiques'],
       ['equipements', 'construction', 'Équipements agricoles'],
       ['depenses', 'account_balance_wallet', 'Dépenses agricoles'],
-      ['carte', 'map', 'Carte des services'],
     ];
   } elseif ($loggedIn && $loggedAccount && $isLoggedAdmin) {
     $dockBrandRoute = 'admin';
@@ -142,6 +141,10 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
       <a class="hm-dock-item <?= $page === 'boutique' ? 'is-current' : '' ?>" href="<?= route('boutique') ?>" title="Boutique agricole" <?= $page === 'boutique' ? 'aria-current="page"' : '' ?>>
         <span class="hm-dock-ico hm-dock-ico--badge"><span class="material-symbols-outlined" aria-hidden="true">storefront</span><span class="dock-btq-badge" data-btq-nav-badge hidden>0</span></span>
         <span class="hm-dock-lbl">Boutique agricole</span>
+      </a>
+      <a class="hm-dock-item <?= $page === 'carte' ? 'is-current' : '' ?>" href="<?= route('carte') ?>" title="Carte des services agricoles" <?= $page === 'carte' ? 'aria-current="page"' : '' ?>>
+        <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">map</span></span>
+        <span class="hm-dock-lbl">Carte GPS</span>
       </a>
       <a class="hm-dock-item <?= $page === 'parametres' ? 'is-current' : '' ?>" href="<?= route('parametres') ?>" title="Paramètres du compte">
         <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true">settings</span></span>

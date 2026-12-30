@@ -1597,6 +1597,16 @@ return [
         'Carte des services' => 'Services Map',
         'Carte des services agricoles' => 'Agri-Services Map',
         'Localisez matériel, pharmacies vétérinaires, semences, irrigation et CRDA avec itinéraire GPS.' => 'Locate equipment dealers, vet pharmacies, seeds, irrigation suppliers, and CRDA offices with GPS directions.',
+        'AgriMap · Carte GPS & Services Agricoles en Tunisie' => 'AgriMap · Tunisia GPS Map & Agri-Services',
+        'Carte des services agricoles & itinéraires GPS' => 'Agri-Services Map & GPS Directions',
+        'Un espace cartographique indépendant pour trouver autour de votre ferme où acheter matériel, médicaments vétérinaires, semences, irrigation solaire, aliments de bétail ou contacter votre CRDA — avec itinéraire routier GPS en un clic.' => 'An independent map workspace to locate equipment dealers, veterinary medicines, certified seeds, solar irrigation suppliers, livestock feed depots, and regional CRDA offices near your farm — with 1-click GPS road directions.',
+        '🚜 Matériel & Pièces' => '🚜 Equipment & Parts',
+        '💊 Vétérinaires & Vaccins' => '💊 Vets & Medicines',
+        '🌱 Semences & Engrais' => '🌱 Seeds & Fertilizer',
+        '💧 Irrigation Solaire' => '💧 Solar Irrigation',
+        '🏛️ CRDA & Marchés' => '🏛️ CRDA & Markets',
+        'Ouvrir la carte GPS' => 'Open GPS Map',
+        'Carte GPS' => 'GPS Map',
     ],
 
     'patterns' => [

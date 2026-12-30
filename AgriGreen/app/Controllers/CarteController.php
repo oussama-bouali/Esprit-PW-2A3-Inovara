@@ -12,7 +12,10 @@ final class CarteController extends BaseController
     public function render(string $zone, string $file, string $title, string $page): void
     {
         $isAdminPage = ($zone === 'back');
-        $account = $isAdminPage ? requireRole('admin') : requireLogin();
+        $account = $isAdminPage ? requireRole('admin') : currentAccount();
+        if (!$account) {
+            redirectPage('connexion');
+        }
         $userId = (int) $account['id'];
         $isAdmin = ($account['role'] ?? '') === 'admin';
 
