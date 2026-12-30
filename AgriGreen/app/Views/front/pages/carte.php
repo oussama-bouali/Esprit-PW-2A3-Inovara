@@ -50,16 +50,32 @@ $payload = [
     <section class="sheet ag-flash-banner ag-flash-banner--notice" role="status"><?= e($context['notice']) ?></section>
   <?php endif; ?>
 
-  <!-- Quick "Find Nearest" Smart Bar -->
-  <section class="agmap-nearest-bar" aria-label="<?= $en ? 'Quick find nearest service' : 'Trouver le service le plus proche' ?>">
-    <span class="agmap-nearest-title">⚡ <?= $en ? 'Fast route to nearest:' : 'Itinéraire rapide vers le plus proche :' ?></span>
-    <div class="agmap-nearest-chips">
-      <button type="button" class="agmap-near-chip" data-agmap-nearest="veterinaire">💊 <?= $en ? 'Nearest Vet / Medicine' : 'Vétérinaire / Médicaments' ?></button>
-      <button type="button" class="agmap-near-chip" data-agmap-nearest="equipement">🚜 <?= $en ? 'Nearest Equipment' : 'Matériel & Pièces' ?></button>
-      <button type="button" class="agmap-near-chip" data-agmap-nearest="intrants">🌱 <?= $en ? 'Seeds & Fertilizer' : 'Semences & Engrais' ?></button>
-      <button type="button" class="agmap-near-chip" data-agmap-nearest="irrigation">💧 <?= $en ? 'Irrigation & Solar' : 'Irrigation & Solaire' ?></button>
-      <button type="button" class="agmap-near-chip" data-agmap-nearest="aliments">🌾 <?= $en ? 'Livestock Feed' : 'Aliments Bétail' ?></button>
-      <button type="button" class="agmap-near-chip" data-agmap-nearest="crda">🏛️ <?= $en ? 'Nearest CRDA' : 'CRDA le plus proche' ?></button>
+  <!-- Quick "Find Nearest" + Category Filter Bar (full width above workbench so left sidebar has full room!) -->
+  <section class="agmap-toolbar" aria-label="<?= $en ? 'Map filters and nearest shortcuts' : 'Filtres et raccourcis plus proche' ?>">
+    <div class="agmap-nearest-bar">
+      <span class="agmap-nearest-title">⚡ <?= $en ? 'Fast route to nearest:' : 'Itinéraire rapide vers le plus proche :' ?></span>
+      <div class="agmap-nearest-chips">
+        <button type="button" class="agmap-near-chip" data-agmap-nearest="veterinaire">💊 <?= $en ? 'Nearest Vet / Medicine' : 'Vétérinaire / Médicaments' ?></button>
+        <button type="button" class="agmap-near-chip" data-agmap-nearest="equipement">🚜 <?= $en ? 'Nearest Equipment' : 'Matériel & Pièces' ?></button>
+        <button type="button" class="agmap-near-chip" data-agmap-nearest="intrants">🌱 <?= $en ? 'Seeds & Fertilizer' : 'Semences & Engrais' ?></button>
+        <button type="button" class="agmap-near-chip" data-agmap-nearest="irrigation">💧 <?= $en ? 'Irrigation & Solar' : 'Irrigation & Solaire' ?></button>
+        <button type="button" class="agmap-near-chip" data-agmap-nearest="aliments">🌾 <?= $en ? 'Livestock Feed' : 'Aliments Bétail' ?></button>
+        <button type="button" class="agmap-near-chip" data-agmap-nearest="crda">🏛️ <?= $en ? 'Nearest CRDA' : 'CRDA le plus proche' ?></button>
+      </div>
+    </div>
+
+    <div class="agmap-cat-pills agmap-cat-pills--bar" role="tablist" aria-label="<?= $en ? 'Filter by category' : 'Filtrer par catégorie' ?>">
+      <button type="button" class="agmap-cat-pill is-active" data-agmap-cat="all">
+        <span><?= $en ? 'All' : 'Tous' ?></span>
+        <small><?= count($places) ?></small>
+      </button>
+      <?php foreach ($categories as $catKey => $meta): ?>
+        <button type="button" class="agmap-cat-pill" data-agmap-cat="<?= e($catKey) ?>" style="--cat-col: <?= e($meta['color']) ?>">
+          <span aria-hidden="true"><?= e($meta['ico']) ?></span>
+          <span><?= e($en ? $meta['label_en'] : $meta['label_fr']) ?></span>
+          <small><?= (int) ($counts[$catKey] ?? 0) ?></small>
+        </button>
+      <?php endforeach; ?>
     </div>
   </section>
 
@@ -131,23 +147,9 @@ $payload = [
         </details>
       </div>
 
-      <!-- Search + Category Filter Pills -->
+      <!-- Search Input -->
       <div class="agmap-search-wrap">
         <input type="search" class="agmap-search" data-agmap-search placeholder="<?= $en ? 'Search tractor, vaccine, seeds, Sfax, Nabeul…' : 'Rechercher tracteur, vaccin, semences, Sfax, Nabeul…' ?>" aria-label="<?= $en ? 'Search places' : 'Rechercher un point agricole' ?>">
-      </div>
-
-      <div class="agmap-cat-pills" role="tablist" aria-label="<?= $en ? 'Filter by category' : 'Filtrer par catégorie' ?>">
-        <button type="button" class="agmap-cat-pill is-active" data-agmap-cat="all">
-          <span><?= $en ? 'All' : 'Tous' ?></span>
-          <small><?= count($places) ?></small>
-        </button>
-        <?php foreach ($categories as $catKey => $meta): ?>
-          <button type="button" class="agmap-cat-pill" data-agmap-cat="<?= e($catKey) ?>" style="--cat-col: <?= e($meta['color']) ?>">
-            <span aria-hidden="true"><?= e($meta['ico']) ?></span>
-            <span><?= e($en ? $meta['label_en'] : $meta['label_fr']) ?></span>
-            <small><?= (int) ($counts[$catKey] ?? 0) ?></small>
-          </button>
-        <?php endforeach; ?>
       </div>
 
       <div class="agmap-list-meta">
@@ -166,6 +168,7 @@ $payload = [
       </div>
       <div id="agmap-canvas" class="agmap-canvas" aria-label="<?= $en ? 'Interactive Tunisia Map' : 'Carte interactive de Tunisie' ?>"></div>
       <div class="agmap-map-controls">
+        <button type="button" class="agmap-ctrl-btn" data-agmap-layer-toggle title="<?= $en ? 'Switch Street / Satellite view' : 'Basculer vue Plan / Satellite' ?>">🛰️ Satellite</button>
         <button type="button" class="agmap-ctrl-btn" data-agmap-fit-all title="<?= $en ? 'View all Tunisia' : 'Voir toute la Tunisie' ?>">🇹🇳 <?= $en ? 'Tunisia' : 'Tunisie' ?></button>
         <button type="button" class="agmap-ctrl-btn" data-agmap-center-me title="<?= $en ? 'Center on my position' : 'Centrer sur ma position' ?>">📍 <?= $en ? 'Me' : 'Moi' ?></button>
       </div>

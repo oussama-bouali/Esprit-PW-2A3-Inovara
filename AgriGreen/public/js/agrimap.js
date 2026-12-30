@@ -144,7 +144,7 @@
     if (typeof window.agToast === 'function') window.agToast(msg, tone);
   }
 
-  // --- Initialize Leaflet Map ---
+  // --- Initialize Leaflet Map (100% Free OpenStreetMap + Esri Satellite, zero API key!) ---
   const map = L.map(mapEl, {
     center: [35.65, 9.95],
     zoom: 7,
@@ -152,30 +152,32 @@
     scrollWheelZoom: true,
   });
 
-  const lightTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+  const osmTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    subdomains: 'abcd',
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    attribution: '&copy; OpenStreetMap contributors',
   });
-  const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19,
-    subdomains: 'abcd',
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
+  const satTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 18,
+    attribution: '&copy; Esri World Imagery',
   });
 
-  let activeTiles = null;
-  function syncMapTheme() {
-    const want = isDark() ? darkTiles : lightTiles;
-    if (activeTiles === want) return;
-    if (activeTiles) map.removeLayer(activeTiles);
-    want.addTo(map);
-    activeTiles = want;
-  }
-  syncMapTheme();
-
-  new MutationObserver(syncMapTheme).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme'],
+  let mapLayerMode = 'street';
+  osmTiles.addTo(map);
+  const layerToggleBtn = appEl.querySelector('[data-agmap-layer-toggle]');
+  layerToggleBtn?.addEventListener('click', () => {
+    if (mapLayerMode === 'street') {
+      map.removeLayer(osmTiles);
+      satTiles.addTo(map);
+      mapLayerMode = 'satellite';
+      mapEl.classList.add('is-satellite');
+      layerToggleBtn.textContent = isEn() ? '🗺️ Street' : '🗺️ Plan';
+    } else {
+      map.removeLayer(satTiles);
+      osmTiles.addTo(map);
+      mapLayerMode = 'street';
+      mapEl.classList.remove('is-satellite');
+      layerToggleBtn.textContent = isEn() ? '🛰️ Satellite' : '🛰️ Satellite';
+    }
   });
 
   // --- Origin Marker ---
