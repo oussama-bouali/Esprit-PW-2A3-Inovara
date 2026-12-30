@@ -10,6 +10,7 @@ let cachedParcellesPromise = null;
 let cachedDepensesPromise = null;
 let cachedEquipementsPromise = null;
 let cachedConseilsPromise = null;
+let cachedForumPromise = null;
 
 /**
  * Loads and normalizes the custom 3D Tractor OBJ + texture once and caches it.
@@ -407,6 +408,56 @@ export function attachConseilsModel(anchorGroup, zoneId, targetWidth = 9.0, targ
     })
     .catch((err) => {
       console.warn('Conseils GLB load failed:', err);
+    });
+}
+
+/**
+ * Loads the forum d'entraide GLB model (Model.glb) once and caches the parsed template.
+ */
+function loadForumTemplate() {
+  if (cachedForumPromise) return cachedForumPromise;
+  cachedForumPromise = new Promise((resolve, reject) => {
+    const loader = new GLTFLoader();
+    loader.load(
+      'public/assets/3d/forum.glb',
+      (gltf) => resolve(gltf.scene),
+      undefined,
+      reject
+    );
+  }).catch((err) => {
+    cachedForumPromise = null;
+    throw err;
+  });
+  return cachedForumPromise;
+}
+
+/**
+ * Attaches the forum GLB model into the Forum d'Entraide zone and fits its footprint.
+ */
+export function attachForumModel(anchorGroup, zoneId, targetWidth = 8.4, targetDepth = 8.4) {
+  loadForumTemplate()
+    .then((template) => {
+      const box = computeSkinnedBounds(template);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const model = cloneSkeleton(template);
+      const scale = Math.min(targetWidth / (size.x || 1), targetDepth / (size.z || 1));
+      model.scale.setScalar(scale);
+      model.position.set(-center.x * scale, -box.min.y * scale + 0.04, -center.z * scale);
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          child.userData.zoneId = zoneId;
+        }
+      });
+      anchorGroup.add(model);
+    })
+    .catch((err) => {
+      console.warn('Forum GLB load failed:', err);
     });
 }
 

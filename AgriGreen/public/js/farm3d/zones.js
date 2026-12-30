@@ -10,6 +10,7 @@ import {
   attachDepensesModel,
   attachEquipementsModel,
   attachConseilsModel,
+  attachForumModel,
 } from './objects.js';
 
 function tagZone(group, zoneId) {
@@ -412,104 +413,14 @@ export function createAgriculturalZones(scene, palette) {
   });
 
   // =========================================================================
-  // ZONE 8 — FORUM D'ENTRAIDE (-20, 0, 2) — Community Agora & Notice Kiosk
+  // ZONE 8 — FORUM D'ENTRAIDE (-20, 0, 2) — Custom GLB model (forum.glb = Model.glb)
   // =========================================================================
   const forumGroup = new THREE.Group();
   forumGroup.position.set(-20, 0, 2);
   forumGroup.rotation.y = 0.45;
 
-  const agoraPlaza = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.85, 0.14, 24), palette.stone);
-  agoraPlaza.position.y = 0.07;
-  agoraPlaza.receiveShadow = true;
-  forumGroup.add(agoraPlaza);
-
-  const agoraRing = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.55, 0.16, 20), palette.terracotta);
-  agoraRing.position.y = 0.08;
-  agoraRing.receiveShadow = true;
-  forumGroup.add(agoraRing);
-
-  [-1.9, 1.9].forEach((ax) => {
-    const col = new THREE.Mesh(new THREE.BoxGeometry(0.48, 2.5, 0.48), palette.whitewash);
-    col.position.set(ax, 1.38, -2.0);
-    col.castShadow = true;
-    col.receiveShadow = true;
-    forumGroup.add(col);
-  });
-  const archLintel = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.42, 0.62), palette.whitewash);
-  archLintel.position.set(0, 2.75, -2.0);
-  archLintel.castShadow = true;
-  forumGroup.add(archLintel);
-  const archCap = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.16, 0.8), palette.terracotta);
-  archCap.position.set(0, 3.04, -2.0);
-  archCap.castShadow = true;
-  forumGroup.add(archCap);
-
-  [-1.25, 1.25].forEach((kx) => {
-    const kPost = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.1, 0.16), palette.woodDark);
-    kPost.position.set(kx, 1.18, -1.05);
-    kPost.castShadow = true;
-    forumGroup.add(kPost);
-  });
-  const noticeBoard = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.25, 0.12), palette.agriDark);
-  noticeBoard.position.set(0, 1.48, -1.05);
-  noticeBoard.castShadow = true;
-  forumGroup.add(noticeBoard);
-  const kioskRoof = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.14, 0.85), palette.terracotta);
-  kioskRoof.position.set(0, 2.28, -1.05);
-  kioskRoof.rotation.x = 0.2;
-  kioskRoof.castShadow = true;
-  forumGroup.add(kioskRoof);
-
-  [
-    [-0.68, 1.72, palette.whitewash],
-    [0.02, 1.66, palette.gold],
-    [0.68, 1.74, palette.oliveLeafLight],
-    [-0.45, 1.22, palette.gold],
-    [0.38, 1.24, palette.whitewash],
-  ].forEach(([nx, ny, noteMat]) => {
-    const note = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.04), noteMat);
-    note.position.set(nx, ny, -0.97);
-    forumGroup.add(note);
-  });
-
-  [
-    [-1.75, 0.55, 0.85],
-    [1.75, 0.55, -0.85],
-    [0, 1.85, 0],
-  ].forEach(([bx, bz, rotY]) => {
-    const bGroup = new THREE.Group();
-    bGroup.position.set(bx, 0.14, bz);
-    bGroup.rotation.y = rotY;
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.5), palette.wood);
-    seat.position.y = 0.42;
-    seat.castShadow = true;
-    bGroup.add(seat);
-    [-0.55, 0.55].forEach((lx) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.42), palette.woodDark);
-      leg.position.set(lx, 0.21, 0);
-      leg.castShadow = true;
-      bGroup.add(leg);
-    });
-    forumGroup.add(bGroup);
-  });
-
-  const forumTable = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.45, 0.65, 12), palette.stone);
-  forumTable.position.set(0, 0.46, 0.45);
-  forumTable.castShadow = true;
-  forumGroup.add(forumTable);
-
-  const forumStatusMat = new THREE.MeshStandardMaterial({
-    color: 0x0ea5e9,
-    emissive: 0x0ea5e9,
-    emissiveIntensity: 0.65,
-  });
-  const forumOrb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), forumStatusMat);
-  forumOrb.position.set(0, 1.08, 0.45);
-  forumGroup.add(forumOrb);
-
-  const forumOlive = createOliveTree(palette, 0.72);
-  forumOlive.position.set(-2.9, 0.04, -1.6);
-  forumGroup.add(forumOlive);
+  // Custom GLB model (Model.glb = forum.glb) replaces the old procedural agora & kiosk
+  attachForumModel(forumGroup, 'forum', 8.4, 8.4);
 
   const forumBeacon = createBeaconRing(0x0ea5e9);
   forumBeacon.position.set(0, 0.09, 4.1);
@@ -811,11 +722,9 @@ export function createAgriculturalZones(scene, palette) {
     // Subtle tractor engine idle vibration
     fieldTractor.position.y = 0.05 + Math.sin(elapsed * 16) * 0.008;
 
-    // Gentle market sign sway & lantern pulses for Boutique, Forum & Livestock
+    // Gentle market sign sway & lantern pulses for Boutique & Livestock
     marketSignGroup.rotation.z = Math.sin(elapsed * 1.6) * 0.035;
     boutiqueStatusMat.emissiveIntensity = 0.5 + Math.sin(elapsed * 3.1) * 0.25;
-    forumStatusMat.emissiveIntensity = 0.5 + Math.sin(elapsed * 2.5 + 1.0) * 0.25;
-    forumOrb.position.y = 1.08 + Math.sin(elapsed * 2.0) * 0.04;
     elevageStatusMat.emissiveIntensity = 0.5 + Math.sin(elapsed * 2.7 + 0.5) * 0.25;
 
     // Gentle animal grazing & chicken pecking animations
