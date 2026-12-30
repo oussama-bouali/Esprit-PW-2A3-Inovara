@@ -74,6 +74,8 @@ $totalAttention = $supportUnread + $overduePlans + $equipAlerts + $pendingListin
       <p>Vue d’ensemble en temps réel des exploitations, modules et indicateurs AgriGreen.</p>
     </div>
     <div class="dk-hero-actions">
+      <a class="dk-export-chip" href="<?= route('admin-intelligence') ?>">🧠 <?= $admEn ? 'AI & Vision Lab' : 'Intelligence IA' ?></a>
+      <a class="dk-export-chip" href="<?= route('admin-audit') ?>">🔐 <?= $admEn ? 'Audit & SHA-256' : 'Audit SHA-256' ?></a>
       <?php
         $exportXlsxUrl = route('admin') . '&export=xlsx';
         $exportLabel = $admEn ? 'Export Report' : 'Exporter le bilan';

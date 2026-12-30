@@ -50,7 +50,7 @@ final class FarmIntelligenceService
         $radar = $this->computeRadarScores($plots, $crops, $irrigationAnalysis, $herd, $machinery, $residues);
 
         // 4. Prioritized Smart Recommendations
-        $recommendations = $this->buildRecommendations($irrigationAnalysis, $financeForecast, $anomalies, $herd, $machinery, $residues);
+        $recommendations = $this->buildRecommendations($irrigationAnalysis, $financeForecast, $anomalies, $herd, $machinery, $residues, $isAdmin);
 
         return [
             'is_admin' => $isAdmin,
@@ -307,7 +307,7 @@ final class FarmIntelligenceService
         ];
     }
 
-    private function buildRecommendations(array $irr, array $fin, array $anoms, array $herd, array $mach, array $carb): array
+    private function buildRecommendations(array $irr, array $fin, array $anoms, array $herd, array $mach, array $carb, bool $isAdmin = false): array
     {
         $recs = [];
         if ($irr['stressed_count'] > 0) {
@@ -319,7 +319,7 @@ final class FarmIntelligenceService
                 'title_en' => 'Water deficit detected on ' . $top['nom'],
                 'body_fr' => 'Couverture estimée à ' . $top['coverage_pct'] . ' % (FAO-56). Ajoutez ' . $top['deficit_m3'] . ' m³ sur les 7 prochains jours pour protéger le rendement.',
                 'body_en' => 'Estimated coverage at ' . $top['coverage_pct'] . '% (FAO-56). Schedule +' . $top['deficit_m3'] . ' m³ over the next 7 days to protect yield.',
-                'route' => 'irrigation',
+                'route' => $isAdmin ? 'admin-irrigation' : 'irrigation',
             ];
         }
         if ($fin['projected_budget_pct'] > 85.0) {
@@ -328,9 +328,9 @@ final class FarmIntelligenceService
                 'icon' => '📉',
                 'title_fr' => 'Risque de dépassement budgétaire ce mois',
                 'title_en' => 'Projected monthly budget overrun risk',
-                'body_fr' => 'Au rythme actuel, vos dépenses atteindraient ' . number_format($fin['projected_eom_spend'], 0, ',', ' ') . ' DT (' . $fin['projected_budget_pct'] . ' % du budget).',
+                'body_fr' => 'Au rythme actuel, les dépenses atteindraient ' . number_format($fin['projected_eom_spend'], 0, ',', ' ') . ' DT (' . $fin['projected_budget_pct'] . ' % du budget).',
                 'body_en' => 'At the current run rate, monthly expenses will reach ' . number_format($fin['projected_eom_spend'], 0, ',', ' ') . ' DT (' . $fin['projected_budget_pct'] . '% of budget).',
-                'route' => 'budget-depenses',
+                'route' => $isAdmin ? 'admin-budget' : 'budget-depenses',
             ];
         }
         if (!empty($anoms)) {
@@ -340,9 +340,9 @@ final class FarmIntelligenceService
                 'icon' => '🔍',
                 'title_fr' => 'Dépense atypique détectée (' . $a['categorie'] . ' · Z=' . $a['z_score'] . 'σ)',
                 'title_en' => 'Statistical spending outlier (' . $a['categorie'] . ' · Z=' . $a['z_score'] . 'σ)',
-                'body_fr' => '« ' . $a['description'] . ' » (' . number_format($a['montant'], 2, ',', ' ') . ' DT) représente ' . $a['ratio'] . '× votre dépense moyenne.',
-                'body_en' => '"' . $a['description'] . '" (' . number_format($a['montant'], 2, ',', ' ') . ' DT) is ' . $a['ratio'] . '× your average transaction.',
-                'route' => 'depenses',
+                'body_fr' => '« ' . $a['description'] . ' » (' . number_format($a['montant'], 2, ',', ' ') . ' DT) représente ' . $a['ratio'] . '× la dépense moyenne.',
+                'body_en' => '"' . $a['description'] . '" (' . number_format($a['montant'], 2, ',', ' ') . ' DT) is ' . $a['ratio'] . '× the average transaction.',
+                'route' => $isAdmin ? 'admin-budget' : 'depenses',
             ];
         }
         if ($herd['upcoming_vet'] > 0) {
@@ -351,9 +351,9 @@ final class FarmIntelligenceService
                 'icon' => '🩺',
                 'title_fr' => $herd['upcoming_vet'] . ' rappel(s) vétérinaire(s) sous 10 jours',
                 'title_en' => $herd['upcoming_vet'] . ' veterinary reminder(s) due within 10 days',
-                'body_fr' => 'Préparez vos vaccins/soins et localisez la pharmacie vétérinaire la plus proche sur AgriMap.',
+                'body_fr' => 'Préparez les vaccins/soins et localisez la pharmacie vétérinaire la plus proche sur AgriMap.',
                 'body_en' => 'Prepare vaccines/treatments and locate the nearest vet pharmacy on AgriMap.',
-                'route' => 'carte',
+                'route' => $isAdmin ? 'admin-carte' : 'carte',
             ];
         }
         if ($mach['alert_count'] > 0) {
@@ -364,7 +364,7 @@ final class FarmIntelligenceService
                 'title_en' => $mach['alert_count'] . ' machine(s) scheduled for maintenance',
                 'body_fr' => 'Planifiez la révision avant les prochains travaux aux champs pour éviter toute panne coûteuse.',
                 'body_en' => 'Schedule servicing before peak fieldwork to avoid unexpected downtime.',
-                'route' => 'equipements',
+                'route' => $isAdmin ? 'admin-equipements' : 'equipements',
             ];
         }
         $recs[] = [
@@ -372,9 +372,9 @@ final class FarmIntelligenceService
             'icon' => '🌿',
             'title_fr' => 'Impact carbone positif : ' . number_format($carb['co2_saved_kg'], 0, ',', ' ') . ' kg CO₂e évités',
             'title_en' => 'Positive carbon footprint: ' . number_format($carb['co2_saved_kg'], 0, ',', ' ') . ' kg CO₂e avoided',
-            'body_fr' => 'Vos résidus agricoles valorisés équivalent à ' . $carb['trees_equivalent'] . ' oliviers matures absorbant du CO₂ pendant un an.',
-            'body_en' => 'Your valorized agricultural residues equal ' . $carb['trees_equivalent'] . ' mature olive trees absorbing CO₂ for a full year.',
-            'route' => 'residus',
+            'body_fr' => 'Les résidus agricoles valorisés équivalent à ' . $carb['trees_equivalent'] . ' oliviers matures absorbant du CO₂ pendant un an.',
+            'body_en' => 'Valorized agricultural residues equal ' . $carb['trees_equivalent'] . ' mature olive trees absorbing CO₂ for a full year.',
+            'route' => $isAdmin ? 'admin-residus-impact' : 'residus',
         ];
         return $recs;
     }

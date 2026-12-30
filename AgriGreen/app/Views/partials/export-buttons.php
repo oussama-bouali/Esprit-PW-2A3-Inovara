@@ -45,6 +45,7 @@ $contentDescMap = [
     'admin-forum' => $expEn ? 'Contains: all forum discussions, authors, moderation status & reply statistics.' : 'Contient : toutes les discussions du forum, auteurs, modération et réponses.',
     'agriculteur' => $expEn ? 'Contains: full farm executive summary — plots, crops, livestock, irrigation, equipment & expenses.' : 'Contient : bilan complet de votre ferme — parcelles, élevage, irrigation, matériel et dépenses.',
     'admin' => $expEn ? 'Contains: global platform report across all 9 modules, users, irrigation & finances.' : 'Contient : rapport global de toute la plateforme (9 modules, utilisateurs, eau et finances).',
+    'admin-audit' => $expEn ? 'Contains: security audit log events, actor roles, IPs, severity levels & SHA-256 certified reports registry.' : 'Contient : journal d’audit sécurité, acteurs, adresses IP, niveaux de criticité et registre des certificats SHA-256.',
 ];
 $exportContents = $contentDescMap[$expPage] ?? ($expEn ? 'Contains: structured AgriGreen module tables, KPIs, and summary totals.' : 'Contient : tableaux structurés du module AgriGreen, indicateurs KPI et totaux.');
 $xlsHover = ($expEn ? 'Excel (.xlsx) — Multi-sheet workbook with formulas. ' : 'Excel (.xlsx) — Classeur multi-onglets avec formules. ') . $exportContents;

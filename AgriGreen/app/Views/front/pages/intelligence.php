@@ -272,7 +272,7 @@ $money = static fn(float $v): string => number_format($v, 0, ',', ' ') . ' DT';
 
         <div class="intel-cv-actions">
           <a class="primary-btn" href="<?= e(route($isAdmin ? 'admin-carte' : 'carte')) ?>">🗺️ <?= $en ? 'Find Nearest Phyto Shop (GPS)' : 'Pharmacie / Intrants la plus proche (GPS)' ?></a>
-          <a class="outline-btn" href="<?= e(route('conseils')) ?>">📖 <?= $en ? 'Ecological Guides' : 'Guides écologiques' ?></a>
+          <a class="outline-btn" href="<?= e(route($isAdmin ? 'admin-articles' : 'conseils')) ?>">📖 <?= $en ? 'Ecological Guides' : 'Guides écologiques' ?></a>
         </div>
       </div>
     </div>
