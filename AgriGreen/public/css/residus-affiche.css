@@ -1,0 +1,29 @@
+/* Affiche A4 des résidus : aperçu à l'écran et impression pleine page. */
+.affiche-canvas {
+  display: block;
+  width: min(100%, 720px);
+  height: auto;
+  aspect-ratio: 1240 / 1754;
+  margin-inline: auto;
+  background: #faf9f5;
+  box-shadow: 0 12px 34px rgba(19, 51, 32, .18);
+}
+.affiche-tools { display: grid; gap: 12px; }
+.affiche-tools h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
+.affiche-tools button:disabled { opacity: .5; cursor: progress; }
+.residu-affiches, .residu-telephone { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--c-line); }
+.residu-affiches ul { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.residu-affiches li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.residu-telephone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.residu-telephone > div { flex: 1 1 280px; min-width: 0; }
+.residu-telephone p { margin-top: 6px; color: var(--c-muted); font-size: .9rem; }
+.residu-telephone__copy { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.residu-telephone__copy input { flex: 1 1 220px; min-width: 0; min-height: 42px; padding: .6rem .75rem; border: 1px solid var(--c-line); border-radius: 10px; background: var(--c-paper); color: var(--c-ink); font: inherit; }
+.residu-telephone canvas { width: 148px; height: 148px; border-radius: 8px; }
+@media print {
+  @page affiche { size: A4 portrait; margin: 0; }
+  html:has(.affiche-canvas), html:has(.affiche-canvas) body.workspace { page: affiche; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  body.workspace:has(.affiche-canvas) > :not(main), .affiche-tools { display: none !important; }
+  body.workspace:has(.affiche-canvas) > main, .residu-ui:has(> .affiche-canvas) { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; width: auto !important; }
+  .affiche-canvas { width: 210mm; height: 296.5mm; margin: 0; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

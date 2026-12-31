@@ -27,9 +27,12 @@
 <link rel="stylesheet" href="<?= e(asset('public/css/support-widget.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('public/css/pro-polish.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('public/css/module-themes.css')) ?>">
-<?php if (in_array($page ?? '', ['residus', 'admin-annonces', 'admin-residus-statistiques', 'admin-residus-impact', 'residus-recommandations'], true)): ?>
+<?php if (in_array($page ?? '', ['residus', 'admin-annonces', 'admin-residus-statistiques', 'admin-residus-impact', 'residus-recommandations', 'residus-statistiques', 'residus-affiche', 'residus-scan'], true)): ?>
 <link rel="stylesheet" href="<?= e(asset('public/css/module-c.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('public/css/residus-stock.css')) ?>">
+<?php if (in_array($page, ['residus', 'residus-affiche'], true)): ?>
+<link rel="stylesheet" href="<?= e(asset('public/css/residus-affiche.css')) ?>">
+<?php endif; ?>
 <?php endif; ?>
 <?php if (in_array($page ?? '', ['equipements', 'admin-equipements', 'admin-maintenance'], true)): ?>
 <link rel="stylesheet" href="<?= e(asset('public/css/equipment-health.css')) ?>">

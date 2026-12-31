@@ -16,6 +16,7 @@
             <a class="primary-btn" href="<?= e(route($page)) ?>#catalogue-residus">Explorer le catalogue</a>
             <a class="outline-btn" href="<?= e(route($page)) ?>#publier-residu">Publier une annonce</a>
             <a class="outline-btn" href="<?= e(route('residus-recommandations')) ?>">Recommandations</a>
+            <a class="outline-btn" href="<?= e(route('residus-statistiques')) ?>">Mes statistiques</a>
         <?php endif; ?>
     </nav>
 </section>

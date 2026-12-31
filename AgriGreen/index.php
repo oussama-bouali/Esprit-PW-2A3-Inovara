@@ -14,10 +14,12 @@ try {
     beginSession();
     $public = in_array($page, ['accueil', '404', 'connexion', 'inscription', 'conseils', 'conseil', 'langue', 'verifier-rapport'], true);
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    // Une affiche QR se lit sans compte ; répondre à l'annonce exige une connexion.
+    $public = $public || ($page === 'residus-scan' && $method === 'GET');
     $allowed = match (true) {
         $page === 'deconnexion' => ['POST'],
         $page === 'avatar' || $page === 'boutique-media' || $page === 'elevage-media' => ['GET'],
-        in_array($page, ['residus', 'admin-annonces'], true) => ['GET', 'POST'],
+        in_array($page, ['residus', 'residus-scan', 'admin-annonces'], true) => ['GET', 'POST'],
         $controllerClass === 'SettingsController' || $controllerClass === 'BoutiqueController' || $controllerClass === 'ElevageController' || $controllerClass === 'ForumController' || $controllerClass === 'SupportController' || $controllerClass === 'AiAssistantController' || $controllerClass === 'CarteController' || $controllerClass === 'IntelligenceController' || $controllerClass === 'AdminParcelleController' || $controllerClass === 'AdminIrrigationController' || $controllerClass === 'AdminEquipementController' || $controllerClass === 'AdminBudgetController' || $controllerClass === 'UserBudgetController' || $controllerClass === 'NotificationController' || $controllerClass === 'IrrigationController' => ['GET', 'POST'],
         ($controllerClass === 'AdminController' && in_array($page, ['admin-articles','admin-categories'], true)) || $controllerClass === 'AccountController' || $controllerClass === 'TeamModuleController' || is_subclass_of($controllerClass, 'TeamModuleController') || ($controllerClass === 'ParcelleController' && !in_array($page, ['statistiques', 'fiche-media'], true)) => ['GET', 'POST'],
         default => ['GET'],
@@ -29,6 +31,10 @@ try {
     if (!$public) {
         $account = currentAccount();
         if (!$account) {
+            // Session expirée pendant la réponse : revenir à l'annonce scannée après la connexion.
+            if ($page === 'residus-scan' && is_string($_GET['id'] ?? null) && ctype_digit($_GET['id'])) {
+                $_SESSION['residu_scan_retour'] = (int) $_GET['id'];
+            }
             redirectPage('connexion');
         }
         if (empty($_SESSION['lang']) && !empty($account['preferred_lang'])) {
@@ -39,7 +45,7 @@ try {
             if (!in_array($account['role'], $roles, true)) {
                 if ($method === 'GET' && !isset($_GET['format'])
                     && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'text/html')
-                    && in_array($page, ['residus','residus-recommandations','admin-annonces','admin-residus-statistiques','admin-residus-impact'], true)) {
+                    && in_array($page, ['residus','residus-recommandations','residus-scan','admin-annonces','admin-residus-statistiques','admin-residus-impact'], true)) {
                     redirectPage($account['role'] === 'admin' ? 'admin-annonces' : 'residus');
                 }
                 stopPage(403, 'Votre rôle ne permet pas d’ouvrir cette page.');
