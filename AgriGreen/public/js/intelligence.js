@@ -225,11 +225,14 @@
   const protoEl = app.querySelector('[data-cv-protocol]');
   const guideLinkEl = app.querySelector('[data-cv-guide-link]');
   const guideCards = app.querySelectorAll('[data-cv-guide-card]');
+  const pdfBtn = app.querySelector('[data-cv-export-pdf]');
+  const pdfForm = app.querySelector('[data-cv-pdf-form]');
   const diseaseGuides = data.diseaseGuides || {};
   const guidesFallbackUrl = data.guidesFallbackUrl || 'index.php?page=conseils';
 
   let lastSrcData = null;
   let lastClassMap = null;
+  let lastReport = null;
 
   function rgbToHsv(r, g, b) {
     r /= 255; g /= 255; b /= 255;
@@ -422,6 +425,24 @@
     if (diagTitle) diagTitle.textContent = title;
     if (diagSub) diagSub.textContent = sub;
     if (protoEl) protoEl.textContent = protocol;
+
+    lastReport = {
+      diag_title: title,
+      diag_sub: sub,
+      protocol,
+      pathogen: matchedGuide?.pathogen || (en ? 'Healthy Canopy' : 'Feuillage Sain'),
+      sev_txt: sevTxt,
+      sev_cls: sevCls,
+      pct_green: pctGreen.toFixed(1),
+      pct_yellow: pctYellow.toFixed(1),
+      pct_brown: pctBrown.toFixed(1),
+      pct_mildew: pctMildew.toFixed(1),
+      avg_exg: avgExg.toFixed(3),
+      guide_label: matchedGuide
+        ? (en ? (matchedGuide.short_en || matchedGuide.pathogen) : (matchedGuide.short_fr || matchedGuide.pathogen))
+        : (en ? 'Ecological Guides' : 'Guides Écologiques'),
+      guide_url: matchedGuide?.url || guidesFallbackUrl,
+    };
   }
 
   // Procedural realistic Tunisian leaf demo generator (guarantees instant 1-click jury demo!)
@@ -538,6 +559,31 @@
   });
 
   opacitySlider?.addEventListener('input', renderHeatmapOverlay);
+
+  pdfBtn?.addEventListener('click', () => {
+    if (!pdfForm || !srcCanvas || !heatCanvas || !lastReport) return;
+    const setField = (name, val) => {
+      const el = pdfForm.querySelector(`[name="${name}"]`);
+      if (el) el.value = String(val ?? '');
+    };
+    try {
+      setField('src_img', srcCanvas.toDataURL('image/jpeg', 0.88));
+      setField('heat_img', heatCanvas.toDataURL('image/jpeg', 0.88));
+    } catch {
+      setField('src_img', '');
+      setField('heat_img', '');
+    }
+    Object.entries(lastReport).forEach(([k, v]) => setField(k, v));
+    pdfForm.submit();
+    if (typeof window.agToast === 'function') {
+      window.agToast(
+        isEn()
+          ? 'Generating SHA-256 certified Leaf Vision Lab PDF report…'
+          : 'Génération du rapport PDF certifié SHA-256 du Labo Vision Foliaire…',
+        'success'
+      );
+    }
+  });
 
   // Auto-load the iconic Tunisian Olive Peacock Spot analysis on open so the lab looks alive immediately!
   drawDemoLeaf('olive_peacock');

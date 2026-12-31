@@ -276,8 +276,29 @@ $defaultGuideUrl = $diseaseGuides['olive_peacock']['url'] ?? route($isAdmin ? 'a
 
         <div class="intel-cv-actions">
           <a class="primary-btn" href="<?= e($defaultGuideUrl) ?>" data-cv-guide-link>📖 <?= $en ? 'Open Matching Ecological Guide' : 'Ouvrir le Guide Écologique Associé' ?></a>
+          <button type="button" class="outline-btn intel-cv-pdf-btn" data-cv-export-pdf>📄 <?= $en ? 'Export Lab Report (PDF + SHA-256)' : 'Exporter Rapport Labo (PDF + SHA-256)' ?></button>
           <a class="outline-btn" href="<?= e(route($isAdmin ? 'admin-carte' : 'carte')) ?>">🗺️ <?= $en ? 'Find Nearest Phyto Shop (GPS)' : 'Pharmacie / Intrants la plus proche (GPS)' ?></a>
         </div>
+
+        <form method="post" action="<?= e(route($isAdmin ? 'admin-intelligence' : 'intelligence')) ?>" target="_blank" hidden data-cv-pdf-form>
+          <input type="hidden" name="csrf" value="<?= e((string) ($_SESSION['csrf'] ?? '')) ?>">
+          <input type="hidden" name="action" value="export_leaf_pdf">
+          <input type="hidden" name="src_img" value="">
+          <input type="hidden" name="heat_img" value="">
+          <input type="hidden" name="diag_title" value="">
+          <input type="hidden" name="diag_sub" value="">
+          <input type="hidden" name="protocol" value="">
+          <input type="hidden" name="pathogen" value="">
+          <input type="hidden" name="sev_txt" value="">
+          <input type="hidden" name="sev_cls" value="">
+          <input type="hidden" name="pct_green" value="">
+          <input type="hidden" name="pct_yellow" value="">
+          <input type="hidden" name="pct_brown" value="">
+          <input type="hidden" name="pct_mildew" value="">
+          <input type="hidden" name="avg_exg" value="">
+          <input type="hidden" name="guide_label" value="">
+          <input type="hidden" name="guide_url" value="">
+        </form>
       </div>
     </div>
 

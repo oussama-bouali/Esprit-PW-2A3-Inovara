@@ -994,3 +994,25 @@ html[data-theme="dark"] .intel-dg-crop,
 html[data-theme="dark"] .intel-dg-go {
   color: #86efac !important;
 }
+
+.intel-cv-pdf-btn {
+  border-color: rgba(180, 128, 12, 0.45) !important;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+  color: #78350f !important;
+  font-weight: 800 !important;
+}
+.intel-cv-pdf-btn:hover {
+  border-color: #d97706 !important;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(217, 119, 6, 0.18);
+}
+html[data-theme="dark"] .intel-cv-pdf-btn {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(217, 119, 6, 0.16) 100%) !important;
+  border-color: rgba(251, 191, 36, 0.48) !important;
+  color: #fde68a !important;
+}
+html[data-theme="dark"] .intel-cv-pdf-btn:hover {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.34) 0%, rgba(217, 119, 6, 0.24) 100%) !important;
+  border-color: #fbbf24 !important;
+}

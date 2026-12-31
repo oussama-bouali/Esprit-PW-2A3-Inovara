@@ -17,8 +17,13 @@ final class IntelligenceController extends BaseController
             stopPage(403, 'Votre rôle ne permet pas d’ouvrir cette page.');
         }
         $userId = (int) $account['id'];
-
         $db = database();
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && (string) ($_POST['action'] ?? '') === 'export_leaf_pdf') {
+            $this->exportLeafPdf($db, $account);
+            return;
+        }
+
         $service = new FarmIntelligenceService($db);
         $intel = $service->compute($userId, $isAdminPage);
         $diseaseGuides = $this->resolveDiseaseGuides($db);
@@ -194,5 +199,104 @@ final class IntelligenceController extends BaseController
         }
 
         return $guides;
+    }
+
+    /**
+     * Generates a SHA-256 certified A4 print/PDF Leaf Vision Lab diagnostic sheet
+     * and logs the cryptographic certificate in `report_certificates` + `audit_logs`.
+     */
+    private function exportLeafPdf(PDO $db, array $account): void
+    {
+        $sessionCsrf = (string) ($_SESSION['csrf'] ?? '');
+        $postedCsrf = (string) ($_POST['csrf'] ?? '');
+        if ($sessionCsrf === '' || !hash_equals($sessionCsrf, $postedCsrf)) {
+            stopPage(403, 'Jeton CSRF invalide. Rechargez la page et réessayez.');
+        }
+
+        $cleanImg = static function (string $val): string {
+            $val = trim($val);
+            if ($val === '' || strlen($val) > 550000) {
+                return '';
+            }
+            return preg_match('/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/', $val) ? $val : '';
+        };
+        $cleanText = static fn(string $val, int $max): string => trim(mb_substr(strip_tags($val), 0, $max, 'UTF-8'));
+
+        $en = function_exists('currentLang') && currentLang() === 'en';
+        $diagTitle = $cleanText((string) ($_POST['diag_title'] ?? ''), 180)
+            ?: ($en ? 'Foliar Computer Vision Diagnostic' : 'Diagnostic Foliaire par Vision IA');
+        $diagSub = $cleanText((string) ($_POST['diag_sub'] ?? ''), 320);
+        $protocol = $cleanText((string) ($_POST['protocol'] ?? ''), 900);
+        $pathogen = $cleanText((string) ($_POST['pathogen'] ?? ''), 120);
+        $sevTxt = $cleanText((string) ($_POST['sev_txt'] ?? ''), 60);
+        $sevCls = (string) ($_POST['sev_cls'] ?? 'is-mid');
+        if (!in_array($sevCls, ['is-high', 'is-mid', 'is-low'], true)) {
+            $sevCls = 'is-mid';
+        }
+        $guideLabel = $cleanText((string) ($_POST['guide_label'] ?? ''), 120);
+        $rawGuideUrl = trim((string) ($_POST['guide_url'] ?? ''));
+        $guideUrl = preg_match('/^index\.php\?page=(?:conseil|conseils|admin-articles)(?:&id=\d+)?$/', $rawGuideUrl)
+            ? $rawGuideUrl
+            : route('conseils');
+
+        $pctGreen = max(0.0, min(100.0, (float) ($_POST['pct_green'] ?? 0)));
+        $pctYellow = max(0.0, min(100.0, (float) ($_POST['pct_yellow'] ?? 0)));
+        $pctBrown = max(0.0, min(100.0, (float) ($_POST['pct_brown'] ?? 0)));
+        $pctMildew = max(0.0, min(100.0, (float) ($_POST['pct_mildew'] ?? 0)));
+        $avgExg = max(-2.0, min(2.0, (float) ($_POST['avg_exg'] ?? 0)));
+
+        $leafReport = [
+            'src_img' => $cleanImg((string) ($_POST['src_img'] ?? '')),
+            'heat_img' => $cleanImg((string) ($_POST['heat_img'] ?? '')),
+            'diag_title' => $diagTitle,
+            'diag_sub' => $diagSub,
+            'protocol' => $protocol,
+            'pathogen' => $pathogen,
+            'sev_txt' => $sevTxt,
+            'sev_cls' => $sevCls,
+            'pct_green' => $pctGreen,
+            'pct_yellow' => $pctYellow,
+            'pct_brown' => $pctBrown,
+            'pct_mildew' => $pctMildew,
+            'avg_exg' => $avgExg,
+            'guide_label' => $guideLabel,
+            'guide_url' => $guideUrl,
+        ];
+
+        $certTitle = ($en ? 'Leaf Vision Lab — ' : 'Labo Vision Foliaire — ') . $diagTitle;
+        $canonical = json_encode([
+            'diagnosis' => $diagTitle,
+            'pathogen' => $pathogen,
+            'severity' => $sevTxt,
+            'green_pct' => round($pctGreen, 2),
+            'yellow_pct' => round($pctYellow, 2),
+            'brown_pct' => round($pctBrown, 2),
+            'mildew_pct' => round($pctMildew, 2),
+            'exg' => round($avgExg, 4),
+        ], JSON_UNESCAPED_UNICODE) ?: $diagTitle;
+
+        $leafCert = (new ReportCertificateModel($db))->issue($certTitle, $canonical, 'pdf', $account, 4);
+
+        try {
+            (new AuditLogModel($db))->log(
+                'report.leaf_lab.pdf',
+                'Vision IA · Labo Foliaire',
+                sprintf(
+                    'Rapport diagnostic foliaire certifié SHA-256 (%s) : %s [Sain %.1f%%, Chlorose %.1f%%, Nécrose %.1f%%].',
+                    (string) ($leafCert['code'] ?? ''),
+                    $diagTitle,
+                    $pctGreen,
+                    $pctYellow,
+                    $pctBrown
+                ),
+                'info',
+                $account,
+                ['certificate' => $leafCert['code'] ?? '', 'pathogen' => $pathogen]
+            );
+        } catch (Throwable) {
+            // Audit logging never blocks certificate rendering.
+        }
+
+        require __DIR__ . '/../Views/front/pages/leaf-report-pdf.php';
     }
 }
