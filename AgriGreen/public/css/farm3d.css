@@ -624,8 +624,7 @@ body.ag3d-drawer-open .ag3d-hud-bottom {
   }
 }
 
-.ag3d-canvas {touch-action:none;cursor:grab}
-.ag3d-canvas:active {cursor:grabbing}
+.ag3d-canvas {touch-action:none}
 .ag3d-hotspot.is-hidden {visibility:hidden}
 .ag3d-hud-btn[aria-pressed=true],.ag3d-zone-pill:hover {background:#c3f77b;color:#112e22}
 @media(max-width:900px) {

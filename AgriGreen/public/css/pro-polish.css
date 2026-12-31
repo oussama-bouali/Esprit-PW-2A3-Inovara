@@ -1430,10 +1430,54 @@ html, body {
   cursor: var(--ag-cur-default);
 }
 
-a, button, summary, select, label[for],
-[role="button"], [role="tab"], [role="menuitem"],
-input[type="submit"], input[type="button"], input[type="checkbox"], input[type="radio"], input[type="range"],
-.tool-tile, .ag-export-opt, .ag-cmd-item, .agmap-place-card, .ag-ai-chip, .ag-ai-action-btn, .intel-rec {
+/* All native & custom interactive/clickable elements sitewide (Home, Farmer, Admin, 3D, Map) */
+a, a *,
+button, button *,
+summary, summary *,
+select,
+label[for], label[for] *,
+label:has(input[type="checkbox"]), label:has(input[type="checkbox"]) *,
+label:has(input[type="radio"]), label:has(input[type="radio"]) *,
+label:has(input[type="file"]), label:has(input[type="file"]) *,
+label:has(input[type="range"]),
+[role="button"], [role="button"] *,
+[role="link"], [role="link"] *,
+[role="tab"], [role="tab"] *,
+[role="menuitem"], [role="menuitem"] *,
+[role="option"], [role="option"] *,
+input[type="submit"], input[type="button"], input[type="reset"],
+input[type="checkbox"], input[type="radio"], input[type="range"],
+input[type="file"], input[type="color"],
+.cursor-pointer, .cursor-pointer *,
+.modcard, .modcard *, #modules .modcard, #modules .modcard *, [data-module], [data-module] *,
+.custom-select-trigger, .custom-select-trigger *, .custom-select-option, .custom-select-option *,
+.ag-select-trigger, .ag-select-trigger *, .ag-select-option, .ag-select-option *,
+.ag-gov-trigger, .ag-gov-trigger *, .ag-gov-opt, .ag-gov-opt *,
+.tool-tile, .tool-tile *, .spot-media-link, .spot-media-link *,
+.intel-rec, .intel-rec *, .intel-dg-card, .intel-dg-card *,
+.intel-cv-dropzone, .intel-cv-dropzone *, .ce-dropzone, .ce-dropzone *,
+.ma-upload, .ma-upload *, .stg-upload-pill, .stg-upload-pill *,
+.ag-terms-check, .ag-terms-check *, .btq-accept-check, .btq-accept-check *,
+.frm-accept-check, .frm-accept-check *, .ce-remove-check, .ce-remove-check *,
+.stg-lang-option, .stg-lang-option *, .ma-option, .ma-option *,
+.ag-export-trigger, .ag-export-opt, .ag-cmd-trigger, .ag-cmd-item,
+.ag-theme-toggle, .ag-back-top, .ag-dismiss-btn, .ag-forgot-toggle,
+.ag-support-fab, .ag-support-popup-body, .ag-support-popup-body *,
+.ag-support-popup-close, .ag-support-back, .ag-support-thread-btn,
+.ag-support-close, .ag-support-send, .ag-support-tab,
+.ag-ai-chip, .ag-ai-action-btn, .ag-voice-tts, .ag-voice-mic, .ag-voice-clear, .ag-bubble-speak,
+.notification-trigger, .notification-mark-all, .notification-item, .notification-item *,
+.notification-live-toast, .notification-live-toast-close,
+.agmap-place-card, .agmap-place-card *, .agmap-near-chip, .agmap-cat-pill,
+.agmap-addr-item, .agmap-addr-go, .agmap-card-btn, .agmap-ctrl-btn, .agmap-pop-btn, .agmap-route-clear,
+.leaflet-interactive, .leaflet-marker-icon, .leaflet-control a,
+.dk-donut-seg, .bd-seg, .dk-alert-chip, .irr-history-summary, .irr-edit-toggle,
+.ag-btn-excel, .ag-btn-csv, .ag-pigeon-overlay, .pw-toggle-btn,
+.primary-btn, .outline-btn, .ghost-btn, .danger-btn, .closebtn, .resetbtn,
+.ag3d-hud-btn, .ag3d-zone-pill, .ag3d-hotspot, .ag3d-hotspot *,
+.ag3d-drawer-close, .ag3d-tab-btn, .ag3d-btn-secondary, .ag3d-action,
+.irr3d-dock-btn, .irr3d-choice, .irr3d-suggest, .irr3d-chip, .irr3d-seg,
+.irr3d-primary, .irr3d-btn, .irr3d-mini, .irr3d-more {
   cursor: var(--ag-cur-pointer) !important;
 }
 
@@ -1442,27 +1486,35 @@ input[type="number"], input[type="tel"], input[type="url"], input[type="date"], 
   cursor: text !important;
 }
 
-button:disabled, input:disabled, select:disabled {
+button:disabled, button:disabled *, input:disabled, select:disabled {
   cursor: not-allowed !important;
 }
 
-/* Preserve specialized drag/crosshair cursors on interactive map & 3D canvas */
-.agmap-canvas, .agmap-canvas .leaflet-grab {
-  cursor: grab !important;
-}
-.agmap-canvas .leaflet-dragging, .agmap-canvas .leaflet-dragging * {
-  cursor: grabbing !important;
-}
-.agmap-canvas.is-picking, .agmap-canvas.is-picking * {
-  cursor: crosshair !important;
-}
+/* Custom AgriGreen emerald cursors on interactive 3D scenes, carousels & AgriMap */
 .ag3d-stage,
-.ag3d-canvas {
+.ag3d-canvas,
+.tour-stage,
+.tour-stage canvas,
+.herovisual,
+.agmap-canvas,
+.agmap-canvas .leaflet-grab {
   cursor: var(--ag-cur-default) !important;
 }
 .ag3d-canvas.is-hover-zone {
   cursor: var(--ag-cur-pointer) !important;
 }
-.ag3d-canvas.is-dragging {
+.ag3d-canvas.is-dragging,
+.ag3d-canvas:active,
+.tour-stage:active,
+.tour-stage canvas:active,
+.herovisual.is-dragging,
+.agmap-canvas .leaflet-dragging,
+.agmap-canvas .leaflet-dragging *,
+.agmap-poly-vtx,
+.agmap-poly-vtx:active {
   cursor: var(--ag-cur-orbit) !important;
+}
+.agmap-canvas.is-picking,
+.agmap-canvas.is-picking * {
+  cursor: crosshair !important;
 }
