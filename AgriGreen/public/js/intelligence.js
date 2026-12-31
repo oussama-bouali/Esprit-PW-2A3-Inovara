@@ -225,8 +225,8 @@
   const protoEl = app.querySelector('[data-cv-protocol]');
   const guideLinkEl = app.querySelector('[data-cv-guide-link]');
   const guideCards = app.querySelectorAll('[data-cv-guide-card]');
-  const diseaseGuides = payload.diseaseGuides || {};
-  const guidesFallbackUrl = payload.guidesFallbackUrl || 'index.php?page=conseils';
+  const diseaseGuides = data.diseaseGuides || {};
+  const guidesFallbackUrl = data.guidesFallbackUrl || 'index.php?page=conseils';
 
   let lastSrcData = null;
   let lastClassMap = null;
