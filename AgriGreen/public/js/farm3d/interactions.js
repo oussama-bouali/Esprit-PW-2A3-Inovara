@@ -87,7 +87,14 @@ export function createFarmInteractions({
     );
     const hitZone = hits.length > 0 ? hits[0].object.userData.zoneId : null;
     hoveredZoneId = hitZone || null;
-    domElement.style.cursor = hoveredZoneId ? 'pointer' : 'grab';
+    domElement.classList.toggle('is-hover-zone', Boolean(hoveredZoneId));
+  }
+
+  function onPointerDown() {
+    domElement.classList.add('is-dragging');
+  }
+  function onPointerUp() {
+    domElement.classList.remove('is-dragging');
   }
 
   function onClick() {
@@ -117,6 +124,9 @@ export function createFarmInteractions({
   }
 
   domElement.addEventListener('pointermove', onPointerMove);
+  domElement.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
   domElement.addEventListener('click', onClick);
   window.addEventListener('keydown', onKeyDown);
 
@@ -150,6 +160,9 @@ export function createFarmInteractions({
 
   function destroy() {
     domElement.removeEventListener('pointermove', onPointerMove);
+    domElement.removeEventListener('pointerdown', onPointerDown);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerUp);
     domElement.removeEventListener('click', onClick);
     window.removeEventListener('keydown', onKeyDown);
   }
