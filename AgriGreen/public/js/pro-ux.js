@@ -66,32 +66,62 @@
   const stickyHeaders = document.querySelectorAll('.space-bar, .adm-topbar');
   const farm3dRoot = document.getElementById('ag3d-root');
   let scrollRaf = 0;
+  let cachedDocH = 0;
+  let lastScrolledState = null;
+  let lastBackTopState = null;
+  let lastProgressActive = null;
+
+  const measureDocHeight = () => {
+    cachedDocH = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  };
+  measureDocHeight();
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(measureDocHeight).observe(document.body);
+  }
 
   const updateScrollUi = () => {
     scrollRaf = 0;
     const is3dVisible = farm3dRoot && !farm3dRoot.hidden;
-    const y = window.scrollY || document.documentElement.scrollTop || 0;
-    const docH = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const y = window.scrollY || 0;
+    const docH = cachedDocH;
 
-    stickyHeaders.forEach(h => h.classList.toggle('is-scrolled', y > 12));
+    const scrolled = y > 12;
+    if (scrolled !== lastScrolledState) {
+      lastScrolledState = scrolled;
+      stickyHeaders.forEach(h => h.classList.toggle('is-scrolled', scrolled));
+    }
 
     if (is3dVisible || docH < 240) {
-      progressBar.style.transform = 'scaleX(0)';
-      progressBar.classList.remove('is-active');
+      if (lastProgressActive !== false) {
+        lastProgressActive = false;
+        progressBar.style.transform = 'scaleX(0)';
+        progressBar.classList.remove('is-active');
+      }
     } else {
       const pct = Math.min(1, Math.max(0, y / docH));
       progressBar.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
-      progressBar.classList.toggle('is-active', y > 24);
+      const active = y > 24;
+      if (active !== lastProgressActive) {
+        lastProgressActive = active;
+        progressBar.classList.toggle('is-active', active);
+      }
     }
 
-    backTopBtn.classList.toggle('is-visible', !is3dVisible && y > 380);
+    const showTop = !is3dVisible && y > 380;
+    if (showTop !== lastBackTopState) {
+      lastBackTopState = showTop;
+      backTopBtn.classList.toggle('is-visible', showTop);
+    }
   };
 
   const onScroll = () => {
     if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScrollUi);
   };
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
+  window.addEventListener('resize', () => {
+    measureDocHeight();
+    onScroll();
+  }, { passive: true });
   updateScrollUi();
 
   // 3. Password Strength Meter (Account Sign-up)
