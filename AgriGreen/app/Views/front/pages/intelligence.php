@@ -2,6 +2,7 @@
 /** Centre d'Intelligence Agronomique (FAO-56, Régression OLS, Z-Score, Radar 5 Axes) & Labo Vision par Ordinateur. */
 $d = $context['data'] ?? [];
 $intel = $d['intel'] ?? [];
+$diseaseGuides = $d['disease_guides'] ?? [];
 $isAdmin = !empty($d['is_admin']);
 $en = function_exists('currentLang') && currentLang() === 'en';
 
@@ -13,6 +14,7 @@ $carb = $intel['carbon'] ?? ['total_kg' => 0, 'co2_saved_kg' => 0, 'trees_equiva
 $recs = $intel['recommendations'] ?? [];
 $baseEt0 = (float) ($intel['base_et0'] ?? 3.4);
 $money = static fn(float $v): string => number_format($v, 0, ',', ' ') . ' DT';
+$defaultGuideUrl = $diseaseGuides['olive_peacock']['url'] ?? route($isAdmin ? 'admin-articles' : 'conseils');
 ?>
 <div class="intel-page" id="ag-intel-app" data-intel-payload="<?= e(json_encode([
     'baseEt0' => $baseEt0,
@@ -20,6 +22,8 @@ $money = static fn(float $v): string => number_format($v, 0, ',', ' ') . ' DT';
     'plots' => $irr['plots'],
     'finance' => $fin,
     'carteUrl' => route($isAdmin ? 'admin-carte' : 'carte'),
+    'guidesFallbackUrl' => route($isAdmin ? 'admin-articles' : 'conseils'),
+    'diseaseGuides' => $diseaseGuides,
 ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP)) ?>">
 
   <!-- Executive Hero -->
@@ -271,10 +275,37 @@ $money = static fn(float $v): string => number_format($v, 0, ',', ' ') . ' DT';
         </div>
 
         <div class="intel-cv-actions">
-          <a class="primary-btn" href="<?= e(route($isAdmin ? 'admin-carte' : 'carte')) ?>">🗺️ <?= $en ? 'Find Nearest Phyto Shop (GPS)' : 'Pharmacie / Intrants la plus proche (GPS)' ?></a>
-          <a class="outline-btn" href="<?= e(route($isAdmin ? 'admin-articles' : 'conseils')) ?>">📖 <?= $en ? 'Ecological Guides' : 'Guides écologiques' ?></a>
+          <a class="primary-btn" href="<?= e($defaultGuideUrl) ?>" data-cv-guide-link>📖 <?= $en ? 'Open Matching Ecological Guide' : 'Ouvrir le Guide Écologique Associé' ?></a>
+          <a class="outline-btn" href="<?= e(route($isAdmin ? 'admin-carte' : 'carte')) ?>">🗺️ <?= $en ? 'Find Nearest Phyto Shop (GPS)' : 'Pharmacie / Intrants la plus proche (GPS)' ?></a>
         </div>
       </div>
     </div>
+
+    <?php if (!empty($diseaseGuides)): ?>
+    <div class="intel-disease-guides" aria-label="<?= $en ? 'Ecological Disease Guides' : 'Guides écologiques des maladies foliaires' ?>">
+      <div class="intel-dg-head">
+        <div>
+          <h3>🌿 <?= $en ? 'Ecological Disease Guides (1-Click Full Protocol)' : 'Guides Écologiques des Maladies (Accès Direct)' ?></h3>
+          <p><?= $en ? 'Click any disease guide below to open its full Tunisian agroecological treatment sheet immediately — automatically highlighted when matched by your leaf scan.' : 'Cliquez sur une maladie ci-dessous pour ouvrir immédiatement sa fiche agroécologique complète — mise en évidence automatiquement après votre scan foliaire.' ?></p>
+        </div>
+        <a class="outline-btn" href="<?= e(route($isAdmin ? 'admin-articles' : 'conseils')) ?>"><?= $en ? 'All Ecological Guides →' : 'Tous les guides →' ?></a>
+      </div>
+      <div class="intel-dg-grid">
+        <?php foreach ($diseaseGuides as $gk => $dg): ?>
+          <a class="intel-dg-card" href="<?= e($dg['url']) ?>" data-cv-guide-card="<?= e($gk) ?>">
+            <div class="intel-dg-top">
+              <span class="intel-dg-ico" aria-hidden="true"><?= e($dg['icon']) ?></span>
+              <span class="intel-dg-tag"><?= e($dg['pathogen']) ?></span>
+              <span class="intel-dg-match" hidden>✓ <?= $en ? 'AI Match' : 'Match IA' ?></span>
+            </div>
+            <strong><?= e($en ? $dg['short_en'] : $dg['short_fr']) ?></strong>
+            <small class="intel-dg-crop"><?= e($en ? $dg['crop_en'] : $dg['crop_fr']) ?></small>
+            <p><?= e($en ? $dg['summary_en'] : $dg['summary_fr']) ?></p>
+            <span class="intel-dg-go"><?= $en ? 'Read full ecological guide →' : 'Lire le guide écologique →' ?></span>
+          </a>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <?php endif; ?>
   </section>
 </div>

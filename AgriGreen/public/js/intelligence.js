@@ -223,6 +223,10 @@
   const mBrown = app.querySelector('[data-cv-m-brown]');
   const mExg = app.querySelector('[data-cv-m-exg]');
   const protoEl = app.querySelector('[data-cv-protocol]');
+  const guideLinkEl = app.querySelector('[data-cv-guide-link]');
+  const guideCards = app.querySelectorAll('[data-cv-guide-card]');
+  const diseaseGuides = payload.diseaseGuides || {};
+  const guidesFallbackUrl = payload.guidesFallbackUrl || 'index.php?page=conseils';
 
   let lastSrcData = null;
   let lastClassMap = null;
@@ -340,39 +344,65 @@
     if (mExg) mExg.textContent = avgExg.toFixed(3);
 
     const en = isEn();
-    let title, sub, protocol, sevCls, sevTxt;
+    let title, sub, protocol, sevCls, sevTxt, matchedKey = 'healthy';
 
     if (hintKind === 'olive_peacock' || (pctBrown >= 8 && pctYellow >= 8 && hintKind !== 'tomato_blight')) {
+      matchedKey = 'olive_peacock';
       title = en ? 'Suspected Olive Peacock Spot (Spilocaea oleagina)' : 'Suspicion d’Œil de Paon de l’Olivier (Spilocaea oleagina)';
       sub = en ? 'Circular necrotic lesions ringed with yellow chlorotic halos detected.' : 'Lésions nécrotiques sombres entourées d’un halo jaune chlorotique détectées.';
       protocol = en
         ? 'Apply organic Bordeaux mixture (1.5–2 kg / 100 L water) right after harvest and before spring budburst. Prune interior canopy branches to improve airflow and reduce humidity.'
         : 'Appliquez une bouillie bordelaise bio (1,5 à 2 kg / 100 L d’eau) après récolte et avant le débourrement printanier. Aérez le centre de la ramure par une taille douce pour limiter l’humidité.';
     } else if (hintKind === 'tomato_blight' || pctBrown >= 14) {
+      matchedKey = 'tomato_blight';
       title = en ? 'Suspected Late Blight / Fungal Necrosis (Phytophthora)' : 'Suspicion de Mildiou / Nécrose Fongique (Phytophthora)';
       sub = en ? 'Significant dark brown necrotic patches identified across leaf tissue.' : 'Plages nécrotiques brun foncé significatives identifiées sur le limbe foliaire.';
       protocol = en
         ? 'Remove heavily infected leaves immediately, switch to morning-only drip irrigation (never wet foliage), and treat preventively with copper hydroxide or certified bio-fungicide.'
         : 'Retirez immédiatement les feuilles très atteintes, irriguez uniquement au goutte-à-goutte tôt le matin (ne jamais mouiller le feuillage) et appliquez un traitement cuprique préventif.';
     } else if (hintKind === 'citrus_chlorosis' || pctYellow >= 18) {
+      matchedKey = 'citrus_chlorosis';
       title = en ? 'Nitrogen / Iron Chlorosis Deficiency Detected' : 'Carence Azotée ou Chlorose Ferrique Détectée';
       sub = en ? 'Widespread interveinal yellowing with low chlorophyll density.' : 'Jaunissement inter-nervaire étendu avec faible densité chlorophyllienne.';
       protocol = en
         ? 'Apply chelated iron (EDDHA — ideal for Tunisian calcareous soils) via fertigation + enrich soil with mature organic olive-pomace compost. Check drip uniformity.'
         : 'Apportez du fer chélaté (EDDHA, adapté aux sols calcaires tunisiens) en fertigation + amendement en compost organique mûr. Vérifiez l’uniformité de vos goutteurs.';
     } else if (pctMildew >= 14) {
+      matchedKey = 'mildew';
       title = en ? 'Suspected Powdery Mildew (Oïdium)' : 'Suspicion d’Oïdium (Feutrage Blanc)';
       sub = en ? 'High-luminance low-saturation white fungal coating detected on leaf.' : 'Dépôt blanchâtre poudreux de faible saturation détecté sur la surface foliaire.';
       protocol = en
         ? 'Apply wettable micronized sulfur (250–300 g / 100 L) in early morning when temperatures are below 28 °C. Avoid excessive nitrogen fertilization.'
         : 'Pulvérisez du soufre mouillable micronisé (250 à 300 g / 100 L) tôt le matin sous 28 °C. Évitez tout excès d’engrais azoté.';
     } else {
+      matchedKey = 'healthy';
       title = en ? 'Healthy Foliage — High Chlorophyll Vigor' : 'Feuillage Sain — Forte Vigueur Chlorophyllienne';
       sub = en ? 'Spectral signature indicates active photosynthesis and minimal stress.' : 'La signature spectrale indique une photosynthèse active et un stress minimal.';
       protocol = en
         ? 'No chemical intervention needed. Maintain preventive monitoring, balanced drip watering, and organic mulching.'
         : 'Aucune intervention phytosanitaire nécessaire. Maintenez la surveillance préventive, l’irrigation raisonnée et le paillage organique.';
     }
+
+    // Update Ecological Guide direct-jump button & highlight matching guide card
+    const matchedGuide = diseaseGuides[matchedKey] || null;
+    if (guideLinkEl) {
+      if (matchedGuide && matchedGuide.url) {
+        guideLinkEl.href = matchedGuide.url;
+        const shortName = en ? (matchedGuide.short_en || matchedGuide.pathogen) : (matchedGuide.short_fr || matchedGuide.pathogen);
+        guideLinkEl.textContent = en
+          ? `📖 Ecological Guide: ${shortName} →`
+          : `📖 Guide Écologique : ${shortName} →`;
+      } else {
+        guideLinkEl.href = guidesFallbackUrl;
+        guideLinkEl.textContent = en ? '📖 All Ecological Guides →' : '📖 Tous les Guides Écologiques →';
+      }
+    }
+    guideCards.forEach((card) => {
+      const isMatch = card.getAttribute('data-cv-guide-card') === matchedKey;
+      card.classList.toggle('is-matched', isMatch);
+      const badge = card.querySelector('.intel-dg-match');
+      if (badge) badge.hidden = !isMatch;
+    });
 
     if (severity >= 35) {
       sevCls = 'is-high';

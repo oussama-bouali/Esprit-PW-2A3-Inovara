@@ -853,3 +853,144 @@ html[data-theme="dark"] .ag-verify-hash-box {
   border-color: rgba(134, 239, 172, 0.24) !important;
 }
 html[data-theme="dark"] .ag-verify-hash-box code { color: #e6f4ea !important; }
+
+/* ==========================================================================
+   ECOLOGICAL DISEASE GUIDES LIBRARY (INSIDE VISION LAB)
+   ========================================================================== */
+.intel-disease-guides {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(19, 51, 32, 0.12);
+}
+.intel-dg-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.intel-dg-head h3 {
+  margin: 0 0 4px;
+  font-size: 16.5px;
+  color: #133320;
+}
+.intel-dg-head p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #4d6355;
+  max-width: 720px;
+}
+.intel-dg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 12px;
+}
+.intel-dg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 15px;
+  border-radius: 14px;
+  background: #f7fbf8;
+  border: 1.5px solid rgba(0, 108, 73, 0.16);
+  text-decoration: none !important;
+  color: #133320;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.intel-dg-card:hover {
+  transform: translateY(-2px);
+  border-color: #059669;
+  background: #eef9f2;
+  box-shadow: 0 10px 24px rgba(0, 108, 73, 0.12);
+}
+.intel-dg-card.is-matched {
+  border-color: #059669;
+  background: linear-gradient(145deg, #e7f8ee 0%, #f4fcf7 100%);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), 0 12px 26px rgba(0, 108, 73, 0.16);
+}
+.intel-dg-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.intel-dg-ico {
+  font-size: 18px;
+  line-height: 1;
+}
+.intel-dg-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #065f46;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-style: italic;
+}
+.intel-dg-match {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #059669;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.intel-dg-match[hidden] { display: none !important; }
+.intel-dg-card strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: #133320;
+  line-height: 1.3;
+}
+.intel-dg-crop {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #047857;
+}
+.intel-dg-card p {
+  margin: 2px 0 4px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #4b6154;
+  flex: 1 1 auto;
+}
+.intel-dg-go {
+  font-size: 12px;
+  font-weight: 800;
+  color: #006c49;
+}
+
+html[data-theme="dark"] .intel-disease-guides {
+  border-top-color: rgba(134, 239, 172, 0.16) !important;
+}
+html[data-theme="dark"] .intel-dg-head h3,
+html[data-theme="dark"] .intel-dg-card strong {
+  color: #f0f8f2 !important;
+}
+html[data-theme="dark"] .intel-dg-head p,
+html[data-theme="dark"] .intel-dg-card p {
+  color: #b7cebd !important;
+}
+html[data-theme="dark"] .intel-dg-card {
+  background: #102118 !important;
+  border-color: rgba(134, 239, 172, 0.22) !important;
+}
+html[data-theme="dark"] .intel-dg-card:hover {
+  background: #152d20 !important;
+  border-color: #34d399 !important;
+}
+html[data-theme="dark"] .intel-dg-card.is-matched {
+  background: #153524 !important;
+  border-color: #34d399 !important;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.24) !important;
+}
+html[data-theme="dark"] .intel-dg-tag {
+  background: rgba(16, 185, 129, 0.22) !important;
+  color: #a7f3d0 !important;
+}
+html[data-theme="dark"] .intel-dg-crop,
+html[data-theme="dark"] .intel-dg-go {
+  color: #86efac !important;
+}
