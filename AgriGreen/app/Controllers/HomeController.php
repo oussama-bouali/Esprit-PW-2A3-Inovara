@@ -250,7 +250,7 @@ class HomeController extends BaseController
             $data['forum_kpis'] = $forumModel->kpis(null);
             $data['forum_recent'] = $forumModel->recentHighlights(2);
             $data['forum_topics'] = array_slice($forumModel->listTopics(), 0, 8);
-            $data['articles'] = array_slice((new ArticleModel($db))->all(true), 0, 6);
+            $data['articles'] = ag_localize_articles(array_slice((new ArticleModel($db))->all(true), 0, 6));
         } elseif ($page === 'accueil') {
             $data['annonces_publiees'] = [];
             $data['articles_publies'] = [];
@@ -270,7 +270,7 @@ class HomeController extends BaseController
                      LIMIT 6"
                 );
                 $data['annonces_publiees'] = $stmt ? $stmt->fetchAll() : [];
-                $data['articles_publies'] = array_slice((new ArticleModel($db))->all(true), 0, 6);
+                $data['articles_publies'] = ag_localize_articles(array_slice((new ArticleModel($db))->all(true), 0, 6));
 
                 // Aperçu anonymisé de la Boutique agricole (sans prix ni contacts : suspense avant connexion)
                 $cntStmt = $db->query(

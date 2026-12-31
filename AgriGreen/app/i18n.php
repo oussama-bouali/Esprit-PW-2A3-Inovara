@@ -263,3 +263,70 @@ function ag_translate_output_buffer(string $buffer): string
     }
     return ag_translate_html($buffer);
 }
+
+/**
+ * Loads the English ecological guide translation catalog (articles #1–#17 + categories).
+ */
+function ag_articles_en_catalog(): array
+{
+    static $catalog = null;
+    if ($catalog === null) {
+        $raw = require __DIR__ . '/Translations/articles_en.php';
+        $articles = [];
+        foreach (($raw['articles'] ?? []) as $frTitle => $tr) {
+            $articles[ag_normalize_key((string) $frTitle)] = $tr;
+        }
+        $categories = [];
+        foreach (($raw['categories'] ?? []) as $frCat => $enCat) {
+            $categories[ag_normalize_key((string) $frCat)] = (string) $enCat;
+        }
+        $catalog = [
+            'articles' => $articles,
+            'categories' => $categories,
+        ];
+    }
+    return $catalog;
+}
+
+function ag_localize_article_category(string $name): string
+{
+    if (currentLang() !== 'en' || trim($name) === '') {
+        return $name;
+    }
+    $cats = ag_articles_en_catalog()['categories'];
+    $key = ag_normalize_key($name);
+    return $cats[$key] ?? $name;
+}
+
+function ag_localize_article(array $article): array
+{
+    if (currentLang() !== 'en') {
+        return $article;
+    }
+    $catalog = ag_articles_en_catalog();
+    $titleKey = ag_normalize_key((string) ($article['titre'] ?? ''));
+    if ($titleKey !== '' && isset($catalog['articles'][$titleKey])) {
+        $tr = $catalog['articles'][$titleKey];
+        if (!empty($tr['titre'])) {
+            $article['titre'] = $tr['titre'];
+        }
+        if (!empty($tr['contenu'])) {
+            $article['contenu'] = $tr['contenu'];
+        }
+    }
+    if (!empty($article['categorie'])) {
+        $article['categorie'] = ag_localize_article_category((string) $article['categorie']);
+    }
+    if (!empty($article['categorie_nom'])) {
+        $article['categorie_nom'] = ag_localize_article_category((string) $article['categorie_nom']);
+    }
+    return $article;
+}
+
+function ag_localize_articles(array $articles): array
+{
+    if (currentLang() !== 'en') {
+        return $articles;
+    }
+    return array_map('ag_localize_article', $articles);
+}

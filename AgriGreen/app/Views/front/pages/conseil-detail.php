@@ -3,6 +3,7 @@ $article = $data['article'] ?? null;
 $related = $data['related'] ?? [];
 $isAdmin = !empty($data['is_admin']);
 $isDraftPreview = !empty($data['is_draft_preview']);
+$en = function_exists('currentLang') && currentLang() === 'en';
 
 $categoryFallbacks = [
     'Irrigation' => 'public/img/03_eau.png',
@@ -24,22 +25,22 @@ $categoryFallbacks = [
   </section>
 <?php else:
   $aid = (int) $article['id'];
-  $catName = (string) ($article['categorie_nom'] ?? $article['categorie'] ?? 'Écologie');
+  $catName = (string) ($article['categorie_nom'] ?? $article['categorie'] ?? ($en ? 'Ecology' : 'Écologie'));
   $imgSrc = ArticleImage::coverForArticle($article);
-  $dateFormatted = !empty($article['created_at']) ? date('d/m/Y à H:i', strtotime((string) $article['created_at'])) : '—';
+  $dateFormatted = !empty($article['created_at']) ? date($en ? 'Y-m-d H:i' : 'd/m/Y à H:i', strtotime((string) $article['created_at'])) : '—';
   $views = (int) ($article['views'] ?? 0);
   $wordCount = str_word_count(strip_tags((string) $article['contenu']));
   $readMinutes = max(1, (int) ceil($wordCount / 180));
 ?>
 
   <div class="ce-detail-topbar">
-    <a class="outline-btn" href="<?= e(route('conseils')) ?>">← Retour aux articles</a>
+    <a class="outline-btn" href="<?= e(route('conseils')) ?>">← <?= $en ? 'Back to guides' : 'Retour aux articles' ?></a>
     <div class="ce-detail-admin-actions">
-      <button type="button" class="outline-btn" data-copy-link title="Copier le lien de cet article">🔗 Copier le lien</button>
-      <button type="button" class="outline-btn" data-print-page title="Imprimer ou enregistrer en PDF">🖨️ Imprimer / PDF</button>
+      <button type="button" class="outline-btn" data-copy-link title="<?= $en ? 'Copy guide link' : 'Copier le lien de cet article' ?>">🔗 <?= $en ? 'Copy link' : 'Copier le lien' ?></button>
+      <button type="button" class="outline-btn" data-print-page title="<?= $en ? 'Print or save as PDF' : 'Imprimer ou enregistrer en PDF' ?>">🖨️ <?= $en ? 'Print / PDF' : 'Imprimer / PDF' ?></button>
       <?php if ($isAdmin): ?>
-        <a class="ghost-btn" href="<?= e(route('admin-articles')) ?>">Liste administration</a>
-        <a class="primary-btn" href="<?= e(route('admin-articles') . '&edit=' . $aid . '#article-form') ?>">Modifier cet article</a>
+        <a class="ghost-btn" href="<?= e(route('admin-articles')) ?>"><?= $en ? 'Admin list' : 'Liste administration' ?></a>
+        <a class="primary-btn" href="<?= e(route('admin-articles') . '&edit=' . $aid . '#article-form') ?>"><?= $en ? 'Edit this guide' : 'Modifier cet article' ?></a>
       <?php endif; ?>
     </div>
   </div>
@@ -47,7 +48,7 @@ $categoryFallbacks = [
   <?php if ($isDraftPreview): ?>
     <section class="ce-alert ce-alert--warning" role="status">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
-      <div><strong>Aperçu administrateur (Brouillon) :</strong> cet article est privé et n’est pas visible par les visiteurs ni par les agriculteurs.</div>
+      <div><strong><?= $en ? 'Admin preview (Draft):' : 'Aperçu administrateur (Brouillon) :' ?></strong> <?= $en ? 'this guide is private and not visible to visitors or farmers.' : 'cet article est privé et n’est pas visible par les visiteurs ni par les agriculteurs.' ?></div>
     </section>
   <?php endif; ?>
 
@@ -56,20 +57,20 @@ $categoryFallbacks = [
       <div class="ce-detail-badges">
         <span class="tag"><?= e($catName) ?></span>
         <?php if ($isDraftPreview): ?>
-          <span class="status warning">Brouillon</span>
+          <span class="status warning"><?= $en ? 'Draft' : 'Brouillon' ?></span>
         <?php else: ?>
-          <span class="status">Publié</span>
+          <span class="status"><?= $en ? 'Published' : 'Publié' ?></span>
         <?php endif; ?>
       </div>
       <h1 class="ce-detail-title"><?= e($article['titre']) ?></h1>
       <div class="ce-detail-meta">
-        <span>Rédigé par <strong><?= e($article['auteur'] ?? 'AgriGreen') ?></strong></span>
+        <span><?= $en ? 'Written by' : 'Rédigé par' ?> <strong><?= e($article['auteur'] ?? 'AgriGreen') ?></strong></span>
         <span aria-hidden="true">·</span>
-        <span>Publié le <?= e($dateFormatted) ?></span>
+        <span><?= $en ? 'Published on' : 'Publié le' ?> <?= e($dateFormatted) ?></span>
         <span aria-hidden="true">·</span>
-        <span><?= $readMinutes ?> min de lecture</span>
+        <span><?= $readMinutes ?> <?= $en ? 'min read' : 'min de lecture' ?></span>
         <span aria-hidden="true">·</span>
-        <span><?= $views ?> <?= $views <= 1 ? 'consultation' : 'consultations' ?></span>
+        <span><?= $views ?> <?= $en ? ($views <= 1 ? 'view' : 'views') : ($views <= 1 ? 'consultation' : 'consultations') ?></span>
       </div>
     </header>
 
@@ -82,8 +83,8 @@ $categoryFallbacks = [
     </div>
 
     <footer class="ce-detail-footer">
-      <a class="outline-btn" href="<?= e(route('conseils')) ?>">← Retour aux conseils écologiques</a>
-      <span class="fine">AgriGreen · Savoirs agroécologiques pour la Tunisie</span>
+      <a class="outline-btn" href="<?= e(route('conseils')) ?>">← <?= $en ? 'Back to ecological guides' : 'Retour aux conseils écologiques' ?></a>
+      <span class="fine"><?= $en ? 'AgriGreen · Agroecological knowledge for Tunisia' : 'AgriGreen · Savoirs agroécologiques pour la Tunisie' ?></span>
     </footer>
   </article>
 
@@ -91,8 +92,8 @@ $categoryFallbacks = [
     <section class="sheet">
       <div class="section-heading">
         <div>
-          <h2 class="section-title">Dans la même thématique</h2>
-          <p class="subtitle">Autres conseils publiés dans la catégorie <?= e($catName) ?></p>
+          <h2 class="section-title"><?= $en ? 'In the same topic' : 'Dans la même thématique' ?></h2>
+          <p class="subtitle"><?= $en ? 'Other guides published in ' . e($catName) : 'Autres conseils publiés dans la catégorie ' . e($catName) ?></p>
         </div>
       </div>
       <div class="three-grid ce-public-grid">

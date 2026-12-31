@@ -49,6 +49,9 @@ final class ConseilController extends BaseController
             ));
             $related = array_slice($related, 0, 3);
 
+            $article = ag_localize_article($article);
+            $related = ag_localize_articles($related);
+
             $context = [
                 'page' => 'conseil',
                 'title' => (string) $article['titre'],
@@ -78,6 +81,15 @@ final class ConseilController extends BaseController
         ];
         $search = $model->searchPublic($filters, $currentPage, 9);
         $categories = $model->categories();
+        if (currentLang() === 'en') {
+            $search['items'] = ag_localize_articles($search['items']);
+            foreach ($categories as &$cat) {
+                if (isset($cat['nom'])) {
+                    $cat['nom'] = ag_localize_article_category((string) $cat['nom']);
+                }
+            }
+            unset($cat);
+        }
 
         $context = [
             'page' => $page,

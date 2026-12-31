@@ -351,7 +351,7 @@ $fallbackImg = 'public/img/10_conseils_ecologiques.png';
         <option value="">Toutes les catégories</option>
         <?php foreach ($categories as $cat): ?>
           <option value="<?= (int) $cat['id'] ?>" <?= (int) $filters['categorie_id'] === (int) $cat['id'] ? 'selected' : '' ?>>
-            <?= e($cat['nom']) ?>
+            <?= e(function_exists('ag_localize_article_category') ? ag_localize_article_category((string) $cat['nom']) : $cat['nom']) ?>
           </option>
         <?php endforeach; ?>
       </select>
@@ -408,13 +408,14 @@ $fallbackImg = 'public/img/10_conseils_ecologiques.png';
         </thead>
         <tbody>
           <?php foreach ($items as $article):
+            $dispArticle = function_exists('ag_localize_article') ? ag_localize_article($article) : $article;
             $aid = (int) $article['id'];
             $thumb = ArticleImage::resolveExistingWebPath($article['image_path'] ?? null) ?? $fallbackImg;
-            $rawContent = trim((string) ($article['contenu'] ?? ''));
+            $rawContent = trim((string) ($dispArticle['contenu'] ?? ''));
             $excerpt = mb_strlen($rawContent, 'UTF-8') > 85 ? mb_substr($rawContent, 0, 85, 'UTF-8') . '…' : $rawContent;
             $createdAt = !empty($article['created_at']) ? date('d/m/Y H:i', strtotime((string) $article['created_at'])) : '—';
             $isPublished = ($article['statut'] ?? '') === 'Publié';
-            $catLabel = (string) ($article['categorie_nom'] ?? $article['categorie'] ?? '');
+            $catLabel = (string) ($dispArticle['categorie_nom'] ?? $dispArticle['categorie'] ?? '');
             $authorName = (string) ($article['auteur'] ?? 'Administrateur');
             $editUrl = $buildAdminUrl(['edit' => $aid, 'p' => (int) $search['page']]) . '#article-form';
             $previewUrl = route('conseil') . '&id=' . $aid . '&preview=1';
@@ -424,12 +425,12 @@ $fallbackImg = 'public/img/10_conseils_ecologiques.png';
                 <img
                   class="ce-table-thumb"
                   src="<?= e($thumb) ?>"
-                  alt="<?= e($article['titre']) ?>"
+                  alt="<?= e($dispArticle['titre']) ?>"
                   loading="lazy"
                 >
               </td>
               <td>
-                <strong class="ce-table-title"><?= e($article['titre']) ?></strong>
+                <strong class="ce-table-title"><?= e($dispArticle['titre']) ?></strong>
                 <div class="fine ce-table-excerpt"><?= e($excerpt) ?></div>
                 <div class="fine">Par <?= e($authorName) ?> · #<?= $aid ?></div>
               </td>
