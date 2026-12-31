@@ -223,10 +223,15 @@ final class ResidusRepository
         });
     }
 
-    public function statistics(string $from, string $to): array
+    public function statistics(string $from, string $to, ?int $owner = null): array
     {
         [$annWhere, $annParams] = $this->period('a.publie_le', $from, $to);
         [$demWhere, $demParams] = $this->period('d.envoyee_le', $from, $to);
+        if ($owner !== null) {
+            $annWhere .= ' AND a.user_id=?';
+            $demWhere .= ' AND a.user_id=?';
+            $annParams[] = $demParams[] = $owner;
+        }
         $ann = $this->query("SELECT COUNT(*) AS total,
             COUNT(CASE WHEN a.statut='Publiée' AND a.masquee=0 THEN 1 END) AS publiees,
             COUNT(CASE WHEN a.statut='Fermée' THEN 1 END) AS fermees,

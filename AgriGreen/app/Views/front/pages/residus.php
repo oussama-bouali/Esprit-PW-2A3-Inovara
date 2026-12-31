@@ -31,7 +31,19 @@ require __DIR__ . '/../../residus/forms.php';
 <section class="residu-panel residu-publish" id="publier-residu" data-residu-reveal>
 <header class="residu-heading"><div><h2>Publier une annonce</h2><p>Indiquez le résidu, sa quantité et le lieu où il est disponible.</p></div></header>
 <?php $formStart('create'); $listingFields(); ?>
-<div class="residu-actions"><button class="primary-btn">Publier l’annonce</button></div></form>
+<div class="residu-actions"><button class="primary-btn" name="affiche" value="1">Publier et créer l’affiche</button><button class="outline-btn">Publier sans affiche</button></div></form>
+<?php $posterRows = array_filter($mine, static fn(array $row): bool => AnnonceResidu::isPublic($row)); ?>
+<?php if ($posterRows): ?>
+<div class="residu-affiches">
+    <h3>Affiches de vos annonces</h3>
+    <ul>
+    <?php foreach ($posterRows as $row): ?>
+        <li><span><strong><bdi><?= e($row['titre']) ?></bdi></strong> · <?= e($row['quantite'] . ' ' . $row['unite']) ?></span><a class="outline-btn" href="<?= e(route('residus-affiche') . '&id=' . (int) $row['id']) ?>">Télécharger l’affiche</a></li>
+    <?php endforeach; ?>
+    </ul>
+</div>
+<?php endif; ?>
+<?php require __DIR__ . '/../../residus/phone-link.php'; ?>
 </section>
 <section class="residu-panel" id="mes-annonces" data-residu-reveal>
 <header class="residu-heading"><h2>Mes annonces</h2><span class="residu-count"><?= count($mine) ?></span></header>
@@ -45,6 +57,7 @@ require __DIR__ . '/../../residus/forms.php';
 </summary>
 <div class="residu-record__body">
     <p><a href="<?= e(route($page) . '&id=' . (int) $row['id']) ?>">Voir le détail</a></p>
+    <?php if (AnnonceResidu::isPublic($row)): ?><div class="residu-actions"><a class="outline-btn" href="<?= e(route('residus-affiche') . '&id=' . (int) $row['id']) ?>">Télécharger l’affiche avec QR code</a></div><?php endif; ?>
     <?php if ($row['statut'] !== AnnonceResidu::CLOSED): ?>
         <?php $formStart('update', (int) $row['id']); $listingFields($row); ?>
         <div class="residu-actions"><button class="primary-btn">Enregistrer les modifications</button></div></form>
@@ -98,3 +111,7 @@ require __DIR__ . '/../../residus/forms.php';
 <?php require __DIR__ . '/../../residus/dialog.php'; ?>
 </div>
 <script src="public/js/residus.js" defer></script>
+<?php if (!$details): ?>
+<script src="<?= e(asset('public/vendor/qrcode/qrcode.js')) ?>" defer></script>
+<script src="<?= e(asset('public/js/residus-telephone.js')) ?>" defer></script>
+<?php endif; ?>

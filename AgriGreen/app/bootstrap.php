@@ -36,7 +36,7 @@ require_once __DIR__ . '/Models/AgriPlaceModel.php';
 require_once __DIR__ . '/Models/AuditLogModel.php';
 require_once __DIR__ . '/Models/ReportCertificateModel.php';
 require_once __DIR__ . '/Controllers/TeamModuleController.php';
-foreach (['User','Account','Settings','Home','Parcelle','Irrigation','Residu','ResidusAdvanced','Conseil','Equipement','Depense','Boutique','Elevage','Forum','Support','AiAssistant','Carte','Intelligence','Audit','Admin','AdminParcelle','AdminIrrigation','AdminEquipement','AdminSuivi','AdminBudget','UserBudget','Notification'] as $name) {
+foreach (['User','Account','Settings','Home','Parcelle','Irrigation','Residu','ResidusAdvanced','ResidusAffiche','Conseil','Equipement','Depense','Boutique','Elevage','Forum','Support','AiAssistant','Carte','Intelligence','Audit','Admin','AdminParcelle','AdminIrrigation','AdminEquipement','AdminSuivi','AdminBudget','UserBudget','Notification'] as $name) {
     require_once __DIR__ . '/Controllers/' . $name . 'Controller.php';
 }
 function e(?string $text): string { return htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8'); }

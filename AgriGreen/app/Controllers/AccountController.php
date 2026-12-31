@@ -79,6 +79,7 @@ final class AccountController extends BaseController
                             'Votre compte a été banni par un administrateur.' . ($reason !== '' ? ' Motif : ' . $reason : '')
                         );
                     }
+                    $scannedListing = (int) ($_SESSION['residu_scan_retour'] ?? 0);
                     clearIdentity();
                     $_SESSION['user_id'] = (int) $user['id'];
                     $_SESSION['session_version'] = (int) $user['session_version'];
@@ -88,6 +89,11 @@ final class AccountController extends BaseController
                     $audit?->log('auth.login', 'Authentification', 'Connexion réussie (' . ($user['role'] === 'admin' ? 'Administrateur' : 'Agriculteur') . ')', 'info', $user);
                     if ($user['role'] !== 'admin') {
                         (new NotificationModel(database()))->syncBudgetStatus((int)$user['id']);
+                        if ($scannedListing > 0) {
+                            unset($_SESSION['ag_play_pigeon_intro']);
+                            header('Location: ' . route('residus-scan') . '&id=' . $scannedListing, true, 303);
+                            exit;
+                        }
                         $_SESSION['ag_login_2d'] = true;
                         header('Location: index.php?page=agriculteur&mode=2d');
                         exit;

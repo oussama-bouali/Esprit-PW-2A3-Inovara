@@ -5,6 +5,7 @@ require_once __DIR__ . '/../Models/AnnonceResidu.php';
 require_once __DIR__ . '/../Models/DemandeResidu.php';
 require_once __DIR__ . '/../Models/ResidusRepository.php';
 require_once __DIR__ . '/../Models/ResidusAdvanced.php';
+require_once __DIR__ . '/../Models/ResidusAffiche.php';
 require_once __DIR__ . '/../Validation/ResidusInput.php';
 
 final class ResiduController extends BaseController
@@ -41,6 +42,10 @@ final class ResiduController extends BaseController
             try {
                 $this->write($repository, $admin, $actor);
                 $_SESSION['residus_notice'] = 'Modification enregistrée.';
+                if (!$admin && ($_POST['action'] ?? '') === 'create' && ($_POST['affiche'] ?? '') === '1') {
+                    header('Location: ' . route('residus-affiche') . '&id=' . (int) database()->lastInsertId(), true, 303);
+                    return;
+                }
                 redirectPage($page);
             } catch (DomainException $error) {
                 http_response_code(422);

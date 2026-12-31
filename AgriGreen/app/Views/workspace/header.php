@@ -122,7 +122,7 @@ $nextLang = currentLang() === 'en' ? 'fr' : 'en';
 
   <nav class="hm-dock-nav" aria-label="Modules">
     <?php foreach ($dockItems as [$rKey, $glyph, $lbl]):
-      $active = ($page === $rKey) || ($rKey === 'depenses' && $page === 'budget-depenses') || ($rKey === 'conseils' && $page === 'conseil');
+      $active = ($page === $rKey) || ($rKey === 'depenses' && $page === 'budget-depenses') || ($rKey === 'conseils' && $page === 'conseil') || ($rKey === 'residus' && str_starts_with($page, 'residus-'));
     ?>
       <a class="hm-dock-item <?= $active ? 'is-current' : '' ?>" href="<?= route($rKey) ?>" title="<?= e($lbl) ?>" <?= $active ? 'aria-current="page"' : '' ?>>
         <span class="hm-dock-ico"><span class="material-symbols-outlined" aria-hidden="true"><?= e($glyph) ?></span></span>
