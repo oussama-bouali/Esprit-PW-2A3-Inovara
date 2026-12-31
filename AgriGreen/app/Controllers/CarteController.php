@@ -142,6 +142,7 @@ final class CarteController extends BaseController
             'counts' => $countsByCat,
             'user_id' => $userId,
             'is_admin' => $isAdmin,
+            'time_machine' => (new FarmTimeMachineService($db))->build($userId, $isAdmin),
         ];
 
         $layout = $isAdminPage ? '/../Views/back/layout.php' : '/../Views/front/layout.php';

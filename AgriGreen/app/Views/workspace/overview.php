@@ -161,10 +161,15 @@
       <span>💧 Irrigation Solaire</span>
       <span>🏛️ CRDA &amp; Marchés</span>
     </div>
-    <a class="store-spotlight-cta" href="<?= route('carte') ?>">
-      <span>Ouvrir la carte GPS</span>
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-    </a>
+    <div class="store-spotlight-actions" style="display:flex;flex-wrap:wrap;gap:10px">
+      <a class="store-spotlight-cta" href="<?= route('carte') ?>">
+        <span>Ouvrir la carte GPS</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+      </a>
+      <a class="store-spotlight-cta" href="<?= e(route('carte') . '#farm-time-machine') ?>" style="background:linear-gradient(135deg,#064e3b,#0ea5e9)">
+        <span>🎬 <?= $wEn ? 'Farm Time Machine · Season replay' : 'Farm Time Machine · Replay de saison' ?></span>
+      </a>
+    </div>
   </div>
   <figure class="store-spotlight-media map-spotlight-media intel-spotlight-media">
     <a class="spot-media-link" href="<?= route('carte') ?>" aria-label="<?= $wEn ? 'Open Agri-Services Map & GPS' : 'Ouvrir la carte des services agricoles et GPS' ?>">

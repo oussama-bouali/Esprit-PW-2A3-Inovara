@@ -19,6 +19,7 @@ $payload = [
     'isAdmin' => $isAdmin,
     'csrf' => $csrf,
     'route' => route($pageRoute),
+    'timeMachine' => $d['time_machine'] ?? null,
 ];
 ?>
 <div class="agmap-page" id="agmap-app" data-agmap-payload="<?= e(json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP)) ?>">
@@ -42,6 +43,9 @@ $payload = [
       </button>
       <button type="button" class="outline-btn" data-agmap-open-add>
         <span>+ <?= $en ? 'Add a local place' : 'Ajouter un point agricole' ?></span>
+      </button>
+      <button type="button" class="outline-btn agmap-ftm-hero-btn" data-agftm-toggle title="<?= $en ? 'Replay one full season day by day on the map' : 'Rejouer une saison complète jour par jour sur la carte' ?>">
+        <span>🎬 <?= $en ? 'Farm Time Machine' : 'Farm Time Machine' ?></span>
       </button>
     </div>
   </section>
@@ -246,6 +250,117 @@ $payload = [
         <button type="button" class="agmap-ctrl-btn" data-agmap-layer-toggle title="<?= $en ? 'Switch Street / Satellite view' : 'Basculer vue Plan / Satellite' ?>">🛰️ Satellite</button>
         <button type="button" class="agmap-ctrl-btn" data-agmap-fit-all title="<?= $en ? 'View all Tunisia' : 'Voir toute la Tunisie' ?>">🇹🇳 <?= $en ? 'Tunisia' : 'Tunisie' ?></button>
         <button type="button" class="agmap-ctrl-btn" data-agmap-center-me title="<?= $en ? 'Center on my position' : 'Centrer sur ma position' ?>">📍 <?= $en ? 'Me' : 'Moi' ?></button>
+        <button type="button" class="agmap-ctrl-btn agmap-ctrl-btn--ftm" data-agftm-toggle title="<?= $en ? 'Farm Time Machine — season replay' : 'Farm Time Machine — replay de saison' ?>">🎬 Time Machine</button>
+      </div>
+
+      <!-- Farm Time Machine (season replay) cinematic overlays: purely additive, hidden until activated -->
+      <div id="farm-time-machine" class="agftm-layer" data-agftm-root>
+        <div class="agftm-fx" data-agftm-fx aria-hidden="true">
+          <div class="agftm-sky"></div>
+          <div class="agftm-sun"></div>
+          <div class="agftm-rain" data-agftm-rain></div>
+          <div class="agftm-wind"></div>
+          <div class="agftm-heat"></div>
+          <div class="agftm-particles" data-agftm-particles></div>
+        </div>
+
+        <div class="agftm-hud" data-agftm-hud hidden>
+          <header class="agftm-hud-top">
+            <div class="agftm-title-chip">
+              <span class="agftm-rec-dot" aria-hidden="true"></span>
+              <div>
+                <small><?= $en ? 'Farm Time Machine · Season replay' : 'Farm Time Machine · Replay de saison' ?></small>
+                <strong data-agftm-date>—</strong>
+              </div>
+              <span class="agftm-day-count" data-agftm-day><?= $en ? 'Day 1 / 90' : 'Jour 1 / 90' ?></span>
+            </div>
+            <div class="agftm-weather" data-agftm-weather>
+              <span class="agftm-w-icon" data-agftm-w-icon aria-hidden="true">☀️</span>
+              <div>
+                <strong data-agftm-w-temp>—</strong>
+                <small data-agftm-w-detail>—</small>
+              </div>
+            </div>
+            <button type="button" class="agftm-close" data-agftm-close aria-label="<?= $en ? 'Exit Time Machine' : 'Quitter la Time Machine' ?>">✕</button>
+          </header>
+
+          <div class="agftm-caption" data-agftm-caption hidden></div>
+
+          <div class="agftm-stats">
+            <div class="agftm-stat agftm-stat--moisture">
+              <div class="agftm-stat-head"><span>💧 <?= $en ? 'Soil moisture' : 'Hydratation du sol' ?></span><strong data-agftm-moisture>—</strong></div>
+              <div class="agftm-bar"><i data-agftm-moisture-bar></i></div>
+            </div>
+            <div class="agftm-stat agftm-stat--water">
+              <div class="agftm-stat-head"><span>🚿 <?= $en ? 'Irrigation' : 'Irrigation' ?></span><strong data-agftm-water>—</strong></div>
+              <div class="agftm-stat-sub" data-agftm-water-sub>—</div>
+            </div>
+            <div class="agftm-stat agftm-stat--growth">
+              <div class="agftm-stat-head"><span>🌱 <?= $en ? 'Crop growth' : 'Croissance cultures' ?></span><strong data-agftm-growth>—</strong></div>
+              <div class="agftm-bar"><i data-agftm-growth-bar></i></div>
+            </div>
+            <div class="agftm-stat agftm-stat--carbon">
+              <div class="agftm-stat-head"><span>🌍 <?= $en ? 'Carbon saved' : 'Carbone évité' ?></span><strong data-agftm-carbon>—</strong></div>
+              <div class="agftm-stat-sub" data-agftm-carbon-sub>—</div>
+            </div>
+          </div>
+
+          <div class="agftm-chart-card">
+            <div class="agftm-chart-legend">
+              <span class="is-moisture"><?= $en ? 'Moisture' : 'Humidité' ?></span>
+              <span class="is-growth"><?= $en ? 'Growth' : 'Croissance' ?></span>
+              <span class="is-carbon"><?= $en ? 'Carbon' : 'Carbone' ?></span>
+            </div>
+            <canvas data-agftm-chart width="640" height="150" aria-label="<?= $en ? 'Season trends' : 'Tendances de la saison' ?>"></canvas>
+          </div>
+
+          <div class="agftm-controls">
+            <button type="button" class="agftm-btn agftm-btn--play" data-agftm-play aria-label="<?= $en ? 'Play' : 'Lecture' ?>">▶</button>
+            <button type="button" class="agftm-btn" data-agftm-restart aria-label="<?= $en ? 'Restart' : 'Recommencer' ?>">↺</button>
+            <div class="agftm-speeds" role="group" aria-label="<?= $en ? 'Playback speed' : 'Vitesse de lecture' ?>">
+              <button type="button" class="agftm-speed is-active" data-agftm-speed="1">1×</button>
+              <button type="button" class="agftm-speed" data-agftm-speed="2">2×</button>
+              <button type="button" class="agftm-speed" data-agftm-speed="4">4×</button>
+            </div>
+            <input type="range" class="agftm-scrub" data-agftm-scrub min="0" max="89" step="1" value="0" aria-label="<?= $en ? 'Move through the season' : 'Naviguer dans la saison' ?>">
+            <span class="agftm-progress" data-agftm-progress><?= $en ? 'Day 1' : 'Jour 1' ?></span>
+          </div>
+        </div>
+
+        <div class="agftm-intro" data-agftm-intro hidden role="dialog" aria-modal="true" aria-label="<?= $en ? 'Farm Time Machine intro' : 'Introduction Farm Time Machine' ?>">
+          <div class="agftm-intro-card">
+            <span class="agftm-eyebrow">🎬 <?= $en ? 'Farm Time Machine' : 'Farm Time Machine' ?></span>
+            <h2><?= $en ? 'Watch your farm\'s season as a movie' : 'Regardez la saison de votre ferme comme un film' ?></h2>
+            <p><?= $en
+              ? 'One full 90-day season replayed day by day on the map: weather, actual irrigation, crop growth and the carbon you saved.'
+              : 'Une saison complète de 90 jours rejouée jour par jour sur la carte : météo, arrosages réels, croissance des cultures et carbone évité.' ?></p>
+            <div class="agftm-intro-facts">
+              <span>📅 <strong data-agftm-intro-range>—</strong></span>
+              <span>🌾 <strong data-agftm-intro-parcels>—</strong></span>
+              <span>🌱 <strong data-agftm-intro-crops>—</strong></span>
+              <span>🚿 <strong data-agftm-intro-water>—</strong></span>
+              <span>🌍 <strong data-agftm-intro-carbon>—</strong></span>
+            </div>
+            <div class="agftm-intro-actions">
+              <button type="button" class="agftm-start-btn" data-agftm-start>▶ <?= $en ? 'Play the season' : 'Lancer le film' ?></button>
+              <button type="button" class="agftm-ghost-btn" data-agftm-close><?= $en ? 'Not now' : 'Plus tard' ?></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="agftm-empty" data-agftm-empty hidden role="dialog" aria-modal="true" aria-label="<?= $en ? 'Farm Time Machine — no plots yet' : 'Farm Time Machine — aucune parcelle' ?>">
+          <div class="agftm-intro-card">
+            <span class="agftm-eyebrow">🎬 <?= $en ? 'Farm Time Machine' : 'Farm Time Machine' ?></span>
+            <h2><?= $en ? 'No plots to replay yet' : 'Aucune parcelle à rejouer pour le moment' ?></h2>
+            <p><?= $en
+              ? 'The Time Machine replays your real farm data. Add a plot (with crops and irrigation) to watch your season come alive.'
+              : 'La Time Machine rejoue les vraies données de votre ferme. Ajoutez une parcelle (avec cultures et irrigation) pour voir votre saison prendre vie.' ?></p>
+            <div class="agftm-intro-actions">
+              <a class="agftm-start-btn" href="<?= e(route($isAdmin ? 'admin-exploitations' : 'parcelles')) ?>"><?= $en ? 'Open Plots →' : 'Ouvrir Parcelles →' ?></a>
+              <button type="button" class="agftm-ghost-btn" data-agftm-close><?= $en ? 'Close' : 'Fermer' ?></button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>

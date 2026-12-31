@@ -1020,6 +1020,23 @@
     enterPickMode('add');
   });
 
+  // --- Farm Time Machine bridge ---
+  window.AgriGreenAgriMap = {
+    map,
+    appEl,
+    mapEl,
+    payload,
+    isEn,
+    isDark,
+    notify,
+    getOrigin: () => ({ ...origin }),
+    getGovernorates: () => ({ ...governorates }),
+    resetModes() {
+      if (polyActive) exitPolyMode();
+      if (pickMode) exitPickMode();
+    },
+  };
+
   // --- Initial Render ---
   renderOriginMarker(0);
   renderAll();

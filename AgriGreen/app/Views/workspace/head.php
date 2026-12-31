@@ -46,6 +46,7 @@
 <?php if (in_array($page ?? '', ['carte', 'admin-carte'], true)): ?>
 <link rel="stylesheet" href="<?= e(asset('public/vendor/leaflet/leaflet.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('public/css/agrimap.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('public/css/farm-time-machine.css')) ?>">
 <?php endif; ?>
 <?php if (in_array($page ?? '', ['intelligence', 'admin-intelligence', 'admin-audit', 'verifier-rapport'], true)): ?>
 <link rel="stylesheet" href="<?= e(asset('public/css/intelligence.css')) ?>">

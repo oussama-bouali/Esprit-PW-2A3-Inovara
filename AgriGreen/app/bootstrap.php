@@ -10,6 +10,7 @@ require_once __DIR__ . '/Validation/BudgetRules.php';
 require_once __DIR__ . '/Validation/EquipementRules.php';
 require_once __DIR__ . '/Services/EquipmentHealthScore.php';
 require_once __DIR__ . '/Services/FarmIntelligenceService.php';
+require_once __DIR__ . '/Services/FarmTimeMachineService.php';
 require_once __DIR__ . '/Models/DemoData.php';
 require_once __DIR__ . '/Controllers/BaseController.php';
 require_once __DIR__ . '/session.php';
