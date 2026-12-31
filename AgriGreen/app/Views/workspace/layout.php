@@ -6,7 +6,7 @@ $dashboard = $admin ? 'admin' : 'agriculteur';
 $partials = $admin ? __DIR__ . '/../back/partials' : __DIR__ . '/../front/includes';
 ?>
 <!doctype html>
-<html lang="<?= e(currentLang()) ?>">
+<html lang="<?= e(currentLang()) ?>" class="ag-ws">
 <head><?php require_once $partials . '/head.php'; ?></head>
 <body class="workspace" id="haut" data-module-page="<?= e($page) ?>">
 <?php require __DIR__ . '/../front/includes/stitch/ambient.php'; ?>

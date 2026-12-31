@@ -900,13 +900,120 @@ html[data-theme="dark"] .ag-export-preview {
   outline-offset: 2px;
 }
 
-/* 3. Subtle emerald scrollbar styling in Workspace & Admin */
-body.workspace {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 108, 73, 0.38) transparent;
+/* 3. Bespoke AgriGreen Botanical Emerald Scrollbar (Post-Login Workspace & Admin) */
+/* Chromium / Edge / Safari: rich emerald gradient capsule track & thumb */
+@supports selector(::-webkit-scrollbar) {
+  html.ag-ws,
+  body.workspace,
+  body.workspace .adm-sidebar,
+  body.workspace .agmap-results,
+  body.workspace .ag-select-menu {
+    scrollbar-width: auto !important;
+    scrollbar-color: auto !important;
+  }
+
+  /* Main viewport scrollbar (after sign-in) */
+  html.ag-ws::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  html.ag-ws::-webkit-scrollbar-track {
+    background: #edf5ef;
+    border-left: 1px solid rgba(19, 51, 32, 0.08);
+  }
+  html.ag-ws::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #10b981 0%, #006c49 52%, #133320 100%);
+    border-radius: 999px;
+    border: 2px solid #edf5ef;
+    background-clip: padding-box;
+    min-height: 44px;
+  }
+  html.ag-ws::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #34d399 0%, #059669 50%, #004d33 100%);
+    border: 1.5px solid #edf5ef;
+  }
+  html.ag-ws::-webkit-scrollbar-thumb:active {
+    background: linear-gradient(180deg, #059669 0%, #004d33 55%, #0c2618 100%);
+  }
+  html.ag-ws::-webkit-scrollbar-corner {
+    background: #edf5ef;
+  }
+
+  /* Dark mode main viewport scrollbar */
+  html.ag-ws[data-theme="dark"]::-webkit-scrollbar-track {
+    background: #08150e;
+    border-left: 1px solid rgba(134, 239, 172, 0.1);
+  }
+  html.ag-ws[data-theme="dark"]::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #6ee7b7 0%, #10b981 52%, #047857 100%);
+    border: 2px solid #08150e;
+  }
+  html.ag-ws[data-theme="dark"]::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #a7f3d0 0%, #34d399 50%, #059669 100%);
+    border: 1.5px solid #08150e;
+  }
+  html.ag-ws[data-theme="dark"]::-webkit-scrollbar-thumb:active {
+    background: linear-gradient(180deg, #34d399 0%, #059669 55%, #065f46 100%);
+  }
+  html.ag-ws[data-theme="dark"]::-webkit-scrollbar-corner {
+    background: #08150e;
+  }
+
+  /* Inner scrollable panels (tables, AgriMap sidebar, AI chat, drawers, dropdowns) */
+  body.workspace *::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  body.workspace *::-webkit-scrollbar-track {
+    background: rgba(19, 51, 32, 0.05);
+    border-radius: 999px;
+  }
+  body.workspace *::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.72), rgba(0, 108, 73, 0.88));
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+  body.workspace *::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #10b981, #004d33);
+  }
+  body.workspace *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* Dark mode inner scrollbars + dark forest Admin sidebar */
+  html[data-theme="dark"] body.workspace *::-webkit-scrollbar-track,
+  body.workspace .adm-sidebar::-webkit-scrollbar-track {
+    background: rgba(134, 239, 172, 0.06);
+  }
+  html[data-theme="dark"] body.workspace *::-webkit-scrollbar-thumb,
+  body.workspace .adm-sidebar::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(110, 231, 183, 0.68), rgba(16, 185, 129, 0.82));
+  }
+  html[data-theme="dark"] body.workspace *::-webkit-scrollbar-thumb:hover,
+  body.workspace .adm-sidebar::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #a7f3d0, #34d399);
+  }
+
+  /* Keep horizontal top-nav cleanly scrollbar-free */
+  body.workspace .top-nav::-webkit-scrollbar {
+    display: none;
+  }
 }
-html[data-theme="dark"] body.workspace {
-  scrollbar-color: rgba(134, 239, 172, 0.32) transparent;
+
+/* Firefox fallback */
+@supports not selector(::-webkit-scrollbar) {
+  html.ag-ws,
+  body.workspace,
+  body.workspace * {
+    scrollbar-width: thin;
+    scrollbar-color: #006c49 #edf5ef;
+  }
+  html.ag-ws[data-theme="dark"],
+  html[data-theme="dark"] body.workspace,
+  html[data-theme="dark"] body.workspace * {
+    scrollbar-color: #10b981 #08150e;
+  }
 }
 
 /* 4. Top Scroll / Reading Progress Bar */

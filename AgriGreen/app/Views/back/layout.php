@@ -41,7 +41,7 @@ $navGroups = [
 ];
 ?>
 <!doctype html>
-<html lang="<?= e(currentLang()) ?>">
+<html lang="<?= e(currentLang()) ?>" class="ag-ws">
 <head>
   <?php require __DIR__ . '/partials/head.php'; ?>
   <link rel="stylesheet" href="<?= e(asset('public/css/admin-shell.css')) ?>">
